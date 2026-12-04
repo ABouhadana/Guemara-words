@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Guémara",
+    "slug": "gemara-vocab",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.personal.gemaravocab"
+    },
+    "android": {
+      "predictiveBackGestureEnabled": false,
+      "package": "com.personal.gemaravocab"
+    },
+    "web": {},
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}
