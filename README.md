@@ -1,1 +1,59 @@
-# Guemara-words
+# App Guémara — vocabulaire de la Guémara
+
+Application mobile et web (Expo / React Native, iPhone, Android et navigateur), interface en français.
+
+## Version web
+
+https://abouhadana.github.io/Guemara-words/ — publiée automatiquement par GitHub Actions à chaque modification de la branche `main`.
+Dans le navigateur, choisissez Google pour la traduction (DeepL refuse les appels depuis une page web).
+
+## Lancer l'app sur votre téléphone
+
+1. Sur un ordinateur, installez **Node.js** (version 20 ou plus) : https://nodejs.org
+2. Sur le téléphone, installez **Expo Go** (App Store ou Google Play).
+3. Clonez ce dépôt, ouvrez un terminal dedans, puis :
+   ```
+   npm install
+   npx expo start
+   ```
+4. Scannez le QR code affiché (appareil photo sur iPhone, Expo Go sur Android).
+   Le téléphone et l'ordinateur doivent être sur le même Wi-Fi (sinon : `npx expo start --tunnel`).
+
+## Premier usage
+
+1. Créez votre profil (ex. « Alexandre »).
+2. **Réglages** : collez votre clé Claude (console.anthropic.com) et votre clé DeepL
+   (gratuite sur deepl.com/pro-api, elle finit par `:fx`) ou Google Translate. Enregistrez.
+   Les clés restent sur l'appareil, jamais dans le code.
+3. La page par défaut est **Beitza 14a** ; « Changer de page » permet de choisir n'importe quel traité et page.
+4. « Commencer le quiz du jour » : la préparation prend 1 à 2 minutes la première fois
+   (1,5 s entre chaque appel à Sefaria), puis tout est gardé sur l'appareil.
+
+## Comment ça marche
+
+- **Sefaria seulement** : araméen (William Davidson, vocalisé), anglais Koren–Steinsaltz, Rashi et Tosafot,
+  recherche dans le Talmud Bavli. Cache local, 1,5 s entre deux appels, aucun téléchargement en masse.
+- **Liste principale** (`src/data/gemara-mots.json`, 200 mots) : la phrase est d'abord cherchée sur la page,
+  sinon par la recherche Sefaria dans le Bavli ; la référence trouvée est gardée.
+- **Mots de la page** : proposés par Claude, gardés seulement si l'araméen est bien dans le segment
+  et si l'anglais se trouve mot pour mot dans la traduction Sefaria.
+- **Sens anglais** : passage exact de la traduction Sefaria (vérifié mot pour mot, sinon rejeté).
+- **Français** : DeepL ou Google, à partir de l'anglais de Sefaria. Le français et l'anglais de la liste
+  ne sont pas affichés ; ils servent seulement de réponses acceptées en plus.
+- **Quiz** : 5 mots de la liste + 5 mots de la page, leçon avant le test ; dimanche et lundi en choix multiples,
+  ensuite réponse écrite. Exact = 1, proche/synonyme = 0,75 (retesté), faux = 0 (retesté).
+- **Répétition espacée** (boîtes de Leitner : 1, 1, 3, 7, 14, 30 jours). Un mot est « maîtrisé » à partir de la boîte 3.
+- **Suivi par profil** : scores, mots maîtrisés, mots difficiles.
+
+## Organisation du code
+
+- `App.tsx` : navigation entre les écrans
+- `src/lib/sefaria.ts` : appels Sefaria (cache + délai)
+- `src/lib/hebrew.ts` : comparaison de l'araméen (sans voyelles, préfixes ו/ד) et surlignage
+- `src/lib/ai.ts` : appels Claude + vérification mot pour mot
+- `src/lib/translate.ts` : DeepL / Google
+- `src/lib/words.ts`, `src/lib/prepare.ts` : fiches de mots et quiz du jour
+- `src/lib/progress.ts`, `src/lib/grading.ts` : profils, répétition espacée, correction
+- `src/screens/` : écrans
+
+La traduction anglaise de Sefaria est sous licence CC-BY-NC : usage personnel, non commercial.
