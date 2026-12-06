@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Button, C, Card, HebrewSentence, Loading, TagLegend, WordCard, WordTags, s } from '../components/ui';
+import { Button, C, Card, ContextBox, Loading, TagLegend, WordCard, WordTags, s } from '../components/ui';
 import {
   addHistory, Answer, getSession, recordAnswer, Profile, QuizSession, saveSession,
 } from '../lib/progress';
@@ -127,8 +127,7 @@ export default function QuizFlow({ profile, onExit }: { profile: Profile; onExit
           <Card>
             <Text style={s.word}>{e.he}</Text>
             <WordTags id={e.id} />
-            <HebrewSentence text={e.sentenceHe} start={e.hlStart} end={e.hlEnd} size={18} />
-            <Text style={[s.muted, { marginTop: 6 }]}>{e.ref}</Text>
+            <ContextBox key={e.id} e={e} translations={false} />
           </Card>
           <Text style={s.h2}>Que signifie ce mot ?</Text>
           {sess.mode === 'mcq' ? (

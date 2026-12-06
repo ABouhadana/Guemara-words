@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import type { WordEntry } from '../lib/words';
 import type { Source } from '../lib/sefaria';
@@ -152,7 +152,36 @@ export function TagLegend() {
   );
 }
 
-/** Fiche complète d'un mot : phrase, sens anglais Sefaria, sens français, traductions de la phrase. */
+/**
+ * Contexte complet replié derrière un bouton : la phrase de Sefaria (mot surligné),
+ * et, si `translations`, l'anglais de Sefaria et sa traduction française.
+ */
+export function ContextBox({ e, translations }: { e: WordEntry; translations: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={{ marginTop: 14 }}>
+      <Pressable onPress={() => setOpen(!open)} style={({ pressed }) => [s.ctxBtn, pressed && { opacity: 0.7 }]}>
+        <Text style={s.ctxBtnText}>
+          {open ? 'Masquer le contexte ▴' : translations ? 'Voir le contexte complet ▾' : 'Voir la phrase en araméen ▾'}
+        </Text>
+      </Pressable>
+      {open && (
+        <View style={s.ctx}>
+          <Label>Phrase · {e.ref}</Label>
+          <HebrewSentence text={e.sentenceHe} start={e.hlStart} end={e.hlEnd} size={20} />
+          {translations && (
+            <>
+              <EnglishHtml html={e.sentenceEnHtml} style={{ marginTop: 8 }} />
+              <Text style={s.fr}>{e.sentenceFr}</Text>
+            </>
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** Fiche d'un mot : l'expression et sa traduction seulement ; le contexte complet est derrière un bouton. */
 export function WordCard({ e, showWord = true }: { e: WordEntry; showWord?: boolean }) {
   return (
     <Card>
@@ -162,10 +191,7 @@ export function WordCard({ e, showWord = true }: { e: WordEntry; showWord?: bool
       <Text style={s.meaningFr}>{e.meaningFr}</Text>
       <Label>Sens (anglais de Sefaria)</Label>
       <Text style={s.meaningEn}>« {e.meaningEn} »</Text>
-      <Label>Phrase · {e.ref}</Label>
-      <HebrewSentence text={e.sentenceHe} start={e.hlStart} end={e.hlEnd} size={20} />
-      <EnglishHtml html={e.sentenceEnHtml} style={{ marginTop: 8 }} />
-      <Text style={s.fr}>{e.sentenceFr}</Text>
+      <ContextBox key={e.id} e={e} translations />
       <SourceNote source={e.source} />
     </Card>
   );
@@ -200,4 +226,7 @@ export const s = StyleSheet.create({
   input: { backgroundColor: '#fff', borderWidth: 1, borderColor: C.border, borderRadius: 10, padding: 12, fontSize: 17, color: C.ink, marginVertical: 6 },
   row: { flexDirection: 'row', alignItems: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 6 },
+  ctxBtn: { borderWidth: 1, borderColor: C.accent, borderRadius: 10, paddingVertical: 10, alignItems: 'center' },
+  ctxBtnText: { color: C.accent, fontSize: 15, fontWeight: '600' },
+  ctx: { marginTop: 8, paddingTop: 4, borderTopWidth: 1, borderTopColor: C.border },
 });

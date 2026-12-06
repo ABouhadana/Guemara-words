@@ -9,10 +9,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import MOTS from '../src/data/gemara-mots.json';
-import { findWord, stripHtml, Match } from '../src/lib/hebrew';
+import { findWord, findInTexts, stripHtml, Match } from '../src/lib/hebrew';
 import { TRACTATES, pagesOf, BAVLI_SEGMENT_RE } from '../src/data/tractates';
 import {
-  meaningPrompt, pageWordsPrompt, readMeanings, readPageWords, verbatimIn, variants,
+  meaningPrompt, pageWordsPrompt, plausibleLength, readMeanings, readPageWords, verbatimIn, variants,
   masterId, pageWordId, preparedPath, Seg, MeaningItem,
 } from '../src/lib/shared';
 import type { WordEntry } from '../src/lib/words';
@@ -195,20 +195,25 @@ async function toEntries(drafts: Draft[]): Promise<WordEntry[]> {
     acceptedFr: d.acceptedFr,
     acceptedEn: d.acceptedEn,
     source: d.source,
+    v: 2,
   }));
 }
 
 /** Sens anglais exacts pour des mots de la liste, avec repli sur l'anglais de la liste s'il est mot pour mot dans Sefaria. */
 async function masterMeanings(items: { w: MasterWord; seg: Seg; match: Match }[]): Promise<(string | null)[]> {
   if (!items.length) return [];
-  const mi: MeaningItem[] = items.map((x) => ({ word: x.seg.he.slice(x.match.start, x.match.end), segment: x.seg }));
+  const mi: MeaningItem[] = items.map((x) => ({ word: x.seg.he.slice(x.match.start, x.match.end), segment: x.seg, start: x.match.start, end: x.match.end }));
   let found: (string | null)[] = items.map(() => null);
   try {
     found = readMeanings(mi, await claude(meaningPrompt(mi), 2000));
   } catch (e) {
     log('sens non trouvés :', (e as Error).message);
   }
-  return found.map((f, i) => f ?? variants(items[i].w.en).map((h) => verbatimIn(items[i].seg.en, h, true)).find(Boolean) ?? null);
+  return found.map((f, i) => {
+    if (f) return f;
+    const ar = items[i].seg.he.slice(items[i].match.start, items[i].match.end);
+    return variants(items[i].w.en).map((h) => verbatimIn(items[i].seg.en, h, true)).find((v) => v && plausibleLength(ar, v)) ?? null;
+  });
 }
 
 function masterDraft(w: MasterWord, seg: Seg, match: Match, meaningEn: string, source: Source): Draft {
@@ -231,14 +236,10 @@ function saveIndex() {
 async function preparePage(page: Page) {
   // mots de la liste présents sur la page : d'abord ceux qui n'ont encore aucune fiche
   const found: { w: MasterWord; seg: Seg; match: Match }[] = [];
+  const texts = page.segments.map((seg) => seg.he);
   for (const w of MASTER) {
-    for (const seg of page.segments) {
-      const m = findWord(seg.he, w.he);
-      if (m) {
-        found.push({ w, seg, match: m });
-        break;
-      }
-    }
+    const hit = findInTexts(texts, w.he); // d'abord le mot seul, sinon avec préfixe
+    if (hit) found.push({ w, seg: page.segments[hit.index], match: hit.match });
   }
   found.sort((a, b) => Number(covered.has(a.w.n)) - Number(covered.has(b.w.n)) || a.w.n - b.w.n);
   const chosen = found.slice(0, MASTER_PER_PAGE);
@@ -272,6 +273,68 @@ async function preparePage(page: Page) {
   index.pages.push(page.ref);
   saveIndex();
   log(`${page.ref} : ${masterEntries.length} mots de la liste, ${entries.length - masterEntries.length} mots de la page`);
+}
+
+/**
+ * Mise à jour des fiches de la liste déjà préparées (version 2) : surlignage exact du mot,
+ * sens anglais de cette occurrence précise. Aucun appel à Sefaria ; la traduction de la phrase est gardée.
+ */
+async function upgradeMaster(entries: WordEntry[]): Promise<WordEntry[]> {
+  const items: { w: MasterWord; seg: Seg; match: Match; e: WordEntry }[] = [];
+  for (const e of entries) {
+    const w = MASTER.find((x) => x.n === Number(e.id.slice(2)));
+    if (!w) continue;
+    const match = findWord(e.sentenceHe, w.he);
+    if (!match) continue;
+    items.push({ w, match, e, seg: { ref: e.ref, he: e.sentenceHe, enHtml: e.sentenceEnHtml, en: e.sentenceEn } });
+  }
+  const meanings = await masterMeanings(items);
+  const kept = items.flatMap((x, i) => (meanings[i] ? [{ ...x, meaningEn: meanings[i]! }] : []));
+  const fr = kept.length ? await translate(kept.map((x) => x.meaningEn)) : [];
+  return kept.map((x, i) => ({
+    ...x.e,
+    he: x.seg.he.slice(x.match.start, x.match.end),
+    hlStart: x.match.start,
+    hlEnd: x.match.end,
+    meaningEn: x.meaningEn,
+    meaningFr: fr[i],
+    v: 2,
+  }));
+}
+
+async function upgradeAll() {
+  const old = (e: WordEntry) => e.kind === 'master' && e.v !== 2;
+  const refs = index.pages.filter((ref) => {
+    const [t, d] = splitRef(ref);
+    return readJSON<{ master?: WordEntry[] }>(preparedPath(t, d), {}).master?.some(old);
+  });
+  if (refs.length) log(`${refs.length} pages : mise à jour des mots de la liste (occurrence exacte)`);
+  let done = 0;
+  for (let i = 0; i < refs.length && timeLeft(); i += CONCURRENCY) {
+    await Promise.all(
+      refs.slice(i, i + CONCURRENCY).map(async (ref) => {
+        const [t, d] = splitRef(ref);
+        const file = readJSON<{ master: WordEntry[]; page: WordEntry[] }>(preparedPath(t, d), { master: [], page: [] });
+        try {
+          file.master = [...file.master.filter((e) => !old(e)), ...(await upgradeMaster(file.master.filter(old)))];
+          writeJSON(preparedPath(t, d), file);
+        } catch (e) {
+          log(`${ref} : mise à jour impossible (${(e as Error).message})`);
+        }
+      }),
+    );
+    done += CONCURRENCY;
+    if (done % 30 === 0) commit(`Mots de la liste mis à jour : ${done} pages`);
+  }
+  // fiches générales
+  const stale = Object.values(master.entries).filter(old);
+  for (let i = 0; i < stale.length && timeLeft(); i += 10) {
+    const batch = stale.slice(i, i + 10);
+    for (const e of batch) delete master.entries[Number(e.id.slice(2))];
+    for (const e of await upgradeMaster(batch)) master.entries[Number(e.id.slice(2))] = e;
+    writeJSON('master.json', master);
+  }
+  if (refs.length || stale.length) commit('Mots de la liste mis à jour (occurrence exacte)');
 }
 
 function splitRef(ref: string): [string, string] {
@@ -312,6 +375,7 @@ async function main() {
     throw new Error(`Clé Google refusée : vérifiez le secret GOOGLE_TRANSLATE_KEY. Détail : ${(e as Error).message}`);
   }
   log('Clés Claude et Google vérifiées');
+  await upgradeAll();
   // pages à faire : absentes, ou préparées sans aucun mot de la page (à refaire)
   const weak = (ref: string) => {
     const [t, d] = splitRef(ref);
