@@ -2,6 +2,7 @@ import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import type { WordEntry } from '../lib/words';
 import type { Source } from '../lib/sefaria';
+import { tagFor, Lang, Src } from '../data/word-tags';
 
 export const C = {
   bg: '#F7F3EA',
@@ -99,11 +100,64 @@ export function SourceNote({ source, refText }: { source: Source; refText?: stri
   );
 }
 
+// ---------- étiquettes (langue, origine) ----------
+const LANG_STYLE: Record<Lang, { label: string; fg: string; bg: string }> = {
+  ar: { label: 'Araméen', fg: '#0F5E57', bg: '#D5F2EC' },
+  he: { label: 'Hébreu', fg: '#33317F', bg: '#E2E4FB' },
+  both: { label: 'Hébreu et araméen', fg: '#6A2A8C', bg: '#F1E4F8' },
+};
+const SRC_STYLE: Record<Src, { label: string; fg: string; bg: string; border: string }> = {
+  rashi: { label: 'Rachi', fg: '#8A3B00', bg: '#FFE4B8', border: '#E59A2F' },
+  comm: { label: 'Rachi · Tossafot', fg: '#8A3B00', bg: '#FFE4B8', border: '#E59A2F' },
+};
+
+function Badge({ label, fg, bg, border }: { label: string; fg: string; bg: string; border?: string }) {
+  return (
+    <View style={{ backgroundColor: bg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, borderWidth: border ? 1.5 : 0, borderColor: border }}>
+      <Text style={{ color: fg, fontSize: 12, fontWeight: '700' }}>{label}</Text>
+    </View>
+  );
+}
+
+/** Étiquettes affichées sous un mot de la liste principale. */
+export function WordTags({ id }: { id: string }) {
+  const t = tagFor(id);
+  if (!t) return null;
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginBottom: 6 }}>
+      <Badge {...LANG_STYLE[t.lang]} />
+      {t.src && <Badge {...SRC_STYLE[t.src]} />}
+    </View>
+  );
+}
+
+/** Légende des étiquettes. */
+export function TagLegend() {
+  return (
+    <View style={{ marginTop: 4 }}>
+      <Text style={s.label}>Légende des étiquettes</Text>
+      <View style={{ gap: 6 }}>
+        {(['ar', 'he', 'both'] as Lang[]).map((k) => (
+          <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Badge {...LANG_STYLE[k]} />
+            <Text style={s.muted}>{k === 'ar' ? 'mot araméen' : k === 'he' ? 'mot hébreu' : 'même mot en hébreu et en araméen'}</Text>
+          </View>
+        ))}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Badge {...SRC_STYLE.comm} />
+          <Text style={[s.muted, { flex: 1 }]}>mot surtout employé par Rachi et Tossafot, rare dans la Guémara</Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
 /** Fiche complète d'un mot : phrase, sens anglais Sefaria, sens français, traductions de la phrase. */
 export function WordCard({ e, showWord = true }: { e: WordEntry; showWord?: boolean }) {
   return (
     <Card>
       {showWord && <Text style={s.word}>{e.he}</Text>}
+      <WordTags id={e.id} />
       <Label>Sens (français)</Label>
       <Text style={s.meaningFr}>{e.meaningFr}</Text>
       <Label>Sens (anglais de Sefaria)</Label>

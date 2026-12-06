@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text } from 'react-native';
-import { Button, C, Card, s } from '../components/ui';
+import { Button, C, Card, s, TagLegend } from '../components/ui';
 import { getHistory, getProgress, getSession, isDifficult, isMastered, modeForToday, Profile, QuizSession } from '../lib/progress';
 import { frName } from '../data/tractates';
 import { loadSettings, translatorReady } from '../lib/settings';
@@ -62,6 +62,10 @@ export default function HomeScreen({ profile, go }: { profile: Profile; go: (r: 
           </Text>
         )}
         <Button title={quizLabel} onPress={() => go('quiz')} style={{ marginTop: 10 }} />
+      </Card>
+
+      <Card>
+        <TagLegend />
       </Card>
 
       <Button title="Mon progrès" kind="secondary" onPress={() => go('progress')} />
