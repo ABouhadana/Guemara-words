@@ -45,8 +45,11 @@ async function download(url: string, file: string) {
   }
 }
 
+let indexP: Promise<{ books: Book[] }> | null = null;
+const exportIndex = () => (indexP ??= fetch(INDEX_URL).then((r) => r.json() as Promise<{ books: Book[] }>));
+
 export async function loadCorpus(log: (m: string) => void): Promise<Corpus> {
-  const index = (await (await fetch(INDEX_URL)).json()) as { books: Book[] };
+  const index = await exportIndex();
   const he = index.books.filter((b) => b.language === 'Hebrew' && b.categories[0] === 'Talmud' && b.categories[1] === 'Bavli');
   const base = he.filter((b) => b.versionTitle === BAVLI_VERSION && !b.title.includes(' on '));
   const comm = (who: string) => he.filter((b) => b.versionTitle === COMM_VERSION && b.categories.includes(who) && b.title.startsWith(`${who} on `));
@@ -116,3 +119,39 @@ export function commentaryTag(c: Corpus, term: string): { bavli: number; comm: n
   if (rashi + tosafot >= 20 && rc >= 3 * rb) src = rr >= 3 * rb && rt < rb * 1.5 ? 'rashi' : 'comm';
   return { bavli, comm: rashi + tosafot, src };
 }
+
+// ---------- page text from the export (lighter on Sefaria: only the English still comes from the API) ----------
+const VOCALIZED = 'William Davidson Edition - Vocalized Aramaic'; // the Aramaic the app shows
+const tractateText = new Map<string, Promise<unknown[] | null>>();
+
+/** Position of a daf in the export's list of amudim: 2a → 2, 2b → 3 (index 0 and 1 are the empty 1a/1b). */
+export function amudIndex(daf: string): number {
+  const m = /^(\d+)([ab])$/.exec(daf);
+  if (!m) return -1;
+  return (Number(m[1]) - 1) * 2 + (m[2] === 'b' ? 1 : 0);
+}
+
+/**
+ * Vocalized Aramaic segments of one daf, from the export (downloaded once per tractate).
+ * Returns null if the tractate or the daf is not in the export; the caller then asks the API.
+ */
+export async function exportDaf(tractate: string, daf: string): Promise<string[] | null> {
+  let p = tractateText.get(tractate);
+  if (!p) {
+    p = (async () => {
+      const book = (await exportIndex()).books.find((b) => b.title === tractate && b.language === 'Hebrew' && b.versionTitle === VOCALIZED);
+      if (!book) return null;
+      const file = path.join(DIR, 'vocalized', `${tractate}.json`);
+      await download(book.json_url, file);
+      const data = JSON.parse(fs.readFileSync(file, 'utf8')) as { text?: unknown };
+      return Array.isArray(data.text) ? (data.text as unknown[]) : null;
+    })().catch(() => null);
+    tractateText.set(tractate, p);
+  }
+  const all = await p;
+  const amud = all?.[amudIndex(daf)];
+  const segs = flatten(amud);
+  return segs.length ? segs : null;
+}
+
+export const EXPORT_HE_VERSION = VOCALIZED;

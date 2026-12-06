@@ -11,12 +11,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import MOTS from '../src/data/gemara-mots.json';
-import { findWord, findInTexts, stripHtml, Match } from '../src/lib/hebrew';
+import { findWord, findInTexts, normWord, stripHtml, Match } from '../src/lib/hebrew';
 import { TRACTATES, pagesOf, BAVLI_SEGMENT_RE } from '../src/data/tractates';
 import {
   buildEntries, Deps, Item, pageWordsPrompt, readPageWords, termKey, variants, masterId, pageWordId, preparedPath, Seg,
 } from '../src/lib/shared';
-import { commentaryTag, Corpus, countTalmud, countTractate, loadCorpus } from './corpus';
+import { commentaryTag, Corpus, countTalmud, countTractate, EXPORT_HE_VERSION, exportDaf, loadCorpus } from './corpus';
 import type { WordEntry } from '../src/lib/words';
 import type { Source } from '../src/lib/sefaria';
 
@@ -104,7 +104,48 @@ async function fetchBoth(ref: string) {
 }
 
 type Page = { ref: string; segments: Seg[]; source: Source };
+const textSource = { exported: 0, api: 0 };
+
+/**
+ * Safety check, once per tractate: the first page is also fetched from the API and compared with the export
+ * (same daf, same text). If they differ, the export is not used for that tractate.
+ */
+const exportChecked = new Map<string, Promise<boolean>>();
+function exportOk(tractate: string, ref: string): Promise<boolean> {
+  let p = exportChecked.get(tractate);
+  if (!p) {
+    p = (async () => {
+      const he = await exportDaf(tractate, splitRef(ref)[1]);
+      if (!he) return false;
+      const api = (await fetchBoth(ref)).he;
+      const same = api.length === he.length && api.every((h, i) => normWord(stripHtml(h)) === normWord(stripHtml(he[i])));
+      log(`${tractate} : Sefaria export ${same ? 'matches' : 'does NOT match'} the API text (checked on ${ref})`);
+      return same;
+    })().catch(() => false);
+    exportChecked.set(tractate, p);
+  }
+  return p;
+}
+
+/**
+ * A page: the Aramaic from Sefaria's export when it lines up segment by segment with the English
+ * (one API call instead of two); otherwise both from the API, as before.
+ */
 async function getPage(ref: string): Promise<Page> {
+  const [tractate, daf] = splitRef(ref);
+  const he = (await exportOk(tractate, ref)) ? await exportDaf(tractate, daf) : null;
+  if (he) {
+    const r = encodeURIComponent(ref.replace(/ /g, '_'));
+    const en = (await sefaria<V3>(`/api/v3/texts/${r}?version=english&return_format=strip_only_footnotes`)).versions.find((v) => v.language === 'en');
+    const enT = flat(en?.text);
+    if (en && enT.length === he.length) {
+      textSource.exported++;
+      const source: Source = { heVersion: EXPORT_HE_VERSION, enVersion: en.versionTitle, enLicense: en.license ?? 'CC-BY-NC' };
+      return { ref, source, segments: he.map((h, i) => ({ ref: `${ref}:${i + 1}`, he: stripHtml(h), enHtml: enT[i] ?? '', en: stripHtml(enT[i] ?? '') })) };
+    }
+    log(`${ref} : export and English do not line up (${he.length} vs ${enT.length} segments), using the API`);
+  }
+  textSource.api++;
   const t = await fetchBoth(ref);
   const segments = t.he.map((h, i) => ({ ref: `${ref}:${i + 1}`, he: stripHtml(h), enHtml: t.en[i] ?? '', en: stripHtml(t.en[i] ?? '') }));
   return { ref, segments, source: t.source };
@@ -441,6 +482,7 @@ async function main() {
   }
   saveIndex();
   commit('Liste principale préparée');
+  log(`Aramaic text: ${textSource.exported} pages from the Sefaria export, ${textSource.api} from the API`);
   log(`Terminé : ${index.pages.length} pages prêtes, ${Object.keys(master.entries).length}/200 mots de la liste, ${failed} échecs.`);
   if (!timeLeft()) log('Temps écoulé : relancez le workflow pour continuer là où il s’est arrêté.');
 }
