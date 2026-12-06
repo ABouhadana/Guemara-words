@@ -9,7 +9,7 @@ export function normFr(s: string): string {
     .replace(/[̀-ͯ]/g, '')
     .replace(/[’']/g, ' ')
     .replace(/[^a-z0-9 ]/g, ' ')
-    .replace(/\b(le|la|les|l|un|une|des|du|de|d|il|elle|on)\b/g, ' ')
+    .replace(/\b(le|la|les|l|un|une|des|du|de|d|il|elle|on|the|a|an)\b/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -29,7 +29,8 @@ function levenshtein(a: string, b: string): number {
 }
 
 export function acceptedAnswers(e: WordEntry): string[] {
-  return [e.meaningFr, ...e.acceptedFr, ...e.acceptedEn].filter(Boolean);
+  // English first; French answers are accepted too.
+  return [e.meaningEn, ...e.acceptedEn, e.meaningFr, ...e.acceptedFr].filter(Boolean);
 }
 
 /** Correction locale, sans réseau. */
@@ -58,15 +59,33 @@ export async function gradeTyped(e: WordEntry, answer: string): Promise<{ score:
   return { verdict: v, score: v === 'exact' ? 1 : v === 'close' ? 0.75 : 0 };
 }
 
-/** Choix multiples : la bonne réponse et 3 autres sens du quiz, mélangés. */
-export function makeOptions(entries: WordEntry[]): Record<string, string[]> {
+/**
+ * Choix multiples : 3 mauvaises réponses qui ressemblent à la bonne
+ * (même sorte de mot, longueur proche), prises parmi les mots du quiz et ceux des pages préparées.
+ */
+export function makeOptions(entries: WordEntry[], pool: WordEntry[] = []): Record<string, string[]> {
+  const words = (t: string) => t.trim().split(/\s+/).length;
+  const all = [...entries, ...pool].filter((x) => x.meaningEn && x.meaningEn.length <= 80);
   const out: Record<string, string[]> = {};
   for (const e of entries) {
-    const others = Array.from(
-      new Set(entries.filter((x) => x.id !== e.id && normFr(x.meaningFr) !== normFr(e.meaningFr)).map((x) => x.meaningFr)),
-    );
-    const distractors = shuffle(others).slice(0, 3);
-    out[e.id] = shuffle([e.meaningFr, ...distractors]);
+    const right = normFr(e.meaningEn);
+    const seen = new Set<string>([right]);
+    const scored: { t: string; score: number }[] = [];
+    for (const x of all) {
+      const n = normFr(x.meaningEn);
+      if (!n || seen.has(n) || x.id === e.id) continue;
+      // trop proche de la bonne réponse (ex. « peut-être » / « peut être ») → ambigu, écarté
+      if (levenshtein(n, right) <= Math.max(2, right.length * 0.25)) continue;
+      seen.add(n);
+      const score =
+        Math.abs(words(x.meaningEn) - words(e.meaningEn)) * 3 +
+        Math.abs(x.meaningEn.length - e.meaningEn.length) / 4 +
+        (x.kind === e.kind ? 0 : 4) +
+        Math.random() * 2; // un peu de hasard pour varier
+      scored.push({ t: x.meaningEn, score });
+    }
+    const distractors = scored.sort((a, b) => a.score - b.score).slice(0, 3).map((x) => x.t);
+    out[e.id] = shuffle([e.meaningEn, ...distractors]);
   }
   return out;
 }

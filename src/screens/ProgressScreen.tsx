@@ -19,14 +19,14 @@ export default function ProgressScreen({ profile }: { profile: Profile }) {
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad}>
-      <Text style={s.h1}>Progrès de {profile.name}</Text>
+      <Text style={s.h1}>{profile.name}’s progress</Text>
       <Text style={s.muted}>
-        {history.length} quiz · moyenne {Math.round(avg * 100)} % · {words.length} mots vus
+        {history.length} quizzes · average {Math.round(avg * 100)}% · {words.length} words seen
       </Text>
 
       <Card style={{ marginTop: 12 }}>
-        <Text style={s.h2}>Scores des derniers quiz</Text>
-        {recent.length === 0 && <Text style={s.muted}>Aucun quiz pour l’instant.</Text>}
+        <Text style={s.h2}>Recent quiz scores</Text>
+        {recent.length === 0 && <Text style={s.muted}>No quizzes yet.</Text>}
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 130, gap: 4 }}>
           {recent.map((h, i) => {
             const pct = h.score / h.total;
@@ -42,14 +42,14 @@ export default function ProgressScreen({ profile }: { profile: Profile }) {
       </Card>
 
       <Card>
-        <Text style={s.h2}>Mots difficiles ({difficult.length})</Text>
-        {difficult.length === 0 && <Text style={s.muted}>Aucun pour l’instant.</Text>}
+        <Text style={s.h2}>Difficult words ({difficult.length})</Text>
+        {difficult.length === 0 && <Text style={s.muted}>None yet.</Text>}
         {difficult.map((w) => <WordRow key={w.id} w={w} />)}
       </Card>
 
       <Card>
-        <Text style={s.h2}>Mots maîtrisés ({mastered.length})</Text>
-        {mastered.length === 0 && <Text style={s.muted}>Un mot est maîtrisé après 3 bonnes réponses espacées.</Text>}
+        <Text style={s.h2}>Mastered words ({mastered.length})</Text>
+        {mastered.length === 0 && <Text style={s.muted}>A word is mastered after 3 spaced correct answers.</Text>}
         {mastered.map((w) => <WordRow key={w.id} w={w} />)}
       </Card>
     </ScrollView>
@@ -60,8 +60,8 @@ function WordRow({ w }: { w: WordProgress }) {
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: C.border }}>
       <View style={{ flex: 1 }}>
-        <Text style={s.body}>{w.meaningFr}</Text>
-        <Text style={s.muted}>✓ {w.right} · ≈ {w.close} · ✗ {w.wrong} · prochaine révision {w.due.slice(5)}</Text>
+        <Text style={s.body}>{w.meaningEn ?? w.meaningFr}</Text>
+        <Text style={s.muted}>✓ {w.right} · ≈ {w.close} · ✗ {w.wrong} · next review {w.due.slice(5)}</Text>
       </View>
       <Text style={{ fontSize: 20, marginLeft: 8 }}>{w.he}</Text>
     </View>

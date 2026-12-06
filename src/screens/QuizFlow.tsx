@@ -1,19 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Button, C, Card, ContextBox, Loading, TagLegend, WordCard, WordTags, s } from '../components/ui';
+import { Button, C, Card, ContextBox, Loading, Phrase, WordCard, WordTags, s } from '../components/ui';
 import {
-  addHistory, Answer, getSession, recordAnswer, Profile, QuizSession, saveSession,
+  addHistory, Answer, getSession, recordAnswer, Profile, QuizSession, QuizType, saveSession,
 } from '../lib/progress';
 import { prepareQuizShared, quizOrder } from '../lib/prepare';
 import { gradeTyped } from '../lib/grading';
 import { todayISO } from '../lib/storage';
-import { loadSettings, translatorReady } from '../lib/settings';
 
 type Phase = 'loading' | 'error' | 'lesson' | 'question' | 'feedback' | 'results';
 
-export default function QuizFlow({ profile, onExit }: { profile: Profile; onExit: () => void }) {
+export default function QuizFlow({ profile, type, onExit }: { profile: Profile; type: QuizType; onExit: () => void }) {
   const [phase, setPhase] = useState<Phase>('loading');
-  const [msg, setMsg] = useState('Préparation…');
+  const [msg, setMsg] = useState('Preparing…');
   const [err, setErr] = useState('');
   const [session, setSession] = useState<QuizSession | null>(null);
   const [lessonIdx, setLessonIdx] = useState(0);
@@ -26,14 +25,10 @@ export default function QuizFlow({ profile, onExit }: { profile: Profile; onExit
   const start = async (forceNew = false) => {
     setPhase('loading');
     try {
-      const st = await loadSettings();
-      if (!st.claudeKey.trim() || !translatorReady(st)) {
-        throw new Error('Ajoutez la clé Claude et la clé DeepL ou Google dans Réglages.');
-      }
-      let sess = forceNew ? null : await getSession(profile.id);
+      let sess = forceNew ? null : await getSession(profile.id, type);
       if (sess && sess.pageRef !== `${profile.page.tractate} ${profile.page.daf}` && !sess.answers.length) sess = null;
       if (!sess || (sess.finished && forceNew)) {
-        sess = await prepareQuizShared(profile, setMsg);
+        sess = await prepareQuizShared(profile, type, setMsg);
         await saveSession(profile.id, sess);
       }
       setSession(sess);
@@ -57,8 +52,8 @@ export default function QuizFlow({ profile, onExit }: { profile: Profile; onExit
     return (
       <View style={s.center}>
         <Text style={{ color: C.bad, textAlign: 'center', marginBottom: 16 }}>{err}</Text>
-        <Button title="Réessayer" onPress={() => start()} />
-        <Button title="Retour" kind="ghost" onPress={onExit} />
+        <Button title="Try again" onPress={() => start()} />
+        <Button title="Back" kind="ghost" onPress={onExit} />
       </View>
     );
   }
@@ -72,13 +67,13 @@ export default function QuizFlow({ profile, onExit }: { profile: Profile; onExit
     return (
       <ScrollView style={s.screen} contentContainerStyle={s.pad}>
         <Text style={s.muted}>
-          Leçon · mot {lessonIdx + 1} / {sess.entries.length} · {e.kind === 'master' ? 'liste principale' : 'mot de la page'}
+          Lesson · word {lessonIdx + 1} / {sess.entries.length} · {e.kind === 'master' ? 'master list' : 'page word'}
         </Text>
-        <WordCard e={e} />
+        <WordCard key={e.id} e={e} frDefault={!!profile.showFr} />
         <View style={[s.row, { gap: 8 }]}>
-          <Button title="‹ Précédent" kind="secondary" disabled={lessonIdx === 0} onPress={() => setLessonIdx(lessonIdx - 1)} style={{ flex: 1 }} />
+          <Button title="‹ Previous" kind="secondary" disabled={lessonIdx === 0} onPress={() => setLessonIdx(lessonIdx - 1)} style={{ flex: 1 }} />
           <Button
-            title={lastOne ? 'Commencer le test' : 'Suivant ›'}
+            title={lastOne ? 'Start the test' : 'Next ›'}
             style={{ flex: 1 }}
             onPress={async () => {
               if (!lastOne) return setLessonIdx(lessonIdx + 1);
@@ -90,9 +85,6 @@ export default function QuizFlow({ profile, onExit }: { profile: Profile; onExit
             }}
           />
         </View>
-        <Card style={{ marginTop: 12 }}>
-          <TagLegend />
-        </Card>
       </ScrollView>
     );
   }
@@ -127,15 +119,16 @@ export default function QuizFlow({ profile, onExit }: { profile: Profile; onExit
           <Card>
             <Text style={s.word}>{e.he}</Text>
             <WordTags id={e.id} />
+            <Phrase e={e} translations={false} />
             <ContextBox key={e.id} e={e} translations={false} />
           </Card>
-          <Text style={s.h2}>Que signifie ce mot ?</Text>
+          <Text style={s.h2}>What does this mean?</Text>
           {sess.mode === 'mcq' ? (
-            (sess.options[e.id] ?? [e.meaningFr]).map((opt) => (
+            (sess.options[e.id] ?? [e.meaningEn]).map((opt) => (
               <Pressable
                 key={opt}
                 disabled={busy}
-                onPress={() => submit(opt, opt === e.meaningFr)}
+                onPress={() => submit(opt, opt === e.meaningEn || opt === e.meaningFr)}
                 style={({ pressed }) => [s.card, { paddingVertical: 14, opacity: pressed ? 0.6 : 1 }]}
               >
                 <Text style={s.body}>{opt}</Text>
@@ -145,14 +138,14 @@ export default function QuizFlow({ profile, onExit }: { profile: Profile; onExit
             <>
               <TextInput
                 style={s.input}
-                placeholder="Traduction en français"
+                placeholder="Meaning in English"
                 value={typed}
                 onChangeText={setTyped}
                 autoCorrect={false}
                 autoFocus
                 onSubmitEditing={() => typed.trim() && submit(typed)}
               />
-              <Button title={busy ? 'Correction…' : 'Valider'} disabled={busy || !typed.trim()} onPress={() => submit(typed)} />
+              <Button title={busy ? 'Checking…' : 'Check'} disabled={busy || !typed.trim()} onPress={() => submit(typed)} />
             </>
           )}
         </ScrollView>
@@ -164,15 +157,15 @@ export default function QuizFlow({ profile, onExit }: { profile: Profile; onExit
   if (phase === 'feedback' && last) {
     const e = order[qIdx];
     const color = last.verdict === 'exact' ? C.good : last.verdict === 'close' ? C.mid : C.bad;
-    const label = last.verdict === 'exact' ? 'Exact : 1 point' : last.verdict === 'close' ? 'Proche : 0,75 point — à revoir' : 'Faux : 0 point — à revoir';
+    const label = last.verdict === 'exact' ? 'Correct: 1 point' : last.verdict === 'close' ? 'Close: 0.75 point — to review' : 'Wrong: 0 points — to review';
     const lastQ = qIdx === order.length - 1;
     return (
       <ScrollView style={s.screen} contentContainerStyle={s.pad}>
         <Text style={[s.h2, { color }]}>{label}</Text>
-        <Text style={s.muted}>Votre réponse : « {last.answer} »</Text>
-        <WordCard e={e} />
+        <Text style={s.muted}>Your answer: “{last.answer}”</Text>
+        <WordCard key={e.id} e={e} frDefault={!!profile.showFr} />
         <Button
-          title={lastQ ? 'Voir le résultat' : 'Question suivante'}
+          title={lastQ ? 'See the result' : 'Next question'}
           onPress={async () => {
             if (!lastQ) {
               setQIdx(qIdx + 1);
@@ -180,7 +173,7 @@ export default function QuizFlow({ profile, onExit }: { profile: Profile; onExit
               return;
             }
             const total = sess.answers.reduce((t, a) => t + a.score, 0);
-            await addHistory(profile.id, { date: todayISO(), pageRef: sess.pageRef, mode: sess.mode, score: total, total: sess.entries.length, answers: sess.answers });
+            await addHistory(profile.id, { type, date: todayISO(), pageRef: sess.pageRef, mode: sess.mode, score: total, total: sess.entries.length, answers: sess.answers });
             const done = { ...sess, finished: true };
             await saveSession(profile.id, done);
             setSession(done);
@@ -196,7 +189,7 @@ export default function QuizFlow({ profile, onExit }: { profile: Profile; onExit
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad}>
       <Text style={s.h1}>Score : {fmt(total)} / {sess.entries.length}</Text>
-      <Text style={s.muted}>{sess.pageRef} · {sess.mode === 'mcq' ? 'choix multiples' : 'réponse écrite'}</Text>
+      <Text style={s.muted}>{type === 'daf' ? `This daf · ${sess.pageRef}` : 'Core vocabulary'} · {sess.mode === 'mcq' ? 'multiple choice' : 'typed answer'}</Text>
       {sess.answers.map((a) => {
         const e = sess.entries.find((x) => x.id === a.id);
         if (!e) return null;
@@ -208,15 +201,16 @@ export default function QuizFlow({ profile, onExit }: { profile: Profile; onExit
               <Text style={{ color, fontWeight: '700' }}>{fmt(a.score)}</Text>
             </View>
             <View style={{ alignItems: 'flex-start' }}><WordTags id={e.id} /></View>
-            <Text style={s.body}>{e.meaningFr}</Text>
-            <Text style={s.muted}>« {e.meaningEn} » · votre réponse : {a.answer}</Text>
+            <Text style={s.body}>{e.meaningEn}</Text>
+            {!!profile.showFr && <Text style={[s.muted, { fontStyle: 'italic' }]}>{e.meaningFr}</Text>}
+            <Text style={s.muted}>Your answer: {a.answer}</Text>
           </Card>
         );
       })}
-      <Button title="Nouveau quiz" kind="secondary" onPress={() => start(true)} />
-      <Button title="Accueil" onPress={onExit} />
+      <Button title="New quiz" kind="secondary" onPress={() => start(true)} />
+      <Button title="Home" onPress={onExit} />
     </ScrollView>
   );
 }
 
-const fmt = (n: number) => (Math.round(n * 100) / 100).toString().replace('.', ',');
+const fmt = (n: number) => (Math.round(n * 100) / 100).toString();

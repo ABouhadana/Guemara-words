@@ -22,11 +22,11 @@ export default function PagePickerScreen({ profile, onDone }: { profile: Profile
         contentContainerStyle={s.pad}
         data={TRACTATES}
         keyExtractor={(t) => t.sefaria}
-        ListHeaderComponent={<Text style={s.h2}>Choisissez un traité</Text>}
+        ListHeaderComponent={<Text style={s.h2}>Choose a tractate</Text>}
         renderItem={({ item }) => (
           <Pressable onPress={() => setTractate(item)} style={[s.card, { paddingVertical: 12 }]}>
             <Text style={[s.body, item.sefaria === profile.page.tractate && { color: C.accent, fontWeight: '700' }]}>
-              {item.fr}
+              {item.sefaria}
             </Text>
             <Text style={s.muted}>{item.first} – {item.last}</Text>
           </Pressable>
@@ -46,9 +46,9 @@ export default function PagePickerScreen({ profile, onDone }: { profile: Profile
       ListHeaderComponent={
         <View>
           <Pressable onPress={() => setTractate(null)}>
-            <Text style={{ color: C.accent, marginBottom: 8 }}>‹ Traités</Text>
+            <Text style={{ color: C.accent, marginBottom: 8 }}>‹ Tractates</Text>
           </Pressable>
-          <Text style={s.h2}>{tractate.fr} : choisissez une page</Text>
+          <Text style={s.h2}>{tractate.sefaria}: choose a page</Text>
         </View>
       }
       renderItem={({ item }) => {

@@ -12,17 +12,19 @@ import QuizFlow from './src/screens/QuizFlow';
 import ProgressScreen from './src/screens/ProgressScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import { warmUp } from './src/lib/prepare';
+import { pageRefOf } from './src/lib/prepare';
 
 type Route = 'profiles' | 'home' | Exclude<Go, 'profiles'>;
 
 const TITLES: Record<Route, string> = {
   profiles: '',
   home: '',
-  pagePicker: 'Choisir la page',
+  pagePicker: 'Choose a page',
   reader: 'Page',
-  quiz: 'Quiz du jour',
-  progress: 'Progrès',
-  settings: 'Réglages',
+  quiz: 'Daily quiz',
+  quizCore: 'Core vocabulary',
+  progress: 'Progress',
+  settings: 'Settings',
 };
 
 export default function App() {
@@ -39,13 +41,15 @@ export default function App() {
   if (route === 'profiles' || !profile) {
     screen = <ProfilesScreen onSelect={(p) => { setProfile(p); goHome(); warmUp(p); }} />;
   } else if (route === 'home') {
-    screen = <HomeScreen key={homeKey} profile={profile} go={(r) => setRoute(r === 'profiles' ? 'profiles' : r)} />;
+    screen = <HomeScreen key={homeKey} profile={profile} onProfile={setProfile} go={(r) => setRoute(r === 'profiles' ? 'profiles' : r)} />;
   } else if (route === 'pagePicker') {
     screen = <PagePickerScreen profile={profile} onDone={(p) => { setProfile(p); goHome(); warmUp(p); }} />;
   } else if (route === 'reader') {
     screen = <ReaderScreen profile={profile} />;
   } else if (route === 'quiz') {
-    screen = <QuizFlow profile={profile} onExit={goHome} />;
+    screen = <QuizFlow key="daf" profile={profile} type="daf" onExit={goHome} />;
+  } else if (route === 'quizCore') {
+    screen = <QuizFlow key="core" profile={profile} type="core" onExit={goHome} />;
   } else if (route === 'progress') {
     screen = <ProgressScreen profile={profile} />;
   } else if (route === 'settings') {
@@ -61,10 +65,10 @@ export default function App() {
         {showHeader && (
           <View style={[s.header, { borderBottomWidth: 1, borderBottomColor: C.border }]}>
             <Pressable onPress={goHome} hitSlop={12} style={{ padding: 8 }}>
-              <Text style={{ color: C.accent, fontSize: 17 }}>‹ Accueil</Text>
+              <Text style={{ color: C.accent, fontSize: 17 }}>‹ Home</Text>
             </Pressable>
             <Text style={{ flex: 1, textAlign: 'center', fontWeight: '600', fontSize: 16, color: C.ink, marginRight: 70 }}>
-              {TITLES[route]}
+              {route === 'quiz' ? `This daf · ${pageRefOf(profile)}` : TITLES[route]}
             </Text>
           </View>
         )}

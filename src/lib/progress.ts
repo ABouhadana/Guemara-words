@@ -3,13 +3,14 @@ import { addDays, getJSON, setJSON, todayISO } from './storage';
 import { DEFAULT_PAGE } from '../data/tractates';
 import type { WordEntry } from './words';
 
-export type Profile = { id: string; name: string; createdAt: string; page: { tractate: string; daf: string } };
+export type Profile = { id: string; name: string; createdAt: string; page: { tractate: string; daf: string }; showFr?: boolean };
 
 export type WordProgress = {
   id: string;
   kind: 'master' | 'page';
   he: string;
   meaningFr: string;
+  meaningEn?: string;
   pageRef: string; // page sur laquelle la fiche a été préparée
   box: number; // 0 à 5 (Leitner)
   due: string; // date de la prochaine révision
@@ -22,9 +23,12 @@ export type WordProgress = {
 
 export type Answer = { id: string; answer: string; score: number; verdict: 'exact' | 'close' | 'wrong' };
 
-export type QuizResult = { date: string; pageRef: string; mode: 'mcq' | 'typed'; score: number; total: number; answers: Answer[] };
+export type QuizType = 'daf' | 'core';
+
+export type QuizResult = { type?: QuizType; date: string; pageRef: string; mode: 'mcq' | 'typed'; score: number; total: number; answers: Answer[] };
 
 export type QuizSession = {
+  type: QuizType;
   date: string;
   pageRef: string;
   mode: 'mcq' | 'typed';
@@ -72,6 +76,7 @@ export async function recordAnswer(pid: string, entry: WordEntry, pageRef: strin
   p.seen++;
   p.last = today;
   p.meaningFr = entry.meaningFr;
+  p.meaningEn = entry.meaningEn;
   if (score >= 1) {
     p.right++;
     p.box = Math.min(p.box + 1, INTERVALS.length - 1);
@@ -119,11 +124,11 @@ export function pickIds(
 }
 
 // ---------- quiz du jour et historique ----------
-export async function getSession(pid: string, date = todayISO()): Promise<QuizSession | null> {
-  return getJSON<QuizSession>(`quiz:${pid}:${date}`);
+export async function getSession(pid: string, type: QuizType, date = todayISO()): Promise<QuizSession | null> {
+  return getJSON<QuizSession>(`quiz:${pid}:${type}:${date}`);
 }
 export async function saveSession(pid: string, s: QuizSession): Promise<void> {
-  await setJSON(`quiz:${pid}:${s.date}`, s);
+  await setJSON(`quiz:${pid}:${s.type}:${s.date}`, s);
 }
 
 export async function getHistory(pid: string): Promise<QuizResult[]> {

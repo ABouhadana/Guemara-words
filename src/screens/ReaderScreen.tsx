@@ -21,13 +21,13 @@ export default function ReaderScreen({ profile }: { profile: Profile }) {
     try {
       setComm({ kind, items: await getCommentary(kind, ref) });
     } catch (e: any) {
-      setComm({ kind, items: [`Erreur : ${e.message ?? e}`] });
+      setComm({ kind, items: [`Error: ${e.message ?? e}`] });
     }
     setLoadingComm(false);
   };
 
   if (err) return <View style={s.center}><Text style={{ color: C.bad }}>{err}</Text></View>;
-  if (!page) return <Loading message={`Chargement de ${ref} depuis Sefaria…`} />;
+  if (!page) return <Loading message={`Loading ${ref} from Sefaria…`} />;
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad}>
@@ -36,14 +36,14 @@ export default function ReaderScreen({ profile }: { profile: Profile }) {
         <Button title="Rashi" kind="secondary" onPress={() => openComm('Rashi')} style={{ flex: 1 }} />
         <Button title="Tosafot" kind="secondary" onPress={() => openComm('Tosafot')} style={{ flex: 1 }} />
       </View>
-      {loadingComm && <Text style={s.muted}>Chargement…</Text>}
+      {loadingComm && <Text style={s.muted}>Loading…</Text>}
       {comm && (
         <Card>
           <View style={[s.row, { justifyContent: 'space-between' }]}>
             <Text style={s.h2}>{comm.kind}</Text>
-            <Button title="Fermer" kind="ghost" onPress={() => setComm(null)} />
+            <Button title="Close" kind="ghost" onPress={() => setComm(null)} />
           </View>
-          {comm.items.length === 0 && <Text style={s.muted}>Aucun commentaire sur cette page.</Text>}
+          {comm.items.length === 0 && <Text style={s.muted}>No commentary on this page.</Text>}
           {comm.items.map((t, i) => (
             <View key={i} style={{ marginBottom: 10 }}>
               <HebrewSentence text={t} size={17} />

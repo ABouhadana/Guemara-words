@@ -2,16 +2,15 @@
 // retourné se trouve mot pour mot dans Sefaria, et le rejette sinon (voir shared.ts).
 import { loadSettings } from './settings';
 import { getJSON, setJSON } from './storage';
-import { normWord } from './hebrew';
-import { meaningPrompt, pageWordsPrompt, readMeanings, readPageWords, PageWord, verbatimIn } from './shared';
+import { pageWordsPrompt, readPageWords, PageWord, verbatimIn } from './shared';
 import type { Segment } from './sefaria';
 
 export { verbatimIn };
 export type { PageWord };
 
-async function askClaude(prompt: string, maxTokens = 4000): Promise<string> {
+export async function askClaude(prompt: string, maxTokens = 4000): Promise<string> {
   const s = await loadSettings();
-  if (!s.claudeKey.trim()) throw new Error('Clé API Claude manquante (Réglages)');
+  if (!s.claudeKey.trim()) throw new Error('Claude API key missing (Settings)');
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -34,30 +33,6 @@ async function askClaude(prompt: string, maxTokens = 4000): Promise<string> {
   return data.content.map((c) => c.text ?? '').join('');
 }
 
-export type MeaningRequest = { key: string; word: string; segment: Segment; start: number; end: number };
-
-/**
- * Sens anglais d'une occurrence précise d'un mot : passage exact de la traduction Sefaria.
- * Validé seulement s'il se trouve mot pour mot dans l'anglais du segment.
- */
-export async function findMeanings(reqs: MeaningRequest[]): Promise<Record<string, string | null>> {
-  const out: Record<string, string | null> = {};
-  const todo: MeaningRequest[] = [];
-  for (const r of reqs) {
-    const hit = await getJSON<{ v: string | null }>(`ai:meaning2:${r.segment.ref}:${r.start}:${normWord(r.word)}`);
-    if (hit) out[r.key] = hit.v;
-    else todo.push(r);
-  }
-  if (!todo.length) return out;
-  const raw = await askClaude(meaningPrompt(todo), 2000);
-  const found = readMeanings(todo, raw);
-  for (let i = 0; i < todo.length; i++) {
-    out[todo[i].key] = found[i];
-    await setJSON(`ai:meaning2:${todo[i].segment.ref}:${todo[i].start}:${normWord(todo[i].word)}`, { v: found[i] });
-  }
-  return out;
-}
-
 /** Mots ou expressions de la page, absents de la liste principale, vérifiés mot pour mot. */
 export async function extractPageWords(pageRef: string, segments: Segment[], masterWords: string[]): Promise<PageWord[]> {
   const cacheKey = `pagewords:${pageRef}`;
@@ -77,15 +52,15 @@ export async function judgeAnswer(
 ): Promise<'exact' | 'close' | 'wrong' | null> {
   const s = await loadSettings();
   if (!s.claudeKey.trim()) return null;
-  const prompt = `Correction d'un quiz de vocabulaire araméen (Guémara).
-Mot araméen : ${aramaic}
-Réponses acceptées : ${accepted.map((a) => `« ${a} »`).join(', ')}
-Réponse de l'élève (en français) : « ${answer} »
-Classe la réponse :
-- "exact" : même sens que l'une des réponses acceptées (fautes d'orthographe mineures ou formulation équivalente acceptées) ;
-- "close" : synonyme ou mot proche, sens voisin mais pas exact ;
-- "wrong" : faux ou sans rapport.
-Réponds par un seul mot : exact, close ou wrong.`;
+  const prompt = `Grading a Gemara Aramaic vocabulary quiz.
+Aramaic word: ${aramaic}
+Accepted answers: ${accepted.map((a) => `"${a}"`).join(', ')}
+Student's answer (usually English, sometimes French): "${answer}"
+Classify the answer:
+- "exact": same meaning as one of the accepted answers (minor spelling mistakes or equivalent wording are fine);
+- "close": a synonym or near meaning, related but not exact;
+- "wrong": wrong or unrelated.
+Reply with one word: exact, close or wrong.`;
   try {
     const raw = (await askClaude(prompt, 10)).toLowerCase();
     if (raw.includes('exact')) return 'exact';

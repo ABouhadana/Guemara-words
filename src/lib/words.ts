@@ -2,9 +2,9 @@
 import MOTS from '../data/gemara-mots.json';
 import { findWord, findInTexts, Match, normWord, containsExact } from './hebrew';
 import { getPage, getSegment, getSavedRef, saveRef, searchBavli, Page, Segment, Source } from './sefaria';
-import { extractPageWords, findMeanings } from './ai';
-import { masterId, pageWordId, plausibleLength, variants, verbatimIn } from './shared';
-import { translateMany } from './translate';
+import { askClaude, extractPageWords } from './ai';
+import { buildEntries, Item, masterId, pageWordId, variants } from './shared';
+import { translateHtmlMany, translateMany } from './translate';
 import { getJSON, setJSON } from './storage';
 
 export type MasterWord = { n: number; cat: string; he: string; fr: string; en: string };
@@ -28,7 +28,15 @@ export type WordEntry = {
   acceptedFr: string[]; // réponses acceptées en plus (gemara-mots.json, non affichées)
   acceptedEn: string[];
   source: Source;
-  v?: number; // version des règles de surlignage et de sens (2 = occurrence exacte)
+  v?: number; // version des règles de surlignage et de sens (2 = occurrence exacte, 3 = + phrase courte)
+  phraseStart?: number; // phrase courte (positions dans sentenceHe)
+  phraseEnd?: number;
+  phraseEn?: string; // (ancien) texte anglais de la phrase courte
+  phraseFr?: string; // (ancien)
+  phraseEnHtml?: string; // anglais exact de Sefaria pour la phrase courte : gras conservé, expression dans <mark>
+  phraseFrHtml?: string; // traduction automatique de phraseEnHtml, mêmes balises
+  sentenceFrHtml?: string; // traduction automatique de la section, gras conservé
+  warn?: ('ctx' | 'literal' | 'lexicon' | 'phrase')[];
 };
 
 export type Located = { segment: Segment; match: Match; source: Source };
@@ -78,71 +86,33 @@ type Draft = {
 };
 
 async function finish(drafts: Draft[], pageRef: string): Promise<WordEntry[]> {
-  // Sens anglais manquants : Claude choisit, le code vérifie mot pour mot.
-  const need = drafts.filter((d) => !d.meaningEn);
-  if (need.length) {
-    let found: Record<string, string | null> = {};
-    try {
-      found = await findMeanings(
-        need.map((d) => ({
-          key: d.id,
-          word: d.loc.segment.he.slice(d.loc.match.start, d.loc.match.end),
-          segment: d.loc.segment,
-          start: d.loc.match.start,
-          end: d.loc.match.end,
-        })),
-      );
-    } catch {
-      found = {};
-    }
-    for (const d of need) {
-      d.meaningEn = found[d.id] ?? null;
-      // Sinon : la réponse anglaise de la liste, si elle figure telle quelle dans Sefaria.
-      if (!d.meaningEn) {
-        for (const h of d.hint ?? []) {
-          const v = verbatimIn(d.loc.segment.en, h, true);
-          if (v && plausibleLength(d.loc.segment.he.slice(d.loc.match.start, d.loc.match.end), v)) {
-            d.meaningEn = v;
-            break;
-          }
-        }
-      }
-    }
-  }
-  const ok = drafts.filter((d) => d.meaningEn);
-  const texts: string[] = [];
-  for (const d of ok) texts.push(d.meaningEn!, d.loc.segment.en);
-  const fr = texts.length ? await translateMany(texts) : [];
-  const entries = ok.map((d, i) => {
-    const seg = d.loc.segment;
-    const e: WordEntry = {
-      id: d.id,
-      kind: d.kind,
-      he: seg.he.slice(d.loc.match.start, d.loc.match.end),
-      ref: seg.ref,
-      sentenceHe: seg.he,
-      hlStart: d.loc.match.start,
-      hlEnd: d.loc.match.end,
-      sentenceEnHtml: seg.enHtml,
-      sentenceEn: seg.en,
-      meaningEn: d.meaningEn!,
-      meaningFr: fr[2 * i],
-      sentenceFr: fr[2 * i + 1],
-      acceptedFr: d.acceptedFr,
-      acceptedEn: d.acceptedEn,
-      source: d.loc.source,
-      v: 2,
-    };
-    return e;
+  // Sens exact de l'occurrence et phrase courte (Claude choisit, le code vérifie mot pour mot), puis traductions liées.
+  const items: Item[] = drafts.map((d) => ({
+    id: d.id,
+    kind: d.kind,
+    seg: d.loc.segment,
+    match: d.loc.match,
+    source: d.loc.source,
+    hint: d.hint ?? (d.meaningEn ? [d.meaningEn] : []),
+    hintIsLexicon: d.kind === 'master',
+    acceptedFr: d.acceptedFr,
+    acceptedEn: d.acceptedEn,
+  }));
+  // French is optional: without a translation key the cards are built in English only.
+  const noFr = (t: string[]) => t.map(() => '');
+  const entries = await buildEntries(items, {
+    ask: askClaude,
+    tr: (t) => translateMany(t).catch(() => noFr(t)),
+    trHtml: (t) => translateHtmlMany(t).catch(() => noFr(t)),
   });
   for (const e of entries) await setJSON(`entry:${pageRef}:${e.id}`, e);
   return entries;
 }
 
-/** Fiche gardée sur l'appareil ; les anciennes fiches de la liste (avant la version 2) sont refaites. */
+/** Fiche gardée sur l'appareil ; les fiches d'avant la version 3 sont refaites. */
 export async function cachedEntry(pageRef: string, id: string): Promise<WordEntry | null> {
   const e = await getJSON<WordEntry>(`entry:${pageRef}:${id}`);
-  return e && (e.kind === 'page' || e.v === 2) ? e : null;
+  return e && e.v === 3 ? e : null;
 }
 
 /**
@@ -174,7 +144,7 @@ export async function buildMasterEntries(
         out.push(global[String(n)]);
         continue;
       }
-      progress?.(`Recherche de « ${w.he} » dans Sefaria…`);
+      progress?.(`Searching Sefaria for ${w.he}…`);
       let loc: Located | null = null;
       try {
         loc = await locateMaster(w, page, onPage);
@@ -193,7 +163,7 @@ export async function buildMasterEntries(
       });
     }
     if (batch.length) {
-      progress?.('Sens anglais et traductions…');
+      progress?.('English meanings and translations…');
       out.push(...(await finish(batch, page.ref)));
     }
   }

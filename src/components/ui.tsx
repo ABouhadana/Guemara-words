@@ -3,6 +3,8 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View, ViewStyle } from 
 import type { WordEntry } from '../lib/words';
 import type { Source } from '../lib/sefaria';
 import { tagFor, Lang, Src } from '../data/word-tags';
+import { shortPhrase } from '../lib/shared';
+import { decodeEntities } from '../lib/hebrew';
 
 export const C = {
   bg: '#F7F3EA',
@@ -95,20 +97,20 @@ export function EnglishHtml({ html, style }: { html: string; style?: object }) {
 export function SourceNote({ source, refText }: { source: Source; refText?: string }) {
   return (
     <Text style={s.source}>
-      {refText ? `${refText} · ` : ''}Source : Sefaria.org — {source.heVersion} ; traduction anglaise : {source.enVersion} ({source.enLicense}, usage personnel non commercial). Français : traduction automatique.
+      {refText ? `${refText} · ` : ''}Source: Sefaria.org — {source.heVersion}; English translation: {source.enVersion} ({source.enLicense}, personal non-commercial use). French: machine translation.
     </Text>
   );
 }
 
 // ---------- étiquettes (langue, origine) ----------
 const LANG_STYLE: Record<Lang, { label: string; fg: string; bg: string }> = {
-  ar: { label: 'Araméen', fg: '#0F5E57', bg: '#D5F2EC' },
-  he: { label: 'Hébreu', fg: '#33317F', bg: '#E2E4FB' },
-  both: { label: 'Hébreu et araméen', fg: '#6A2A8C', bg: '#F1E4F8' },
+  ar: { label: 'Aramaic', fg: '#0F5E57', bg: '#D5F2EC' },
+  he: { label: 'Hebrew', fg: '#33317F', bg: '#E2E4FB' },
+  both: { label: 'Hebrew and Aramaic', fg: '#6A2A8C', bg: '#F1E4F8' },
 };
 const SRC_STYLE: Record<Src, { label: string; fg: string; bg: string; border: string }> = {
-  rashi: { label: 'Rachi', fg: '#8A3B00', bg: '#FFE4B8', border: '#E59A2F' },
-  comm: { label: 'Rachi · Tossafot', fg: '#8A3B00', bg: '#FFE4B8', border: '#E59A2F' },
+  rashi: { label: 'Rashi', fg: '#8A3B00', bg: '#FFE4B8', border: '#E59A2F' },
+  comm: { label: 'Rashi · Tosafot', fg: '#8A3B00', bg: '#FFE4B8', border: '#E59A2F' },
 };
 
 function Badge({ label, fg, bg, border }: { label: string; fg: string; bg: string; border?: string }) {
@@ -120,78 +122,162 @@ function Badge({ label, fg, bg, border }: { label: string; fg: string; bg: strin
 }
 
 /** Étiquettes affichées sous un mot de la liste principale. */
+const TAG_TEXT: Record<string, string> = {
+  rashi: 'Mostly used by Rashi; rare in the Gemara itself.',
+  comm: 'Mostly used by Rashi and Tosafot; rare in the Gemara itself.',
+};
+
+/** Étiquettes du mot ; un appui affiche leur signification. */
 export function WordTags({ id }: { id: string }) {
+  const [open, setOpen] = useState<string | null>(null);
   const t = tagFor(id);
   if (!t) return null;
+  const tags: [string, { label: string; fg: string; bg: string; border?: string }][] = [[t.lang, LANG_STYLE[t.lang]]];
+  if (t.src) tags.push([t.src, SRC_STYLE[t.src]]);
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginBottom: 6 }}>
-      <Badge {...LANG_STYLE[t.lang]} />
-      {t.src && <Badge {...SRC_STYLE[t.src]} />}
+    <View style={{ alignItems: 'center', marginBottom: 6 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
+        {tags.map(([k, st]) => !(k === 'rashi' || k === 'comm') ? <Badge key={k} {...st} /> : (
+          <Pressable key={k} onPress={() => setOpen(open === k ? null : k)} accessibilityRole="button" accessibilityLabel={`${st.label} : ${TAG_TEXT[k]}`}>
+            <Badge {...st} />
+          </Pressable>
+        ))}
+      </View>
+      {open && <Text style={[s.muted, { fontSize: 13, marginTop: 6, textAlign: 'center' }]}>{TAG_TEXT[open]}</Text>}
     </View>
   );
 }
 
-/** Légende des étiquettes. */
+/** Tag legend. */
 export function TagLegend() {
   return (
     <View style={{ marginTop: 4 }}>
-      <Text style={s.label}>Légende des étiquettes</Text>
+      <Text style={s.label}>Tag legend</Text>
       <View style={{ gap: 6 }}>
         {(['ar', 'he', 'both'] as Lang[]).map((k) => (
           <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Badge {...LANG_STYLE[k]} />
-            <Text style={s.muted}>{k === 'ar' ? 'mot araméen' : k === 'he' ? 'mot hébreu' : 'même mot en hébreu et en araméen'}</Text>
+            <Text style={s.muted}>{k === 'ar' ? 'Aramaic word' : k === 'he' ? 'Hebrew word' : 'same word in Hebrew and Aramaic'}</Text>
           </View>
         ))}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Badge {...SRC_STYLE.comm} />
-          <Text style={[s.muted, { flex: 1 }]}>mot surtout employé par Rachi et Tossafot, rare dans la Guémara</Text>
+          <Text style={[s.muted, { flex: 1 }]}>mostly used by Rashi and Tosafot, rare in the Gemara itself</Text>
         </View>
       </View>
     </View>
   );
 }
 
-/**
- * Contexte complet replié derrière un bouton : la phrase de Sefaria (mot surligné),
- * et, si `translations`, l'anglais de Sefaria et sa traduction française.
- */
-export function ContextBox({ e, translations }: { e: WordEntry; translations: boolean }) {
+/** Texte HTML simple : <b> en gras (traduction littérale), <mark> surligné (l'expression). */
+export function RichHtml({ html, style }: { html: string; style?: object }) {
+  const parts: { t: string; b: boolean; m: boolean }[] = [];
+  let b = 0;
+  let m = 0;
+  const re = /<(\/?)(b|strong|mark)\b[^>]*>|<[^>]+>|([^<]+)/gi;
+  let x: RegExpExecArray | null;
+  while ((x = re.exec(html))) {
+    if (x[2]) {
+      const d = x[1] ? -1 : 1;
+      if (x[2].toLowerCase() === 'mark') m = Math.max(0, m + d);
+      else b = Math.max(0, b + d);
+    } else if (x[3]) parts.push({ t: decodeEntities(x[3]), b: b > 0, m: m > 0 });
+  }
+  return (
+    <Text style={[s.en, style]}>
+      {parts.map((p, i) => (
+        <Text key={i} style={[p.b && { fontWeight: '700' }, p.m && s.hl]}>{p.t}</Text>
+      ))}
+    </Text>
+  );
+}
+
+const WARN_TEXT: Record<string, string> = {
+  ctx: 'The French meaning was translated outside the sentence, so it may differ from the French sentence.',
+  literal: 'The English meaning comes from Sefaria’s explanation, not from the literal translation (in bold).',
+  lexicon: 'The English meaning comes from the word list (checked word for word in Sefaria), not from Claude’s choice.',
+  phrase: 'The translation of the short sentence could not be verified, so only the Aramaic is shown.',
+};
+const Warn = () => <Text style={{ color: C.mid, fontWeight: '700' }}> ⚠</Text>;
+const has = (e: WordEntry, k: string) => !!e.warn?.includes(k as never);
+
+/** Short sentence from Sefaria with the expression highlighted; English (and French if `fr`) keep Sefaria's bold. */
+export function Phrase({ e, translations, fr = false, size = 22 }: { e: WordEntry; translations: boolean; fr?: boolean; size?: number }) {
+  const p = e.phraseStart != null && e.phraseEnd != null ? { start: e.phraseStart, end: e.phraseEnd } : shortPhrase(e.sentenceHe, e.hlStart, e.hlEnd);
+  const text = e.sentenceHe.slice(p.start, p.end);
+  return (
+    <View>
+      <Text style={s.label}>Sentence · {e.ref}</Text>
+      <View style={s.phraseBox}>
+        <HebrewSentence text={text} start={e.hlStart - p.start} end={e.hlEnd - p.start} size={size} />
+        {translations && !!e.phraseEnHtml && <RichHtml html={e.phraseEnHtml} style={{ marginTop: 6 }} />}
+        {translations && fr && !!e.phraseFrHtml && <RichHtml html={e.phraseFrHtml} style={[s.fr, { marginTop: 4 }]} />}
+        {translations && has(e, 'phrase') && <Text style={[s.muted, { marginTop: 6, fontSize: 13 }]}>Sentence translation unavailable<Warn /></Text>}
+      </View>
+    </View>
+  );
+}
+
+/** Full context (the whole Sefaria section) behind a button; English, and French if `fr`. */
+export function ContextBox({ e, translations, fr = false }: { e: WordEntry; translations: boolean; fr?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <View style={{ marginTop: 14 }}>
       <Pressable onPress={() => setOpen(!open)} style={({ pressed }) => [s.ctxBtn, pressed && { opacity: 0.7 }]}>
         <Text style={s.ctxBtnText}>
-          {open ? 'Masquer le contexte ▴' : translations ? 'Voir le contexte complet ▾' : 'Voir la phrase en araméen ▾'}
+          {open ? 'Hide context ▴' : translations ? 'Show full context ▾' : 'Show whole section (Aramaic) ▾'}
         </Text>
       </Pressable>
       {open && (
         <View style={s.ctx}>
-          <Label>Phrase · {e.ref}</Label>
-          <HebrewSentence text={e.sentenceHe} start={e.hlStart} end={e.hlEnd} size={20} />
-          {translations && (
-            <>
-              <EnglishHtml html={e.sentenceEnHtml} style={{ marginTop: 8 }} />
-              <Text style={s.fr}>{e.sentenceFr}</Text>
-            </>
-          )}
+          <Label>Section · {e.ref}</Label>
+          <HebrewSentence text={e.sentenceHe} start={e.hlStart} end={e.hlEnd} size={19} />
+          {translations && <EnglishHtml html={e.sentenceEnHtml} style={{ marginTop: 8 }} />}
+          {translations && fr && (e.sentenceFrHtml ? <RichHtml html={e.sentenceFrHtml} style={s.fr} /> : <Text style={s.fr}>{e.sentenceFr}</Text>)}
         </View>
       )}
     </View>
   );
 }
 
-/** Fiche d'un mot : l'expression et sa traduction seulement ; le contexte complet est derrière un bouton. */
-export function WordCard({ e, showWord = true }: { e: WordEntry; showWord?: boolean }) {
+/** Small FR switch shown at the top right of a card. */
+export function FrToggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <Pressable onPress={() => onChange(!on)} hitSlop={8} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel="French translation"
+      style={[s.frToggle, on && { backgroundColor: '#16A34A', borderColor: '#16A34A' }]}>
+      <Text style={{ color: on ? '#fff' : '#A3A3A3', fontWeight: '800', fontSize: 13 }}>FR</Text>
+    </Pressable>
+  );
+}
+
+/** Learn card: the expression, its English meaning (French optional), a short sentence; the whole section behind a button. */
+export function WordCard({ e, showWord = true, frDefault = false }: { e: WordEntry; showWord?: boolean; frDefault?: boolean }) {
+  const [fr, setFr] = useState(frDefault);
+  const warns = (e.warn ?? []).filter((k) => fr || k !== 'ctx');
   return (
     <Card>
+      <View style={{ alignItems: 'flex-end', marginBottom: -24, zIndex: 1 }}>
+        <FrToggle on={fr} onChange={setFr} />
+      </View>
       {showWord && <Text style={s.word}>{e.he}</Text>}
       <WordTags id={e.id} />
-      <Label>Sens (français)</Label>
-      <Text style={s.meaningFr}>{e.meaningFr}</Text>
-      <Label>Sens (anglais de Sefaria)</Label>
-      <Text style={s.meaningEn}>« {e.meaningEn} »</Text>
-      <ContextBox key={e.id} e={e} translations />
+      <Label>Meaning (Sefaria)</Label>
+      <Text style={s.meaningMain}>{e.meaningEn}{(has(e, 'literal') || has(e, 'lexicon')) && <Warn />}</Text>
+      {fr && (
+        <>
+          <Label>French</Label>
+          <Text style={s.meaningFr2}>{e.meaningFr}{has(e, 'ctx') && <Warn />}</Text>
+        </>
+      )}
+      <Phrase e={e} translations fr={fr} />
+      <ContextBox key={e.id} e={e} translations fr={fr} />
+      {!!warns.length && (
+        <View style={s.warnBox}>
+          {warns.map((k) => (
+            <Text key={k} style={s.warnText}>⚠ {WARN_TEXT[k]}</Text>
+          ))}
+        </View>
+      )}
       <SourceNote source={e.source} />
     </Card>
   );
@@ -222,6 +308,9 @@ export const s = StyleSheet.create({
   label: { fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.6, color: C.muted, marginTop: 12, marginBottom: 4 },
   meaningFr: { fontSize: 20, fontWeight: '700', color: C.accent },
   meaningEn: { fontSize: 16, color: C.ink },
+  meaningMain: { fontSize: 21, fontWeight: '700', color: C.ink },
+  meaningFr2: { fontSize: 17, color: C.accent, fontStyle: 'italic' },
+  frToggle: { borderWidth: 1.5, borderColor: '#E5E5E5', backgroundColor: '#F0F0F0', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
   source: { fontSize: 11, color: C.muted, marginTop: 12, lineHeight: 15 },
   input: { backgroundColor: '#fff', borderWidth: 1, borderColor: C.border, borderRadius: 10, padding: 12, fontSize: 17, color: C.ink, marginVertical: 6 },
   row: { flexDirection: 'row', alignItems: 'center' },
@@ -229,4 +318,7 @@ export const s = StyleSheet.create({
   ctxBtn: { borderWidth: 1, borderColor: C.accent, borderRadius: 10, paddingVertical: 10, alignItems: 'center' },
   ctxBtnText: { color: C.accent, fontSize: 15, fontWeight: '600' },
   ctx: { marginTop: 8, paddingTop: 4, borderTopWidth: 1, borderTopColor: C.border },
+  warnBox: { marginTop: 12, backgroundColor: '#FFF6E5', borderRadius: 8, padding: 10, gap: 4 },
+  warnText: { color: '#8A5300', fontSize: 13, lineHeight: 18 },
+  phraseBox: { backgroundColor: '#FBF8F1', borderRadius: 10, padding: 12, borderWidth: 1, borderColor: C.border },
 });
