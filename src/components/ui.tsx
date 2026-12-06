@@ -250,6 +250,33 @@ export function FrToggle({ on, onChange }: { on: boolean; onChange: (v: boolean)
   );
 }
 
+const LEVEL: Record<number, { label: string; fg: string; bg: string }> = {
+  1: { label: 'Essential', fg: '#FFFFFF', bg: '#B42318' },
+  2: { label: 'Important', fg: '#7A2E0E', bg: '#FDE2C8' },
+  3: { label: 'Useful', fg: '#475467', bg: '#EAECF0' },
+};
+
+/** Why a page term was chosen: its importance in the sugya, the sugya's topic, how often it recurs. */
+export function TermRank({ e }: { e: WordEntry }) {
+  if (e.kind !== 'page' || !e.level) return null;
+  const lv = LEVEL[e.level];
+  const tractate = e.ref.slice(0, e.ref.lastIndexOf(' '));
+  const counts = [
+    e.countTractate != null ? `${e.countTractate}× in ${tractate}` : '',
+    e.countTalmud != null ? `${e.countTalmud}× in the Talmud` : '',
+  ].filter(Boolean).join(' · ');
+  return (
+    <View style={{ alignItems: 'center', marginBottom: 6, gap: 4 }}>
+      <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
+        <Badge {...lv} />
+        {e.rank != null && <Text style={[s.muted, { fontSize: 12 }]}>#{e.rank} on this daf</Text>}
+      </View>
+      {!!e.topic && <Text style={[s.muted, { fontSize: 13, textAlign: 'center' }]}>Sugya{e.sugya ? ` ${e.sugya}` : ''}: {e.topic}</Text>}
+      {!!counts && <Text style={[s.muted, { fontSize: 12 }]}>{counts}</Text>}
+    </View>
+  );
+}
+
 /** Learn card: the expression, its English meaning (French optional), a short sentence; the whole section behind a button. */
 export function WordCard({ e, showWord = true, frDefault = false }: { e: WordEntry; showWord?: boolean; frDefault?: boolean }) {
   const [fr, setFr] = useState(frDefault);
@@ -261,6 +288,7 @@ export function WordCard({ e, showWord = true, frDefault = false }: { e: WordEnt
       </View>
       {showWord && <Text style={s.word}>{e.he}</Text>}
       <WordTags id={e.id} />
+      <TermRank e={e} />
       <Label>Meaning (Sefaria)</Label>
       <Text style={s.meaningMain}>{e.meaningEn}{(has(e, 'literal') || has(e, 'lexicon')) && <Warn />}</Text>
       {fr && (
