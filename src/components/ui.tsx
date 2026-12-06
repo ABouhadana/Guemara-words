@@ -286,7 +286,7 @@ export function WordCard({ e, showWord = true, frDefault = false }: { e: WordEnt
       <View style={{ alignItems: 'flex-end', marginBottom: -24, zIndex: 1 }}>
         <FrToggle on={fr} onChange={setFr} />
       </View>
-      {showWord && <Text style={s.word}>{e.he}</Text>}
+      {showWord && <Text style={[s.word, { paddingHorizontal: 44 }]}>{e.he}</Text>}
       <WordTags id={e.id} />
       <TermRank e={e} />
       <Label>Meaning (Sefaria)</Label>
