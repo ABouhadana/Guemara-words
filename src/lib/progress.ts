@@ -11,6 +11,8 @@ export type WordProgress = {
   he: string;
   meaningFr: string;
   meaningEn?: string;
+  level?: 1 | 2 | 3; // page terms: importance (1 = essential)
+  key?: string; // same term on other pages
   pageRef: string; // page sur laquelle la fiche a été préparée
   box: number; // 0 à 5 (Leitner)
   due: string; // date de la prochaine révision
@@ -77,10 +79,14 @@ export async function recordAnswer(pid: string, entry: WordEntry, pageRef: strin
   p.last = today;
   p.meaningFr = entry.meaningFr;
   p.meaningEn = entry.meaningEn;
+  p.level = entry.level;
+  p.key = entry.key;
   if (score >= 1) {
     p.right++;
     p.box = Math.min(p.box + 1, INTERVALS.length - 1);
-    p.due = addDays(today, INTERVALS[p.box]);
+    // essential terms come back sooner, secondary ones later
+    const factor = p.level === 1 ? 0.6 : p.level === 3 ? 1.5 : 1;
+    p.due = addDays(today, Math.max(1, Math.round(INTERVALS[p.box] * factor)));
   } else if (score > 0) {
     p.close++;
     p.box = Math.max(0, p.box - 1);
@@ -94,7 +100,9 @@ export async function recordAnswer(pid: string, entry: WordEntry, pageRef: strin
   await setJSON(`progress:${pid}`, all);
 }
 
-export const isMastered = (p: WordProgress) => p.box >= 3;
+/** Correct spaced answers needed: 4 for essential terms, 3 normally, 2 for secondary terms. */
+export const masteryBox = (level?: number) => (level === 1 ? 4 : level === 3 ? 2 : 3);
+export const isMastered = (p: WordProgress) => p.box >= masteryBox(p.level);
 export const isDifficult = (p: WordProgress) => !isMastered(p) && p.wrong + p.close * 0.5 >= 1;
 
 /**
@@ -112,7 +120,7 @@ export function pickIds(
   const seen = Object.values(progress).filter((p) => p.kind === kind);
   const due = seen
     .filter((p) => p.due <= today)
-    .sort((a, b) => a.box - b.box || b.wrong - a.wrong || a.due.localeCompare(b.due))
+    .sort((a, b) => (a.level ?? 2) - (b.level ?? 2) || a.box - b.box || b.wrong - a.wrong || a.due.localeCompare(b.due))
     .map((p) => p.id);
   const fresh = candidates.filter((id) => !progress[id]);
   const out: string[] = due.slice(0, maxReviews);

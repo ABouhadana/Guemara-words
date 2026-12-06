@@ -3,7 +3,7 @@ import MOTS from '../data/gemara-mots.json';
 import { findWord, findInTexts, Match, normWord, containsExact } from './hebrew';
 import { getPage, getSegment, getSavedRef, saveRef, searchBavli, Page, Segment, Source } from './sefaria';
 import { askClaude, extractPageWords } from './ai';
-import { buildEntries, Item, masterId, pageWordId, variants } from './shared';
+import { buildEntries, Item, masterId, pageWordId, PageWord, termKey, variants } from './shared';
 import { translateHtmlMany, translateMany } from './translate';
 import { getJSON, setJSON } from './storage';
 
@@ -37,6 +37,15 @@ export type WordEntry = {
   phraseFrHtml?: string; // traduction automatique de phraseEnHtml, mêmes balises
   sentenceFrHtml?: string; // traduction automatique de la section, gras conservé
   warn?: ('ctx' | 'literal' | 'lexicon' | 'phrase')[];
+  // page terms: chosen by the subjects of the daf
+  level?: 1 | 2 | 3; // 1 = essential to follow the sugya, 2 = important, 3 = secondary (incl. general phrasing)
+  sugya?: number; // order of the sugya on the daf
+  topic?: string; // topic of that sugya (English)
+  role?: string; // action, object, distinction, concept, phrasing
+  rank?: number; // 1 = most important term of the daf
+  countTractate?: number; // occurrences in the tractate (Sefaria export)
+  countTalmud?: number; // occurrences in the whole Bavli
+  key?: string; // same term on other pages
 };
 
 export type Located = { segment: Segment; match: Match; source: Source };
@@ -170,19 +179,22 @@ export async function buildMasterEntries(
   return out.slice(0, count);
 }
 
-export async function loadPageWords(page: Page): Promise<{ id: string; aramaic: string; english: string; segIndex: number }[]> {
+export type PagePick = PageWord & { id: string; rank: number };
+
+/** Key terms of the page, ranked: level first, then (live, without counts) the order Claude gave. */
+export async function loadPageWords(page: Page): Promise<PagePick[]> {
   const words = await extractPageWords(
     page.ref,
     page.segments,
     MASTER.map((w) => w.he),
   );
-  return words.map((w) => ({ ...w, id: pageWordId(page.ref, w.aramaic) }));
+  return words
+    .map((w, i) => ({ ...w, i }))
+    .sort((a, b) => (a.level ?? 3) - (b.level ?? 3) || a.i - b.i)
+    .map(({ i, ...w }, k) => ({ ...w, id: pageWordId(page.ref, w.aramaic), rank: k + 1 }));
 }
 
-export async function buildPageEntries(
-  page: Page,
-  picks: { id: string; aramaic: string; english: string; segIndex: number }[],
-): Promise<WordEntry[]> {
+export async function buildPageEntries(page: Page, picks: PagePick[]): Promise<WordEntry[]> {
   const out: WordEntry[] = [];
   const drafts: Draft[] = [];
   for (const p of picks) {
@@ -196,7 +208,13 @@ export async function buildPageEntries(
     if (!m) continue;
     drafts.push({ id: p.id, kind: 'page', loc: { segment: seg, match: m, source: page.source }, meaningEn: p.english, acceptedFr: [], acceptedEn: [] });
   }
-  if (drafts.length) out.push(...(await finish(drafts, page.ref)));
+  if (drafts.length) {
+    const meta = new Map(picks.map((p) => [p.id, p]));
+    for (const e of await finish(drafts, page.ref)) {
+      const p = meta.get(e.id)!;
+      out.push({ ...e, level: p.level, sugya: p.sugya, topic: p.topic, role: p.role, rank: p.rank, key: termKey(p.aramaic) });
+    }
+  }
   return out;
 }
 

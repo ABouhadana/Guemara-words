@@ -2,7 +2,7 @@
 // 1) page prepared in advance → no calls; 2) otherwise built live (Claude and Sefaria in parallel).
 import { getPage, Page } from './sefaria';
 import { todayISO } from './storage';
-import { getProgress, getSession, modeForToday, pickIds, Profile, QuizSession, QuizType, saveSession, WordProgress } from './progress';
+import { getProgress, getSession, isMastered, modeForToday, pickIds, Profile, QuizSession, QuizType, saveSession, WordProgress } from './progress';
 import { buildMasterEntries, buildPageEntries, cachedEntry, loadPageWords, MASTER, masterId, masterOnPage, WordEntry } from './words';
 import { makeOptions, shuffle } from './grading';
 import { preparedMaster, preparedPage, PreparedPage } from './prepared';
@@ -19,6 +19,26 @@ async function reviewEntry(p: WordProgress | undefined, id: string): Promise<Wor
 /** Progress restricted to the words met on one page (the daf quiz only reviews that page). */
 const onlyPage = (progress: Record<string, WordProgress>, pageRef: string) =>
   Object.fromEntries(Object.entries(progress).filter(([, p]) => p.pageRef === pageRef));
+
+/**
+ * Order in which new page terms are taught: level 1 terms of every sugya first (one sugya after the other,
+ * best-ranked first), then level 2, then level 3. Terms already mastered on another daf are not taught again.
+ */
+function teachingOrder(entries: WordEntry[], progress: Record<string, WordProgress>, pageRef: string): string[] {
+  const masteredElsewhere = new Set(
+    Object.values(progress).filter((p) => p.key && p.pageRef !== pageRef && isMastered(p)).map((p) => p.key!),
+  );
+  const fresh = entries.filter((e) => !(e.key && masteredElsewhere.has(e.key)));
+  const out: string[] = [];
+  for (const level of [1, 2, 3, undefined]) {
+    const group = fresh.filter((e) => e.level === level).sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
+    const bySugya = new Map<number, WordEntry[]>();
+    for (const e of group) bySugya.set(e.sugya ?? 0, [...(bySugya.get(e.sugya ?? 0) ?? []), e]);
+    const lists = [...bySugya.entries()].sort((a, b) => a[0] - b[0]).map(([, l]) => l);
+    for (let k = 0; lists.some((l) => k < l.length); k++) for (const l of lists) if (l[k]) out.push(l[k].id);
+  }
+  return out;
+}
 
 function finish(type: QuizType, pageRef: string, entries: WordEntry[], pool: WordEntry[] = []): QuizSession {
   if (!entries.length) throw new Error('No words could be prepared. Check the connection and the API keys in Settings.');
@@ -43,8 +63,9 @@ async function fromPrepared(type: QuizType, pageRef: string, prep: PreparedPage,
   } else {
     // this daf: its own expressions, then the core words that appear on it
     const here = new Map(prep.page.map((e) => [e.id, e]));
-    for (const id of pickIds(prep.page.map((e) => e.id), onlyPage(progress, pageRef), 'page', QUIZ_SIZE)) addUnique(out, here.get(id));
-    for (const e of prep.page) addUnique(out, e);
+    const order = teachingOrder(prep.page, progress, pageRef);
+    for (const id of pickIds(order, onlyPage(progress, pageRef), 'page', QUIZ_SIZE)) addUnique(out, here.get(id));
+    for (const id of order) addUnique(out, here.get(id));
     for (const e of prep.master) addUnique(out, e);
   }
   return finish(type, pageRef, out, pool);
