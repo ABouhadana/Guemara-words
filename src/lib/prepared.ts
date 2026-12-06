@@ -4,6 +4,7 @@ import { getJSON, setJSON } from './storage';
 import { PREPARED_BASE, preparedPath } from './shared';
 import type { WordEntry } from './words';
 import type { Source } from './sefaria';
+import { setCountedTags, CountedTags } from '../data/word-tags';
 
 export type PreparedPage = { ref: string; source: Source; master: WordEntry[]; page: WordEntry[] };
 
@@ -69,4 +70,15 @@ export function preparedMaster(): Promise<Record<string, WordEntry>> {
     })();
   }
   return masterP;
+}
+
+/**
+ * Rashi/Tosafot labels counted in the Sefaria export (Bavli vs. commentaries) by the preparation script.
+ * Loaded once; until then (or offline) the built-in labels are used.
+ */
+export async function loadCountedTags(): Promise<void> {
+  const fresh = await fetchJSON<CountedTags>(`${PREPARED_BASE}/tags.json`);
+  if (fresh) await setJSON('prep:tags', fresh);
+  const t = fresh ?? (await getJSON<CountedTags>('prep:tags'));
+  if (t) setCountedTags(t);
 }

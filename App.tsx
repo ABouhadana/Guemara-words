@@ -13,6 +13,9 @@ import ProgressScreen from './src/screens/ProgressScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import { warmUp } from './src/lib/prepare';
 import { pageRefOf } from './src/lib/prepare';
+import { loadCountedTags } from './src/lib/prepared';
+
+loadCountedTags();
 
 type Route = 'profiles' | 'home' | Exclude<Go, 'profiles'>;
 

@@ -5,6 +5,8 @@
 // Variables : ANTHROPIC_API_KEY, GOOGLE_TRANSLATE_KEY (obligatoires)
 //             PAGES (ex. « Beitzah,Berakhot » ou « Beitzah:14a-20b »), CLAUDE_MODEL,
 //             MAX_MINUTES (durée max, puis on s'arrête proprement), COMMIT=1 (commits réguliers)
+// A page range (« Beitzah:12b-13b ») is always rebuilt; a whole tractate rebuilds only the pages not yet
+// prepared with the current rules (key terms by sugya, ranked: TERMS_VERSION).
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
@@ -12,9 +14,9 @@ import MOTS from '../src/data/gemara-mots.json';
 import { findWord, findInTexts, stripHtml, Match } from '../src/lib/hebrew';
 import { TRACTATES, pagesOf, BAVLI_SEGMENT_RE } from '../src/data/tractates';
 import {
-  meaningPrompt, pageWordsPrompt, plausibleLength, readMeanings, readPageWords, verbatimIn, variants,
-  masterId, pageWordId, preparedPath, Seg, MeaningItem,
+  buildEntries, Deps, Item, pageWordsPrompt, readPageWords, termKey, variants, masterId, pageWordId, preparedPath, Seg,
 } from '../src/lib/shared';
+import { commentaryTag, Corpus, countTalmud, countTractate, loadCorpus } from './corpus';
 import type { WordEntry } from '../src/lib/words';
 import type { Source } from '../src/lib/sefaria';
 
@@ -34,6 +36,7 @@ const CONCURRENCY = Number(process.env.CLAUDE_CONCURRENCY || 3);
 const DEADLINE = Date.now() + Number(process.env.MAX_MINUTES || 330) * 60_000;
 const COMMIT = process.env.COMMIT === '1';
 const MASTER_PER_PAGE = 12;
+const TERMS_VERSION = 2; // 2 = key terms chosen by sugya, with level and counts
 
 const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -174,50 +177,35 @@ async function translate(texts: string[]): Promise<string[]> {
   return texts.map((t) => trCache.get(t)!);
 }
 
-// ---------- fiches ----------
-type Draft = { id: string; kind: 'master' | 'page'; seg: Seg; match: Match; meaningEn: string; source: Source; acceptedFr: string[]; acceptedEn: string[] };
-
-async function toEntries(drafts: Draft[]): Promise<WordEntry[]> {
-  const fr = await translate(drafts.flatMap((d) => [d.meaningEn, d.seg.en]));
-  return drafts.map((d, i) => ({
-    id: d.id,
-    kind: d.kind,
-    he: d.seg.he.slice(d.match.start, d.match.end),
-    ref: d.seg.ref,
-    sentenceHe: d.seg.he,
-    hlStart: d.match.start,
-    hlEnd: d.match.end,
-    sentenceEnHtml: d.seg.enHtml,
-    sentenceEn: d.seg.en,
-    meaningEn: d.meaningEn,
-    meaningFr: fr[2 * i],
-    sentenceFr: fr[2 * i + 1],
-    acceptedFr: d.acceptedFr,
-    acceptedEn: d.acceptedEn,
-    source: d.source,
-    v: 2,
-  }));
-}
-
-/** Sens anglais exacts pour des mots de la liste, avec repli sur l'anglais de la liste s'il est mot pour mot dans Sefaria. */
-async function masterMeanings(items: { w: MasterWord; seg: Seg; match: Match }[]): Promise<(string | null)[]> {
-  if (!items.length) return [];
-  const mi: MeaningItem[] = items.map((x) => ({ word: x.seg.he.slice(x.match.start, x.match.end), segment: x.seg, start: x.match.start, end: x.match.end }));
-  let found: (string | null)[] = items.map(() => null);
-  try {
-    found = readMeanings(mi, await claude(meaningPrompt(mi), 2000));
-  } catch (e) {
-    log('sens non trouvés :', (e as Error).message);
+/** Traduction en gardant les balises <b> et <mark>. */
+const trhCache = new Map<string, string>();
+async function translateHtml(htmls: string[]): Promise<string[]> {
+  const missing = [...new Set(htmls.filter((t) => !trhCache.has(t)))];
+  for (let i = 0; i < missing.length; i += 50) {
+    const chunk = missing.slice(i, i + 50);
+    for (let attempt = 1; ; attempt++) {
+      const res = await fetch(`${GOOGLE_URL}?key=${encodeURIComponent(GOOGLE_KEY)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q: chunk, source: 'en', target: 'fr', format: 'html' }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { data: { translations: { translatedText: string }[] } };
+        chunk.forEach((t, k) => trhCache.set(t, data.data.translations[k].translatedText));
+        break;
+      }
+      if (attempt >= 4 || res.status === 400 || res.status === 403) throw new Error(`Google ${res.status} ${(await res.text()).slice(0, 200)}`);
+      await sleep(5000 * attempt);
+    }
   }
-  return found.map((f, i) => {
-    if (f) return f;
-    const ar = items[i].seg.he.slice(items[i].match.start, items[i].match.end);
-    return variants(items[i].w.en).map((h) => verbatimIn(items[i].seg.en, h, true)).find((v) => v && plausibleLength(ar, v)) ?? null;
-  });
+  return htmls.map((t) => trhCache.get(t)!);
 }
 
-function masterDraft(w: MasterWord, seg: Seg, match: Match, meaningEn: string, source: Source): Draft {
-  return { id: masterId(w.n), kind: 'master', seg, match, meaningEn, source, acceptedFr: variants(w.fr), acceptedEn: variants(w.en) };
+const deps: Deps = { ask: (p, n) => claude(p, n), tr: translate, trHtml: translateHtml, log: (m) => log(m) };
+
+// ---------- fiches ----------
+function masterItem(w: MasterWord, seg: Seg, match: Match, source: Source): Item {
+  return { id: masterId(w.n), kind: 'master', seg, match, source, hint: variants(w.en), hintIsLexicon: true, acceptedFr: variants(w.fr), acceptedEn: variants(w.en) };
 }
 
 // ---------- état ----------
@@ -233,6 +221,8 @@ function saveIndex() {
   writeJSON('index.json', index);
 }
 
+let corpus: Corpus | null = null;
+
 async function preparePage(page: Page) {
   // mots de la liste présents sur la page : d'abord ceux qui n'ont encore aucune fiche
   const found: { w: MasterWord; seg: Seg; match: Match }[] = [];
@@ -244,20 +234,19 @@ async function preparePage(page: Page) {
   found.sort((a, b) => Number(covered.has(a.w.n)) - Number(covered.has(b.w.n)) || a.w.n - b.w.n);
   const chosen = found.slice(0, MASTER_PER_PAGE);
 
-  const [meanings, pwRaw] = await Promise.all([
-    masterMeanings(chosen),
-    claude(pageWordsPrompt(page.ref, page.segments, MASTER_HE), 6000),
-  ]);
-  const drafts: Draft[] = [];
-  chosen.forEach((c, i) => {
-    if (meanings[i]) drafts.push(masterDraft(c.w, c.seg, c.match, meanings[i]!, page.source));
-  });
-  for (const pw of readPageWords(page.segments, MASTER_HE, pwRaw)) {
+  // key terms of the daf, sugya by sugya, with their importance level
+  const terms = readPageWords(page.segments, MASTER_HE, await claude(pageWordsPrompt(page.ref, page.segments, MASTER_HE), 8000));
+  const items: Item[] = chosen.map((c) => masterItem(c.w, c.seg, c.match, page.source));
+  const meta = new Map<string, (typeof terms)[number] & { order: number }>();
+  terms.forEach((pw, order) => {
     const seg = page.segments[pw.segIndex];
     const m = findWord(seg.he, pw.aramaic, false);
-    if (m) drafts.push({ id: pageWordId(page.ref, pw.aramaic), kind: 'page', seg, match: m, meaningEn: pw.english, source: page.source, acceptedFr: [], acceptedEn: [] });
-  }
-  const entries = await toEntries(drafts);
+    if (!m) return;
+    const id = pageWordId(page.ref, pw.aramaic);
+    meta.set(id, { ...pw, order });
+    items.push({ id, kind: 'page', seg, match: m, source: page.source, hint: [pw.english], hintIsLexicon: false, acceptedFr: [], acceptedEn: [] });
+  });
+  const entries = await buildEntries(items, deps);
   const masterEntries = entries.filter((e) => e.kind === 'master');
   // la première fiche trouvée pour un mot de la liste sert aussi de fiche générale
   for (const e of masterEntries) {
@@ -268,73 +257,57 @@ async function preparePage(page: Page) {
     }
   }
   const [tractate, daf] = splitRef(page.ref);
-  writeJSON(preparedPath(tractate, daf), { ref: page.ref, source: page.source, master: masterEntries, page: entries.filter((e) => e.kind === 'page') });
+  // rank: importance level, then frequency in the tractate, then in the whole Talmud, then Claude's order
+  const pageEntries = entries
+    .filter((e) => e.kind === 'page')
+    .map((e) => {
+      const m = meta.get(e.id)!;
+      const aramaic = e.he;
+      return {
+        ...e,
+        level: m.level,
+        sugya: m.sugya,
+        topic: m.topic,
+        role: m.role,
+        key: termKey(aramaic),
+        countTractate: corpus ? countTractate(corpus, tractate, aramaic) : undefined,
+        countTalmud: corpus ? countTalmud(corpus, aramaic) : undefined,
+        order: m.order,
+      };
+    })
+    .sort((a, b) => (a.level ?? 3) - (b.level ?? 3) || (b.countTractate ?? 0) - (a.countTractate ?? 0) || (b.countTalmud ?? 0) - (a.countTalmud ?? 0) || a.order - b.order)
+    .map(({ order, ...e }, k) => ({ ...e, rank: k + 1 }));
+  writeJSON(preparedPath(tractate, daf), { ref: page.ref, source: page.source, terms: TERMS_VERSION, master: masterEntries, page: pageEntries });
   writeJSON('master.json', master);
   index.pages.push(page.ref);
   saveIndex();
-  log(`${page.ref} : ${masterEntries.length} mots de la liste, ${entries.length - masterEntries.length} mots de la page`);
+  const lv = (n: number) => pageEntries.filter((e) => e.level === n).length;
+  log(`${page.ref} : ${masterEntries.length} mots de la liste, ${pageEntries.length} termes (niveau 1 : ${lv(1)}, 2 : ${lv(2)}, 3 : ${lv(3)})`);
 }
 
-/**
- * Mise à jour des fiches de la liste déjà préparées (version 2) : surlignage exact du mot,
- * sens anglais de cette occurrence précise. Aucun appel à Sefaria ; la traduction de la phrase est gardée.
- */
-async function upgradeMaster(entries: WordEntry[]): Promise<WordEntry[]> {
-  const items: { w: MasterWord; seg: Seg; match: Match; e: WordEntry }[] = [];
-  for (const e of entries) {
+/** Reconstruit une fiche ancienne (avant la version 3) à partir de sa propre section de Sefaria (aucun appel à Sefaria). */
+function itemFromEntry(e: WordEntry): Item | null {
+  const seg: Seg = { ref: e.ref, he: e.sentenceHe, enHtml: e.sentenceEnHtml, en: e.sentenceEn };
+  if (e.kind === 'master') {
     const w = MASTER.find((x) => x.n === Number(e.id.slice(2)));
-    if (!w) continue;
-    const match = findWord(e.sentenceHe, w.he);
-    if (!match) continue;
-    items.push({ w, match, e, seg: { ref: e.ref, he: e.sentenceHe, enHtml: e.sentenceEnHtml, en: e.sentenceEn } });
+    const match = w && findWord(e.sentenceHe, w.he);
+    return w && match ? masterItem(w, seg, match, e.source) : null;
   }
-  const meanings = await masterMeanings(items);
-  const kept = items.flatMap((x, i) => (meanings[i] ? [{ ...x, meaningEn: meanings[i]! }] : []));
-  const fr = kept.length ? await translate(kept.map((x) => x.meaningEn)) : [];
-  return kept.map((x, i) => ({
-    ...x.e,
-    he: x.seg.he.slice(x.match.start, x.match.end),
-    hlStart: x.match.start,
-    hlEnd: x.match.end,
-    meaningEn: x.meaningEn,
-    meaningFr: fr[i],
-    v: 2,
-  }));
+  return { id: e.id, kind: 'page', seg, match: { start: e.hlStart, end: e.hlEnd }, source: e.source, hint: [e.meaningEn], hintIsLexicon: false, acceptedFr: [], acceptedEn: [] };
 }
 
+/** Met à jour les fiches générales des mots de la liste (pages : refaites entièrement, voir main). */
 async function upgradeAll() {
-  const old = (e: WordEntry) => e.kind === 'master' && e.v !== 2;
-  const refs = index.pages.filter((ref) => {
-    const [t, d] = splitRef(ref);
-    return readJSON<{ master?: WordEntry[] }>(preparedPath(t, d), {}).master?.some(old);
-  });
-  if (refs.length) log(`${refs.length} pages : mise à jour des mots de la liste (occurrence exacte)`);
-  let done = 0;
-  for (let i = 0; i < refs.length && timeLeft(); i += CONCURRENCY) {
-    await Promise.all(
-      refs.slice(i, i + CONCURRENCY).map(async (ref) => {
-        const [t, d] = splitRef(ref);
-        const file = readJSON<{ master: WordEntry[]; page: WordEntry[] }>(preparedPath(t, d), { master: [], page: [] });
-        try {
-          file.master = [...file.master.filter((e) => !old(e)), ...(await upgradeMaster(file.master.filter(old)))];
-          writeJSON(preparedPath(t, d), file);
-        } catch (e) {
-          log(`${ref} : mise à jour impossible (${(e as Error).message})`);
-        }
-      }),
-    );
-    done += CONCURRENCY;
-    if (done % 30 === 0) commit(`Mots de la liste mis à jour : ${done} pages`);
-  }
-  // fiches générales
+  const old = (e: WordEntry) => e.v !== 3;
+  // fiches générales des mots de la liste
   const stale = Object.values(master.entries).filter(old);
-  for (let i = 0; i < stale.length && timeLeft(); i += 10) {
-    const batch = stale.slice(i, i + 10);
+  for (let i = 0; i < stale.length && timeLeft(); i += 30) {
+    const batch = stale.slice(i, i + 30);
     for (const e of batch) delete master.entries[Number(e.id.slice(2))];
-    for (const e of await upgradeMaster(batch)) master.entries[Number(e.id.slice(2))] = e;
+    for (const e of await buildEntries(batch.map(itemFromEntry).filter((x): x is Item => !!x), deps)) master.entries[Number(e.id.slice(2))] = e;
     writeJSON('master.json', master);
   }
-  if (refs.length || stale.length) commit('Mots de la liste mis à jour (occurrence exacte)');
+  if (stale.length) commit('Fiches générales mises à jour (phrase courte, traductions liées)');
 }
 
 function splitRef(ref: string): [string, string] {
@@ -375,13 +348,27 @@ async function main() {
     throw new Error(`Clé Google refusée : vérifiez le secret GOOGLE_TRANSLATE_KEY. Détail : ${(e as Error).message}`);
   }
   log('Clés Claude et Google vérifiées');
-  await upgradeAll();
-  // pages à faire : absentes, ou préparées sans aucun mot de la page (à refaire)
-  const weak = (ref: string) => {
+  try {
+    corpus = await loadCorpus(log);
+  } catch (e) {
+    log(`Sefaria export unavailable, terms ranked without counts (${(e as Error).message})`);
+  }
+  if (corpus) {
+    // Rashi/Tosafot labels of the core words, counted
+    const tags: Record<string, ReturnType<typeof commentaryTag>> = {};
+    for (const w of MASTER) tags[w.n] = commentaryTag(corpus, w.he);
+    writeJSON('tags.json', tags);
+    log(`Rashi/Tosafot labels: ${Object.values(tags).filter((t) => t.src).length} commentary words among the 200`);
+  }
+  const explicit = (process.env.PAGES || '').includes(':');
+  if (!explicit) await upgradeAll();
+  // pages à faire : celles demandées par plage, sinon absentes ou préparées avec d'anciennes règles
+  const current = (ref: string) => {
     const [t, d] = splitRef(ref);
-    return readJSON<{ page?: unknown[] }>(preparedPath(t, d), {}).page?.length === 0;
+    const f = readJSON<{ terms?: number; page?: unknown[] }>(preparedPath(t, d), {});
+    return f.terms === TERMS_VERSION && (f.page?.length ?? 0) > 0;
   };
-  const pages = wantedPages().filter((r) => !index.pages.includes(r) || weak(r));
+  const pages = wantedPages().filter((r) => explicit || !index.pages.includes(r) || !current(r));
   log(`${pages.length} pages à préparer (${index.pages.length} déjà prêtes)`);
 
   // 1. Pages : Sefaria une requête à la fois, Claude en parallèle
@@ -449,9 +436,7 @@ async function main() {
       if (hit) batch.push(hit);
       else log(`« ${w.he} » : aucune phrase trouvée`);
     }
-    const meanings = await masterMeanings(batch);
-    const drafts = batch.flatMap((b, k) => (meanings[k] ? [masterDraft(b.w, b.seg, b.match, meanings[k]!, b.source)] : []));
-    for (const e of await toEntries(drafts)) master.entries[Number(e.id.slice(2))] = e;
+    for (const e of await buildEntries(batch.map((b) => masterItem(b.w, b.seg, b.match, b.source)), deps)) master.entries[Number(e.id.slice(2))] = e;
     writeJSON('master.json', master);
   }
   saveIndex();

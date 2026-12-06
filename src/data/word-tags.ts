@@ -34,6 +34,18 @@ for (const n of BOTH) WORD_TAGS[n] = { lang: 'both' };
 for (const n of RASHI) WORD_TAGS[n] = { ...WORD_TAGS[n], src: 'rashi' };
 for (const n of COMM) WORD_TAGS[n] = { ...WORD_TAGS[n], src: 'comm' };
 
+/** Counts from the Sefaria export: occurrences in the Bavli and in Rashi + Tosafot; `src` set when the word is mostly a commentary word. */
+export type CountedTags = Record<string, { bavli: number; comm: number; src: Src | null }>;
+
+/** Replaces the hand-made Rashi/Tosafot labels by the counted ones. */
+export function setCountedTags(t: CountedTags) {
+  for (const [n, v] of Object.entries(t)) {
+    const cur = WORD_TAGS[Number(n)];
+    if (!cur) continue;
+    WORD_TAGS[Number(n)] = v.src ? { lang: cur.lang, src: v.src } : { lang: cur.lang };
+  }
+}
+
 /** Étiquette d'une fiche (« m:12 ») ; les mots de la page n'en ont pas. */
 export function tagFor(id: string): WordTag | null {
   if (!id.startsWith('m:')) return null;

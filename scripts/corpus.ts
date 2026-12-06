@@ -1,0 +1,118 @@
+// Whole Talmud Bavli, Rashi and Tosafot from Sefaria's official export (Sefaria-Export, Google Cloud Storage).
+// Downloaded once per run, in one go, as Sefaria asks for bulk use (no page-by-page API calls).
+// Used only to COUNT terms: in the tractate being studied, in the whole Bavli, and in Rashi/Tosafot.
+import fs from 'node:fs';
+import path from 'node:path';
+import { normWord, stripHtml } from '../src/lib/hebrew';
+
+const INDEX_URL = process.env.EXPORT_INDEX || 'https://raw.githubusercontent.com/Sefaria/Sefaria-Export/master/books.json';
+const DIR = process.env.CORPUS_DIR || '.corpus';
+const BAVLI_VERSION = 'William Davidson Edition - Aramaic'; // same text as the app, without vowels (smaller)
+const COMM_VERSION = 'Vilna Edition';
+
+type Book = { title: string; language: string; versionTitle: string; categories: string[]; json_url: string };
+
+export type Corpus = {
+  bavli: Map<string, string>; // tractate → normalized text, padded with spaces
+  rashi: string;
+  tosafot: string;
+  words: { bavli: number; rashi: number; tosafot: number };
+};
+
+const flatten = (x: unknown, out: string[] = []): string[] => {
+  if (typeof x === 'string') out.push(x);
+  else if (Array.isArray(x)) for (const y of x) flatten(y, out);
+  return out;
+};
+
+/** Normalized text of one export file: no vowels, final letters folded, punctuation → space. */
+function normText(file: string): string {
+  const data = JSON.parse(fs.readFileSync(file, 'utf8')) as { text?: unknown };
+  return ' ' + flatten(data.text).map((t) => normWord(stripHtml(t))).filter(Boolean).join(' ') + ' ';
+}
+
+async function download(url: string, file: string) {
+  if (fs.existsSync(file) && fs.statSync(file).size > 0) return;
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(url);
+    if (res.ok) {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+      return;
+    }
+    if (attempt >= 3) throw new Error(`${res.status} for ${url}`);
+    await new Promise((r) => setTimeout(r, 3000 * attempt));
+  }
+}
+
+export async function loadCorpus(log: (m: string) => void): Promise<Corpus> {
+  const index = (await (await fetch(INDEX_URL)).json()) as { books: Book[] };
+  const he = index.books.filter((b) => b.language === 'Hebrew' && b.categories[0] === 'Talmud' && b.categories[1] === 'Bavli');
+  const base = he.filter((b) => b.versionTitle === BAVLI_VERSION && !b.title.includes(' on '));
+  const comm = (who: string) => he.filter((b) => b.versionTitle === COMM_VERSION && b.categories.includes(who) && b.title.startsWith(`${who} on `));
+  const jobs = [
+    ...base.map((b) => ({ kind: 'bavli', name: b.title, url: b.json_url })),
+    ...comm('Rashi').map((b) => ({ kind: 'rashi', name: b.title, url: b.json_url })),
+    ...comm('Tosafot').map((b) => ({ kind: 'tosafot', name: b.title, url: b.json_url })),
+  ];
+  log(`Sefaria export: ${base.length} tractates, Rashi and Tosafot (${jobs.length} files)`);
+  for (let i = 0; i < jobs.length; i += 6) {
+    await Promise.all(jobs.slice(i, i + 6).map((j) => download(j.url, path.join(DIR, j.kind, `${j.name}.json`))));
+  }
+  const bavli = new Map<string, string>();
+  let rashi = '';
+  let tosafot = '';
+  for (const j of jobs) {
+    const t = normText(path.join(DIR, j.kind, `${j.name}.json`));
+    if (j.kind === 'bavli') bavli.set(j.name, t);
+    else if (j.kind === 'rashi') rashi += t;
+    else tosafot += t;
+  }
+  const words = (t: string) => t.split(' ').filter(Boolean).length;
+  const c: Corpus = { bavli, rashi, tosafot, words: { bavli: [...bavli.values()].reduce((n, t) => n + words(t), 0), rashi: words(rashi), tosafot: words(tosafot) } };
+  log(`Sefaria export loaded: ${c.words.bavli.toLocaleString()} words of Bavli, ${c.words.rashi.toLocaleString()} of Rashi, ${c.words.tosafot.toLocaleString()} of Tosafot`);
+  return c;
+}
+
+const cache = new Map<string, number>();
+/** Occurrences of a term (vowels ignored), alone or with one prefix letter (ו ד ב ל ה מ כ ש). */
+export function countIn(text: string, term: string, label: string): number {
+  const t = normWord(term);
+  if (!t) return 0;
+  const k = `${label}|${t}`;
+  const hit = cache.get(k);
+  if (hit != null) return hit;
+  const re = new RegExp(` [ודבלהמכש]?${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?= )`, 'g');
+  const n = (text.match(re) ?? []).length;
+  cache.set(k, n);
+  return n;
+}
+
+export function countTalmud(c: Corpus, term: string): number {
+  let n = 0;
+  for (const [name, text] of c.bavli) n += countIn(text, term, name);
+  return n;
+}
+
+export function countTractate(c: Corpus, tractate: string, term: string): number | undefined {
+  const text = c.bavli.get(tractate);
+  return text == null ? undefined : countIn(text, term, tractate);
+}
+
+/**
+ * Rashi/Tosafot label for a core word, from the counts: a word is a commentary word when its rate
+ * (per word of text) in Rashi + Tosafot is at least 3 times its rate in the Gemara itself.
+ */
+export function commentaryTag(c: Corpus, term: string): { bavli: number; comm: number; src: 'rashi' | 'comm' | null } {
+  const bavli = countTalmud(c, term);
+  const rashi = countIn(c.rashi, term, 'rashi');
+  const tosafot = countIn(c.tosafot, term, 'tosafot');
+  const rate = (n: number, w: number) => (w ? n / w : 0);
+  const rb = rate(bavli, c.words.bavli);
+  const rr = rate(rashi, c.words.rashi);
+  const rt = rate(tosafot, c.words.tosafot);
+  const rc = rate(rashi + tosafot, c.words.rashi + c.words.tosafot);
+  let src: 'rashi' | 'comm' | null = null;
+  if (rashi + tosafot >= 20 && rc >= 3 * rb) src = rr >= 3 * rb && rt < rb * 1.5 ? 'rashi' : 'comm';
+  return { bavli, comm: rashi + tosafot, src };
+}
