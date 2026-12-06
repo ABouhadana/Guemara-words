@@ -4,7 +4,7 @@ import { Button, C, Card, HebrewSentence, Loading, WordCard, s } from '../compon
 import {
   addHistory, Answer, getSession, recordAnswer, Profile, QuizSession, saveSession,
 } from '../lib/progress';
-import { prepareQuiz, quizOrder } from '../lib/prepare';
+import { prepareQuizShared, quizOrder } from '../lib/prepare';
 import { gradeTyped } from '../lib/grading';
 import { todayISO } from '../lib/storage';
 import { loadSettings, translatorReady } from '../lib/settings';
@@ -33,7 +33,7 @@ export default function QuizFlow({ profile, onExit }: { profile: Profile; onExit
       let sess = forceNew ? null : await getSession(profile.id);
       if (sess && sess.pageRef !== `${profile.page.tractate} ${profile.page.daf}` && !sess.answers.length) sess = null;
       if (!sess || (sess.finished && forceNew)) {
-        sess = await prepareQuiz(profile, setMsg);
+        sess = await prepareQuizShared(profile, setMsg);
         await saveSession(profile.id, sess);
       }
       setSession(sess);
