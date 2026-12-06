@@ -1,0 +1,49 @@
+name: Préparer des pages à l'avance
+
+on:
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: "Pages (noms Sefaria). Ex. Beitzah,Berakhot ou Beitzah:14a-20b"
+        required: true
+        default: "Beitzah,Berakhot"
+      model:
+        description: "Modèle Claude"
+        required: true
+        default: "claude-sonnet-5-5"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: prepare-pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Préparer les pages
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
+          PAGES: ${{ inputs.pages }}
+          CLAUDE_MODEL: ${{ inputs.model }}
+          MAX_MINUTES: "330"
+          COMMIT: "1"
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          npx tsx scripts/prepare.ts
+      - name: Republier le site
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
