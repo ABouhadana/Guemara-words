@@ -242,15 +242,22 @@ function locate(chars: RichChar[], plain: string, needle: string, from = 0, to =
 export async function buildEntries(items: Item[], deps: Deps): Promise<WordEntry[]> {
   if (!items.length) return [];
   const mi: MeaningItem[] = items.map((x) => ({ word: x.seg.he.slice(x.match.start, x.match.end), segment: x.seg, start: x.match.start, end: x.match.end }));
-  let res: MeaningResult[] = items.map(() => ({ meaning: null, phrase: null }));
-  for (let i = 0; i < mi.length; i += 40) {
+  const res: MeaningResult[] = items.map(() => ({ meaning: null, phrase: null }));
+  // batches of 15; a batch that fails is split in two and retried (down to single items)
+  const solve = async (from: number, to: number): Promise<void> => {
     try {
-      const part = readMeanings(mi.slice(i, i + 40), await deps.ask(meaningPrompt(mi.slice(i, i + 40)), 6000));
-      res = [...res.slice(0, i), ...part, ...res.slice(i + part.length)];
+      const part = readMeanings(mi.slice(from, to), await deps.ask(meaningPrompt(mi.slice(from, to)), 8000));
+      part.forEach((r, k) => (res[from + k] = r));
     } catch (e) {
-      deps.log?.(`sens non trouvés : ${(e as Error).message}`);
+      deps.log?.(`meanings not found for items ${from}–${to - 1}: ${(e as Error).message}`);
+      if (to - from <= 1) return;
+      const mid = Math.floor((from + to) / 2);
+      await Promise.all([solve(from, mid), solve(mid, to)]);
     }
-  }
+  };
+  const jobs: Promise<void>[] = [];
+  for (let i = 0; i < mi.length; i += 15) jobs.push(solve(i, Math.min(i + 15, mi.length)));
+  await Promise.all(jobs);
 
   type Built = { x: Item; warn: Warn[]; meaning: string; p: { start: number; end: number }; phraseEnHtml?: string; markHtml?: string };
   const built: Built[] = [];

@@ -103,8 +103,9 @@ export function countTractate(c: Corpus, tractate: string, term: string): number
 }
 
 /**
- * Rashi/Tosafot label for a core word, from the counts: a word is a commentary word when its rate
- * (per word of text) in Rashi + Tosafot is at least 3 times its rate in the Gemara itself.
+ * Rashi/Tosafot label for a core word, from the counts: a word is a commentary word when it is rare in the
+ * Gemara itself (under 100 occurrences in the whole Bavli) and its rate (per word of text) in Rashi + Tosafot
+ * is at least 3 times its rate in the Gemara.
  */
 export function commentaryTag(c: Corpus, term: string): { bavli: number; comm: number; src: 'rashi' | 'comm' | null } {
   const bavli = countTalmud(c, term);
@@ -116,7 +117,7 @@ export function commentaryTag(c: Corpus, term: string): { bavli: number; comm: n
   const rt = rate(tosafot, c.words.tosafot);
   const rc = rate(rashi + tosafot, c.words.rashi + c.words.tosafot);
   let src: 'rashi' | 'comm' | null = null;
-  if (rashi + tosafot >= 20 && rc >= 3 * rb) src = rr >= 3 * rb && rt < rb * 1.5 ? 'rashi' : 'comm';
+  if (bavli < 100 && rashi + tosafot >= 20 && rc >= 3 * rb) src = rr >= 3 * rb && rt < rb * 1.5 ? 'rashi' : 'comm';
   return { bavli, comm: rashi + tosafot, src };
 }
 
