@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Button, C, Card, HebrewSentence, Loading, WordCard, s } from '../components/ui';
+import { Button, C, Card, HebrewSentence, Loading, TagLegend, WordCard, WordTags, s } from '../components/ui';
 import {
   addHistory, Answer, getSession, recordAnswer, Profile, QuizSession, saveSession,
 } from '../lib/progress';
@@ -90,6 +90,9 @@ export default function QuizFlow({ profile, onExit }: { profile: Profile; onExit
             }}
           />
         </View>
+        <Card style={{ marginTop: 12 }}>
+          <TagLegend />
+        </Card>
       </ScrollView>
     );
   }
@@ -123,6 +126,7 @@ export default function QuizFlow({ profile, onExit }: { profile: Profile; onExit
           <Text style={s.muted}>Question {qIdx + 1} / {order.length}</Text>
           <Card>
             <Text style={s.word}>{e.he}</Text>
+            <WordTags id={e.id} />
             <HebrewSentence text={e.sentenceHe} start={e.hlStart} end={e.hlEnd} size={18} />
             <Text style={[s.muted, { marginTop: 6 }]}>{e.ref}</Text>
           </Card>
@@ -204,6 +208,7 @@ export default function QuizFlow({ profile, onExit }: { profile: Profile; onExit
               <Text style={{ fontSize: 22 }}>{e.he}</Text>
               <Text style={{ color, fontWeight: '700' }}>{fmt(a.score)}</Text>
             </View>
+            <View style={{ alignItems: 'flex-start' }}><WordTags id={e.id} /></View>
             <Text style={s.body}>{e.meaningFr}</Text>
             <Text style={s.muted}>« {e.meaningEn} » · votre réponse : {a.answer}</Text>
           </Card>
