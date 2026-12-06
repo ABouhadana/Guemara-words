@@ -1,9 +1,13 @@
 // API Claude : choisit des passages, mais le code vérifie toujours que le texte
-// retourné se trouve mot pour mot dans Sefaria, et le rejette sinon.
+// retourné se trouve mot pour mot dans Sefaria, et le rejette sinon (voir shared.ts).
 import { loadSettings } from './settings';
 import { getJSON, setJSON } from './storage';
-import { containsExact, normWord } from './hebrew';
+import { normWord } from './hebrew';
+import { meaningPrompt, pageWordsPrompt, readMeanings, readPageWords, PageWord, verbatimIn } from './shared';
 import type { Segment } from './sefaria';
+
+export { verbatimIn };
+export type { PageWord };
 
 async function askClaude(prompt: string, maxTokens = 4000): Promise<string> {
   const s = await loadSettings();
@@ -30,38 +34,6 @@ async function askClaude(prompt: string, maxTokens = 4000): Promise<string> {
   return data.content.map((c) => c.text ?? '').join('');
 }
 
-function parseJSONArray<T>(text: string): T[] {
-  const a = text.indexOf('[');
-  const b = text.lastIndexOf(']');
-  if (a < 0 || b < a) return [];
-  try {
-    const v = JSON.parse(text.slice(a, b + 1));
-    return Array.isArray(v) ? v : [];
-  } catch {
-    return [];
-  }
-}
-
-const ws = (s: string) => s.replace(/\s+/g, ' ').trim();
-
-/** Retrouve `phrase` mot pour mot dans l'anglais de Sefaria. Renvoie le texte exact de Sefaria ou null. */
-export function verbatimIn(english: string, phrase: string, ignoreCase = false): string | null {
-  const e = ws(english);
-  const p = ws(phrase).replace(/^[\s,.;:]+|[\s,.;:]+$/g, '');
-  if (!p) return null;
-  const idx = ignoreCase ? e.toLowerCase().indexOf(p.toLowerCase()) : e.indexOf(p);
-  return idx < 0 ? null : e.slice(idx, idx + p.length);
-}
-
-/** Les passages en gras (traduction littérale) du segment. */
-export function boldParts(enHtml: string): string[] {
-  const out: string[] = [];
-  const re = /<(b|strong)>(.*?)<\/\1>/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(enHtml))) out.push(m[2].replace(/<[^>]+>/g, ''));
-  return out;
-}
-
 export type MeaningRequest = { key: string; word: string; segment: Segment };
 
 /**
@@ -77,78 +49,22 @@ export async function findMeanings(reqs: MeaningRequest[]): Promise<Record<strin
     else todo.push(r);
   }
   if (!todo.length) return out;
-
-  const items = todo.map((r, i) => ({
-    i,
-    aramaic_word: r.word,
-    aramaic_sentence: r.segment.he,
-    english_html: r.segment.enHtml,
-  }));
-  const prompt = `Tu aides un étudiant à apprendre le vocabulaire araméen de la Guémara.
-Pour chaque élément ci-dessous, on te donne un mot ou une expression araméenne, la phrase araméenne où il apparaît (Talmud Bavli, Sefaria) et la traduction anglaise de Sefaria (William Davidson / Steinsaltz), où la traduction littérale est en <b>gras</b>.
-Trouve les mots EXACTS de la traduction anglaise qui traduisent ce mot ou cette expression dans cette phrase. Copie-les caractère pour caractère, sans balises HTML, sans rien ajouter, reformuler ni corriger. Choisis le passage le plus court qui rend le sens du mot (en général dans le gras). Si tu ne trouves pas, mets null.
-Réponds uniquement par un tableau JSON : [{"i": 0, "english": "..."}]
-
-${JSON.stringify(items, null, 1)}`;
-
-  const raw = await askClaude(prompt, 2000);
-  const parsed = parseJSONArray<{ i: number; english: string | null }>(raw);
-  for (const r of todo) out[r.key] = null;
-  for (const p of parsed) {
-    const r = todo[p.i];
-    if (!r || typeof p.english !== 'string') continue;
-    out[r.key] = verbatimIn(r.segment.en, p.english); // rejeté si absent de Sefaria
+  const raw = await askClaude(meaningPrompt(todo), 2000);
+  const found = readMeanings(todo, raw);
+  for (let i = 0; i < todo.length; i++) {
+    out[todo[i].key] = found[i];
+    await setJSON(`ai:meaning:${todo[i].segment.ref}:${normWord(todo[i].word)}`, { v: found[i] });
   }
-  for (const r of todo) await setJSON(`ai:meaning:${r.segment.ref}:${normWord(r.word)}`, { v: out[r.key] });
   return out;
 }
 
-export type PageWord = { aramaic: string; english: string; segIndex: number };
-
-/**
- * Mots ou expressions de la page, absents de la liste principale.
- * Chaque proposition est vérifiée : l'araméen doit être dans le segment, l'anglais mot pour mot dans Sefaria.
- */
-export async function extractPageWords(
-  pageRef: string,
-  segments: Segment[],
-  masterWords: string[],
-): Promise<PageWord[]> {
+/** Mots ou expressions de la page, absents de la liste principale, vérifiés mot pour mot. */
+export async function extractPageWords(pageRef: string, segments: Segment[], masterWords: string[]): Promise<PageWord[]> {
   const cacheKey = `pagewords:${pageRef}`;
   const hit = await getJSON<PageWord[]>(cacheKey);
   if (hit) return hit;
-
-  const segs = segments.map((s, i) => ({ i, aramaic: s.he, english_html: s.enHtml }));
-  const prompt = `Tu prépares une leçon de vocabulaire araméen à partir d'une page du Talmud Bavli (${pageRef}, Sefaria).
-Choisis 25 mots ou courtes expressions (1 à 4 mots) utiles à apprendre sur cette page.
-Règles :
-- Pas de noms propres (noms de Sages, de lieux).
-- Exclus les mots de cette liste principale, déjà étudiés : ${masterWords.join(', ')}.
-- "aramaic" : copie exacte, mot pour mot, d'un passage du champ "aramaic" du segment (tu peux omettre les voyelles).
-- "english" : copie exacte, caractère pour caractère et sans balises, des mots de "english_html" de ce même segment qui traduisent ce passage (en général dans le <b>gras</b>). Ne reformule rien.
-- "i" : numéro du segment.
-Réponds uniquement par un tableau JSON : [{"i": 0, "aramaic": "...", "english": "..."}]
-
-${JSON.stringify(segs)}`;
-
-  const raw = await askClaude(prompt, 6000);
-  const parsed = parseJSONArray<{ i: number; aramaic: string; english: string }>(raw);
-  const masterNorm = masterWords.map(normWord);
-  const out: PageWord[] = [];
-  const seen = new Set<string>();
-  for (const p of parsed) {
-    const seg = segments[p.i];
-    if (!seg || typeof p.aramaic !== 'string' || typeof p.english !== 'string') continue;
-    const m = containsExact(seg.he, p.aramaic);
-    const en = verbatimIn(seg.en, p.english);
-    if (!m || !en) continue; // rejeté : pas mot pour mot dans Sefaria
-    const n = normWord(p.aramaic);
-    if (seen.has(n)) continue;
-    const bare = n.replace(/^[וד]{1,2}/, '');
-    if (masterNorm.some((w) => w === n || w === bare)) continue;
-    seen.add(n);
-    out.push({ aramaic: seg.he.slice(m.start, m.end), english: en, segIndex: p.i });
-  }
+  const raw = await askClaude(pageWordsPrompt(pageRef, segments, masterWords), 6000);
+  const out = readPageWords(segments, masterWords, raw);
   await setJSON(cacheKey, out);
   return out;
 }
