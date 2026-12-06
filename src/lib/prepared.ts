@@ -20,31 +20,39 @@ async function fetchJSON<T>(url: string): Promise<T | null> {
   }
 }
 
-let indexP: Promise<Set<string>> | null = null;
+type Index = { pages: Set<string>; updated: string };
+let indexP: Promise<Index> | null = null;
 /** Liste des pages préparées (relue une fois par ouverture de l'app). */
-export function preparedIndex(): Promise<Set<string>> {
+function loadIndex(): Promise<Index> {
   if (!indexP) {
     indexP = (async () => {
-      const fresh = await fetchJSON<{ pages: string[] }>(`${PREPARED_BASE}/index.json`);
+      const fresh = await fetchJSON<{ pages: string[]; updated?: string }>(`${PREPARED_BASE}/index.json`);
       if (fresh) {
-        await setJSON('prep:index', fresh.pages);
-        return new Set(fresh.pages);
+        await setJSON('prep:index', fresh);
+        return { pages: new Set(fresh.pages), updated: fresh.updated ?? '' };
       }
-      return new Set((await getJSON<string[]>('prep:index')) ?? []);
+      const old = await getJSON<{ pages: string[]; updated?: string }>('prep:index');
+      return { pages: new Set(old?.pages ?? []), updated: old?.updated ?? '' };
     })();
   }
   return indexP;
 }
 
+export async function preparedIndex(): Promise<Set<string>> {
+  return (await loadIndex()).pages;
+}
+
+/** Page préparée ; la copie gardée sur l'appareil est rechargée dès que les données publiées changent. */
 export async function preparedPage(pageRef: string): Promise<PreparedPage | null> {
-  if (!(await preparedIndex()).has(pageRef)) return null;
+  const idx = await loadIndex();
+  if (!idx.pages.has(pageRef)) return null;
   const key = `prep:page:${pageRef}`;
-  const hit = await getJSON<PreparedPage>(key);
-  if (hit) return hit;
+  const hit = await getJSON<{ updated: string; data: PreparedPage }>(key);
+  if (hit?.data && hit.updated === idx.updated) return hit.data;
   const i = pageRef.lastIndexOf(' ');
   const data = await fetchJSON<PreparedPage>(`${PREPARED_BASE}/${preparedPath(pageRef.slice(0, i), pageRef.slice(i + 1))}`);
-  if (data) await setJSON(key, data);
-  return data;
+  if (data) await setJSON(key, { updated: idx.updated, data });
+  return data ?? hit?.data ?? null;
 }
 
 let masterP: Promise<Record<string, WordEntry>> | null = null;

@@ -37,30 +37,48 @@ export function parseJSONArray<T>(text: string): T[] {
   return out;
 }
 
-export type MeaningItem = { word: string; segment: Seg };
+/** Une occurrence précise : `start`/`end` délimitent le mot surligné dans `segment.he`. */
+export type MeaningItem = { word: string; segment: Seg; start: number; end: number };
+
+/** Phrase araméenne où l'occurrence voulue est entourée de ⟦ ⟧. */
+export function markOccurrence(he: string, start: number, end: number): string {
+  return `${he.slice(0, start)}⟦${he.slice(start, end)}⟧${he.slice(end)}`;
+}
 
 export function meaningPrompt(items: MeaningItem[]): string {
   const data = items.map((r, i) => ({
     i,
-    aramaic_word: r.word,
-    aramaic_sentence: r.segment.he,
+    aramaic_expression: r.segment.he.slice(r.start, r.end),
+    aramaic_sentence: markOccurrence(r.segment.he, r.start, r.end),
     english_html: r.segment.enHtml,
   }));
   return `Tu aides un étudiant à apprendre le vocabulaire araméen de la Guémara.
-Pour chaque élément ci-dessous, on te donne un mot ou une expression araméenne, la phrase araméenne où il apparaît (Talmud Bavli, Sefaria) et la traduction anglaise de Sefaria (William Davidson / Steinsaltz), où la traduction littérale est en <b>gras</b>.
-Trouve les mots EXACTS de la traduction anglaise qui traduisent ce mot ou cette expression dans cette phrase. Copie-les caractère pour caractère, sans balises HTML, sans rien ajouter, reformuler ni corriger. Choisis le passage le plus court qui rend le sens du mot (en général dans le gras). Si tu ne trouves pas, mets null.
+Pour chaque élément, la phrase araméenne (Talmud Bavli, Sefaria) contient une expression entourée de ⟦ ⟧. La traduction anglaise de Sefaria (William Davidson / Steinsaltz) est donnée avec la traduction littérale en <b>gras</b>.
+Trouve dans l'anglais les mots EXACTS qui traduisent CETTE occurrence entourée de ⟦ ⟧, et rien d'autre :
+- seulement les mots qui rendent l'expression elle-même : pas de nom propre, pas de mot voisin, pas de complément, pas de sujet ajouté (pour « אמר » dans « אמר רב נחמן », réponds « said », pas « Rav Naḥman said ») ;
+- si la même expression apparaît ailleurs dans la phrase, ignore les autres occurrences ;
+- copie caractère pour caractère, sans balises HTML, sans reformuler ni corriger ;
+- si l'anglais ne contient aucun mot qui traduit précisément cette occurrence, mets null.
 Réponds uniquement par un tableau JSON : [{"i": 0, "english": "..."}]
 
 ${JSON.stringify(data, null, 1)}`;
 }
 
-/** Sens validés : seulement ceux qui figurent mot pour mot dans l'anglais de Sefaria. */
+/** Un sens trop long pour l'expression n'est pas une traduction de l'expression seule. */
+export function plausibleLength(aramaic: string, english: string): boolean {
+  const ar = normWord(aramaic).split(' ').filter(Boolean).length || 1;
+  const en = english.split(/\s+/).filter(Boolean).length;
+  return en <= Math.max(4, 3 * ar + 1);
+}
+
+/** Sens validés : mot pour mot dans l'anglais de Sefaria et de longueur plausible pour l'expression. */
 export function readMeanings(items: MeaningItem[], raw: string): (string | null)[] {
   const out: (string | null)[] = items.map(() => null);
   for (const p of parseJSONArray<{ i: number; english: string | null }>(raw)) {
     const r = items[p.i];
     if (!r || typeof p.english !== 'string') continue;
-    out[p.i] = verbatimIn(r.segment.en, p.english);
+    const v = verbatimIn(r.segment.en, p.english);
+    if (v && plausibleLength(r.segment.he.slice(r.start, r.end), v)) out[p.i] = v;
   }
   return out;
 }

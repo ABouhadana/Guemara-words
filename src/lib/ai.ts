@@ -34,17 +34,17 @@ async function askClaude(prompt: string, maxTokens = 4000): Promise<string> {
   return data.content.map((c) => c.text ?? '').join('');
 }
 
-export type MeaningRequest = { key: string; word: string; segment: Segment };
+export type MeaningRequest = { key: string; word: string; segment: Segment; start: number; end: number };
 
 /**
- * Sens anglais d'un mot dans sa phrase : passage exact de la traduction Sefaria.
+ * Sens anglais d'une occurrence précise d'un mot : passage exact de la traduction Sefaria.
  * Validé seulement s'il se trouve mot pour mot dans l'anglais du segment.
  */
 export async function findMeanings(reqs: MeaningRequest[]): Promise<Record<string, string | null>> {
   const out: Record<string, string | null> = {};
   const todo: MeaningRequest[] = [];
   for (const r of reqs) {
-    const hit = await getJSON<{ v: string | null }>(`ai:meaning:${r.segment.ref}:${normWord(r.word)}`);
+    const hit = await getJSON<{ v: string | null }>(`ai:meaning2:${r.segment.ref}:${r.start}:${normWord(r.word)}`);
     if (hit) out[r.key] = hit.v;
     else todo.push(r);
   }
@@ -53,7 +53,7 @@ export async function findMeanings(reqs: MeaningRequest[]): Promise<Record<strin
   const found = readMeanings(todo, raw);
   for (let i = 0; i < todo.length; i++) {
     out[todo[i].key] = found[i];
-    await setJSON(`ai:meaning:${todo[i].segment.ref}:${normWord(todo[i].word)}`, { v: found[i] });
+    await setJSON(`ai:meaning2:${todo[i].segment.ref}:${todo[i].start}:${normWord(todo[i].word)}`, { v: found[i] });
   }
   return out;
 }

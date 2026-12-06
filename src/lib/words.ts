@@ -1,9 +1,9 @@
 // Construction des fiches de mots : phrase Sefaria, sens anglais exact de Sefaria, traductions françaises.
 import MOTS from '../data/gemara-mots.json';
-import { findWord, Match, normWord, containsExact } from './hebrew';
+import { findWord, findInTexts, Match, normWord, containsExact } from './hebrew';
 import { getPage, getSegment, getSavedRef, saveRef, searchBavli, Page, Segment, Source } from './sefaria';
 import { extractPageWords, findMeanings } from './ai';
-import { masterId, pageWordId, variants, verbatimIn } from './shared';
+import { masterId, pageWordId, plausibleLength, variants, verbatimIn } from './shared';
 import { translateMany } from './translate';
 import { getJSON, setJSON } from './storage';
 
@@ -28,6 +28,7 @@ export type WordEntry = {
   acceptedFr: string[]; // réponses acceptées en plus (gemara-mots.json, non affichées)
   acceptedEn: string[];
   source: Source;
+  v?: number; // version des règles de surlignage et de sens (2 = occurrence exacte)
 };
 
 export type Located = { segment: Segment; match: Match; source: Source };
@@ -35,14 +36,10 @@ export type Located = { segment: Segment; match: Match; source: Source };
 /** Mots de la liste principale présents sur la page (première occurrence). */
 export function masterOnPage(page: Page): Map<number, Located> {
   const found = new Map<number, Located>();
+  const texts = page.segments.map((seg) => seg.he);
   for (const w of MASTER) {
-    for (const seg of page.segments) {
-      const m = findWord(seg.he, w.he);
-      if (m) {
-        found.set(w.n, { segment: seg, match: m, source: page.source });
-        break;
-      }
-    }
+    const hit = findInTexts(texts, w.he); // d'abord le mot seul, sinon avec préfixe
+    if (hit) found.set(w.n, { segment: page.segments[hit.index], match: hit.match, source: page.source });
   }
   return found;
 }
@@ -87,7 +84,13 @@ async function finish(drafts: Draft[], pageRef: string): Promise<WordEntry[]> {
     let found: Record<string, string | null> = {};
     try {
       found = await findMeanings(
-        need.map((d) => ({ key: d.id, word: d.loc.segment.he.slice(d.loc.match.start, d.loc.match.end), segment: d.loc.segment })),
+        need.map((d) => ({
+          key: d.id,
+          word: d.loc.segment.he.slice(d.loc.match.start, d.loc.match.end),
+          segment: d.loc.segment,
+          start: d.loc.match.start,
+          end: d.loc.match.end,
+        })),
       );
     } catch {
       found = {};
@@ -98,7 +101,7 @@ async function finish(drafts: Draft[], pageRef: string): Promise<WordEntry[]> {
       if (!d.meaningEn) {
         for (const h of d.hint ?? []) {
           const v = verbatimIn(d.loc.segment.en, h, true);
-          if (v) {
+          if (v && plausibleLength(d.loc.segment.he.slice(d.loc.match.start, d.loc.match.end), v)) {
             d.meaningEn = v;
             break;
           }
@@ -128,6 +131,7 @@ async function finish(drafts: Draft[], pageRef: string): Promise<WordEntry[]> {
       acceptedFr: d.acceptedFr,
       acceptedEn: d.acceptedEn,
       source: d.loc.source,
+      v: 2,
     };
     return e;
   });
@@ -135,8 +139,10 @@ async function finish(drafts: Draft[], pageRef: string): Promise<WordEntry[]> {
   return entries;
 }
 
+/** Fiche gardée sur l'appareil ; les anciennes fiches de la liste (avant la version 2) sont refaites. */
 export async function cachedEntry(pageRef: string, id: string): Promise<WordEntry | null> {
-  return getJSON<WordEntry>(`entry:${pageRef}:${id}`);
+  const e = await getJSON<WordEntry>(`entry:${pageRef}:${id}`);
+  return e && (e.kind === 'page' || e.v === 2) ? e : null;
 }
 
 /**

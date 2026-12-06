@@ -75,32 +75,50 @@ function escapeRe(s: string) {
 
 /**
  * Construit l'expression qui retrouve un mot de la liste dans un texte normalisé.
- * Préfixes tolérés : ו et ד (« ואמר », « דאמר »). Un dernier élément d'une lettre
- * (ex. « כיון ד ») est un préfixe collé au mot suivant.
+ * Groupe 1 : préfixe toléré (ו, ד) ; groupe 2 : le mot lui-même (seule partie surlignée).
+ * Un dernier élément d'une lettre (ex. « כיון ד ») est un préfixe collé au mot suivant :
+ * on surligne seulement cette lettre.
  */
 export function wordRegex(word: string, allowPrefix = true): RegExp {
   const tokens = normWord(word).split(' ').filter(Boolean);
-  const parts = tokens.map((t, i) => {
-    if (i === tokens.length - 1 && t.length === 1 && tokens.length > 1) return `${escapeRe(t)}[^ ]+`;
-    return escapeRe(t);
-  });
-  const prefix = allowPrefix ? '(?:[וד]{0,2})' : '';
-  return new RegExp(`(?:^| )(${prefix}${parts.join(' ')})(?= |$)`);
+  const glued = tokens.length > 1 && tokens[tokens.length - 1].length === 1;
+  const body = tokens.map(escapeRe).join(' ');
+  const pre = allowPrefix ? '([וד]{1,2})' : '()';
+  const tail = glued ? '(?=[^ ])' : '(?= |$)';
+  return new RegExp(`(?:^| )${pre}(${body})${tail}`);
 }
 
 export type Match = { start: number; end: number }; // indices dans le texte d'origine
 
-/** Cherche le mot dans un texte d'origine (vocalisé). Renvoie la position à surligner. */
-export function findWord(origText: string, word: string, allowPrefix = true): Match | null {
+function matchWith(origText: string, word: string, prefixed: boolean): Match | null {
   const n = normalize(origText);
-  const m = wordRegex(word, allowPrefix).exec(n.text);
+  const m = wordRegex(word, prefixed).exec(n.text);
   if (!m) return null;
-  const startNorm = m.index + (m[0].length - m[1].length);
-  const endNorm = startNorm + m[1].length; // exclusif
+  const startNorm = m.index + (m[0].length - m[2].length); // après le préfixe éventuel
+  const endNorm = startNorm + m[2].length; // exclusif
   const start = n.map[startNorm];
   let end = n.map[endNorm - 1] + 1;
   while (end < origText.length && isMark(origText[end])) end++;
   return { start, end };
+}
+
+/**
+ * Cherche le mot dans un texte d'origine (vocalisé) : d'abord seul, puis avec un préfixe ו/ד.
+ * La position renvoyée couvre exactement le mot de la liste (jamais le préfixe).
+ */
+export function findWord(origText: string, word: string, allowPrefix = true): Match | null {
+  return matchWith(origText, word, false) ?? (allowPrefix ? matchWith(origText, word, true) : null);
+}
+
+/** Dans plusieurs segments : d'abord une occurrence seule dans n'importe quel segment, sinon avec préfixe. */
+export function findInTexts(texts: string[], word: string): { index: number; match: Match } | null {
+  for (const prefixed of [false, true]) {
+    for (let i = 0; i < texts.length; i++) {
+      const m = matchWith(texts[i], word, prefixed);
+      if (m) return { index: i, match: m };
+    }
+  }
+  return null;
 }
 
 /** Le passage araméen proposé figure-t-il tel quel (sans voyelles) dans le segment ? */
