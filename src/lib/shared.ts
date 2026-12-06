@@ -339,43 +339,89 @@ export async function buildEntries(items: Item[], deps: Deps): Promise<WordEntry
   });
 }
 
+/**
+ * Key terms of a daf, chosen by the subjects discussed (sugya by sugya), as in a study summary:
+ * the action in dispute, the objects discussed, the phrases that separate one case from another,
+ * the concept behind a ruling. Each term gets an importance level (1 = essential … 3 = secondary).
+ */
 export function pageWordsPrompt(pageRef: string, segments: Seg[], masterWords: string[]): string {
-  const segs = segments.map((s, i) => ({ i, aramaic: s.he, english_html: s.enHtml }));
-  return `Tu prépares une leçon de vocabulaire araméen à partir d'une page du Talmud Bavli (${pageRef}, Sefaria).
-Choisis 25 mots ou courtes expressions (1 à 4 mots) utiles à apprendre sur cette page.
-Règles :
-- Pas de noms propres (noms de Sages, de lieux).
-- Exclus les mots de cette liste principale, déjà étudiés : ${masterWords.join(', ')}.
-- "aramaic" : copie exacte, mot pour mot, d'un passage du champ "aramaic" du segment (tu peux omettre les voyelles).
-- "english" : copie exacte, caractère pour caractère et sans balises, des mots de "english_html" de ce même segment qui traduisent ce passage (en général dans le <b>gras</b>). Ne reformule rien.
-- "i" : numéro du segment.
-Réponds uniquement par un tableau JSON : [{"i": 0, "aramaic": "...", "english": "..."}]
+  const segs = segments.map((s, i) => ({ i, aramaic: s.he, english_html: boldOnlyHtml(s.enHtml) }));
+  return `You are preparing a study list of key terms for one daf of the Talmud Bavli (${pageRef}, Sefaria text with the William Davidson / Steinsaltz English, where the literal translation is in <b>bold</b>).
+
+Step 1. Split the daf into its sugyot (the Mishna counts as its own sugya), in order, and name each one's topic in a few English words.
+
+Step 2. For each sugya, choose the terms a student must know to follow THAT discussion, most important first. Pick what a good study summary would put in its "key terms" table:
+- the action or ruling the dispute is about (e.g. מוֹלְלִין מְלִילוֹת, מְפָרְכִין);
+- the objects being discussed (e.g. אֲסוּרְיָיתָא דְּחַרְדְּלָא);
+- the phrases that distinguish one case from another (e.g. מִיָּד לְיָד vs עַל יָד עַל יָד, שֶׁהוּרְמוּ מֵאֶמֶשׁ vs מֵהַיּוֹם);
+- the concept behind a ruling (e.g. כֵּיוָן דִּמְשַׁנֵּי, עוֹבְדָא דְּחוֹל).
+Keep terms as whole expressions (1 to 5 words). There is no fixed number: usually 2 to 6 per sugya.
+
+Give each term a level:
+- 1 = essential: you cannot follow the sugya without it;
+- 2 = important: it helps you follow the argument;
+- 3 = useful but secondary. General Gemara phrasing that appears on the daf (e.g. קָא סָלְקָא דַּעְתָּךְ, מַאן דְּשָׁרֵי, דִּסְתַם לַן תַּנָּא) is always level 3.
+
+Rules:
+- No proper names (Sages, places).
+- Do not list these words on their own; they are studied separately: ${masterWords.join(', ')}. (A longer expression that contains one of them is fine.)
+- "aramaic": an exact copy of a passage of that segment's "aramaic" field (vowels may be left out).
+- "english": an exact copy, character for character and without tags, of the words in that segment's English that translate this passage, preferably the bold. It must be the COMPLETE meaning of the passage: never stop in the middle of a phrase (not "we have nothing other" for "we have nothing other than"), never add a name or a neighbouring word. At most 8 words.
+- "i": the segment number.
+
+Reply only with a JSON array, in sugya order and, within a sugya, most important first:
+[{"sugya": 1, "topic": "...", "i": 0, "aramaic": "...", "english": "...", "level": 1, "role": "action|object|distinction|concept|phrasing"}]
 
 ${JSON.stringify(segs)}`;
 }
 
-export type PageWord = { aramaic: string; english: string; segIndex: number };
+export type PageWord = {
+  aramaic: string;
+  english: string;
+  segIndex: number;
+  level?: 1 | 2 | 3;
+  sugya?: number;
+  topic?: string;
+  role?: string;
+};
 
-/** Garde seulement les propositions vérifiées mot pour mot dans Sefaria et absentes de la liste principale. */
+/** An English meaning that ends on a dangling word was cut in the middle of a phrase. */
+const DANGLING = /\b(a|an|the|of|to|than|with|and|or|that|which|for|from|by|in|on|at|as|is|are|be|not|no|other)$/i;
+
+/** Keeps only terms checked word for word in Sefaria, with a complete meaning, not in the core list, without repeats. */
 export function readPageWords(segments: Seg[], masterWords: string[], raw: string): PageWord[] {
   const masterNorm = masterWords.map(normWord);
   const out: PageWord[] = [];
   const seen = new Set<string>();
-  for (const p of parseJSONArray<{ i: number; aramaic: string; english: string }>(raw)) {
+  type Raw = { i: number; aramaic: string; english: string; level?: number; sugya?: number; topic?: string; role?: string };
+  for (const p of parseJSONArray<Raw>(raw)) {
     const seg = segments[p.i];
     if (!seg || typeof p.aramaic !== 'string' || typeof p.english !== 'string') continue;
     const m = containsExact(seg.he, p.aramaic);
     const en = verbatimIn(seg.en, p.english);
     if (!m || !en) continue;
+    if (DANGLING.test(en.replace(/[\s,.;:!?]+$/, '')) || !plausibleLength(seg.he.slice(m.start, m.end), en)) continue;
     const n = normWord(p.aramaic);
     if (seen.has(n)) continue;
     const bare = n.replace(/^[וד]{1,2}/, '');
     if (masterNorm.some((w) => w === n || w === bare)) continue;
     seen.add(n);
-    out.push({ aramaic: seg.he.slice(m.start, m.end), english: en, segIndex: p.i });
+    const level = p.level === 1 || p.level === 2 || p.level === 3 ? p.level : 3;
+    out.push({
+      aramaic: seg.he.slice(m.start, m.end),
+      english: en,
+      segIndex: p.i,
+      level,
+      sugya: typeof p.sugya === 'number' ? p.sugya : undefined,
+      topic: typeof p.topic === 'string' ? p.topic : undefined,
+      role: typeof p.role === 'string' ? p.role : undefined,
+    });
   }
   return out;
 }
+
+/** The same term on different pages (prefix ו/ד ignored): used to avoid teaching it twice. */
+export const termKey = (aramaic: string) => normWord(aramaic).replace(/^[וד]{1,2}(?=[^ ]{2})/, '');
 
 /** « Il demande / veut » → [« Il demande », « veut »] ; retire « ? », « … ». */
 export function variants(s: string): string[] {
