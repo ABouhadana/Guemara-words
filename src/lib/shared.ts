@@ -14,16 +14,27 @@ export function verbatimIn(english: string, phrase: string, ignoreCase = false):
   return idx < 0 ? null : e.slice(idx, idx + p.length);
 }
 
+/** Lit le tableau JSON de la réponse ; si un élément est mal formé, on garde les autres. */
 export function parseJSONArray<T>(text: string): T[] {
   const a = text.indexOf('[');
   const b = text.lastIndexOf(']');
-  if (a < 0 || b < a) return [];
-  try {
-    const v = JSON.parse(text.slice(a, b + 1));
-    return Array.isArray(v) ? v : [];
-  } catch {
-    return [];
+  if (a >= 0 && b > a) {
+    try {
+      const v = JSON.parse(text.slice(a, b + 1));
+      if (Array.isArray(v)) return v;
+    } catch {
+      // on passe à la lecture élément par élément
+    }
   }
+  const out: T[] = [];
+  for (const m of text.match(/\{[^{}]*\}/g) ?? []) {
+    try {
+      out.push(JSON.parse(m) as T);
+    } catch {
+      // élément illisible : ignoré
+    }
+  }
+  return out;
 }
 
 export type MeaningItem = { word: string; segment: Seg };

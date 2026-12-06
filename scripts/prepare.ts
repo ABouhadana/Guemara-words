@@ -312,7 +312,12 @@ async function main() {
     throw new Error(`Clé Google refusée : vérifiez le secret GOOGLE_TRANSLATE_KEY. Détail : ${(e as Error).message}`);
   }
   log('Clés Claude et Google vérifiées');
-  const pages = wantedPages().filter((r) => !index.pages.includes(r));
+  // pages à faire : absentes, ou préparées sans aucun mot de la page (à refaire)
+  const weak = (ref: string) => {
+    const [t, d] = splitRef(ref);
+    return readJSON<{ page?: unknown[] }>(preparedPath(t, d), {}).page?.length === 0;
+  };
+  const pages = wantedPages().filter((r) => !index.pages.includes(r) || weak(r));
   log(`${pages.length} pages à préparer (${index.pages.length} déjà prêtes)`);
 
   // 1. Pages : Sefaria une requête à la fois, Claude en parallèle
