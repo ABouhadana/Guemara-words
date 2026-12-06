@@ -17,6 +17,7 @@ export default function PagePickerScreen({ profile, onDone }: { profile: Profile
   if (!tractate) {
     return (
       <FlatList
+        key="tractates"
         style={s.screen}
         contentContainerStyle={s.pad}
         data={TRACTATES}
@@ -36,6 +37,7 @@ export default function PagePickerScreen({ profile, onDone }: { profile: Profile
 
   return (
     <FlatList
+      key={`pages-${tractate.sefaria}`}
       style={s.screen}
       contentContainerStyle={s.pad}
       data={pages}

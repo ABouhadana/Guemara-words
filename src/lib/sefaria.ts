@@ -7,6 +7,21 @@ import { BAVLI_SEGMENT_RE } from '../data/tractates';
 
 const BASE = 'https://www.sefaria.org';
 const MIN_GAP_MS = 1500;
+const TIMEOUT_MS = 20000;
+
+/** fetch avec délai maximal : Sefaria qui ne répond pas donne une erreur claire au lieu d'un écran bloqué. */
+async function fetchWithTimeout(url: string, init: RequestInit = {}): Promise<Response> {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...init, signal: ctrl.signal });
+  } catch (e: any) {
+    if (e?.name === 'AbortError') throw new Error('Sefaria ne répond pas (20 s). Vérifiez la connexion et réessayez.');
+    throw new Error(`Impossible de joindre Sefaria : ${e?.message ?? e}`);
+  } finally {
+    clearTimeout(t);
+  }
+}
 let lastCall = 0;
 let chain: Promise<unknown> = Promise.resolve();
 
@@ -28,12 +43,22 @@ async function cachedGet<T>(path: string): Promise<T> {
   const hit = await getJSON<T>(key);
   if (hit) return hit;
   const data = await throttled(async () => {
-    const res = await fetch(BASE + path, { headers: { Accept: 'application/json' } });
+    const res = await fetchWithTimeout(BASE + path, { headers: { Accept: 'application/json' } });
     if (!res.ok) throw new Error(`Sefaria ${res.status} pour ${path}`);
     return (await res.json()) as T;
   });
-  await setJSON(key, data);
+  await setJSON(key, slim(data));
   return data;
+}
+
+/** Ne garde dans le cache que ce que l'app utilise (les réponses complètes sont lourdes). */
+function slim<T>(data: T): T {
+  const d = data as unknown as V3Response;
+  if (!d || !Array.isArray(d.versions)) return data;
+  return {
+    ref: d.ref,
+    versions: d.versions.map((v) => ({ language: v.language, versionTitle: v.versionTitle, license: v.license, text: v.text })),
+  } as unknown as T;
 }
 
 type V3Version = {
@@ -138,7 +163,7 @@ async function searchField(word: string, field: 'exact' | 'naive_lemmatizer', si
     slop: 0,
   };
   const data = await throttled(async () => {
-    const res = await fetch(`${BASE}/api/search-wrapper`, {
+    const res = await fetchWithTimeout(`${BASE}/api/search-wrapper`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(body),

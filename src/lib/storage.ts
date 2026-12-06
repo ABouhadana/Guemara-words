@@ -9,8 +9,20 @@ export async function getJSON<T>(key: string): Promise<T | null> {
   }
 }
 
+/** Enregistre ; si la mémoire est pleine, vide le cache Sefaria et réessaie (le cache n'est jamais bloquant). */
 export async function setJSON(key: string, value: unknown): Promise<void> {
-  await AsyncStorage.setItem(key, JSON.stringify(value));
+  const raw = JSON.stringify(value);
+  try {
+    await AsyncStorage.setItem(key, raw);
+  } catch {
+    try {
+      const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith('http:'));
+      await AsyncStorage.multiRemove(keys);
+      await AsyncStorage.setItem(key, raw);
+    } catch {
+      // mémoire toujours pleine : on continue sans cache
+    }
+  }
 }
 
 /** Efface le cache Sefaria / traductions (pas les profils ni le progrès). */
