@@ -1,12 +1,12 @@
 // Accès à Sefaria : seule source des textes, traductions et exemples.
-// Règles : tout ce qui est téléchargé reste en cache sur le téléphone, 1,5 s minimum
+// Règles : tout ce qui est téléchargé reste en cache sur le téléphone, 1 s minimum
 // entre deux appels, jamais de téléchargement en masse.
 import { getJSON, setJSON } from './storage';
 import { stripHtml } from './hebrew';
 import { BAVLI_SEGMENT_RE } from '../data/tractates';
 
 const BASE = 'https://www.sefaria.org';
-const MIN_GAP_MS = 1500;
+const MIN_GAP_MS = 1000;
 const TIMEOUT_MS = 20000;
 
 /** fetch avec délai maximal : Sefaria qui ne répond pas donne une erreur claire au lieu d'un écran bloqué. */
