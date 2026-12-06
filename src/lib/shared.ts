@@ -258,6 +258,20 @@ export async function buildEntries(items: Item[], deps: Deps): Promise<WordEntry
   const jobs: Promise<void>[] = [];
   for (let i = 0; i < mi.length; i += 15) jobs.push(solve(i, Math.min(i + 15, mi.length)));
   await Promise.all(jobs);
+  // second chance for the items still without a verified short sentence, in fresh small batches
+  const again = res.map((r, i) => (r.phrase ? -1 : i)).filter((i) => i >= 0);
+  for (let k = 0; k < again.length; k += 8) {
+    const idx = again.slice(k, k + 8);
+    try {
+      const part = readMeanings(idx.map((i) => mi[i]), await deps.ask(meaningPrompt(idx.map((i) => mi[i])), 4000));
+      part.forEach((r, j) => {
+        const cur = res[idx[j]];
+        if (r.phrase || (r.meaning && !cur.meaning)) res[idx[j]] = r;
+      });
+    } catch (e) {
+      deps.log?.(`second pass failed: ${(e as Error).message}`);
+    }
+  }
 
   type Built = { x: Item; warn: Warn[]; meaning: string; p: { start: number; end: number }; phraseEnHtml?: string; markHtml?: string };
   const built: Built[] = [];
