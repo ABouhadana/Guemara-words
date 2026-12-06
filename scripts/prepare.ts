@@ -24,8 +24,8 @@ const MASTER_HE = MASTER.map((w) => w.he);
 
 const OUT = process.env.OUT_DIR || 'public/data';
 const SEFARIA = process.env.SEFARIA_BASE || 'https://www.sefaria.org';
-const CLAUDE_KEY = process.env.ANTHROPIC_API_KEY || '';
-const GOOGLE_KEY = process.env.GOOGLE_TRANSLATE_KEY || '';
+const CLAUDE_KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
+const GOOGLE_KEY = (process.env.GOOGLE_TRANSLATE_KEY || '').trim();
 const CLAUDE_URL = process.env.CLAUDE_URL || 'https://api.anthropic.com/v1/messages';
 const GOOGLE_URL = process.env.GOOGLE_URL || 'https://translation.googleapis.com/language/translate/v2';
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
@@ -300,6 +300,18 @@ function wantedPages(): string[] {
 
 async function main() {
   if (!CLAUDE_KEY || !GOOGLE_KEY) throw new Error('Il manque ANTHROPIC_API_KEY ou GOOGLE_TRANSLATE_KEY (secrets GitHub).');
+  // Vérifie les deux clés avant de commencer : on s'arrête tout de suite si l'une est refusée.
+  try {
+    await claude('Réponds seulement : ok', 5);
+  } catch (e) {
+    throw new Error(`Clé Claude refusée : vérifiez le secret ANTHROPIC_API_KEY (et le modèle « ${MODEL} »). Détail : ${(e as Error).message}`);
+  }
+  try {
+    await translate(['test']);
+  } catch (e) {
+    throw new Error(`Clé Google refusée : vérifiez le secret GOOGLE_TRANSLATE_KEY. Détail : ${(e as Error).message}`);
+  }
+  log('Clés Claude et Google vérifiées');
   const pages = wantedPages().filter((r) => !index.pages.includes(r));
   log(`${pages.length} pages à préparer (${index.pages.length} déjà prêtes)`);
 
