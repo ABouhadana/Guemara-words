@@ -28,7 +28,7 @@ export async function setJSON(key: string, value: unknown): Promise<void> {
 /** Efface le cache Sefaria / traductions (pas les profils ni le progrès). */
 export async function clearCache(): Promise<number> {
   const keys = await AsyncStorage.getAllKeys();
-  const cacheKeys = keys.filter((k) => /^(http:|ref:|entry:|tr:|ai:|pagewords:)/.test(k));
+  const cacheKeys = keys.filter((k) => /^(http:|ref:|entry:|tr:|ai:|pagewords:|prep:)/.test(k));
   await AsyncStorage.multiRemove(cacheKeys);
   return cacheKeys.length;
 }

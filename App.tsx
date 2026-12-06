@@ -11,6 +11,7 @@ import ReaderScreen from './src/screens/ReaderScreen';
 import QuizFlow from './src/screens/QuizFlow';
 import ProgressScreen from './src/screens/ProgressScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
+import { warmUp } from './src/lib/prepare';
 
 type Route = 'profiles' | 'home' | Exclude<Go, 'profiles'>;
 
@@ -36,11 +37,11 @@ export default function App() {
 
   let screen: React.ReactNode = null;
   if (route === 'profiles' || !profile) {
-    screen = <ProfilesScreen onSelect={(p) => { setProfile(p); goHome(); }} />;
+    screen = <ProfilesScreen onSelect={(p) => { setProfile(p); goHome(); warmUp(p); }} />;
   } else if (route === 'home') {
     screen = <HomeScreen key={homeKey} profile={profile} go={(r) => setRoute(r === 'profiles' ? 'profiles' : r)} />;
   } else if (route === 'pagePicker') {
-    screen = <PagePickerScreen profile={profile} onDone={(p) => { setProfile(p); goHome(); }} />;
+    screen = <PagePickerScreen profile={profile} onDone={(p) => { setProfile(p); goHome(); warmUp(p); }} />;
   } else if (route === 'reader') {
     screen = <ReaderScreen profile={profile} />;
   } else if (route === 'quiz') {

@@ -2,15 +2,15 @@
 import MOTS from '../data/gemara-mots.json';
 import { findWord, Match, normWord, containsExact } from './hebrew';
 import { getPage, getSegment, getSavedRef, saveRef, searchBavli, Page, Segment, Source } from './sefaria';
-import { extractPageWords, findMeanings, verbatimIn } from './ai';
+import { extractPageWords, findMeanings } from './ai';
+import { masterId, pageWordId, variants, verbatimIn } from './shared';
 import { translateMany } from './translate';
 import { getJSON, setJSON } from './storage';
 
 export type MasterWord = { n: number; cat: string; he: string; fr: string; en: string };
 export const MASTER: MasterWord[] = MOTS as MasterWord[];
 
-export const masterId = (n: number) => `m:${n}`;
-export const pageWordId = (pageRef: string, aramaic: string) => `p:${pageRef}:${normWord(aramaic)}`;
+export { masterId, pageWordId, variants };
 
 export type WordEntry = {
   id: string;
@@ -29,14 +29,6 @@ export type WordEntry = {
   acceptedEn: string[];
   source: Source;
 };
-
-/** « Il demande / veut » → [« Il demande », « veut »] ; retire « ? », « … ». */
-export function variants(s: string): string[] {
-  return s
-    .split('/')
-    .map((x) => x.replace(/[?…]|\.\.\./g, '').replace(/\s+/g, ' ').trim())
-    .filter(Boolean);
-}
 
 export type Located = { segment: Segment; match: Match; source: Source };
 
@@ -157,6 +149,7 @@ export async function buildMasterEntries(
   page: Page,
   onPage: Map<number, Located>,
   progress?: (msg: string) => void,
+  global: Record<string, WordEntry> = {},
 ): Promise<WordEntry[]> {
   const out: WordEntry[] = [];
   let i = 0;
@@ -168,6 +161,11 @@ export async function buildMasterEntries(
       const cached = await cachedEntry(page.ref, masterId(n));
       if (cached) {
         out.push(cached);
+        continue;
+      }
+      // absent de la page : fiche générale préparée à l'avance (aucun appel)
+      if (!onPage.has(n) && global[String(n)]) {
+        out.push(global[String(n)]);
         continue;
       }
       progress?.(`Recherche de « ${w.he} » dans Sefaria…`);
