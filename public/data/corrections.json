@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T23:51:19.940Z",
+ "updated": "2026-12-07T23:52:20.299Z",
  "cards": {
   "m:1@Beitzah 13a:4": {
    "verdict": "right",
@@ -314,6 +314,17 @@
    "checked": "we learned",
    "he": "תְנַן",
    "ref": "Beitzah 12b:18",
+   "date": "2026-12-07"
+  },
+  "m:52@Beitzah 13a:15": {
+   "verdict": "wrong",
+   "meaning": "Taught in a Baraita",
+   "causes": [
+    "Incomplete (words missing)"
+   ],
+   "checked": "taught",
+   "he": "תַּנְיָא",
+   "ref": "Beitzah 13a:15",
    "date": "2026-12-07"
   }
  }
