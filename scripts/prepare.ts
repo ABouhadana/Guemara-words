@@ -310,6 +310,7 @@ async function preparePage(page: Page) {
         sugya: m.sugya,
         topic: m.topic,
         role: m.role,
+        lang: m.lang,
         key: termKey(aramaic),
         countTractate: corpus ? countTractate(corpus, tractate, aramaic) : undefined,
         countTalmud: corpus ? countTalmud(corpus, aramaic) : undefined,
