@@ -19,6 +19,13 @@ type Ctx = {
   occ: Occurrences | null;
   stats: Record<string, Stats>; // saved between runs (checks.json)
   log: (m: string) => void;
+  report?: Report;
+};
+
+/** What happened in this run, for diagnosis (report.json). */
+export type Report = {
+  places: Record<string, { found: number; answered?: number; kept?: number; rejected?: string[]; error?: string }>;
+  decisions: Record<string, number>;
 };
 
 // ---------- comparing meanings ----------
@@ -86,6 +93,7 @@ async function placesStats(ctx: Ctx, terms: Map<string, { term: string; ref: str
       const m = findWord(seg.he, t.term);
       if (m) found.push({ key, term: t.term, seg, start: m.start, end: m.end });
     }
+    if (ctx.report) ctx.report.places[key] = { found: found.length };
     if (found.length < MIN_PLACES) ctx.stats[key] = { n: 0, groups: [] };
     else places.push(...found);
   }
@@ -98,13 +106,23 @@ async function placesStats(ctx: Ctx, terms: Map<string, { term: string; ref: str
       try {
         for (const p of parseJSONArray<{ i: number; english: string | null }>(await ctx.askCheap(placesPrompt(chunk), 4000))) {
           const x = chunk[p.i];
-          if (!x || typeof p.english !== 'string') continue;
+          if (!x) continue;
+          const r = ctx.report?.places[x.key];
+          if (r) r.answered = (r.answered ?? 0) + 1;
+          if (typeof p.english !== 'string') continue;
           const v = verbatimIn(stripHtml(x.seg.enHtml), p.english);
-          if (v && plausibleLength(x.seg.he.slice(x.start, x.end), v)) meanings.set(x.key, [...(meanings.get(x.key) ?? []), v]);
+          if (v && plausibleLength(x.seg.he.slice(x.start, x.end), v)) {
+            meanings.set(x.key, [...(meanings.get(x.key) ?? []), v]);
+            if (r) r.kept = (r.kept ?? 0) + 1;
+          } else if (r && (r.rejected ?? []).length < 3) r.rejected = [...(r.rejected ?? []), `${p.english} | ${v ? 'too long' : 'not in the English'}`];
         }
       } catch (e) {
         ctx.log(`other places: ${(e as Error).message}`);
-        for (const x of chunk) failed.add(x.key);
+        for (const x of chunk) {
+          failed.add(x.key);
+          const r = ctx.report?.places[x.key];
+          if (r) r.error = (e as Error).message.slice(0, 200);
+        }
       }
     }),
   );
@@ -158,7 +176,7 @@ function decidePrompt(x: Item, f: Resolved, st: Stats | null, jas: string): stri
 
 Aramaic: ${markOccurrence(x.seg.he.slice(p.start, p.end), x.match.start - p.start, x.match.end - p.start)}
 Sefaria's English of the section (William Davidson / Steinsaltz; literal translation in <b>bold</b>): ${boldOnlyHtml(x.seg.enHtml)}
-Meaning on the card: "${f.meaning}"
+Meaning on the card: "${f.meaning}"${f.cand ? `\nA second reading, built word by word from the bold pieces: "${f.cand.meaning}"` : ''}
 Meaning at other places in the Talmud: ${elsewhere}
 Jastrow's dictionary:
 ${jas || '(no entry found)'}
@@ -166,10 +184,10 @@ ${jas || '(no entry found)'}
 Decide:
 - "here": the card's meaning is right for THIS sentence (the expression may simply mean something else here than usual);
 - "error": the card's meaning is wrong (too long, too short, includes a name or a neighbouring word, wrong words). Then "meaning" = the EXACT words of the English above that translate the expression, copied character for character;
-- "both": it cannot be settled: two meanings are possible here. Then "alternative" = the other possible meaning (a few words).
+- "both": it cannot be settled: two meanings are possible here. Then "alternative" = the other possible meaning (a few words).${f.cand ? '\n- "second": the second reading is the right one (exactly as written).' : ''}
 "jastrow": true if Jastrow's dictionary supports the meaning you keep for this sentence.
 "other_sense": true if the meaning you keep is a really different sense from the most frequent meaning at other places (e.g. "Why" vs "What"), false if it is the same sense in other words.
-Reply only with JSON: {"verdict": "here|error|both", "meaning": null, "alternative": null, "jastrow": false, "other_sense": false}`;
+Reply only with JSON: {"verdict": "here|error|both${f.cand ? '|second' : ''}", "meaning": null, "alternative": null, "jastrow": false, "other_sense": false}`;
 }
 
 async function decide(ctx: Ctx, x: Item, f: Resolved, st: Stats | null): Promise<Verdict | null> {
@@ -209,7 +227,7 @@ export function makeReview(ctx: Ctx) {
         const f = found[i];
         if (!f) return null;
         const st = ctx.stats[normWord(x.seg.he.slice(x.match.start, x.match.end))] ?? null;
-        const doubt = f.warn.some((w) => w === 'partial' || w === 'wide');
+        const doubt = !!f.cand || f.warn.some((w) => w === 'partial' || w === 'wide');
         const usual = st?.n ? st.groups[0] : null;
         const mine = st?.n ? st.groups.find((g) => similar(g.m, f.meaning)) : undefined;
         const also = (): Review => (usual && !similar(usual.m, f.meaning) ? { alsoEn: usual.m, alsoN: [usual.n, st!.n] } : {});
@@ -217,7 +235,9 @@ export function makeReview(ctx: Ctx) {
         if (!doubt && usual && mine && mine.n >= 2 && mine.n / st!.n >= 0.2) return also();
         if (!doubt && !usual && !f.warn.some((w) => w === 'lexicon' || w === 'literal')) return null;
         const v = await decide(ctx, x, f, st);
+        if (ctx.report) ctx.report.decisions[v?.verdict ?? 'none'] = (ctx.report.decisions[v?.verdict ?? 'none'] ?? 0) + 1;
         if (!v) return null;
+        if (v.verdict === 'second' && f.cand) return { useCand: true, jastrow: !!v.jastrow };
         if (v.verdict === 'error' && typeof v.meaning === 'string') {
           const m = verbatimIn(x.seg.en, v.meaning);
           if (m && plausibleLength(x.seg.he.slice(x.match.start, x.match.end), m)) {
