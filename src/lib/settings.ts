@@ -14,6 +14,7 @@ export type Settings = {
   translator: 'deepl' | 'google';
   deeplKey: string;
   googleKey: string;
+  githubToken?: string; // editor mode: a GitHub token with write access to the repository (expert reviews)
 };
 
 export const DEFAULT_SETTINGS: Settings = {

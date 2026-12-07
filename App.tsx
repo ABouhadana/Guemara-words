@@ -13,11 +13,14 @@ import ProgressScreen from './src/screens/ProgressScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import SectionSettingsScreen from './src/screens/SectionSettingsScreen';
 import RulesScreen from './src/screens/RulesScreen';
+import VerifyScreen from './src/screens/VerifyScreen';
 import { archiveDaf, warmUp } from './src/lib/prepare';
 import { pageRefOf } from './src/lib/prepare';
 import { loadCountedTags } from './src/lib/prepared';
+import { loadReviews } from './src/lib/corrections';
 
 loadCountedTags();
+loadReviews();
 
 type Route = 'profiles' | 'home' | Exclude<Go, 'profiles'>;
 
@@ -29,10 +32,11 @@ const TITLES: Record<Route, string> = {
   quiz: 'Daily quiz',
   quizCore: 'Core vocabulary',
   progress: 'Progress',
-  settings: 'API keys',
+  settings: 'Settings',
   coreSettings: 'Core vocabulary · settings',
   dafSettings: 'This daf · settings',
   rules: 'How it works',
+  verify: 'Verify translations',
 };
 
 export default function App() {
@@ -66,6 +70,8 @@ export default function App() {
     screen = <SectionSettingsScreen key={route} profile={profile} section={route === 'coreSettings' ? 'core' : 'daf'} onRules={() => setRoute('rules')} />;
   } else if (route === 'rules') {
     screen = <RulesScreen profile={profile} />;
+  } else if (route === 'verify') {
+    screen = <VerifyScreen />;
   }
 
   const showHeader = route !== 'profiles' && route !== 'home' && profile;

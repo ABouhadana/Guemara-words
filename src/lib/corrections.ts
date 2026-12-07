@@ -1,31 +1,167 @@
-// The user's own corrections of a card's meaning (e.g. checked in ArtScroll), kept per profile.
+// Expert review of the cards: the editor's verdicts (right / close / wrong, with the corrected meaning) are
+// authoritative for every user. They live in the repository (public/data/corrections.json): everyone reads them,
+// only the editor (a GitHub token with write access to the repository, entered on each of his devices) writes them.
 import { getJSON, setJSON } from './storage';
+import { loadSettings } from './settings';
 import type { WordEntry } from './words';
 
-export type Corrections = Record<string, string>; // card id → meaning
+export const REPO = 'ABouhadana/Guemara-words';
+const FILE = 'public/data/corrections.json';
+const RAW = `https://raw.githubusercontent.com/${REPO}/main/${FILE}`;
+const PAGES = `https://abouhadana.github.io/Guemara-words/data/corrections.json`;
+const API = `https://api.github.com/repos/${REPO}`;
 
-export async function getCorrections(pid: string): Promise<Corrections> {
-  return (await getJSON<Corrections>(`corrections:${pid}`)) ?? {};
+export type Verdict = 'right' | 'close' | 'wrong';
+export type ReviewEntry = {
+  verdict: Verdict;
+  meaning?: string; // the expert meaning (wrong: required; close: optional)
+  checked: string; // the app's meaning that was reviewed (a later rebuild that changes it needs a new review)
+  he: string;
+  ref: string;
+  date: string;
+  note?: string;
+};
+export type Reviews = Record<string, ReviewEntry>; // key: card id @ section ref
+type File = { updated: string; cards: Reviews };
+
+export const reviewKey = (e: Pick<WordEntry, 'id' | 'ref'>) => `${e.id}@${e.ref}`;
+
+// ---------- reading (everyone) ----------
+let current: Reviews = {};
+let loading: Promise<Reviews> | null = null;
+const listeners = new Set<(r: Reviews) => void>();
+const publish = (r: Reviews) => {
+  current = r;
+  setJSON('reviews', r);
+  listeners.forEach((f) => f(r));
+};
+
+async function fetchFile(url: string): Promise<File | null> {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    return res.ok ? ((await res.json()) as File) : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(t);
+  }
 }
 
-export async function setCorrection(pid: string, id: string, meaning: string | null): Promise<Corrections> {
-  const all = await getCorrections(pid);
-  if (meaning && meaning.trim()) all[id] = meaning.trim();
-  else delete all[id];
-  await setJSON(`corrections:${pid}`, all);
-  return all;
+/** The reviews, read once per opening of the app: the repository first (newest), else the site, else the copy kept here. */
+export function loadReviews(): Promise<Reviews> {
+  if (!loading) {
+    loading = (async () => {
+      const f = (await fetchFile(`${RAW}?t=${Date.now()}`)) ?? (await fetchFile(PAGES));
+      if (f?.cards) publish(f.cards);
+      else current = (await getJSON<Reviews>('reviews')) ?? {};
+      return current;
+    })();
+  }
+  return loading;
+}
+export const reviewsNow = () => current;
+export function onReviews(f: (r: Reviews) => void): () => void {
+  listeners.add(f);
+  return () => listeners.delete(f);
 }
 
-/** The card as the user corrected it: their meaning is the answer, the app's meaning is still accepted. */
-export function applyCorrection(e: WordEntry, c?: string): WordEntry {
-  if (!c || c === e.meaningEn) return e;
+/** Does the review still apply to this card (the app's meaning is the one that was reviewed)? */
+export const stillValid = (e: WordEntry, r?: ReviewEntry) => !!r && (r.checked === e.meaningEn || (r.verdict !== 'right' && !!r.meaning));
+
+/**
+ * The card as the expert reviewed it. Right: the meaning is confirmed, the doubts are removed. Close: the expert's
+ * wording (if any) is shown, the app's is still accepted. Wrong: the expert's meaning replaces the app's.
+ */
+export function applyReview(e: WordEntry, r?: ReviewEntry): WordEntry {
+  if (!r || !stillValid(e, r)) return e;
+  const keepWarn = e.warn?.filter((w) => w === 'phrase' || w === 'ctx');
+  if (r.verdict === 'right' || !r.meaning || r.meaning === e.meaningEn) {
+    return { ...e, warn: keepWarn, altEn: undefined, altFr: undefined, reviewed: r.verdict };
+  }
+  const accepted = r.verdict === 'close' ? [...e.acceptedEn, e.meaningEn] : e.acceptedEn.filter((a) => a !== e.meaningEn);
   return {
     ...e,
-    meaningEn: c,
-    acceptedEn: [...e.acceptedEn, e.meaningEn],
+    meaningEn: r.meaning,
+    acceptedEn: accepted,
     meaningFr: '',
-    warn: e.warn?.filter((w) => w === 'phrase'),
+    acceptedFr: r.verdict === 'wrong' ? [] : e.acceptedFr,
+    warn: keepWarn?.filter((w) => w !== 'ctx'),
     altEn: undefined,
+    altFr: undefined,
     corrected: true,
+    reviewed: r.verdict,
+    sefariaEn: e.meaningEn,
   };
 }
+
+// ---------- writing (the editor only) ----------
+const toB64 = (s: string) => btoa(unescape(encodeURIComponent(s)));
+const fromB64 = (b: string) => decodeURIComponent(escape(atob(b.replace(/\s/g, ''))));
+const headers = (token: string) => ({ Authorization: `Bearer ${token.trim()}`, Accept: 'application/vnd.github+json' });
+
+/** True if the token can write to the repository (editor mode on this device). */
+export async function checkEditor(token: string): Promise<{ ok: boolean; message: string }> {
+  if (!token.trim()) return { ok: false, message: '' };
+  try {
+    const res = await fetch(API, { headers: headers(token) });
+    if (res.status === 401) return { ok: false, message: 'GitHub refused this token (expired or mistyped).' };
+    if (!res.ok) return { ok: false, message: `GitHub ${res.status}: this token cannot see ${REPO}.` };
+    const d = (await res.json()) as { permissions?: { push?: boolean } };
+    return d.permissions?.push ? { ok: true, message: 'Editor mode on: your reviews are published for every user.' } : { ok: false, message: 'This token can read but not write the repository (give it “Contents: Read and write”).' };
+  } catch (e) {
+    return { ok: false, message: `GitHub unreachable (${(e as Error).message}).` };
+  }
+}
+
+/**
+ * Saves (or, with null, removes) one review in the repository. The file is read again just before writing, so two
+ * devices saving at the same time never erase each other's reviews (on a conflict, it reads and tries again).
+ */
+export async function saveReview(token: string, key: string, entry: ReviewEntry | null): Promise<Reviews> {
+  for (let attempt = 1; ; attempt++) {
+    const get = await fetch(`${API}/contents/${FILE}?ref=main&t=${Date.now()}`, { headers: headers(token) });
+    let sha: string | undefined;
+    let file: File = { updated: '', cards: {} };
+    if (get.ok) {
+      const d = (await get.json()) as { sha: string; content: string };
+      sha = d.sha;
+      try {
+        file = JSON.parse(fromB64(d.content)) as File;
+      } catch {
+        file = { updated: '', cards: {} };
+      }
+    } else if (get.status !== 404) throw new Error(`GitHub ${get.status} while reading the reviews`);
+    if (entry) file.cards[key] = entry;
+    else delete file.cards[key];
+    file.updated = new Date().toISOString();
+    const what = entry ? `${entry.verdict}${entry.meaning ? `: ${entry.meaning}` : ''}` : 'review removed';
+    const put = await fetch(`${API}/contents/${FILE}`, {
+      method: 'PUT',
+      headers: { ...headers(token), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: `Expert review ${key.split('@')[1] ?? ''} · ${entry?.he ?? ''} · ${what}`, content: toB64(JSON.stringify(file, null, 1)), sha, branch: 'main' }),
+    });
+    if (put.ok) {
+      publish(file.cards);
+      return file.cards;
+    }
+    if ((put.status === 409 || put.status === 422) && attempt < 4) continue; // someone saved in between: read again
+    throw new Error(`GitHub ${put.status} while saving the review${put.status === 401 || put.status === 403 ? ' (check the editor token)' : ''}`);
+  }
+}
+
+let editorP: Promise<string | null> | null = null;
+/** The editor token of this device if it can write to the repository (checked once per opening of the app). */
+export function editorToken(): Promise<string | null> {
+  if (!editorP) {
+    editorP = (async () => {
+      const t = (await loadSettings()).githubToken?.trim();
+      return t && (await checkEditor(t)).ok ? t : null;
+    })();
+  }
+  return editorP;
+}
+export const resetEditor = () => {
+  editorP = null;
+};
