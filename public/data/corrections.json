@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T23:50:28.444Z",
+ "updated": "2026-12-07T23:51:19.940Z",
  "cards": {
   "m:1@Beitzah 13a:4": {
    "verdict": "right",
@@ -306,6 +306,14 @@
    "checked": "enter your mind to say",
    "he": "סָלְקָא דַּעְתָּךְ אָמֵינָא",
    "ref": "Beitzah 13a:9",
+   "date": "2026-12-07"
+  },
+  "m:51@Beitzah 12b:18": {
+   "verdict": "wrong",
+   "meaning": "We learnt in the mishna",
+   "checked": "we learned",
+   "he": "תְנַן",
+   "ref": "Beitzah 12b:18",
    "date": "2026-12-07"
   }
  }
