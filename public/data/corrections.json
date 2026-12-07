@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T23:40:19.271Z",
+ "updated": "2026-12-07T23:40:27.278Z",
  "cards": {
   "m:1@Beitzah 13a:4": {
    "verdict": "right",
@@ -62,6 +62,13 @@
    "checked": "What is the practical difference between",
    "he": "מַאי בֵּינַיְיהוּ",
    "ref": "Beitzah 14a:6",
+   "date": "2026-12-07"
+  },
+  "m:11@Beitzah 12b:19": {
+   "verdict": "right",
+   "checked": "difficult",
+   "he": "קַשְׁיָא",
+   "ref": "Beitzah 12b:19",
    "date": "2026-12-07"
   }
  }
