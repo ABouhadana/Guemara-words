@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T23:49:08.030Z",
+ "updated": "2026-12-07T23:49:50.741Z",
  "cards": {
   "m:1@Beitzah 13a:4": {
    "verdict": "right",
@@ -242,6 +242,14 @@
    "checked": "And if you wish, say",
    "he": "וְאִיבָּעֵית אֵימָא",
    "ref": "Beitzah 19a:1",
+   "date": "2026-12-07"
+  },
+  "m:42@Beitzah 7b:9": {
+   "verdict": "wrong",
+   "meaning": "No its  necessary",
+   "checked": "say no",
+   "he": "לָא, צְרִיכָא",
+   "ref": "Beitzah 7b:9",
    "date": "2026-12-07"
   }
  }
