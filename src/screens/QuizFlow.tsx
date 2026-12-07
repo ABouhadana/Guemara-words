@@ -5,7 +5,7 @@ import {
   addHistory, Answer, getProgress, getSession, recordAnswer, Profile, QuizSession, QuizType, saveSession, WordProgress,
 } from '../lib/progress';
 import { prepareQuizShared, quizOrder } from '../lib/prepare';
-import { gradeTyped, isUsualMeaning } from '../lib/grading';
+import { gradeTyped, isUsualMeaning, otherMeaning } from '../lib/grading';
 import { applyCorrection, Corrections, getCorrections, setCorrection } from '../lib/corrections';
 import { todayISO } from '../lib/storage';
 import { getStudy, markCycleStarted, Mode, saveStudy, Study, stageOf, thresholds } from '../lib/study';
@@ -197,6 +197,9 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
       <ScrollView style={s.screen} contentContainerStyle={s.pad}>
         <Text style={[s.h2, { color }]}>{label}</Text>
         <Text style={s.muted}>Your answer: “{last.answer}”</Text>
+        {last.verdict === 'exact' && !!otherMeaning(fixed(e), last.answer) && (
+          <Text style={[s.body, { marginTop: 4 }]}>Another possible meaning is: “{otherMeaning(fixed(e), last.answer)}”</Text>
+        )}
         {last.verdict === 'close' && isUsualMeaning(fixed(e), last.answer) && (
           <Text style={[s.body, { marginTop: 4 }]}>Here it means “{fixed(e).meaningEn}”; “{e.alsoEn}” is its usual meaning elsewhere.</Text>
         )}

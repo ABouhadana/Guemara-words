@@ -58,6 +58,15 @@ export function isUsualMeaning(e: WordEntry, answer: string): boolean {
   return !!a && !!x && (a === x || levenshtein(a, x) <= Math.max(1, x.length * 0.15));
 }
 
+/** For a card with 2 possible meanings: the other one than the meaning given in the answer. */
+export function otherMeaning(e: WordEntry, answer: string): string | null {
+  if (!e.altEn || e.corrected || !e.warn?.includes('two')) return null;
+  const a = normFr(answer);
+  const alt = normFr(e.altEn);
+  const gaveAlt = !!a && (a === alt || levenshtein(a, alt) <= Math.max(1, alt.length * 0.2));
+  return gaveAlt ? e.meaningEn : e.altEn;
+}
+
 export async function gradeTyped(e: WordEntry, answer: string): Promise<{ score: number; verdict: 'exact' | 'close' | 'wrong' }> {
   let v = localGrade(e, answer);
   // the usual meaning elsewhere, when this sentence means something else: close (neither advances nor resets)
