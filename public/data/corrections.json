@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T23:52:28.217Z",
+ "updated": "2026-12-07T23:52:33.845Z",
  "cards": {
   "m:1@Beitzah 13a:4": {
    "verdict": "right",
@@ -339,6 +339,13 @@
    "checked": "said",
    "he": "אִיתְּמַר",
    "ref": "Berakhot 9a:3",
+   "date": "2026-12-07"
+  },
+  "m:55@Beitzah 12a:3": {
+   "verdict": "right",
+   "checked": "The tanna",
+   "he": "תַּנָּא",
+   "ref": "Beitzah 12a:3",
    "date": "2026-12-07"
   }
  }
