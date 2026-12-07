@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T23:47:47.224Z",
+ "updated": "2026-12-07T23:47:52.363Z",
  "cards": {
   "m:1@Beitzah 13a:4": {
    "verdict": "right",
@@ -165,6 +165,13 @@
    "checked": "this",
    "he": "הָא וְהָא",
    "ref": "Berakhot 53a:21",
+   "date": "2026-12-07"
+  },
+  "m:30@Berakhot 20b:14": {
+   "verdict": "right",
+   "checked": "With what we are dealing here",
+   "he": "הָכָא בְּמַאי עָסְקִינַן",
+   "ref": "Berakhot 20b:14",
    "date": "2026-12-07"
   }
  }
