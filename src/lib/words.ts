@@ -46,6 +46,7 @@ export type WordEntry = {
   countTractate?: number; // occurrences in the tractate (Sefaria export)
   countTalmud?: number; // occurrences in the whole Bavli
   key?: string; // same term on other pages
+  lang?: 'ar' | 'he' | 'both'; // page terms: Aramaic, Hebrew or both
 };
 
 export type Located = { segment: Segment; match: Match; source: Source };
@@ -212,7 +213,7 @@ export async function buildPageEntries(page: Page, picks: PagePick[]): Promise<W
     const meta = new Map(picks.map((p) => [p.id, p]));
     for (const e of await finish(drafts, page.ref)) {
       const p = meta.get(e.id)!;
-      out.push({ ...e, level: p.level, sugya: p.sugya, topic: p.topic, role: p.role, rank: p.rank, key: termKey(p.aramaic) });
+      out.push({ ...e, level: p.level, sugya: p.sugya, topic: p.topic, role: p.role, lang: p.lang, rank: p.rank, key: termKey(p.aramaic) });
     }
   }
   return out;
