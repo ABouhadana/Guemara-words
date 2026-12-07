@@ -379,7 +379,13 @@ export type Item = {
   acceptedEn: string[];
 };
 /** A meaning found in the sentence, before the cards are written. */
-export type Resolved = { meaning: string; pieces: Piece[] | null; phrase: string | null; warn: Warn[] };
+export type Resolved = {
+  meaning: string;
+  pieces: Piece[] | null;
+  phrase: string | null;
+  warn: Warn[];
+  cand?: { meaning: string; pieces: Piece[]; warn: Warn[] }; // the word-by-word answer, when it differs from the direct one
+};
 /** Result of the check against other places in the Talmud and Jastrow's dictionary (prepare script only). */
 export type Review = {
   meaning?: string; // corrected meaning: exact words of this section
@@ -389,6 +395,7 @@ export type Review = {
   jastrow?: boolean; // the meaning here is confirmed by Jastrow's dictionary
   warn?: Warn[];
   clear?: Warn[]; // doubts settled by the check
+  useCand?: boolean; // keep the word-by-word answer
 };
 export type Deps = {
   ask: (prompt: string, maxTokens: number) => Promise<string>;
@@ -428,39 +435,62 @@ export async function askMeanings(mi: MeaningItem[], deps: Pick<Deps, 'ask' | 'l
   return res;
 }
 
-/** The meaning of one occurrence: the bold pieces found word by word, else Claude's passage, else the word list. */
+/** A meaning never ends on a dangling ", and" / ", but" (the start of the next clause). */
+const TAIL = /[\s,;:–—-]+(and|but|or|nor|that|which)$/i;
+export function trimTail(m: string): string {
+  let t = m.trim();
+  for (let k = 0; k < 3 && TAIL.test(t); k++) t = t.replace(TAIL, '').replace(/[\s,;:]+$/, '');
+  return t;
+}
+const sameMeaning = (a: string, b: string) => a.toLowerCase().replace(/[^a-z…]+/g, ' ').trim() === b.toLowerCase().replace(/[^a-z…]+/g, ' ').trim();
+
+/**
+ * The meaning of one occurrence. Two answers: the direct one (Claude copies the exact words that translate the
+ * expression) is the meaning; the word-by-word one (bold pieces matched to each Aramaic word) is a check. When
+ * they differ, the word-by-word answer is kept as a candidate and the review decides. Without a direct answer,
+ * the word-by-word one, else the word list.
+ */
 export function resolveMeaning(x: Item, r: MeaningResult): Resolved | null {
   const warn: Warn[] = [];
   const ar = x.seg.he.slice(x.match.start, x.match.end);
   const chars = richText(x.seg.enHtml);
   const plain = chars.map((c) => c.c).join('');
   const sameText = plain === x.seg.en.replace(/\s+/g, ' ').trim();
+  // word by word
+  let cand: Resolved['cand'];
   if (sameText && r.align?.length) {
     const pw = phraseWords(x.seg.he, x.match.start, x.match.end);
     const a = alignPieces(chars, r.align, pw.target);
     if (a) {
-      const m = piecesText(chars, a.pieces);
-      if (plausibleLength(ar, m)) return { meaning: m, pieces: a.pieces, phrase: r.phrase, warn: a.warn };
+      const full = piecesText(chars, a.pieces);
+      const cut = trimTail(full);
+      const pieces = a.pieces.map((p) => ({ ...p }));
+      pieces[pieces.length - 1].end -= full.length - cut.length;
+      if (plausibleLength(ar, cut) && pieces[pieces.length - 1].end > pieces[pieces.length - 1].start) cand = { meaning: cut, pieces, warn: a.warn };
     }
   }
-  let meaning = r.meaning;
-  if (!meaning) {
-    meaning = x.hint.map((h) => verbatimIn(x.seg.en, h, true)).find((v) => v && plausibleLength(ar, v)) ?? null;
-    if (meaning && x.hintIsLexicon) warn.push('lexicon');
-  }
-  if (!meaning) return null;
-  // an expression of several words translated by only its first words: the word list's longer meaning
+  // direct
+  let meaning = r.meaning ? trimTail(r.meaning) : null;
   let ph = r.phrase;
-  if (x.hintIsLexicon && normWord(ar).split(' ').length >= 2) {
+  if (meaning && x.hintIsLexicon && normWord(ar).split(' ').length >= 2) {
+    // an expression of several words translated by only its first words: the word list's longer meaning
     const m0 = meaning;
     const ext = x.hint
       .map((h) => verbatimIn(x.seg.en, h, true))
       .find((v) => v && v.length > m0.length && v.toLowerCase().startsWith(m0.toLowerCase()) && plausibleLength(ar, v));
-    if (ext) {
+    if (ext && !(cand && sameMeaning(cand.meaning, m0))) {
       meaning = ext;
       if (ph && !ph.includes(ext)) ph = ext.includes(ph) ? ext : null;
     }
   }
+  if (meaning) {
+    if (cand && sameMeaning(cand.meaning, meaning)) return { meaning: cand.meaning, pieces: cand.pieces, phrase: ph, warn: cand.warn };
+    return { meaning, pieces: null, phrase: ph, warn, cand };
+  }
+  if (cand) return { meaning: cand.meaning, pieces: cand.pieces, phrase: ph, warn: cand.warn };
+  meaning = x.hint.map((h) => verbatimIn(x.seg.en, h, true)).find((v) => v && plausibleLength(ar, v)) ?? null;
+  if (!meaning) return null;
+  if (x.hintIsLexicon) warn.push('lexicon');
   return { meaning, pieces: null, phrase: ph, warn };
 }
 
@@ -496,11 +526,17 @@ export async function buildEntries(items: Item[], deps: Deps): Promise<WordEntry
     if (!f) return;
     const rv = reviews[i];
     let { meaning, pieces } = f;
-    const warn: Warn[] = [...f.warn];
     const chars = richText(x.seg.enHtml);
     const plain = chars.map((c) => c.c).join('');
     const sameText = plain === x.seg.en.replace(/\s+/g, ' ').trim();
-    if (rv?.meaning && rv.meaning !== meaning) {
+    let fw = f.warn;
+    if (rv?.useCand && f.cand) {
+      meaning = f.cand.meaning;
+      pieces = f.cand.pieces;
+      fw = f.cand.warn;
+    }
+    const warn: Warn[] = [...fw];
+    if (!(rv?.useCand && f.cand) && rv?.meaning && rv.meaning !== meaning) {
       const ms = sameText ? locate(chars, plain, rv.meaning) : -1;
       meaning = rv.meaning;
       pieces = ms >= 0 ? [{ start: ms, end: ms + rv.meaning.length }] : null;
@@ -655,22 +691,27 @@ export type PageWord = {
 const DANGLING = /\b(a|an|the|of|to|than|with|and|or|that|which|for|from|by|in|on|at|as|is|are|be|not|no|other)$/i;
 
 /** Keeps only terms checked word for word in Sefaria, with a complete meaning, not in the core list, without repeats. */
-export function readPageWords(segments: Seg[], masterWords: string[], raw: string): PageWord[] {
+export function readPageWords(segments: Seg[], masterWords: string[], raw: string, why?: Record<string, number>): PageWord[] {
+  const no = (k: string) => why && (why[k] = (why[k] ?? 0) + 1);
   const masterNorm = masterWords.map(normWord);
   const out: PageWord[] = [];
   const seen = new Set<string>();
   type Raw = { i: number; aramaic: string; english: string; level?: number; sugya?: number; topic?: string; role?: string; lang?: string };
-  for (const p of parseJSONArray<Raw>(raw)) {
+  const all = parseJSONArray<Raw>(raw);
+  if (why) why.proposed = all.length;
+  for (const p of all) {
     const seg = segments[p.i];
-    if (!seg || typeof p.aramaic !== 'string' || typeof p.english !== 'string') continue;
+    if (!seg || typeof p.aramaic !== 'string' || typeof p.english !== 'string') { no('bad item'); continue; }
     const m = containsExact(seg.he, p.aramaic);
     const en = verbatimIn(seg.en, p.english);
-    if (!m || !en) continue;
-    if (DANGLING.test(en.replace(/[\s,.;:!?]+$/, '')) || !plausibleLength(seg.he.slice(m.start, m.end), en)) continue;
+    if (!m) { no('Aramaic not in the segment'); continue; }
+    if (!en) { no('English not in the segment'); continue; }
+    if (DANGLING.test(en.replace(/[\s,.;:!?]+$/, ''))) { no('English cut mid-phrase'); continue; }
+    if (!plausibleLength(seg.he.slice(m.start, m.end), en)) { no('English too long'); continue; }
     const n = normWord(p.aramaic);
-    if (seen.has(n)) continue;
+    if (seen.has(n)) { no('repeated'); continue; }
     const bare = n.replace(/^[וד]{1,2}/, '');
-    if (masterNorm.some((w) => w === n || w === bare)) continue;
+    if (masterNorm.some((w) => w === n || w === bare)) { no('core word'); continue; }
     seen.add(n);
     const level = p.level === 1 || p.level === 2 || p.level === 3 ? p.level : 3;
     out.push({
