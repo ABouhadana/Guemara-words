@@ -2,37 +2,27 @@
 // 1) page prepared in advance → no calls; 2) otherwise built live (Claude and Sefaria in parallel).
 import { getPage, Page } from './sefaria';
 import { todayISO } from './storage';
-import { getProgress, getSession, isMastered, modeForToday, pickIds, Profile, QuizSession, QuizType, saveSession, WordProgress } from './progress';
-import { buildMasterEntries, buildPageEntries, cachedEntry, loadPageWords, MASTER, masterId, masterOnPage, WordEntry } from './words';
+import { getHistory, getProgress, getSession, isMastered, Profile, QuizSession, QuizType, saveSession, WordProgress } from './progress';
+import { buildMasterEntries, buildPageEntries, loadPageWords, MASTER, masterId, masterOnPage, WordEntry } from './words';
 import { makeOptions, shuffle } from './grading';
-import { preparedMaster, preparedPage, PreparedPage } from './prepared';
+import { preparedMaster, preparedPage } from './prepared';
+import { coreTestIds, dafResults, DafSummary, dafTestIds, ensureCycle, getStudy, modeFor, saveStudy, stageOf } from './study';
 
 export const pageRefOf = (p: Profile) => `${p.page.tractate} ${p.page.daf}`;
-export const QUIZ_SIZE = 10;
-
-/** Card of a word seen on another page (review). */
-async function reviewEntry(p: WordProgress | undefined, id: string): Promise<WordEntry | null> {
-  if (!p) return null;
-  return (await cachedEntry(p.pageRef, id)) ?? (await preparedPage(p.pageRef))?.page.find((e) => e.id === id) ?? null;
-}
-
-/** Progress restricted to the words met on one page (the daf quiz only reviews that page). */
-const onlyPage = (progress: Record<string, WordProgress>, pageRef: string) =>
-  Object.fromEntries(Object.entries(progress).filter(([, p]) => p.pageRef === pageRef));
 
 /**
  * Order in which new page terms are taught: level 1 terms of every sugya first (one sugya after the other,
  * best-ranked first), then level 2, then level 3. Terms already mastered on another daf are not taught again.
  */
-function teachingOrder(entries: WordEntry[], progress: Record<string, WordProgress>, pageRef: string): string[] {
+export function teachingOrder(entries: { id: string; level?: number; sugya?: number; rank?: number; key?: string }[], progress: Record<string, WordProgress>, pageRef: string): string[] {
   const masteredElsewhere = new Set(
     Object.values(progress).filter((p) => p.key && p.pageRef !== pageRef && isMastered(p)).map((p) => p.key!),
   );
-  const fresh = entries.filter((e) => !(e.key && masteredElsewhere.has(e.key)));
+  const fresh = entries.filter((e) => !(e.key && masteredElsewhere.has(e.key) && !progress[e.id]));
   const out: string[] = [];
   for (const level of [1, 2, 3, undefined]) {
     const group = fresh.filter((e) => e.level === level).sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
-    const bySugya = new Map<number, WordEntry[]>();
+    const bySugya = new Map<number, typeof group>();
     for (const e of group) bySugya.set(e.sugya ?? 0, [...(bySugya.get(e.sugya ?? 0) ?? []), e]);
     const lists = [...bySugya.entries()].sort((a, b) => a[0] - b[0]).map(([, l]) => l);
     for (let k = 0; lists.some((l) => k < l.length); k++) for (const l of lists) if (l[k]) out.push(l[k].id);
@@ -40,69 +30,75 @@ function teachingOrder(entries: WordEntry[], progress: Record<string, WordProgre
   return out;
 }
 
-function finish(type: QuizType, pageRef: string, entries: WordEntry[], pool: WordEntry[] = []): QuizSession {
+function session(type: QuizType, pageRef: string, entries: WordEntry[], progress: Record<string, WordProgress>, pool: WordEntry[]): QuizSession {
   if (!entries.length) throw new Error('No words could be prepared. Check the connection and the API keys in Settings.');
-  const mode = modeForToday();
-  return { type, date: todayISO(), pageRef, mode, entries, options: mode === 'mcq' ? makeOptions(entries, pool) : {}, answers: [], lessonDone: false, finished: false };
+  const modes = Object.fromEntries(entries.map((e) => [e.id, modeFor(progress[e.id])]));
+  const mcq = entries.filter((e) => modes[e.id] === 'mcq');
+  return {
+    type,
+    date: todayISO(),
+    pageRef,
+    mode: 'mixed',
+    entries,
+    lesson: entries.filter((e) => stageOf(progress[e.id]) === 'new').map((e) => e.id),
+    modes,
+    options: mcq.length ? makeOptions(mcq, [...entries, ...pool]) : {},
+    answers: [],
+    lessonDone: false,
+    finished: false,
+  };
 }
 
-function addUnique(list: WordEntry[], e: WordEntry | null | undefined, max = QUIZ_SIZE) {
-  if (e && list.length < max && !list.some((x) => x.id === e.id)) list.push(e);
+/** Core vocabulary test: the active set (cycle rules in study.ts) and check-ups of mastered words. */
+async function coreQuiz(profile: Profile, pageRef: string, onMsg: (m: string) => void): Promise<QuizSession> {
+  const [prep, global, progress, st] = await Promise.all([preparedPage(pageRef), preparedMaster(), getProgress(profile.id), getStudy(profile.id)]);
+  const onPage = new Map((prep?.master ?? []).map((e) => [e.id, e]));
+  const order = [...onPage.keys(), ...MASTER.map((w) => masterId(w.n)).filter((id) => !onPage.has(id))];
+  ensureCycle(st, progress, order);
+  await saveStudy(profile.id, st);
+  const ids = coreTestIds(st, progress);
+  const found = new Map<string, WordEntry>();
+  for (const id of ids) {
+    const e = onPage.get(id) ?? global[id.slice(2)];
+    if (e) found.set(id, e);
+  }
+  const missing = ids.filter((id) => !found.has(id)).map((id) => Number(id.slice(2)));
+  if (missing.length) {
+    onMsg(`Loading ${pageRef} from Sefaria…`);
+    const page = await getPage(pageRef);
+    for (const e of await buildMasterEntries(missing, missing.length, page, masterOnPage(page), onMsg, global)) found.set(e.id, e);
+  }
+  const entries = ids.map((id) => found.get(id)).filter((e): e is WordEntry => !!e);
+  return session('core', pageRef, entries, progress, Object.values(global));
 }
 
-/** Quiz from a page prepared in advance: no call to Sefaria, Claude or Google. */
-async function fromPrepared(type: QuizType, pageRef: string, prep: PreparedPage, global: Record<string, WordEntry>, progress: Record<string, WordProgress>): Promise<QuizSession> {
-  const pool = [...prep.master, ...prep.page, ...Object.values(global)];
-  const onPage = new Map(prep.master.map((e) => [e.id, e]));
-  const out: WordEntry[] = [];
-  if (type === 'core') {
-    // the 200 words: due reviews first, then new words, preferring those on the current page
-    const anyMaster = (id: string) => onPage.get(id) ?? global[id.slice(2)] ?? null;
-    const order = [...prep.master.map((e) => e.id), ...MASTER.map((w) => masterId(w.n)).filter((id) => !onPage.has(id))];
-    for (const id of [...pickIds(order, progress, 'master', QUIZ_SIZE), ...order.filter((id) => !progress[id])]) addUnique(out, anyMaster(id));
-  } else {
-    // this daf: its own expressions, then the core words that appear on it
-    const here = new Map(prep.page.map((e) => [e.id, e]));
+/** Daf test: new terms in teaching order, terms in progress, and check-ups of mastered terms of this daf. */
+async function dafQuiz(profile: Profile, pageRef: string, onMsg: (m: string) => void): Promise<QuizSession> {
+  const [prep, global, progress, st] = await Promise.all([preparedPage(pageRef), preparedMaster(), getProgress(profile.id), getStudy(profile.id)]);
+  if (!st.dafStart[pageRef]) {
+    st.dafStart[pageRef] = todayISO();
+    await saveStudy(profile.id, st);
+  }
+  if (prep) {
     const order = teachingOrder(prep.page, progress, pageRef);
-    for (const id of pickIds(order, onlyPage(progress, pageRef), 'page', QUIZ_SIZE)) addUnique(out, here.get(id));
-    for (const id of order) addUnique(out, here.get(id));
-    for (const e of prep.master) addUnique(out, e);
+    const byId = new Map(prep.page.map((e) => [e.id, e]));
+    const ids = dafTestIds(st, progress, order, prep.page);
+    return session('daf', pageRef, ids.map((id) => byId.get(id)).filter((e): e is WordEntry => !!e), progress, [...prep.page, ...Object.values(global)]);
   }
-  return finish(type, pageRef, out, pool);
-}
-
-/** Live: the page comes from Sefaria; Claude chooses the page words while Sefaria is searched. */
-async function live(type: QuizType, page: Page, global: Record<string, WordEntry>, progress: Record<string, WordProgress>, onMsg: (m: string) => void): Promise<QuizSession> {
-  const onPageMap = masterOnPage(page);
-  const order = [...MASTER.filter((w) => onPageMap.has(w.n)), ...MASTER.filter((w) => !onPageMap.has(w.n))].map((w) => w.n);
-  if (type === 'core') {
-    const picked = pickIds(order.map(masterId), progress, 'master', QUIZ_SIZE).map((id) => Number(id.slice(2)));
-    const backup = order.filter((n) => !picked.includes(n) && !progress[masterId(n)]);
-    return finish(type, page.ref, await buildMasterEntries([...picked, ...backup], QUIZ_SIZE, page, onPageMap, onMsg, global), Object.values(global));
-  }
+  onMsg(`Loading ${pageRef} from Sefaria…`);
+  const page: Page = await getPage(pageRef);
   onMsg('Choosing the words on this page…');
-  const pageWords = await loadPageWords(page);
-  const ids = pickIds(pageWords.map((w) => w.id), onlyPage(progress, page.ref), 'page', QUIZ_SIZE);
-  const out: WordEntry[] = [...(await buildPageEntries(page, pageWords.filter((w) => ids.includes(w.id))))];
-  for (const id of ids) if (!pageWords.some((w) => w.id === id)) addUnique(out, await reviewEntry(progress[id], id));
-  if (out.length < QUIZ_SIZE) {
-    const extra = pageWords.filter((w) => !out.some((e) => e.id === w.id));
-    out.push(...(await buildPageEntries(page, extra.slice(0, QUIZ_SIZE - out.length))));
-  }
-  if (out.length < QUIZ_SIZE) {
-    const onPage = order.filter((n) => onPageMap.has(n));
-    out.push(...(await buildMasterEntries(onPage, QUIZ_SIZE - out.length, page, onPageMap, onMsg, global)));
-  }
-  return finish(type, page.ref, out, Object.values(global));
+  const picks = await loadPageWords(page);
+  const order = teachingOrder(picks, progress, pageRef);
+  const ids = dafTestIds(st, progress, order, picks as unknown as WordEntry[]);
+  const entries = await buildPageEntries(page, picks.filter((p) => ids.includes(p.id)));
+  return session('daf', pageRef, ids.map((id) => entries.find((e) => e.id === id)).filter((e): e is WordEntry => !!e), progress, Object.values(global));
 }
 
 export async function prepareQuiz(profile: Profile, type: QuizType, onMsg: (m: string) => void): Promise<QuizSession> {
   const pageRef = pageRefOf(profile);
   onMsg(`Loading ${pageRef}…`);
-  const [prep, global, progress] = await Promise.all([preparedPage(pageRef), preparedMaster(), getProgress(profile.id)]);
-  if (prep) return fromPrepared(type, pageRef, prep, global, progress);
-  onMsg(`Loading ${pageRef} from Sefaria…`);
-  return live(type, await getPage(pageRef), global, progress, onMsg);
+  return type === 'core' ? coreQuiz(profile, pageRef, onMsg) : dafQuiz(profile, pageRef, onMsg);
 }
 
 // ---------- préparation partagée et à l'avance ----------
@@ -149,3 +145,24 @@ function hash(s: string) {
 }
 
 export { shuffle };
+
+/** Results of a daf for the home page (terms of the prepared page, if any). */
+export async function dafStatus(profile: Profile) {
+  const pageRef = pageRefOf(profile);
+  const [prep, progress, history, st] = await Promise.all([preparedPage(pageRef), getProgress(profile.id), getHistory(profile.id), getStudy(profile.id)]);
+  const entries = prep?.page ?? Object.values(progress).filter((p) => p.pageRef === pageRef && p.kind === 'page').map((p) => ({ id: p.id, level: p.level } as WordEntry));
+  return { results: dafResults(pageRef, entries, progress, history, st), study: st, ids: entries.map((e) => e.id), prepared: !!prep };
+}
+
+/** When the user leaves a daf, its results are kept in the list of dafim studied. */
+export async function archiveDaf(profile: Profile): Promise<void> {
+  const pageRef = pageRefOf(profile);
+  const { results: r, study: st } = await dafStatus(profile);
+  if (!r.tested) return;
+  const summary: DafSummary = {
+    pageRef, start: st.dafStart[pageRef] ?? todayISO(), end: todayISO(), tested: r.tested, mastered: r.mastered,
+    total: r.total, essentialMastered: r.essentialMastered, essentialTotal: r.essentialTotal,
+  };
+  st.dafHistory = [...st.dafHistory.filter((d) => d.pageRef !== pageRef), summary];
+  await saveStudy(profile.id, st);
+}

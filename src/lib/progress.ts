@@ -1,7 +1,8 @@
 // Profils, progrès par mot (répétition espacée) et historique des quiz.
-import { addDays, getJSON, setJSON, todayISO } from './storage';
+import { getJSON, setJSON, todayISO } from './storage';
 import { DEFAULT_PAGE } from '../data/tractates';
 import type { WordEntry } from './words';
+import { applyAnswer, Mode, stageOf, Stage, Verdict } from './study';
 
 export type Profile = { id: string; name: string; createdAt: string; page: { tractate: string; daf: string }; showFr?: boolean };
 
@@ -14,8 +15,17 @@ export type WordProgress = {
   level?: 1 | 2 | 3; // page terms: importance (1 = essential)
   key?: string; // same term on other pages
   pageRef: string; // page sur laquelle la fiche a été préparée
-  box: number; // 0 à 5 (Leitner)
-  due: string; // date de la prochaine révision
+  box?: number; // (older progress) Leitner box
+  due?: string; // (older progress)
+  stage?: Stage; // new → mcq → typed → mastered
+  mcqOk?: number; // correct multiple-choice answers on different days (current stage)
+  typedOk?: number; // correct typed answers on different days (current stage)
+  typedMiss?: number; // wrong typed answers in a row
+  okDay?: string; // last day a correct answer was counted
+  check?: number; // mastered: check-up step (gaps 7, 14, 30 days)
+  nextCheck?: string; // mastered: next check-up
+  checkTry?: number; // check-ups asked
+  checkOk?: number; // check-ups answered correctly
   seen: number;
   right: number;
   close: number;
@@ -27,21 +37,23 @@ export type Answer = { id: string; answer: string; score: number; verdict: 'exac
 
 export type QuizType = 'daf' | 'core';
 
-export type QuizResult = { type?: QuizType; date: string; pageRef: string; mode: 'mcq' | 'typed'; score: number; total: number; answers: Answer[] };
+export type QuizResult = { type?: QuizType; date: string; pageRef: string; mode: 'mcq' | 'typed' | 'mixed'; score: number; total: number; answers: Answer[] };
 
 export type QuizSession = {
   type: QuizType;
   date: string;
   pageRef: string;
-  mode: 'mcq' | 'typed';
+  mode: 'mcq' | 'typed' | 'mixed';
   entries: WordEntry[];
+  lesson: string[]; // new words shown in the lesson (the others go straight to the test)
+  modes: Record<string, Mode>; // how each word is asked
   options: Record<string, string[]>;
   answers: Answer[];
   lessonDone: boolean;
+  lessonIdx?: number; // where the user was (to continue later)
   finished: boolean;
 };
 
-const INTERVALS = [1, 1, 3, 7, 14, 30];
 
 // ---------- profils ----------
 export async function listProfiles(): Promise<Profile[]> {
@@ -67,69 +79,33 @@ export async function getProgress(pid: string): Promise<Record<string, WordProgr
   return (await getJSON<Record<string, WordProgress>>(`progress:${pid}`)) ?? {};
 }
 
-/** Applique le résultat d'une question : bonne réponse → intervalle plus long ; ratée ou proche → retestée demain. */
-export async function recordAnswer(pid: string, entry: WordEntry, pageRef: string, score: number): Promise<void> {
+/** Records one answer and moves the word along its journey (see study.ts). */
+export async function recordAnswer(
+  pid: string, entry: WordEntry, pageRef: string, mode: Mode, verdict: Verdict, t: { mcq: number; typed: number },
+): Promise<WordProgress> {
   const all = await getProgress(pid);
   const today = todayISO();
-  const p: WordProgress = all[entry.id] ?? {
+  const old: WordProgress = all[entry.id] ?? {
     id: entry.id, kind: entry.kind, he: entry.he, meaningFr: entry.meaningFr, pageRef,
-    box: 0, due: today, seen: 0, right: 0, close: 0, wrong: 0, last: today,
+    seen: 0, right: 0, close: 0, wrong: 0, last: today,
   };
-  p.seen++;
+  const p = applyAnswer(old, mode, verdict, t, today);
+  p.seen = (old.seen ?? 0) + 1;
   p.last = today;
   p.meaningFr = entry.meaningFr;
   p.meaningEn = entry.meaningEn;
   p.level = entry.level;
   p.key = entry.key;
-  if (score >= 1) {
-    p.right++;
-    p.box = Math.min(p.box + 1, INTERVALS.length - 1);
-    // essential terms come back sooner, secondary ones later
-    const factor = p.level === 1 ? 0.6 : p.level === 3 ? 1.5 : 1;
-    p.due = addDays(today, Math.max(1, Math.round(INTERVALS[p.box] * factor)));
-  } else if (score > 0) {
-    p.close++;
-    p.box = Math.max(0, p.box - 1);
-    p.due = addDays(today, 1);
-  } else {
-    p.wrong++;
-    p.box = 0;
-    p.due = addDays(today, 1);
-  }
+  if (verdict === 'exact') p.right++;
+  else if (verdict === 'close') p.close++;
+  else p.wrong++;
   all[entry.id] = p;
   await setJSON(`progress:${pid}`, all);
+  return p;
 }
 
-/** Correct spaced answers needed: 4 for essential terms, 3 normally, 2 for secondary terms. */
-export const masteryBox = (level?: number) => (level === 1 ? 4 : level === 3 ? 2 : 3);
-export const isMastered = (p: WordProgress) => p.box >= masteryBox(p.level);
+export const isMastered = (p: WordProgress) => stageOf(p) === 'mastered';
 export const isDifficult = (p: WordProgress) => !isMastered(p) && p.wrong + p.close * 0.5 >= 1;
-
-/**
- * Choix des mots d'une catégorie : jusqu'à 3 révisions dues (les plus faibles d'abord),
- * complétées par des mots nouveaux ; s'il en manque, d'autres mots déjà vus.
- */
-export function pickIds(
-  candidates: string[], // mots nouveaux possibles, par ordre de priorité
-  progress: Record<string, WordProgress>,
-  kind: 'master' | 'page',
-  n: number,
-  maxReviews = 3,
-): string[] {
-  const today = todayISO();
-  const seen = Object.values(progress).filter((p) => p.kind === kind);
-  const due = seen
-    .filter((p) => p.due <= today)
-    .sort((a, b) => (a.level ?? 2) - (b.level ?? 2) || a.box - b.box || b.wrong - a.wrong || a.due.localeCompare(b.due))
-    .map((p) => p.id);
-  const fresh = candidates.filter((id) => !progress[id]);
-  const out: string[] = due.slice(0, maxReviews);
-  for (const id of fresh) if (out.length < n && !out.includes(id)) out.push(id);
-  for (const id of due) if (out.length < n && !out.includes(id)) out.push(id);
-  const later = seen.filter((p) => !out.includes(p.id)).sort((a, b) => a.box - b.box || a.due.localeCompare(b.due));
-  for (const p of later) if (out.length < n) out.push(p.id);
-  return out;
-}
 
 // ---------- quiz du jour et historique ----------
 export async function getSession(pid: string, type: QuizType, date = todayISO()): Promise<QuizSession | null> {
@@ -147,8 +123,3 @@ export async function addHistory(pid: string, r: QuizResult): Promise<void> {
   await setJSON(`history:${pid}`, [...h, r]);
 }
 
-/** Dimanche et lundi : choix multiples ; à partir du mardi : réponse écrite. */
-export function modeForToday(d = new Date()): 'mcq' | 'typed' {
-  const day = d.getDay();
-  return day === 0 || day === 1 ? 'mcq' : 'typed';
-}
