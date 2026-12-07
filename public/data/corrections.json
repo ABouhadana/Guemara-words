@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T23:40:47.933Z",
+ "updated": "2026-12-07T23:41:04.450Z",
  "cards": {
   "m:1@Beitzah 13a:4": {
    "verdict": "right",
@@ -104,6 +104,13 @@
    "checked": "strongly objects to this",
    "he": "מַתְקֵיף לַהּ",
    "ref": "Beitzah 12a:5",
+   "date": "2026-12-07"
+  },
+  "m:17@Beitzah 17a:11": {
+   "verdict": "right",
+   "checked": "A dilemma was raised before",
+   "he": "אִיבַּעְיָא לְהוּ",
+   "ref": "Beitzah 17a:11",
    "date": "2026-12-07"
   }
  }
