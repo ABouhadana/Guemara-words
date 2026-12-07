@@ -1,17 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, ScrollView, Text, TextInput, View } from 'react-native';
-import { Button, Card, s } from '../components/ui';
+import { Button, C, Card, s } from '../components/ui';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, Settings } from '../lib/settings';
 import { clearCache } from '../lib/storage';
+import { checkEditor, REPO, resetEditor } from '../lib/corrections';
 
 export default function SettingsScreen() {
   const [st, setSt] = useState<Settings>(DEFAULT_SETTINGS);
   const [saved, setSaved] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [cleared, setCleared] = useState('');
+  const [editorMsg, setEditorMsg] = useState<{ ok: boolean; message: string } | null>(null);
 
   useEffect(() => {
-    loadSettings().then(setSt);
+    loadSettings().then((x) => {
+      setSt(x);
+      if (x.githubToken) checkEditor(x.githubToken).then(setEditorMsg);
+    });
   }, []);
 
   const set = (patch: Partial<Settings>) => {
@@ -56,6 +61,45 @@ export default function SettingsScreen() {
           setSaved(true);
         }}
       />
+
+      <Card style={{ marginTop: 16 }}>
+        <Text style={s.h2}>Editor mode (expert review)</Text>
+        <Text style={s.muted}>
+          For the app’s editor only. With a GitHub token that can write to {REPO}, this device can review the cards (✓ Right, ≈ Close, ✗ Wrong):
+          the reviews are published for every user. Enter the token once on each of your devices (phone, iPad, computer).
+        </Text>
+        <Text style={[s.muted, { marginTop: 6 }]}>
+          To create it: github.com → Settings → Developer settings → Fine-grained tokens → Generate new token; Repository access: only {REPO};
+          Permissions: Contents → Read and write. Keep it in your password manager. If a device is lost, delete the token on GitHub.
+        </Text>
+        <TextInput style={s.input} placeholder="GitHub token (github_pat_…)" value={st.githubToken ?? ''} onChangeText={(v) => { set({ githubToken: v }); setEditorMsg(null); }} autoCapitalize="none" autoCorrect={false} secureTextEntry />
+        <View style={[s.row, { gap: 8 }]}>
+          <Button
+            title="Save and check"
+            style={{ flex: 1 }}
+            onPress={async () => {
+              await saveSettings(st);
+              resetEditor();
+              setEditorMsg(st.githubToken?.trim() ? await checkEditor(st.githubToken) : { ok: false, message: 'Editor mode off.' });
+            }}
+          />
+          {!!st.githubToken && (
+            <Button
+              title="Remove"
+              kind="secondary"
+              style={{ flex: 1 }}
+              onPress={async () => {
+                const next = { ...st, githubToken: '' };
+                setSt(next);
+                await saveSettings(next);
+                resetEditor();
+                setEditorMsg({ ok: false, message: 'Editor mode off on this device.' });
+              }}
+            />
+          )}
+        </View>
+        {!!editorMsg?.message && <Text style={{ color: editorMsg.ok ? C.good : C.bad, marginTop: 6 }}>{editorMsg.ok ? '✓ ' : ''}{editorMsg.message}</Text>}
+      </Card>
 
       <Card style={{ marginTop: 16 }}>
         <Text style={s.h2}>Cache</Text>

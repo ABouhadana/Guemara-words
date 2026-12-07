@@ -6,7 +6,7 @@ import {
 } from '../lib/progress';
 import { prepareQuizShared, quizOrder } from '../lib/prepare';
 import { gradeTyped, isUsualMeaning, otherMeaning } from '../lib/grading';
-import { applyCorrection, Corrections, getCorrections, setCorrection } from '../lib/corrections';
+import { applyReview, editorToken, loadReviews, reviewKey, Reviews } from '../lib/corrections';
 import { todayISO } from '../lib/storage';
 import { getStudy, markCycleStarted, Mode, saveStudy, Study, stageOf, thresholds } from '../lib/study';
 import type { WordEntry } from '../lib/words';
@@ -20,7 +20,8 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
   const [session, setSession] = useState<QuizSession | null>(null);
   const [study, setStudy] = useState<Study | null>(null);
   const [progress, setProgress] = useState<Record<string, WordProgress>>({});
-  const [corr, setCorr] = useState<Corrections>({});
+  const [reviews, setReviews] = useState<Reviews>({});
+  const [editor, setEditor] = useState<string | null>(null);
   const [lessonIdx, setLessonIdx] = useState(0);
   const [qIdx, setQIdx] = useState(0);
   const [typed, setTyped] = useState('');
@@ -31,10 +32,11 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
   const start = async (forceNew = false) => {
     setPhase('loading');
     try {
-      const [st, prog, c] = await Promise.all([getStudy(profile.id), getProgress(profile.id), getCorrections(profile.id)]);
+      const [st, prog, c, ed] = await Promise.all([getStudy(profile.id), getProgress(profile.id), loadReviews(), editorToken()]);
       setStudy(st);
       setProgress(prog);
-      setCorr(c);
+      setReviews(c);
+      setEditor(ed);
       let sess = forceNew ? null : await getSession(profile.id, type);
       if (sess && sess.pageRef !== `${profile.page.tractate} ${profile.page.daf}` && !sess.answers.length) sess = null;
       if (sess && !sess.modes) sess = null; // prepared before the new rules
@@ -74,8 +76,8 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
   const t = (e: WordEntry) => thresholds(e, st);
   const modeOf = (e: WordEntry): Mode => sess.modes?.[e.id] ?? 'mcq';
   const title = type === 'daf' ? `This daf · ${sess.pageRef}` : 'Core vocabulary';
-  const fixed = (e: WordEntry) => applyCorrection(e, corr[e.id]);
-  const correct = async (id: string, m: string | null) => setCorr(await setCorrection(profile.id, id, m));
+  // the expert review (authoritative for every user) decides the meaning in the cards and in the tests
+  const fixed = (e: WordEntry) => applyReview(e, reviews[reviewKey(e)]);
 
   // ---------- lesson: only the new words ----------
   if (phase === 'lesson') {
@@ -93,7 +95,7 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
         <Text style={s.muted}>
           Lesson · new word {lessonIdx + 1} / {lesson.length} · {e.kind === 'master' ? 'core vocabulary' : 'page term'}
         </Text>
-        <WordCard key={e.id} e={e} frDefault={!!profile.showFr} correction={corr[e.id]} onCorrect={(m) => correct(e.id, m)} />
+        <WordCard key={e.id} e={e} frDefault={!!profile.showFr} review={reviews[reviewKey(e)]} editor={editor} onReviewed={setReviews} />
         <View style={[s.row, { gap: 8 }]}>
           <Button title="‹ Previous" kind="secondary" disabled={lessonIdx === 0} onPress={() => go(lessonIdx - 1)} style={{ flex: 1 }} />
           <Button
@@ -162,7 +164,7 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
               <Pressable
                 key={opt}
                 disabled={busy}
-                onPress={() => submit(opt, opt === fixed(e).meaningEn || opt === e.meaningEn || opt === e.meaningFr || (!!e.altEn && opt === e.altEn))}
+                onPress={() => submit(opt, opt === fixed(e).meaningEn || opt === fixed(e).meaningFr || (!!fixed(e).altEn && opt === fixed(e).altEn))}
                 style={({ pressed }) => [s.card, { paddingVertical: 14, opacity: pressed ? 0.6 : 1 }]}
               >
                 <Text style={s.body}>{opt}</Text>
@@ -206,7 +208,7 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
         <View style={{ marginVertical: 6 }}>
           <StageLine p={progress[e.id]} t={t(e)} after />
         </View>
-        <WordCard key={e.id} e={e} frDefault={!!profile.showFr} correction={corr[e.id]} onCorrect={(m) => correct(e.id, m)} />
+        <WordCard key={e.id} e={e} frDefault={!!profile.showFr} review={reviews[reviewKey(e)]} editor={editor} onReviewed={setReviews} />
         <Button
           title={lastQ ? 'See the result' : 'Next question'}
           onPress={async () => {
@@ -249,7 +251,7 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
             </View>
             <View style={{ alignItems: 'flex-start' }}><WordTags id={e.id} lang={e.lang} /></View>
             <Text style={s.body}>{fixed(e).meaningEn}</Text>
-            {!!profile.showFr && !!fixed(e).meaningFr && <Text style={[s.muted, { fontStyle: 'italic' }]}>{e.meaningFr}</Text>}
+            {!!profile.showFr && !!fixed(e).meaningFr && <Text style={[s.muted, { fontStyle: 'italic' }]}>{fixed(e).meaningFr}</Text>}
             <Text style={s.muted}>Your answer: {a.answer}</Text>
             <StageLine p={progress[e.id]} t={t(e)} after small />
           </Card>

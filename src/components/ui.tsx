@@ -7,7 +7,7 @@ import { shortPhrase } from '../lib/shared';
 import { decodeEntities } from '../lib/hebrew';
 import type { WordProgress } from '../lib/progress';
 import { stageOf, stageText } from '../lib/study';
-import { applyCorrection } from '../lib/corrections';
+import { applyReview, ReviewEntry, reviewKey, Reviews, saveReview, stillValid, Verdict } from '../lib/corrections';
 
 export const C = {
   bg: '#F7F3EA',
@@ -283,12 +283,16 @@ export function TermRank({ e }: { e: WordEntry }) {
   );
 }
 
-/** Learn card: the expression, its English meaning (French optional), a short sentence; the whole section behind a button. */
-export function WordCard({ e, showWord = true, frDefault = false, correction, onCorrect }: {
-  e: WordEntry; showWord?: boolean; frDefault?: boolean; correction?: string; onCorrect?: (meaning: string | null) => void;
+/**
+ * Learn card: the expression, its English meaning (French optional), a short sentence; the whole section behind a
+ * button. An expert review (authoritative for every user) replaces or confirms the meaning; the editor can review
+ * the card here.
+ */
+export function WordCard({ e, showWord = true, frDefault = false, review, editor, onReviewed }: {
+  e: WordEntry; showWord?: boolean; frDefault?: boolean; review?: ReviewEntry; editor?: string | null; onReviewed?: (r: Reviews) => void;
 }) {
   const [fr, setFr] = useState(frDefault);
-  const shown = applyCorrection(e, correction);
+  const shown = applyReview(e, review);
   const warns = (shown.warn ?? []).filter((k) => (fr || k !== 'ctx') && k !== 'two');
   return (
     <Card>
@@ -298,22 +302,23 @@ export function WordCard({ e, showWord = true, frDefault = false, correction, on
       {showWord && <Text style={[s.word, { paddingHorizontal: 44 }]}>{e.he}</Text>}
       <WordTags id={e.id} lang={e.lang} />
       <TermRank e={e} />
-      <Label>{shown.corrected ? 'Meaning (your correction)' : 'Meaning (Sefaria)'}</Label>
+      <Label>{shown.reviewed ? 'Meaning (expert-reviewed)' : 'Meaning (Sefaria)'}</Label>
       <Text style={s.meaningMain}>{shown.meaningEn}{(has(shown, 'literal') || has(shown, 'lexicon') || has(shown, 'partial') || has(shown, 'wide')) && <Warn />}</Text>
-      {shown.corrected && <Text style={s.noteGood}>✓ Corrected by you · Sefaria: “{e.meaningEn}”</Text>}
-      {!shown.corrected && e.jastrow && <Text style={s.noteGood}>✓ Confirmed by Jastrow’s dictionary</Text>}
-      {!shown.corrected && has(e, 'two') && !!e.altEn && (
-        <Text style={s.noteWarn}>⚠ 2 possible meanings here: “{e.meaningEn}” or “{e.altEn}”{fr && e.altFr ? ` (${e.altFr})` : ''}</Text>
+      {!!shown.reviewed && <Text style={s.noteReviewed}>✓ Expert-reviewed{shown.sefariaEn ? ` · Sefaria’s wording: “${shown.sefariaEn}”` : ''}</Text>}
+      {!!review?.note && stillValid(e, review) && <Text style={[s.muted, { fontSize: 14, marginTop: 2 }]}>Note: {review.note}</Text>}
+      {!shown.reviewed && e.jastrow && <Text style={s.noteGood}>✓ Confirmed by Jastrow’s dictionary</Text>}
+      {has(shown, 'two') && !!shown.altEn && (
+        <Text style={s.noteWarn}>⚠ 2 possible meanings here: “{shown.meaningEn}” or “{shown.altEn}”{fr && shown.altFr ? ` (${shown.altFr})` : ''}</Text>
       )}
-      {!shown.corrected && !!e.alsoEn && (
+      {!!shown.alsoEn && shown.alsoEn !== shown.meaningEn && (
         <Text style={[s.muted, { fontSize: 14, marginTop: 4 }]}>
-          Also often: “{e.alsoEn}”{e.alsoN ? ` (${e.alsoN[0]} of ${e.alsoN[1]} other places checked)` : ''}{fr && e.alsoFr ? ` · ${e.alsoFr}` : ''}
+          Also often: “{shown.alsoEn}”{shown.alsoN ? ` (${shown.alsoN[0]} of ${shown.alsoN[1]} other places checked)` : ''}{fr && shown.alsoFr ? ` · ${shown.alsoFr}` : ''}
         </Text>
       )}
-      {fr && !shown.corrected && (
+      {fr && !!shown.meaningFr && (
         <>
           <Label>French</Label>
-          <Text style={s.meaningFr2}>{e.meaningFr}{has(e, 'ctx') && <Warn />}</Text>
+          <Text style={s.meaningFr2}>{shown.meaningFr}{has(shown, 'ctx') && <Warn />}</Text>
         </>
       )}
       <Phrase e={e} translations fr={fr} />
@@ -325,40 +330,91 @@ export function WordCard({ e, showWord = true, frDefault = false, correction, on
           ))}
         </View>
       )}
-      {onCorrect && <CorrectBox e={e} correction={correction} onSave={onCorrect} />}
+      {!!editor && <ReviewBox key={reviewKey(e)} e={e} review={review} token={editor} onSaved={onReviewed} />}
       <SourceNote source={e.source} />
     </Card>
   );
 }
 
-/** "Correct this meaning": the user checks the reference in their own translation and chooses or types the meaning. */
-function CorrectBox({ e, correction, onSave }: { e: WordEntry; correction?: string; onSave: (m: string | null) => void }) {
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState(correction ?? '');
-  const choices = [...new Set([e.meaningEn, e.altEn, e.alsoEn].filter((x): x is string => !!x))];
-  if (!open) {
-    return (
-      <Pressable onPress={() => setOpen(true)} style={{ marginTop: 12 }} hitSlop={8}>
-        <Text style={s.link}>✎ {correction ? 'Change my correction' : 'Correct this meaning'}</Text>
-      </Pressable>
-    );
-  }
+const VERDICT_TEXT: Record<Verdict, string> = { right: '✓ Right', close: '≈ Close', wrong: '✗ Wrong' };
+
+/**
+ * The editor's review of a card: Right (confirmed), Close (optionally a better wording; the app's is still accepted)
+ * or Wrong (the expert meaning replaces the app's). Saved in the repository for every user.
+ */
+export function ReviewBox({ e, review, token, onSaved, onDone }: {
+  e: WordEntry; review?: ReviewEntry; token: string; onSaved?: (r: Reviews) => void; onDone?: () => void;
+}) {
+  const [mode, setMode] = useState<Verdict | null>(null);
+  const [text, setText] = useState(review?.meaning ?? '');
+  const [note, setNote] = useState(review?.note ?? '');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const changed = !!review && !stillValid(e, review);
+  const save = async (verdict: Verdict | null) => {
+    setBusy(true);
+    setErr('');
+    try {
+      const meaning = text.trim();
+      const entry: ReviewEntry | null = verdict
+        ? {
+            verdict,
+            ...(verdict !== 'right' && meaning && meaning !== e.meaningEn ? { meaning } : {}),
+            ...(note.trim() ? { note: note.trim() } : {}),
+            checked: e.meaningEn,
+            he: e.he,
+            ref: e.ref,
+            date: new Date().toISOString().slice(0, 10),
+          }
+        : null;
+      onSaved?.(await saveReview(token, reviewKey(e), entry));
+      setMode(null);
+      onDone?.();
+    } catch (x) {
+      setErr((x as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const choices = [...new Set([e.altEn, e.alsoEn, review?.meaning].filter((x): x is string => !!x && x !== e.meaningEn))];
   return (
-    <View style={[s.phraseBox, { marginTop: 12 }]}>
-      <Text style={s.body}>Check {e.ref} in your own translation (e.g. ArtScroll), then choose or type the meaning of this expression here:</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-        {choices.map((c) => (
-          <Pressable key={c} onPress={() => setText(c)} style={[s.chip, text === c && { backgroundColor: C.accent }]}>
-            <Text style={{ color: text === c ? '#fff' : C.accent, fontWeight: '600' }}>{c}</Text>
-          </Pressable>
-        ))}
+    <View style={[s.phraseBox, { marginTop: 12, borderColor: C.good }]}>
+      <Text style={[s.body, { fontWeight: '700' }]}>Expert review · {e.ref}</Text>
+      {review && !changed && (
+        <Text style={s.muted}>
+          Your verdict: {VERDICT_TEXT[review.verdict]}{review.meaning ? ` → “${review.meaning}”` : ''} · {review.date}
+        </Text>
+      )}
+      {changed && <Text style={s.noteWarn}>⟳ The app’s meaning changed since your review (it was “{review!.checked}”): review it again.</Text>}
+      <View style={[s.row, { gap: 6, marginTop: 8 }]}>
+        <Button title={VERDICT_TEXT.right} disabled={busy} kind={review?.verdict === 'right' && !changed ? 'primary' : 'secondary'} onPress={() => save('right')} style={{ flex: 1, paddingHorizontal: 4 }} />
+        <Button title={VERDICT_TEXT.close} disabled={busy} kind={mode === 'close' || (review?.verdict === 'close' && !changed && !mode) ? 'primary' : 'secondary'} onPress={() => setMode('close')} style={{ flex: 1, paddingHorizontal: 4 }} />
+        <Button title={VERDICT_TEXT.wrong} disabled={busy} kind={mode === 'wrong' || (review?.verdict === 'wrong' && !changed && !mode) ? 'primary' : 'secondary'} onPress={() => setMode('wrong')} style={{ flex: 1, paddingHorizontal: 4 }} />
       </View>
-      <TextInput style={s.input} value={text} onChangeText={setText} placeholder="Meaning in English" autoCorrect={false} />
-      <View style={[s.row, { gap: 8 }]}>
-        <Button title="Save" disabled={!text.trim()} onPress={() => { onSave(text.trim() === e.meaningEn ? null : text.trim()); setOpen(false); }} style={{ flex: 1 }} />
-        <Button title="Cancel" kind="secondary" onPress={() => { setText(correction ?? ''); setOpen(false); }} style={{ flex: 1 }} />
-      </View>
-      {!!correction && <Button title="Remove my correction" kind="ghost" onPress={() => { onSave(null); setText(''); setOpen(false); }} />}
+      {!!mode && (
+        <View style={{ marginTop: 8 }}>
+          <Text style={s.muted}>
+            {mode === 'wrong' ? 'The right meaning of this expression here (it replaces the app’s for everyone):' : 'A better wording, if any (the app’s stays accepted in tests):'}
+          </Text>
+          {!!choices.length && (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+              {choices.map((c) => (
+                <Pressable key={c} onPress={() => setText(c)} style={[s.chip, text === c && { backgroundColor: C.accent }]}>
+                  <Text style={{ color: text === c ? '#fff' : C.accent, fontWeight: '600' }}>{c}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
+          <TextInput style={s.input} value={text} onChangeText={setText} placeholder="Meaning in English" autoCorrect={false} />
+          <TextInput style={s.input} value={note} onChangeText={setNote} placeholder="Note (optional, shown on the card)" />
+          <View style={[s.row, { gap: 8 }]}>
+            <Button title={busy ? 'Saving…' : 'Save'} disabled={busy || (mode === 'wrong' && !text.trim())} onPress={() => save(mode)} style={{ flex: 1 }} />
+            <Button title="Cancel" kind="secondary" disabled={busy} onPress={() => setMode(null)} style={{ flex: 1 }} />
+          </View>
+        </View>
+      )}
+      {!!review && !mode && <Button title="Remove my review" kind="ghost" disabled={busy} onPress={() => save(null)} />}
+      {!!err && <Text style={{ color: C.bad, marginTop: 6 }}>{err}</Text>}
     </View>
   );
 }
@@ -444,6 +500,7 @@ export const s = StyleSheet.create({
   infoText: { color: C.muted, fontSize: 13, lineHeight: 18, marginTop: 4, marginBottom: 2 },
   phraseBox: { backgroundColor: '#FBF8F1', borderRadius: 10, padding: 12, borderWidth: 1, borderColor: C.border },
   noteGood: { color: C.good, fontSize: 14, fontWeight: '600', marginTop: 4 },
+  noteReviewed: { color: '#fff', backgroundColor: C.good, alignSelf: 'flex-start', borderRadius: 6, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 3, fontSize: 13, fontWeight: '700', marginTop: 6 },
   noteWarn: { color: '#8A5300', fontSize: 14, fontWeight: '600', marginTop: 4 },
   chip: { borderWidth: 1, borderColor: C.accent, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
 });

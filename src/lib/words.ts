@@ -43,7 +43,9 @@ export type WordEntry = {
   altEn?: string; // second possible meaning here (warn 'two')
   altFr?: string;
   jastrow?: boolean; // meaning here confirmed by Jastrow's dictionary
-  corrected?: boolean; // meaning corrected by the user
+  corrected?: boolean; // meaning replaced by the expert review
+  reviewed?: 'right' | 'close' | 'wrong'; // expert review (authoritative for every user)
+  sefariaEn?: string; // the app's meaning (from Sefaria) when the expert replaced it
   // page terms: chosen by the subjects of the daf
   level?: 1 | 2 | 3; // 1 = essential to follow the sugya, 2 = important, 3 = secondary (incl. general phrasing)
   sugya?: number; // order of the sugya on the daf
