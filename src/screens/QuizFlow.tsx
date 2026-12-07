@@ -118,7 +118,7 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
           <Text style={s.muted}>Question {qIdx + 1} / {order.length}</Text>
           <Card>
             <Text style={s.word}>{e.he}</Text>
-            <WordTags id={e.id} />
+            <WordTags id={e.id} lang={e.lang} />
             <Phrase e={e} translations={false} />
             <ContextBox key={e.id} e={e} translations={false} />
           </Card>
@@ -200,7 +200,7 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
               <Text style={{ fontSize: 22 }}>{e.he}</Text>
               <Text style={{ color, fontWeight: '700' }}>{fmt(a.score)}</Text>
             </View>
-            <View style={{ alignItems: 'flex-start' }}><WordTags id={e.id} /></View>
+            <View style={{ alignItems: 'flex-start' }}><WordTags id={e.id} lang={e.lang} /></View>
             <Text style={s.body}>{e.meaningEn}</Text>
             {!!profile.showFr && <Text style={[s.muted, { fontStyle: 'italic' }]}>{e.meaningFr}</Text>}
             <Text style={s.muted}>Your answer: {a.answer}</Text>
