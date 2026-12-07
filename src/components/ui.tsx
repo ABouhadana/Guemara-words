@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, ViewStyle } from 'react-native';
 import type { WordEntry } from '../lib/words';
 import type { Source } from '../lib/sefaria';
 import { tagFor, Lang, Src } from '../data/word-tags';
@@ -7,6 +7,7 @@ import { shortPhrase } from '../lib/shared';
 import { decodeEntities } from '../lib/hebrew';
 import type { WordProgress } from '../lib/progress';
 import { stageOf, stageText } from '../lib/study';
+import { applyCorrection } from '../lib/corrections';
 
 export const C = {
   bg: '#F7F3EA',
@@ -188,7 +189,7 @@ export function RichHtml({ html, style }: { html: string; style?: object }) {
   return (
     <Text style={[s.en, style]}>
       {parts.map((p, i) => (
-        <Text key={i} style={[p.b && { fontWeight: '700' }, p.m && s.hl]}>{p.t}</Text>
+        <Text key={i} style={[p.m && { backgroundColor: C.hl }, p.b && { fontWeight: '700' }]}>{p.t}</Text>
       ))}
     </Text>
   );
@@ -199,6 +200,9 @@ const WARN_TEXT: Record<string, string> = {
   literal: 'The English meaning comes from Sefaria’s explanation, not from the literal translation (in bold).',
   lexicon: 'The English meaning comes from the word list (checked word for word in Sefaria), not from Claude’s choice.',
   phrase: 'The translation of the short sentence could not be verified, so only the Aramaic is shown.',
+  partial: 'Part of this expression seems to be translated further away in the sentence, so the meaning may be incomplete.',
+  wide: 'One bold piece of Sefaria’s English also translates a neighbouring word, so the meaning may include it.',
+  two: 'Two meanings are possible here; both are accepted in tests. You can check and correct it below.',
 };
 const Warn = () => <Text style={{ color: C.mid, fontWeight: '700' }}> ⚠</Text>;
 const has = (e: WordEntry, k: string) => !!e.warn?.includes(k as never);
@@ -280,9 +284,12 @@ export function TermRank({ e }: { e: WordEntry }) {
 }
 
 /** Learn card: the expression, its English meaning (French optional), a short sentence; the whole section behind a button. */
-export function WordCard({ e, showWord = true, frDefault = false }: { e: WordEntry; showWord?: boolean; frDefault?: boolean }) {
+export function WordCard({ e, showWord = true, frDefault = false, correction, onCorrect }: {
+  e: WordEntry; showWord?: boolean; frDefault?: boolean; correction?: string; onCorrect?: (meaning: string | null) => void;
+}) {
   const [fr, setFr] = useState(frDefault);
-  const warns = (e.warn ?? []).filter((k) => fr || k !== 'ctx');
+  const shown = applyCorrection(e, correction);
+  const warns = (shown.warn ?? []).filter((k) => (fr || k !== 'ctx') && k !== 'two');
   return (
     <Card>
       <View style={{ alignItems: 'flex-end', marginBottom: -24, zIndex: 1 }}>
@@ -291,9 +298,19 @@ export function WordCard({ e, showWord = true, frDefault = false }: { e: WordEnt
       {showWord && <Text style={[s.word, { paddingHorizontal: 44 }]}>{e.he}</Text>}
       <WordTags id={e.id} lang={e.lang} />
       <TermRank e={e} />
-      <Label>Meaning (Sefaria)</Label>
-      <Text style={s.meaningMain}>{e.meaningEn}{(has(e, 'literal') || has(e, 'lexicon')) && <Warn />}</Text>
-      {fr && (
+      <Label>{shown.corrected ? 'Meaning (your correction)' : 'Meaning (Sefaria)'}</Label>
+      <Text style={s.meaningMain}>{shown.meaningEn}{(has(shown, 'literal') || has(shown, 'lexicon') || has(shown, 'partial') || has(shown, 'wide')) && <Warn />}</Text>
+      {shown.corrected && <Text style={s.noteGood}>✓ Corrected by you · Sefaria: “{e.meaningEn}”</Text>}
+      {!shown.corrected && e.jastrow && <Text style={s.noteGood}>✓ Confirmed by Jastrow’s dictionary</Text>}
+      {!shown.corrected && has(e, 'two') && !!e.altEn && (
+        <Text style={s.noteWarn}>⚠ 2 possible meanings here: “{e.meaningEn}” or “{e.altEn}”{fr && e.altFr ? ` (${e.altFr})` : ''}</Text>
+      )}
+      {!shown.corrected && !!e.alsoEn && (
+        <Text style={[s.muted, { fontSize: 14, marginTop: 4 }]}>
+          Also often: “{e.alsoEn}”{e.alsoN ? ` (${e.alsoN[0]} of ${e.alsoN[1]} other places checked)` : ''}{fr && e.alsoFr ? ` · ${e.alsoFr}` : ''}
+        </Text>
+      )}
+      {fr && !shown.corrected && (
         <>
           <Label>French</Label>
           <Text style={s.meaningFr2}>{e.meaningFr}{has(e, 'ctx') && <Warn />}</Text>
@@ -308,8 +325,41 @@ export function WordCard({ e, showWord = true, frDefault = false }: { e: WordEnt
           ))}
         </View>
       )}
+      {onCorrect && <CorrectBox e={e} correction={correction} onSave={onCorrect} />}
       <SourceNote source={e.source} />
     </Card>
+  );
+}
+
+/** "Correct this meaning": the user checks the reference in their own translation and chooses or types the meaning. */
+function CorrectBox({ e, correction, onSave }: { e: WordEntry; correction?: string; onSave: (m: string | null) => void }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState(correction ?? '');
+  const choices = [...new Set([e.meaningEn, e.altEn, e.alsoEn].filter((x): x is string => !!x))];
+  if (!open) {
+    return (
+      <Pressable onPress={() => setOpen(true)} style={{ marginTop: 12 }} hitSlop={8}>
+        <Text style={s.link}>✎ {correction ? 'Change my correction' : 'Correct this meaning'}</Text>
+      </Pressable>
+    );
+  }
+  return (
+    <View style={[s.phraseBox, { marginTop: 12 }]}>
+      <Text style={s.body}>Check {e.ref} in your own translation (e.g. ArtScroll), then choose or type the meaning of this expression here:</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+        {choices.map((c) => (
+          <Pressable key={c} onPress={() => setText(c)} style={[s.chip, text === c && { backgroundColor: C.accent }]}>
+            <Text style={{ color: text === c ? '#fff' : C.accent, fontWeight: '600' }}>{c}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <TextInput style={s.input} value={text} onChangeText={setText} placeholder="Meaning in English" autoCorrect={false} />
+      <View style={[s.row, { gap: 8 }]}>
+        <Button title="Save" disabled={!text.trim()} onPress={() => { onSave(text.trim() === e.meaningEn ? null : text.trim()); setOpen(false); }} style={{ flex: 1 }} />
+        <Button title="Cancel" kind="secondary" onPress={() => { setText(correction ?? ''); setOpen(false); }} style={{ flex: 1 }} />
+      </View>
+      {!!correction && <Button title="Remove my correction" kind="ghost" onPress={() => { onSave(null); setText(''); setOpen(false); }} />}
+    </View>
   );
 }
 
@@ -393,4 +443,7 @@ export const s = StyleSheet.create({
   link: { color: C.accent, fontSize: 15, fontWeight: '600' },
   infoText: { color: C.muted, fontSize: 13, lineHeight: 18, marginTop: 4, marginBottom: 2 },
   phraseBox: { backgroundColor: '#FBF8F1', borderRadius: 10, padding: 12, borderWidth: 1, borderColor: C.border },
+  noteGood: { color: C.good, fontSize: 14, fontWeight: '600', marginTop: 4 },
+  noteWarn: { color: '#8A5300', fontSize: 14, fontWeight: '600', marginTop: 4 },
+  chip: { borderWidth: 1, borderColor: C.accent, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
 });

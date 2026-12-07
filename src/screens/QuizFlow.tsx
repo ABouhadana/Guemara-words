@@ -5,7 +5,8 @@ import {
   addHistory, Answer, getProgress, getSession, recordAnswer, Profile, QuizSession, QuizType, saveSession, WordProgress,
 } from '../lib/progress';
 import { prepareQuizShared, quizOrder } from '../lib/prepare';
-import { gradeTyped } from '../lib/grading';
+import { gradeTyped, isUsualMeaning } from '../lib/grading';
+import { applyCorrection, Corrections, getCorrections, setCorrection } from '../lib/corrections';
 import { todayISO } from '../lib/storage';
 import { getStudy, markCycleStarted, Mode, saveStudy, Study, stageOf, thresholds } from '../lib/study';
 import type { WordEntry } from '../lib/words';
@@ -19,6 +20,7 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
   const [session, setSession] = useState<QuizSession | null>(null);
   const [study, setStudy] = useState<Study | null>(null);
   const [progress, setProgress] = useState<Record<string, WordProgress>>({});
+  const [corr, setCorr] = useState<Corrections>({});
   const [lessonIdx, setLessonIdx] = useState(0);
   const [qIdx, setQIdx] = useState(0);
   const [typed, setTyped] = useState('');
@@ -29,9 +31,10 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
   const start = async (forceNew = false) => {
     setPhase('loading');
     try {
-      const [st, prog] = await Promise.all([getStudy(profile.id), getProgress(profile.id)]);
+      const [st, prog, c] = await Promise.all([getStudy(profile.id), getProgress(profile.id), getCorrections(profile.id)]);
       setStudy(st);
       setProgress(prog);
+      setCorr(c);
       let sess = forceNew ? null : await getSession(profile.id, type);
       if (sess && sess.pageRef !== `${profile.page.tractate} ${profile.page.daf}` && !sess.answers.length) sess = null;
       if (sess && !sess.modes) sess = null; // prepared before the new rules
@@ -71,6 +74,8 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
   const t = (e: WordEntry) => thresholds(e, st);
   const modeOf = (e: WordEntry): Mode => sess.modes?.[e.id] ?? 'mcq';
   const title = type === 'daf' ? `This daf · ${sess.pageRef}` : 'Core vocabulary';
+  const fixed = (e: WordEntry) => applyCorrection(e, corr[e.id]);
+  const correct = async (id: string, m: string | null) => setCorr(await setCorrection(profile.id, id, m));
 
   // ---------- lesson: only the new words ----------
   if (phase === 'lesson') {
@@ -88,7 +93,7 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
         <Text style={s.muted}>
           Lesson · new word {lessonIdx + 1} / {lesson.length} · {e.kind === 'master' ? 'core vocabulary' : 'page term'}
         </Text>
-        <WordCard key={e.id} e={e} frDefault={!!profile.showFr} />
+        <WordCard key={e.id} e={e} frDefault={!!profile.showFr} correction={corr[e.id]} onCorrect={(m) => correct(e.id, m)} />
         <View style={[s.row, { gap: 8 }]}>
           <Button title="‹ Previous" kind="secondary" disabled={lessonIdx === 0} onPress={() => go(lessonIdx - 1)} style={{ flex: 1 }} />
           <Button
@@ -121,7 +126,7 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
     if (mode === 'mcq') {
       a = { id: e.id, answer, score: mcqCorrect ? 1 : 0, verdict: mcqCorrect ? 'exact' : 'wrong' };
     } else {
-      const g = await gradeTyped(e, answer);
+      const g = await gradeTyped(fixed(e), answer);
       a = { id: e.id, answer, score: g.score, verdict: g.verdict };
     }
     const p = await recordAnswer(profile.id, e, sess.pageRef, mode, a.verdict, t(e));
@@ -153,11 +158,11 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
           </Card>
           <Text style={s.h2}>What does this mean?</Text>
           {mode === 'mcq' ? (
-            (sess.options[e.id] ?? [e.meaningEn]).map((opt) => (
+            (sess.options[e.id] ?? [e.meaningEn]).map((o) => (o === e.meaningEn ? fixed(e).meaningEn : o)).map((opt) => (
               <Pressable
                 key={opt}
                 disabled={busy}
-                onPress={() => submit(opt, opt === e.meaningEn || opt === e.meaningFr)}
+                onPress={() => submit(opt, opt === fixed(e).meaningEn || opt === e.meaningEn || opt === e.meaningFr || (!!e.altEn && opt === e.altEn))}
                 style={({ pressed }) => [s.card, { paddingVertical: 14, opacity: pressed ? 0.6 : 1 }]}
               >
                 <Text style={s.body}>{opt}</Text>
@@ -192,10 +197,13 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
       <ScrollView style={s.screen} contentContainerStyle={s.pad}>
         <Text style={[s.h2, { color }]}>{label}</Text>
         <Text style={s.muted}>Your answer: “{last.answer}”</Text>
+        {last.verdict === 'close' && isUsualMeaning(fixed(e), last.answer) && (
+          <Text style={[s.body, { marginTop: 4 }]}>Here it means “{fixed(e).meaningEn}”; “{e.alsoEn}” is its usual meaning elsewhere.</Text>
+        )}
         <View style={{ marginVertical: 6 }}>
           <StageLine p={progress[e.id]} t={t(e)} after />
         </View>
-        <WordCard key={e.id} e={e} frDefault={!!profile.showFr} />
+        <WordCard key={e.id} e={e} frDefault={!!profile.showFr} correction={corr[e.id]} onCorrect={(m) => correct(e.id, m)} />
         <Button
           title={lastQ ? 'See the result' : 'Next question'}
           onPress={async () => {
@@ -237,8 +245,8 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
               <Text style={{ color, fontWeight: '700' }}>{fmt(a.score)}</Text>
             </View>
             <View style={{ alignItems: 'flex-start' }}><WordTags id={e.id} lang={e.lang} /></View>
-            <Text style={s.body}>{e.meaningEn}</Text>
-            {!!profile.showFr && <Text style={[s.muted, { fontStyle: 'italic' }]}>{e.meaningFr}</Text>}
+            <Text style={s.body}>{fixed(e).meaningEn}</Text>
+            {!!profile.showFr && !!fixed(e).meaningFr && <Text style={[s.muted, { fontStyle: 'italic' }]}>{e.meaningFr}</Text>}
             <Text style={s.muted}>Your answer: {a.answer}</Text>
             <StageLine p={progress[e.id]} t={t(e)} after small />
           </Card>
