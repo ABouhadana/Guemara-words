@@ -10,7 +10,7 @@ const ws = (s: string) => s.replace(/\s+/g, ' ').trim();
 /** Retrouve `phrase` mot pour mot dans l'anglais de Sefaria. Renvoie le texte exact de Sefaria ou null. */
 export function verbatimIn(english: string, phrase: string, ignoreCase = false): string | null {
   const e = ws(english);
-  const p = ws(phrase).replace(/^[\s,.;:]+|[\s,.;:]+$/g, '');
+  const p = ws(phrase).replace(/^[\s,.;:?!]+|[\s,.;:?!]+$/g, '');
   if (!p) return null;
   const idx = ignoreCase ? e.toLowerCase().indexOf(p.toLowerCase()) : e.indexOf(p);
   return idx < 0 ? null : e.slice(idx, idx + p.length);
@@ -164,7 +164,7 @@ export function meaningPrompt(items: MeaningItem[]): string {
   return `Tu aides un étudiant à apprendre le vocabulaire araméen de la Guémara.
 Pour chaque élément, "aramaic_phrase" est une courte phrase araméenne (Talmud Bavli, Sefaria) où une expression est entourée de ⟦ ⟧. "s" renvoie à la traduction anglaise de Sefaria (William Davidson / Steinsaltz) de toute la section, où la traduction littérale est en <b>gras</b> et les explications ajoutées en texte normal.
 Pour chaque élément, donne :
-- "english" : les mots EXACTS de l'anglais qui traduisent CETTE occurrence entourée de ⟦ ⟧, et rien d'autre : pas de nom propre, pas de mot voisin, pas de sujet ajouté (pour « אמר » dans « אמר רב נחמן », réponds « said », pas « Rav Naḥman said »). Prends-les de préférence dans le gras ;
+- "english" : les mots EXACTS de l'anglais qui traduisent CETTE occurrence entourée de ⟦ ⟧, et rien d'autre : pas de nom propre, pas de mot voisin, pas de sujet ajouté (pour « אמר » dans « אמר רב נחמן », réponds « said », pas « Rav Naḥman said »). Prends-les de préférence dans le gras. Traduis TOUTE l'expression : si sa traduction en gras est coupée par des mots d'explication, donne le passage continu du premier au dernier mot qui la traduit, explication du milieu comprise (pour « מאי בינייהו », réponds « What is the practical difference between », pas « What is » ; pour « תא שמע », « Come and hear », pas « Come ») ;
 - "english_phrase" : le passage EXACT et continu de l'anglais qui traduit toute la courte phrase araméenne (gras et éventuels mots d'explication au milieu compris). Il doit contenir "english".
 Copie caractère pour caractère, sans balises HTML, sans reformuler ni corriger. Si tu ne trouves pas, mets null.
 Réponds uniquement par un tableau JSON : [{"i": 0, "english": "...", "english_phrase": "..."}]
@@ -284,12 +284,25 @@ export async function buildEntries(items: Item[], deps: Deps): Promise<WordEntry
       if (meaning && x.hintIsLexicon) warn.push('lexicon');
     }
     if (!meaning) return;
+    // An expression of several words translated by only its first words ("What is" for מאי בינייהו):
+    // take the word list's meaning when it is in this section, starts with those words and is longer.
+    let ph0 = res[i].phrase;
+    if (x.hintIsLexicon && normWord(ar).split(' ').length >= 2) {
+      const m0 = meaning;
+      const ext = x.hint
+        .map((h) => verbatimIn(x.seg.en, h, true))
+        .find((v) => v && v.length > m0.length && v.toLowerCase().startsWith(m0.toLowerCase()) && plausibleLength(ar, v));
+      if (ext) {
+        meaning = ext;
+        if (ph0 && !ph0.includes(ext)) ph0 = ext.includes(ph0) ? ext : null;
+      }
+    }
     const p = shortPhrase(x.seg.he, x.match.start, x.match.end);
     const chars = richText(x.seg.enHtml);
     const plain = chars.map((c) => c.c).join('');
     const sameText = plain === x.seg.en.replace(/\s+/g, ' ').trim();
     const b: Built = { x, warn, meaning, p };
-    const ph = res[i].phrase;
+    const ph = ph0;
     if (ph && sameText) {
       const ps = plain.indexOf(ph);
       const ms = locate(chars, plain, meaning, ps, ps + ph.length);
