@@ -50,8 +50,18 @@ export function localGrade(e: WordEntry, answer: string): 'exact' | 'close' | 'w
   return 'wrong';
 }
 
+/** The answer is the word's usual meaning elsewhere, not its meaning in this sentence. */
+export function isUsualMeaning(e: WordEntry, answer: string): boolean {
+  if (!e.alsoEn || e.corrected) return false;
+  const a = normFr(answer);
+  const x = normFr(e.alsoEn);
+  return !!a && !!x && (a === x || levenshtein(a, x) <= Math.max(1, x.length * 0.15));
+}
+
 export async function gradeTyped(e: WordEntry, answer: string): Promise<{ score: number; verdict: 'exact' | 'close' | 'wrong' }> {
   let v = localGrade(e, answer);
+  // the usual meaning elsewhere, when this sentence means something else: close (neither advances nor resets)
+  if (v !== 'exact' && isUsualMeaning(e, answer)) return { verdict: 'close', score: 0.75 };
   if (v !== 'exact' && answer.trim()) {
     const ai = await judgeAnswer(e.he, acceptedAnswers(e), answer);
     if (ai) v = ai;
@@ -74,6 +84,8 @@ export function makeOptions(entries: WordEntry[], pool: WordEntry[] = []): Recor
     for (const x of all) {
       const n = normFr(x.meaningEn);
       if (!n || seen.has(n) || x.id === e.id) continue;
+      // never the word's other meaning (usual elsewhere, or second possible meaning) as a wrong option
+      if ([e.alsoEn, e.altEn].some((o) => o && normFr(o) === n)) continue;
       // trop proche de la bonne réponse (ex. « peut-être » / « peut être ») → ambigu, écarté
       if (levenshtein(n, right) <= Math.max(2, right.length * 0.25)) continue;
       seen.add(n);

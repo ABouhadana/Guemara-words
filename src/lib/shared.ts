@@ -106,7 +106,7 @@ export function richText(html: string): RichChar[] {
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** Fragment HTML d'un passage : gras de Sefaria conservé, expression entourée de <mark>. */
-export function renderRich(chars: RichChar[], start: number, end: number, mark?: { start: number; end: number }): string {
+export function renderRich(chars: RichChar[], start: number, end: number, mark?: { start: number; end: number } | { start: number; end: number }[]): string {
   const runs = (a: number, z: number) => {
     let h = '';
     let i = a;
@@ -121,7 +121,13 @@ export function renderRich(chars: RichChar[], start: number, end: number, mark?:
     return h;
   };
   if (!mark) return runs(start, end);
-  return runs(start, mark.start) + '<mark>' + runs(mark.start, mark.end) + '</mark>' + runs(mark.end, end);
+  let h = '';
+  let pos = start;
+  for (const m of (Array.isArray(mark) ? mark : [mark]).slice().sort((a, b) => a.start - b.start)) {
+    h += runs(pos, m.start) + '<mark>' + runs(m.start, m.end) + '</mark>';
+    pos = m.end;
+  }
+  return h + runs(pos, end);
 }
 
 /** Garde seulement le gras (retire notes et autres balises) avant traduction. */
@@ -143,70 +149,224 @@ export function markOccurrence(he: string, start: number, end: number): string {
   return `${he.slice(0, start)}⟦${he.slice(start, end)}⟧${he.slice(end)}`;
 }
 
+/** Bold pieces of Sefaria's English, numbered: ⟨1⟩What is⟨/1⟩ the practical ⟨2⟩difference between⟨/2⟩… */
+export type Run = { n: number; start: number; end: number };
+export function boldRuns(chars: RichChar[]): Run[] {
+  const runs: Run[] = [];
+  for (let i = 0; i < chars.length; ) {
+    if (!chars[i].b) { i++; continue; }
+    let j = i;
+    while (j < chars.length && chars[j].b) j++;
+    let a = i;
+    let z = j;
+    while (a < z && chars[a].c === ' ') a++;
+    while (z > a && chars[z - 1].c === ' ') z--;
+    if (z > a) runs.push({ n: runs.length + 1, start: a, end: z });
+    i = j;
+  }
+  return runs;
+}
+export function numberedRuns(chars: RichChar[], runs: Run[]): string {
+  let out = '';
+  let pos = 0;
+  for (const r of runs) {
+    out += chars.slice(pos, r.start).map((c) => c.c).join('') + `⟨${r.n}⟩` + chars.slice(r.start, r.end).map((c) => c.c).join('') + `⟨/${r.n}⟩`;
+    pos = r.end;
+  }
+  return out + chars.slice(pos).map((c) => c.c).join('');
+}
+
+/** Words of the short Aramaic phrase, and which of them are the expression studied. */
+export function phraseWords(he: string, start: number, end: number): { words: string[]; target: number[] } {
+  const p = shortPhrase(he, start, end);
+  const words: string[] = [];
+  const target: number[] = [];
+  const re = /\S+/g;
+  let m: RegExpExecArray | null;
+  const text = he.slice(p.start, p.end);
+  while ((m = re.exec(text))) {
+    const a = p.start + m.index;
+    const z = a + m[0].length;
+    if (a < end && z > start) target.push(words.length);
+    words.push(m[0]);
+  }
+  return { words, target };
+}
+
 export function meaningPrompt(items: MeaningItem[]): string {
   const refs: string[] = [];
-  const segs: { s: number; english_html: string }[] = [];
+  const segs: { s: number; english: string }[] = [];
   const data = items.map((r, i) => {
     let k = refs.indexOf(r.segment.ref);
     if (k < 0) {
       refs.push(r.segment.ref);
       k = refs.length - 1;
-      segs.push({ s: k, english_html: boldOnlyHtml(r.segment.enHtml) });
+      const chars = richText(r.segment.enHtml);
+      segs.push({ s: k, english: numberedRuns(chars, boldRuns(chars)) });
     }
     const p = shortPhrase(r.segment.he, r.start, r.end);
+    const pw = phraseWords(r.segment.he, r.start, r.end);
     return {
       i,
       s: k,
       aramaic_expression: r.segment.he.slice(r.start, r.end),
       aramaic_phrase: markOccurrence(r.segment.he.slice(p.start, p.end), r.start - p.start, r.end - p.start),
+      aramaic_words: pw.words.map((w, j) => `${j}:${w}`).join(' '),
+      expression_words: pw.target,
     };
   });
-  return `Tu aides un étudiant à apprendre le vocabulaire araméen de la Guémara.
-Pour chaque élément, "aramaic_phrase" est une courte phrase araméenne (Talmud Bavli, Sefaria) où une expression est entourée de ⟦ ⟧. "s" renvoie à la traduction anglaise de Sefaria (William Davidson / Steinsaltz) de toute la section, où la traduction littérale est en <b>gras</b> et les explications ajoutées en texte normal.
-Pour chaque élément, donne :
-- "english" : les mots EXACTS de l'anglais qui traduisent CETTE occurrence entourée de ⟦ ⟧, et rien d'autre : pas de nom propre, pas de mot voisin, pas de sujet ajouté (pour « אמר » dans « אמר רב נחמן », réponds « said », pas « Rav Naḥman said »). Prends-les de préférence dans le gras. Traduis TOUTE l'expression : si sa traduction en gras est coupée par des mots d'explication, donne le passage continu du premier au dernier mot qui la traduit, explication du milieu comprise (pour « מאי בינייהו », réponds « What is the practical difference between », pas « What is » ; pour « תא שמע », « Come and hear », pas « Come ») ;
-- "english_phrase" : le passage EXACT et continu de l'anglais qui traduit toute la courte phrase araméenne (gras et éventuels mots d'explication au milieu compris). Il doit contenir "english".
-Copie caractère pour caractère, sans balises HTML, sans reformuler ni corriger. Si tu ne trouves pas, mets null.
-Réponds uniquement par un tableau JSON : [{"i": 0, "english": "...", "english_phrase": "..."}]
+  return `You help a student learn the Aramaic vocabulary of the Gemara.
+Each item has a short Aramaic phrase (Talmud Bavli, Sefaria) in which one expression is marked with ⟦ ⟧, its words numbered in "aramaic_words", and the numbers of the expression's words in "expression_words". "s" points to Sefaria's English (William Davidson / Steinsaltz) of the whole section: the literal translation is in bold, and each bold piece is numbered ⟨n⟩…⟨/n⟩; the plain text between bold pieces is Steinsaltz's explanation.
 
-Traductions anglaises :
+For each item give:
+- "align": for EVERY word of "aramaic_words", the numbers of the bold pieces that translate it: [{"w": 0, "r": [3]}, …]. Use "r": [] if no bold piece translates that word (only the explanation does). When one bold piece translates several Aramaic words (e.g. "But didn't you say" for וְהָא אָמְרַתְּ), give for each of those words "part": the exact words of that bold piece that translate it ({"w": 0, "r": [7], "part": "But didn't"}, {"w": 1, "r": [7], "part": "you say"}). The translation of one word may be split into several bold pieces with explanation between them (מַאי בֵּינַיְיְהוּ: "⟨4⟩What is⟨/4⟩ the practical ⟨5⟩difference between⟨/5⟩"): list them all.
+- "english": the EXACT words of the English that translate the marked expression and nothing else: no proper name, no neighbouring word, no added subject (for אמר in אמר רב נחמן answer "said", not "Rav Naḥman said"). Translate the WHOLE expression: if its bold translation is interrupted by explanation, give the continuous passage from its first to its last word ("What is the practical difference between", not "What is").
+- "english_phrase": the EXACT continuous passage of the English that translates the whole short Aramaic phrase (bold and any explanation in the middle). It must contain "english".
+Copy character for character, without the ⟨n⟩ markers or any tags, without rewording. If you cannot find it, use null.
+Reply only with a JSON array: [{"i": 0, "align": [...], "english": "...", "english_phrase": "..."}]
+
+English sections:
 ${JSON.stringify(segs)}
 
-Éléments :
+Items:
 ${JSON.stringify(data, null, 1)}`;
 }
 
 /** Un sens trop long pour l'expression n'est pas une traduction de l'expression seule. */
 export function plausibleLength(aramaic: string, english: string): boolean {
   const ar = normWord(aramaic).split(' ').filter(Boolean).length || 1;
-  const en = english.split(/\s+/).filter(Boolean).length;
+  const en = english.replace(/…/g, ' ').split(/\s+/).filter(Boolean).length;
   return en <= Math.max(4, 3 * ar + 1);
 }
 
-export type MeaningResult = { meaning: string | null; phrase: string | null };
+export type Align = { w: number; r: number[]; part?: string };
+export type MeaningResult = { meaning: string | null; phrase: string | null; align?: Align[] };
 
 /** Réponses validées : mot pour mot dans l'anglais de Sefaria, longueurs plausibles, sens contenu dans la phrase. */
 export function readMeanings(items: MeaningItem[], raw: string): MeaningResult[] {
   const out: MeaningResult[] = items.map(() => ({ meaning: null, phrase: null }));
-  for (const p of parseJSONArray<{ i: number; english: string | null; english_phrase?: string | null }>(raw)) {
+  type Raw = { i: number; english: string | null; english_phrase?: string | null; align?: unknown };
+  for (const p of parseJSONArray<Raw>(raw)) {
     const r = items[p.i];
     if (!r) continue;
+    if (Array.isArray(p.align)) {
+      out[p.i].align = (p.align as Align[])
+        .filter((a) => a && typeof a.w === 'number' && Array.isArray(a.r))
+        .map((a) => ({ w: a.w, r: a.r.filter((n) => typeof n === 'number'), part: typeof a.part === 'string' ? a.part : undefined }));
+    }
     if (typeof p.english === 'string') {
       const v = verbatimIn(r.segment.en, p.english);
       if (v && plausibleLength(r.segment.he.slice(r.start, r.end), v)) out[p.i].meaning = v;
     }
-    if (typeof p.english_phrase === 'string' && out[p.i].meaning) {
+    if (typeof p.english_phrase === 'string') {
       const ph = verbatimIn(r.segment.en, p.english_phrase);
       const sp = shortPhrase(r.segment.he, r.start, r.end);
       const arWords = normWord(r.segment.he.slice(sp.start, sp.end)).split(' ').length;
-      if (ph && ph.includes(out[p.i].meaning!) && ph.split(' ').length <= 5 * arWords + 12) out[p.i].phrase = ph;
+      if (ph && ph.split(' ').length <= 5 * arWords + 12 && (!out[p.i].meaning || ph.includes(out[p.i].meaning!))) out[p.i].phrase = ph;
     }
   }
   return out;
 }
 
+export type Piece = { start: number; end: number };
+const EDGE = /[\s,.;:?!"“”]/;
+function trimPiece(chars: RichChar[], p: Piece): Piece {
+  let { start, end } = p;
+  while (start < end && EDGE.test(chars[start].c)) start++;
+  while (end > start && EDGE.test(chars[end - 1].c)) end--;
+  return { start, end };
+}
+export const piecesText = (chars: RichChar[], pieces: Piece[]) =>
+  pieces.map((p) => chars.slice(p.start, p.end).map((c) => c.c).join('')).join(' … ');
+
+/**
+ * The bold pieces that translate the expression, found step by step from the first one: forward and
+ * backward, a bold piece is taken when it translates a word of the expression; after an unrelated piece the
+ * next one is still checked, and the search stops at two unrelated pieces in a row or at the end of the
+ * sentence. Unrelated pieces in between are left out (the meaning then has a gap: "B … A"). A bold piece that
+ * also translates a neighbouring word is cut to the words of the expression.
+ */
+export function alignPieces(chars: RichChar[], align: Align[], target: number[]): { pieces: Piece[]; warn: Warn[] } | null {
+  const runs = boldRuns(chars);
+  const byN = new Map(runs.map((r) => [r.n, r]));
+  const words = new Map<number, Set<number>>();
+  const parts = new Map<number, Map<number, string>>();
+  for (const a of align) {
+    for (const n of a.r) {
+      if (!byN.has(n)) continue;
+      if (!words.has(n)) words.set(n, new Set());
+      words.get(n)!.add(a.w);
+      if (a.part) {
+        if (!parts.has(n)) parts.set(n, new Map());
+        parts.get(n)!.set(a.w, a.part);
+      }
+    }
+  }
+  const T = new Set(target);
+  const related = (n: number) => [...(words.get(n) ?? [])].some((w) => T.has(w));
+  const seeds = runs.filter((r) => related(r.n));
+  if (!seeds.length) return null;
+  const text = (a: number, z: number) => chars.slice(a, z).map((c) => c.c).join('');
+  const included = new Set<number>([seeds[0].n]);
+  const idx = runs.findIndex((r) => r.n === seeds[0].n);
+  for (const dir of [1, -1]) {
+    let miss = 0;
+    let prev = runs[idx];
+    for (let k = idx + dir; k >= 0 && k < runs.length; k += dir) {
+      const r = runs[k];
+      const between = dir > 0 ? text(prev.end, r.start) : text(r.end, prev.start);
+      const end = dir > 0 ? /[.?!]/.test(between) || /[.?!]$/.test(text(prev.start, prev.end)) : /[.?!]/.test(between) || /[.?!]$/.test(text(r.start, r.end));
+      if (end) break;
+      if (related(r.n)) {
+        included.add(r.n);
+        miss = 0;
+      } else if (++miss >= 2) break;
+      prev = r;
+    }
+  }
+  const warn: Warn[] = [];
+  // a word of the expression whose bold piece is out of reach
+  for (const w of target) {
+    const rs = align.find((a) => a.w === w)?.r.filter((n) => byN.has(n)) ?? [];
+    if (rs.length && !rs.some((n) => included.has(n))) warn.push('partial');
+  }
+  const spanOf = (r: Run): Piece => {
+    const ws = [...(words.get(r.n) ?? [])];
+    if (ws.every((w) => T.has(w))) return { start: r.start, end: r.end };
+    // mixed piece: keep only the words of the expression
+    const t = text(r.start, r.end);
+    let a = Infinity;
+    let z = -1;
+    for (const w of ws.filter((x) => T.has(x))) {
+      const part = parts.get(r.n)?.get(w);
+      const at = part ? t.indexOf(part.trim()) : -1;
+      if (at < 0) return (warn.push('wide'), { start: r.start, end: r.end });
+      a = Math.min(a, at);
+      z = Math.max(z, at + part!.trim().length);
+    }
+    return { start: r.start + a, end: r.start + z };
+  };
+  const order = runs.filter((r) => included.has(r.n));
+  const pieces: Piece[] = [];
+  let cur: Piece | null = null;
+  let last = -1;
+  for (const r of order) {
+    const k = runs.findIndex((x) => x.n === r.n);
+    const sp = spanOf(r);
+    if (cur && k === last + 1) cur.end = sp.end;
+    else {
+      if (cur) pieces.push(cur);
+      cur = { ...sp };
+    }
+    last = k;
+  }
+  if (cur) pieces.push(cur);
+  const out = pieces.map((p) => trimPiece(chars, p)).filter((p) => p.end > p.start);
+  return out.length ? { pieces: out, warn: [...new Set(warn)] } : null;
+}
+
 // ---------- fiche complète (commune à l'app et au script) ----------
-export type Warn = 'ctx' | 'literal' | 'lexicon' | 'phrase';
+export type Warn = 'ctx' | 'literal' | 'lexicon' | 'phrase' | 'partial' | 'wide' | 'two';
 export type Item = {
   id: string;
   kind: 'master' | 'page';
@@ -218,11 +378,24 @@ export type Item = {
   acceptedFr: string[];
   acceptedEn: string[];
 };
+/** A meaning found in the sentence, before the cards are written. */
+export type Resolved = { meaning: string; pieces: Piece[] | null; phrase: string | null; warn: Warn[] };
+/** Result of the check against other places in the Talmud and Jastrow's dictionary (prepare script only). */
+export type Review = {
+  meaning?: string; // corrected meaning: exact words of this section
+  alsoEn?: string; // the usual meaning elsewhere, when it differs from the meaning here
+  alsoN?: [number, number]; // how many of the places checked use it
+  altEn?: string; // second possible meaning here (with warn 'two')
+  jastrow?: boolean; // the meaning here is confirmed by Jastrow's dictionary
+  warn?: Warn[];
+  clear?: Warn[]; // doubts settled by the check
+};
 export type Deps = {
   ask: (prompt: string, maxTokens: number) => Promise<string>;
   tr: (texts: string[]) => Promise<string[]>; // traduction de textes
   trHtml: (htmls: string[]) => Promise<string[]>; // traduction en gardant <b> et <mark>
   log?: (m: string) => void;
+  review?: (items: Item[], found: (Resolved | null)[]) => Promise<(Review | null)[]>;
 };
 
 /** Place le sens dans le texte de Sefaria : de préférence une occurrence en gras, dans la phrase si possible. */
@@ -235,18 +408,12 @@ function locate(chars: RichChar[], plain: string, needle: string, from = 0, to =
   return best;
 }
 
-/**
- * Construit les fiches : sens exact de l'occurrence, phrase courte (araméen, anglais de Sefaria avec gras,
- * français avec gras), sens français tiré de la phrase française, avertissements en cas de doute.
- */
-export async function buildEntries(items: Item[], deps: Deps): Promise<WordEntry[]> {
-  if (!items.length) return [];
-  const mi: MeaningItem[] = items.map((x) => ({ word: x.seg.he.slice(x.match.start, x.match.end), segment: x.seg, start: x.match.start, end: x.match.end }));
-  const res: MeaningResult[] = items.map(() => ({ meaning: null, phrase: null }));
-  // batches of 15; a batch that fails is split in two and retried (down to single items)
+/** Asks Claude for the meanings of many occurrences, in batches (a failed batch is split and retried). */
+export async function askMeanings(mi: MeaningItem[], deps: Pick<Deps, 'ask' | 'log'>, size = 15): Promise<MeaningResult[]> {
+  const res: MeaningResult[] = mi.map(() => ({ meaning: null, phrase: null }));
   const solve = async (from: number, to: number): Promise<void> => {
     try {
-      const part = readMeanings(mi.slice(from, to), await deps.ask(meaningPrompt(mi.slice(from, to)), 8000));
+      const part = readMeanings(mi.slice(from, to), await deps.ask(meaningPrompt(mi.slice(from, to)), 12000));
       part.forEach((r, k) => (res[from + k] = r));
     } catch (e) {
       deps.log?.(`meanings not found for items ${from}–${to - 1}: ${(e as Error).message}`);
@@ -256,60 +423,112 @@ export async function buildEntries(items: Item[], deps: Deps): Promise<WordEntry
     }
   };
   const jobs: Promise<void>[] = [];
-  for (let i = 0; i < mi.length; i += 15) jobs.push(solve(i, Math.min(i + 15, mi.length)));
+  for (let i = 0; i < mi.length; i += size) jobs.push(solve(i, Math.min(i + size, mi.length)));
   await Promise.all(jobs);
+  return res;
+}
+
+/** The meaning of one occurrence: the bold pieces found word by word, else Claude's passage, else the word list. */
+export function resolveMeaning(x: Item, r: MeaningResult): Resolved | null {
+  const warn: Warn[] = [];
+  const ar = x.seg.he.slice(x.match.start, x.match.end);
+  const chars = richText(x.seg.enHtml);
+  const plain = chars.map((c) => c.c).join('');
+  const sameText = plain === x.seg.en.replace(/\s+/g, ' ').trim();
+  if (sameText && r.align?.length) {
+    const pw = phraseWords(x.seg.he, x.match.start, x.match.end);
+    const a = alignPieces(chars, r.align, pw.target);
+    if (a) {
+      const m = piecesText(chars, a.pieces);
+      if (plausibleLength(ar, m)) return { meaning: m, pieces: a.pieces, phrase: r.phrase, warn: a.warn };
+    }
+  }
+  let meaning = r.meaning;
+  if (!meaning) {
+    meaning = x.hint.map((h) => verbatimIn(x.seg.en, h, true)).find((v) => v && plausibleLength(ar, v)) ?? null;
+    if (meaning && x.hintIsLexicon) warn.push('lexicon');
+  }
+  if (!meaning) return null;
+  // an expression of several words translated by only its first words: the word list's longer meaning
+  let ph = r.phrase;
+  if (x.hintIsLexicon && normWord(ar).split(' ').length >= 2) {
+    const m0 = meaning;
+    const ext = x.hint
+      .map((h) => verbatimIn(x.seg.en, h, true))
+      .find((v) => v && v.length > m0.length && v.toLowerCase().startsWith(m0.toLowerCase()) && plausibleLength(ar, v));
+    if (ext) {
+      meaning = ext;
+      if (ph && !ph.includes(ext)) ph = ext.includes(ph) ? ext : null;
+    }
+  }
+  return { meaning, pieces: null, phrase: ph, warn };
+}
+
+/**
+ * Construit les fiches : sens exact de l'occurrence, phrase courte (araméen, anglais de Sefaria avec gras,
+ * français avec gras), sens français tiré de la phrase française, avertissements en cas de doute.
+ */
+export async function buildEntries(items: Item[], deps: Deps): Promise<WordEntry[]> {
+  if (!items.length) return [];
+  const mi: MeaningItem[] = items.map((x) => ({ word: x.seg.he.slice(x.match.start, x.match.end), segment: x.seg, start: x.match.start, end: x.match.end }));
+  const res = await askMeanings(mi, deps);
   // second chance for the items still without a verified short sentence, in fresh small batches
-  const again = res.map((r, i) => (r.phrase ? -1 : i)).filter((i) => i >= 0);
+  const again = res.map((r, i) => (r.phrase && r.align ? -1 : i)).filter((i) => i >= 0);
   for (let k = 0; k < again.length; k += 8) {
     const idx = again.slice(k, k + 8);
     try {
-      const part = readMeanings(idx.map((i) => mi[i]), await deps.ask(meaningPrompt(idx.map((i) => mi[i])), 4000));
+      const part = readMeanings(idx.map((i) => mi[i]), await deps.ask(meaningPrompt(idx.map((i) => mi[i])), 8000));
       part.forEach((r, j) => {
         const cur = res[idx[j]];
-        if (r.phrase || (r.meaning && !cur.meaning)) res[idx[j]] = r;
+        if ((r.phrase && r.align) || (r.meaning && !cur.meaning) || (r.align && !cur.align)) res[idx[j]] = r;
       });
     } catch (e) {
       deps.log?.(`second pass failed: ${(e as Error).message}`);
     }
   }
+  const found = items.map((x, i) => resolveMeaning(x, res[i]));
+  const reviews = deps.review ? await deps.review(items, found).catch((e) => (deps.log?.(`check skipped: ${(e as Error).message}`), items.map(() => null))) : items.map(() => null);
 
-  type Built = { x: Item; warn: Warn[]; meaning: string; p: { start: number; end: number }; phraseEnHtml?: string; markHtml?: string };
+  type Built = { x: Item; warn: Warn[]; meaning: string; p: { start: number; end: number }; markHtml?: string; pieces: number; rv: Review | null };
   const built: Built[] = [];
   items.forEach((x, i) => {
-    const warn: Warn[] = [];
-    let meaning = res[i].meaning;
-    const ar = x.seg.he.slice(x.match.start, x.match.end);
-    if (!meaning) {
-      meaning = x.hint.map((h) => verbatimIn(x.seg.en, h, true)).find((v) => v && plausibleLength(ar, v)) ?? null;
-      if (meaning && x.hintIsLexicon) warn.push('lexicon');
-    }
-    if (!meaning) return;
-    // An expression of several words translated by only its first words ("What is" for מאי בינייהו):
-    // take the word list's meaning when it is in this section, starts with those words and is longer.
-    let ph0 = res[i].phrase;
-    if (x.hintIsLexicon && normWord(ar).split(' ').length >= 2) {
-      const m0 = meaning;
-      const ext = x.hint
-        .map((h) => verbatimIn(x.seg.en, h, true))
-        .find((v) => v && v.length > m0.length && v.toLowerCase().startsWith(m0.toLowerCase()) && plausibleLength(ar, v));
-      if (ext) {
-        meaning = ext;
-        if (ph0 && !ph0.includes(ext)) ph0 = ext.includes(ph0) ? ext : null;
-      }
-    }
-    const p = shortPhrase(x.seg.he, x.match.start, x.match.end);
+    const f = found[i];
+    if (!f) return;
+    const rv = reviews[i];
+    let { meaning, pieces } = f;
+    const warn: Warn[] = [...f.warn];
     const chars = richText(x.seg.enHtml);
     const plain = chars.map((c) => c.c).join('');
     const sameText = plain === x.seg.en.replace(/\s+/g, ' ').trim();
-    const b: Built = { x, warn, meaning, p };
-    const ph = ph0;
+    if (rv?.meaning && rv.meaning !== meaning) {
+      const ms = sameText ? locate(chars, plain, rv.meaning) : -1;
+      meaning = rv.meaning;
+      pieces = ms >= 0 ? [{ start: ms, end: ms + rv.meaning.length }] : null;
+      for (const k of ['partial', 'wide', 'literal', 'lexicon'] as Warn[]) if (warn.includes(k)) warn.splice(warn.indexOf(k), 1);
+    }
+    for (const k of rv?.clear ?? []) if (warn.includes(k)) warn.splice(warn.indexOf(k), 1);
+    for (const k of rv?.warn ?? []) warn.push(k);
+    const p = shortPhrase(x.seg.he, x.match.start, x.match.end);
+    const b: Built = { x, warn, meaning, p, pieces: 1, rv };
+    const ph = f.phrase;
     if (ph && sameText) {
       const ps = plain.indexOf(ph);
-      const ms = locate(chars, plain, meaning, ps, ps + ph.length);
-      if (ps >= 0 && ms >= 0) {
-        b.phraseEnHtml = renderRich(chars, ps, ps + ph.length);
-        b.markHtml = renderRich(chars, ps, ps + ph.length, { start: ms, end: ms + meaning.length });
-        if (!chars.slice(ms, ms + meaning.length).every((c) => c.b)) warn.push('literal');
+      if (ps >= 0) {
+        if (!pieces) {
+          const ms = locate(chars, plain, meaning, ps, ps + ph.length);
+          if (ms >= 0) pieces = [{ start: ms, end: ms + meaning.length }];
+        }
+        if (pieces) {
+          const a = Math.min(ps, pieces[0].start);
+          const z = Math.max(ps + ph.length, pieces[pieces.length - 1].end);
+          const arWords = normWord(x.seg.he.slice(p.start, p.end)).split(' ').length;
+          if (text(chars, a, z).split(' ').length <= 5 * arWords + 12) {
+            b.markHtml = renderRich(chars, a, z, pieces);
+            b.pieces = pieces.length;
+            // literal: each piece starts and ends on Sefaria's bold (explanation inside a piece is fine)
+            if (pieces.some((q) => !chars[q.start]?.b || !chars[q.end - 1]?.b)) warn.push('literal');
+          }
+        }
       }
     }
     if (!b.markHtml) {
@@ -330,12 +549,14 @@ export async function buildEntries(items: Item[], deps: Deps): Promise<WordEntry
   const frOf = new Map<Built, { phraseFrHtml: string; meaningFr: string | null }>();
   withPhrase.forEach((b, k) => {
     const out = phraseFr[k] ?? '';
-    const marks = [...out.matchAll(/<mark>([\s\S]*?)<\/mark>/g)];
-    const word = marks.length === 1 ? htmlText(marks[0][1]).replace(/^[\s,.;:!?]+|[\s,.;:!?]+$/g, '') : '';
+    const marks = [...out.matchAll(/<mark>([\s\S]*?)<\/mark>/g)].map((m) => htmlText(m[1]).replace(/^[\s,.;:!?]+|[\s,.;:!?]+$/g, ''));
+    const word = marks.length === b.pieces && marks.every(Boolean) ? marks.join(' … ') : '';
     frOf.set(b, { phraseFrHtml: out, meaningFr: word || null });
   });
   const alone = built.filter((b) => !frOf.get(b)?.meaningFr);
-  const aloneFr = alone.length ? await deps.tr(alone.map((b) => b.meaning)) : [];
+  const extra = built.flatMap((b) => [b.rv?.alsoEn, b.rv?.altEn].filter((t): t is string => !!t));
+  const aloneFr = alone.length || extra.length ? await deps.tr([...alone.map((b) => b.meaning), ...extra]) : [];
+  const extraFr = new Map(extra.map((t, k) => [t, aloneFr[alone.length + k]]));
   alone.forEach((b, k) => {
     b.warn.push('ctx');
     const f = frOf.get(b);
@@ -346,6 +567,7 @@ export async function buildEntries(items: Item[], deps: Deps): Promise<WordEntry
   return built.map((b) => {
     const f = frOf.get(b)!;
     const si = sections.indexOf(b.x.seg.enHtml);
+    const rv = b.rv;
     return {
       id: b.x.id,
       kind: b.x.kind,
@@ -361,17 +583,25 @@ export async function buildEntries(items: Item[], deps: Deps): Promise<WordEntry
       sentenceFr: plainSectionFr[si] ?? '',
       sentenceFrHtml: sectionFr[si],
       acceptedFr: b.x.acceptedFr,
-      acceptedEn: b.x.acceptedEn,
+      acceptedEn: rv?.altEn ? [...b.x.acceptedEn, rv.altEn] : b.x.acceptedEn,
       source: b.x.source,
-      v: 3,
+      v: 4,
       phraseStart: b.p.start,
       phraseEnd: b.p.end,
-      phraseEnHtml: b.markHtml ? b.markHtml.replace(/<\/?mark>/g, (t) => t) : undefined,
+      phraseEnHtml: b.markHtml,
       phraseFrHtml: f.phraseFrHtml || undefined,
       warn: b.warn.length ? [...new Set(b.warn)] : undefined,
+      alsoEn: rv?.alsoEn,
+      alsoFr: rv?.alsoEn ? extraFr.get(rv.alsoEn) : undefined,
+      alsoN: rv?.alsoN,
+      altEn: rv?.altEn,
+      altFr: rv?.altEn ? extraFr.get(rv.altEn) : undefined,
+      jastrow: rv?.jastrow || undefined,
     } as WordEntry;
   });
 }
+
+const text = (chars: RichChar[], a: number, z: number) => chars.slice(a, z).map((c) => c.c).join('');
 
 /**
  * Key terms of a daf, chosen by the subjects discussed (sugya by sugya), as in a study summary:

@@ -36,7 +36,14 @@ export type WordEntry = {
   phraseEnHtml?: string; // anglais exact de Sefaria pour la phrase courte : gras conservé, expression dans <mark>
   phraseFrHtml?: string; // traduction automatique de phraseEnHtml, mêmes balises
   sentenceFrHtml?: string; // traduction automatique de la section, gras conservé
-  warn?: ('ctx' | 'literal' | 'lexicon' | 'phrase')[];
+  warn?: ('ctx' | 'literal' | 'lexicon' | 'phrase' | 'partial' | 'wide' | 'two')[];
+  alsoEn?: string; // usual meaning elsewhere in the Talmud, when it differs from the meaning here
+  alsoFr?: string;
+  alsoN?: [number, number]; // places that use it, of the places checked
+  altEn?: string; // second possible meaning here (warn 'two')
+  altFr?: string;
+  jastrow?: boolean; // meaning here confirmed by Jastrow's dictionary
+  corrected?: boolean; // meaning corrected by the user
   // page terms: chosen by the subjects of the daf
   level?: 1 | 2 | 3; // 1 = essential to follow the sugya, 2 = important, 3 = secondary (incl. general phrasing)
   sugya?: number; // order of the sugya on the daf
@@ -119,10 +126,10 @@ async function finish(drafts: Draft[], pageRef: string): Promise<WordEntry[]> {
   return entries;
 }
 
-/** Fiche gardée sur l'appareil ; les fiches d'avant la version 3 sont refaites. */
+/** Fiche gardée sur l'appareil ; les fiches d’avant la version 4 sont refaites. */
 export async function cachedEntry(pageRef: string, id: string): Promise<WordEntry | null> {
   const e = await getJSON<WordEntry>(`entry:${pageRef}:${id}`);
-  return e && e.v === 3 ? e : null;
+  return e && (e.v ?? 0) >= 4 ? e : null;
 }
 
 /**
