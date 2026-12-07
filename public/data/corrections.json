@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T23:53:04.270Z",
+ "updated": "2026-12-07T23:53:09.005Z",
  "cards": {
   "m:1@Beitzah 13a:4": {
    "verdict": "right",
@@ -361,6 +361,13 @@
    "checked": "baraita",
    "he": "בָרַיְיתָא",
    "ref": "Beitzah 18b:12",
+   "date": "2026-12-07"
+  },
+  "m:58@Berakhot 52b:32": {
+   "verdict": "right",
+   "checked": "the first clause",
+   "he": "רֵישָׁא",
+   "ref": "Berakhot 52b:32",
    "date": "2026-12-07"
   }
  }
