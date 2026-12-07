@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T23:53:00.273Z",
+ "updated": "2026-12-07T23:53:04.270Z",
  "cards": {
   "m:1@Beitzah 13a:4": {
    "verdict": "right",
@@ -354,6 +354,13 @@
    "checked": "The mishna",
    "he": "מַתְנִיתִין",
    "ref": "Beitzah 31a:2",
+   "date": "2026-12-07"
+  },
+  "m:57@Beitzah 18b:12": {
+   "verdict": "right",
+   "checked": "baraita",
+   "he": "בָרַיְיתָא",
+   "ref": "Beitzah 18b:12",
    "date": "2026-12-07"
   }
  }
