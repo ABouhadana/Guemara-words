@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T23:48:51.061Z",
+ "updated": "2026-12-07T23:48:54.505Z",
  "cards": {
   "m:1@Beitzah 13a:4": {
    "verdict": "right",
@@ -228,6 +228,13 @@
    "checked": "Perhaps",
    "he": "דִּלְמָא",
    "ref": "Beitzah 12a:5",
+   "date": "2026-12-07"
+  },
+  "m:40@Beitzah 14a:8": {
+   "verdict": "right",
+   "checked": "say",
+   "he": "אֵימָא",
+   "ref": "Beitzah 14a:8",
    "date": "2026-12-07"
   }
  }
