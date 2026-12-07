@@ -1,5 +1,5 @@
 // Logique commune à l'app et au script de préparation (aucune dépendance React Native).
-import { containsExact, decodeEntities, Match, normWord } from './hebrew';
+import { containsExact, decodeEntities, findWord, Match, normWord } from './hebrew';
 import type { WordEntry } from './words';
 import type { Source } from './sefaria';
 
@@ -222,8 +222,9 @@ For each item give:
 - "align": for EVERY word of "aramaic_words", the numbers of the bold pieces that translate it: [{"w": 0, "r": [3]}, …]. Use "r": [] if no bold piece translates that word (only the explanation does). When one bold piece translates several Aramaic words (e.g. "But didn't you say" for וְהָא אָמְרַתְּ), give for each of those words "part": the exact words of that bold piece that translate it ({"w": 0, "r": [7], "part": "But didn't"}, {"w": 1, "r": [7], "part": "you say"}). The translation of one word may be split into several bold pieces with explanation between them (מַאי בֵּינַיְיְהוּ: "⟨4⟩What is⟨/4⟩ the practical ⟨5⟩difference between⟨/5⟩"): list them all.
 - "english": the EXACT words of the English that translate the marked expression and nothing else: no proper name, no neighbouring word, no added subject (for אמר in אמר רב נחמן answer "said", not "Rav Naḥman said"). Translate the WHOLE expression: if its bold translation is interrupted by explanation, give the continuous passage from its first to its last word ("What is the practical difference between", not "What is").
 - "english_phrase": the EXACT continuous passage of the English that translates the whole short Aramaic phrase (bold and any explanation in the middle). It must contain "english".
+- "english_before": the EXACT words of the English that translate the Aramaic word just BEFORE the expression in the phrase (null if none or if not translated); "english_after": the same for the word just AFTER it. They must not be part of "english".
 Copy character for character, without the ⟨n⟩ markers or any tags, without rewording. If you cannot find it, use null.
-Reply only with a JSON array: [{"i": 0, "align": [...], "english": "...", "english_phrase": "..."}]
+Reply only with a JSON array: [{"i": 0, "align": [...], "english": "...", "english_phrase": "...", "english_before": "...", "english_after": "..."}]
 
 English sections:
 ${JSON.stringify(segs)}
@@ -240,12 +241,12 @@ export function plausibleLength(aramaic: string, english: string): boolean {
 }
 
 export type Align = { w: number; r: number[]; part?: string };
-export type MeaningResult = { meaning: string | null; phrase: string | null; align?: Align[] };
+export type MeaningResult = { meaning: string | null; phrase: string | null; align?: Align[]; before?: string; after?: string };
 
 /** Réponses validées : mot pour mot dans l'anglais de Sefaria, longueurs plausibles, sens contenu dans la phrase. */
 export function readMeanings(items: MeaningItem[], raw: string): MeaningResult[] {
   const out: MeaningResult[] = items.map(() => ({ meaning: null, phrase: null }));
-  type Raw = { i: number; english: string | null; english_phrase?: string | null; align?: unknown };
+  type Raw = { i: number; english: string | null; english_phrase?: string | null; align?: unknown; english_before?: string | null; english_after?: string | null };
   for (const p of parseJSONArray<Raw>(raw)) {
     const r = items[p.i];
     if (!r) continue;
@@ -253,6 +254,11 @@ export function readMeanings(items: MeaningItem[], raw: string): MeaningResult[]
       out[p.i].align = (p.align as Align[])
         .filter((a) => a && typeof a.w === 'number' && Array.isArray(a.r))
         .map((a) => ({ w: a.w, r: a.r.filter((n) => typeof n === 'number'), part: typeof a.part === 'string' ? a.part : undefined }));
+    }
+    for (const k of ['before', 'after'] as const) {
+      const t = p[`english_${k}`];
+      const v = typeof t === 'string' ? verbatimIn(r.segment.en, t) : null;
+      if (v) out[p.i][k] = v;
     }
     if (typeof p.english === 'string') {
       const v = verbatimIn(r.segment.en, p.english);
@@ -385,6 +391,7 @@ export type Resolved = {
   phrase: string | null;
   warn: Warn[];
   cand?: { meaning: string; pieces: Piece[]; warn: Warn[] }; // the word-by-word answer, when it differs from the direct one
+  suspect?: string[]; // reasons to have the meaning reviewed (it touches a neighbouring word, contains a name)
 };
 /** Result of the check against other places in the Talmud and Jastrow's dictionary (prepare script only). */
 export type Review = {
@@ -450,7 +457,7 @@ const sameMeaning = (a: string, b: string) => a.toLowerCase().replace(/[^a-z…]
  * they differ, the word-by-word answer is kept as a candidate and the review decides. Without a direct answer,
  * the word-by-word one, else the word list.
  */
-export function resolveMeaning(x: Item, r: MeaningResult): Resolved | null {
+function resolveRaw(x: Item, r: MeaningResult): Resolved | null {
   const warn: Warn[] = [];
   const ar = x.seg.he.slice(x.match.start, x.match.end);
   const chars = richText(x.seg.enHtml);
@@ -492,6 +499,57 @@ export function resolveMeaning(x: Item, r: MeaningResult): Resolved | null {
   if (!meaning) return null;
   if (x.hintIsLexicon) warn.push('lexicon');
   return { meaning, pieces: null, phrase: ph, warn };
+}
+
+/** Capitalized words (other than the first) are usually names or neighbouring words: "Rabbi Yehuda", "Moses". */
+const NAME_OK = new Set(['I', 'God', 'Torah', 'Shabbat', 'Festival', 'Festivals', 'Temple', 'Sages', 'Master', 'Merciful', 'Holy', 'Blessed', 'One', 'Name', 'Heaven', 'Israel', 'Jew', 'Jews', 'Mishna', 'Gemara', 'Tanna', 'Amora']);
+function hasName(meaning: string, aramaic: string, hint: string[]): boolean {
+  const words = meaning.replace(/[“”"’']/g, ' ').split(/[\s…]+/).filter(Boolean);
+  const inHint = (w: string) => hint.some((h) => h.includes(w));
+  return words.slice(1).some((w) => /^[A-Z]/.test(w) && !NAME_OK.has(w.replace(/[^A-Za-z]/g, '')) && !inHint(w)) && !/[A-Z]/.test(aramaic);
+}
+
+/**
+ * The meaning, then two boundary checks: it must not contain the translation of the word before or after the
+ * expression (A and C in "A B C": from Claude's separate answers and from the bold pieces matched to those
+ * words), and a name inside it is suspicious. Either one sends the card to the review.
+ */
+export function resolveMeaning(x: Item, r: MeaningResult): Resolved | null {
+  const f = resolveRaw(x, r);
+  if (!f) return null;
+  const suspect: string[] = [];
+  const m = f.meaning.toLowerCase();
+  for (const k of ['before', 'after'] as const) {
+    const n = r[k]?.toLowerCase();
+    if (n && n.length >= 4 && n !== m && (new RegExp(`(^|\\W)${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|\\W)`).test(m) || overlapWords(m, n))) suspect.push(`contains the translation of the word ${k} it`);
+  }
+  if (r.align?.length) {
+    const chars = richText(x.seg.enHtml);
+    const plain = chars.map((c) => c.c).join('');
+    const pw = phraseWords(x.seg.he, x.match.start, x.match.end);
+    const T = new Set(pw.target);
+    const at = f.pieces?.length ? f.pieces : (() => {
+      const i = plain.indexOf(f.meaning);
+      return i >= 0 ? [{ start: i, end: i + f.meaning.length }] : [];
+    })();
+    const runs = boldRuns(chars);
+    for (const a of r.align) {
+      if (T.has(a.w)) continue;
+      for (const n of a.r) {
+        const run = runs.find((q) => q.n === n);
+        if (!run || r.align.some((b) => T.has(b.w) && b.r.includes(n))) continue; // a piece shared with the expression is cut elsewhere
+        if (at.some((p) => p.start < run.end && run.start < p.end)) suspect.push(`contains the bold piece of a neighbouring word ("${plain.slice(run.start, run.end)}")`);
+      }
+    }
+  }
+  if (hasName(f.meaning, x.seg.he.slice(x.match.start, x.match.end), x.hint)) suspect.push('contains a name');
+  return suspect.length ? { ...f, suspect: [...new Set(suspect)] } : f;
+}
+/** The last word of one and the first word of the other overlap ("… said to Moses" / "Moses as follows"). */
+function overlapWords(a: string, b: string): boolean {
+  const wa = a.split(/\s+/);
+  const wb = b.split(/\s+/);
+  return wb.length > 1 && wa.length > 1 && (a.endsWith(wb.slice(0, 2).join(' ')) || a.startsWith(wb.slice(-2).join(' ')));
 }
 
 /**
@@ -700,9 +758,16 @@ export function readPageWords(segments: Seg[], masterWords: string[], raw: strin
   const all = parseJSONArray<Raw>(raw);
   if (why) why.proposed = all.length;
   for (const p of all) {
-    const seg = segments[p.i];
-    if (!seg || typeof p.aramaic !== 'string' || typeof p.english !== 'string') { no('bad item'); continue; }
-    const m = containsExact(seg.he, p.aramaic);
+    if (typeof p.aramaic !== 'string' || typeof p.english !== 'string') { no('bad item'); continue; }
+    // the segment Claude gave, else another segment of the page where both the Aramaic and the English are found
+    let i = p.i;
+    if (!segments[i] || !containsExact(segments[i].he, p.aramaic)) {
+      const j = segments.findIndex((sg) => containsExact(sg.he, p.aramaic) && verbatimIn(sg.en, p.english));
+      if (j >= 0) i = j;
+    }
+    const seg = segments[i];
+    if (!seg) { no('bad item'); continue; }
+    const m = containsExact(seg.he, p.aramaic) ?? findWord(seg.he, p.aramaic, true);
     const en = verbatimIn(seg.en, p.english);
     if (!m) { no('Aramaic not in the segment'); continue; }
     if (!en) { no('English not in the segment'); continue; }
@@ -717,7 +782,7 @@ export function readPageWords(segments: Seg[], masterWords: string[], raw: strin
     out.push({
       aramaic: seg.he.slice(m.start, m.end),
       english: en,
-      segIndex: p.i,
+      segIndex: i,
       level,
       sugya: typeof p.sugya === 'number' ? p.sugya : undefined,
       topic: typeof p.topic === 'string' ? p.topic : undefined,
