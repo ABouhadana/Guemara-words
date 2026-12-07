@@ -5,6 +5,7 @@ import {
   boldOnlyHtml, Item, markOccurrence, parseJSONArray, plausibleLength, Resolved, Review, shortPhrase, verbatimIn,
 } from '../src/lib/shared';
 import { findOccurrences, Occurrences, OccSeg } from './corpus';
+import type { Aligner } from './aligner';
 
 export const MIN_PLACES = 4;
 export const MAX_PLACES = 20;
@@ -20,6 +21,7 @@ type Ctx = {
   stats: Record<string, Stats>; // saved between runs (checks.json)
   log: (m: string) => void;
   report?: Report;
+  aligner?: Aligner | null; // statistical aligner: an independent vote
 };
 
 /** What happened in this run, for diagnosis (report.json). */
@@ -268,8 +270,11 @@ export function makeReview(ctx: Ctx) {
     await placesStats(ctx, terms);
     return Promise.all(
       items.map(async (x, i): Promise<Review | null> => {
-        const f = found[i];
-        if (!f) return null;
+        const f0 = found[i];
+        if (!f0) return null;
+        // the statistical aligner's vote: its objections send the card to the review, with the evidence
+        const al = ctx.aligner?.check(x.seg.he, x.match.start, x.match.end, x.seg.enHtml, f0.meaning, f0.phrase) ?? [];
+        const f: Resolved = al.length ? { ...f0, suspect: [...(f0.suspect ?? []), ...al] } : f0;
         const st = ctx.stats[normWord(x.seg.he.slice(x.match.start, x.match.end))] ?? null;
         const doubt = !!f.cand || !!f.suspect?.length || f.warn.some((w) => w === 'partial' || w === 'wide');
         const many = !!st && st.n >= MIN_PLACES; // enough places to know the usual meaning
