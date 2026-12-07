@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T23:53:38.674Z",
+ "updated": "2026-12-07T23:53:42.523Z",
  "cards": {
   "m:1@Beitzah 13a:4": {
    "verdict": "right",
@@ -403,6 +403,13 @@
    "checked": "the verse states",
    "he": "תַּלְמוּד לוֹמַר",
    "ref": "Beitzah 20b:7",
+   "date": "2026-12-07"
+  },
+  "m:65@Beitzah 7a:7": {
+   "verdict": "right",
+   "checked": "itself",
+   "he": "גּוּפָא",
+   "ref": "Beitzah 7a:7",
    "date": "2026-12-07"
   }
  }
