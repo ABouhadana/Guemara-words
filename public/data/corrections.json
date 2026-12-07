@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T23:47:02.291Z",
+ "updated": "2026-12-07T23:47:29.098Z",
  "cards": {
   "m:1@Beitzah 13a:4": {
    "verdict": "right",
@@ -150,6 +150,13 @@
    "checked": "But didn’t Rav say",
    "he": "וְהָאָמַר",
    "ref": "Beitzah 4a:13",
+   "date": "2026-12-07"
+  },
+  "m:28@Beitzah 12b:19": {
+   "verdict": "right",
+   "checked": "not difficult",
+   "he": "לָא קַשְׁיָא",
+   "ref": "Beitzah 12b:19",
    "date": "2026-12-07"
   }
  }
