@@ -128,9 +128,9 @@ const TAG_TEXT: Record<string, string> = {
 };
 
 /** Étiquettes du mot ; un appui affiche leur signification. */
-export function WordTags({ id }: { id: string }) {
+export function WordTags({ id, lang }: { id: string; lang?: Lang }) {
   const [open, setOpen] = useState<string | null>(null);
-  const t = tagFor(id);
+  const t = tagFor(id) ?? (lang ? { lang } : null);
   if (!t) return null;
   const tags: [string, { label: string; fg: string; bg: string; border?: string }][] = [[t.lang, LANG_STYLE[t.lang]]];
   if (t.src) tags.push([t.src, SRC_STYLE[t.src]]);
@@ -287,7 +287,7 @@ export function WordCard({ e, showWord = true, frDefault = false }: { e: WordEnt
         <FrToggle on={fr} onChange={setFr} />
       </View>
       {showWord && <Text style={[s.word, { paddingHorizontal: 44 }]}>{e.he}</Text>}
-      <WordTags id={e.id} />
+      <WordTags id={e.id} lang={e.lang} />
       <TermRank e={e} />
       <Label>Meaning (Sefaria)</Label>
       <Text style={s.meaningMain}>{e.meaningEn}{(has(e, 'literal') || has(e, 'lexicon')) && <Warn />}</Text>
