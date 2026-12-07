@@ -7,7 +7,7 @@ import {
 import { findOccurrences, Occurrences, OccSeg } from './corpus';
 
 export const MIN_PLACES = 4;
-export const MAX_PLACES = 10;
+export const MAX_PLACES = 20;
 
 /** Meanings found elsewhere, grouped: [{ m: label, n: places }], most frequent first. */
 export type Stats = { n: number; groups: { m: string; n: number }[] };
@@ -76,14 +76,18 @@ function placesPrompt(items: { term: string; seg: OccSeg; start: number; end: nu
   });
   return `For each item, an Aramaic phrase of the Talmud Bavli marks an expression with ⟦ ⟧, and "english" is Sefaria's translation (William Davidson / Steinsaltz) of that passage: the literal translation is in <b>bold</b>, Steinsaltz's explanation in plain text.
 Give "english": the EXACT words of the English that translate the marked expression, and nothing else: no proper name, no neighbouring word, no added subject. Translate the WHOLE expression: if its bold translation is interrupted by explanation, give the continuous passage from its first to its last word ("What is the practical difference between" for מַאי בֵּינַיְיְהוּ). If one bold piece also translates a neighbouring word, give only the words for the expression ("But didn't" for וְהָא in "But didn't you say"). Copy character for character without tags. If you cannot find it, use null.
-Reply only with a JSON array: [{"i": 0, "english": "..."}]
+Reply only with the JSON array, nothing before or after it, one short object per item: [{"i": 0, "english": "..."}]
 
 ${JSON.stringify(data, null, 1)}`;
 }
 
 type Place = { key: string; term: string; seg: OccSeg; start: number; end: number };
 
-/** The other places of each term, asked together (about 30 places per call), then grouped per term. */
+/** At other places Steinsaltz often expands a little ("What is the practical difference" for לְמַאי): a looser limit. */
+const placeLength = (aramaic: string, english: string) =>
+  english.split(/\s+/).filter(Boolean).length <= Math.max(7, 3 * (normWord(aramaic).split(' ').filter(Boolean).length || 1) + 3);
+
+/** The other places of each term, asked 10 at a time (short replies, never cut), then grouped per term. */
 async function placesStats(ctx: Ctx, terms: Map<string, { term: string; ref: string }>): Promise<void> {
   if (!ctx.occ) return;
   const places: Place[] = [];
@@ -94,24 +98,24 @@ async function placesStats(ctx: Ctx, terms: Map<string, { term: string; ref: str
       if (m) found.push({ key, term: t.term, seg, start: m.start, end: m.end });
     }
     if (ctx.report) ctx.report.places[key] = { found: found.length };
-    if (found.length < MIN_PLACES) ctx.stats[key] = { n: 0, groups: [] };
+    if (!found.length) ctx.stats[key] = { n: 0, groups: [] };
     else places.push(...found);
   }
   const meanings = new Map<string, string[]>();
   const failed = new Set<string>();
   const chunks: Place[][] = [];
-  for (let i = 0; i < places.length; i += 30) chunks.push(places.slice(i, i + 30));
+  for (let i = 0; i < places.length; i += 10) chunks.push(places.slice(i, i + 10));
   await Promise.all(
     chunks.map(async (chunk) => {
       try {
-        for (const p of parseJSONArray<{ i: number; english: string | null }>(await ctx.askCheap(placesPrompt(chunk), 4000))) {
+        for (const p of parseJSONArray<{ i: number; english: string | null }>(await ctx.askCheap(placesPrompt(chunk), 6000))) {
           const x = chunk[p.i];
           if (!x) continue;
           const r = ctx.report?.places[x.key];
           if (r) r.answered = (r.answered ?? 0) + 1;
           if (typeof p.english !== 'string') continue;
-          const v = verbatimIn(stripHtml(x.seg.enHtml), p.english);
-          if (v && plausibleLength(x.seg.he.slice(x.start, x.end), v)) {
+          const v = verbatimIn(stripHtml(x.seg.enHtml), p.english, true);
+          if (v && placeLength(x.seg.he.slice(x.start, x.end), v)) {
             meanings.set(x.key, [...(meanings.get(x.key) ?? []), v]);
             if (r) r.kept = (r.kept ?? 0) + 1;
           } else if (r && (r.rejected ?? []).length < 3) r.rejected = [...(r.rejected ?? []), `${p.english} | ${v ? 'too long' : 'not in the English'}`];
@@ -129,7 +133,7 @@ async function placesStats(ctx: Ctx, terms: Map<string, { term: string; ref: str
   for (const key of new Set(places.map((x) => x.key))) {
     if (failed.has(key)) continue; // asked again next time
     const m = meanings.get(key) ?? [];
-    ctx.stats[key] = m.length >= MIN_PLACES ? group(m) : { n: 0, groups: [] };
+    ctx.stats[key] = m.length ? group(m) : { n: 0, groups: [] };
   }
 }
 
@@ -166,20 +170,37 @@ export function jastrow(ctx: Ctx, term: string, ref: string): Promise<string> {
   return p;
 }
 
+// ---------- Steinsaltz's modern Hebrew (Sefaria): each Aramaic word with its Hebrew explanation ----------
+const steinsaltzCache = new Map<string, Promise<string>>();
+export function steinsaltz(ctx: Ctx, ref: string): Promise<string> {
+  let p = steinsaltzCache.get(ref);
+  if (!p) {
+    const flat = (t: unknown): string[] => (typeof t === 'string' ? [t] : Array.isArray(t) ? t.flatMap(flat) : []);
+    p = ctx
+      .sefaria<{ versions?: { language?: string; text?: unknown }[] }>(`/api/v3/texts/${encodeURIComponent(`Steinsaltz on ${ref}`)}?version=hebrew`)
+      .then((d) => stripHtml(flat(d.versions?.find((v) => v.language === 'he')?.text ?? d.versions?.[0]?.text).join(' ')).slice(0, 1500))
+      .catch(() => '');
+    steinsaltzCache.set(ref, p);
+  }
+  return p;
+}
+
 // ---------- decision on a doubtful card (careful model) ----------
 type Verdict = { verdict?: string; meaning?: string | null; alternative?: string | null; jastrow?: boolean; other_sense?: boolean };
 
-function decidePrompt(x: Item, f: Resolved, st: Stats | null, jas: string): string {
+function decidePrompt(x: Item, f: Resolved, st: Stats | null, jas: string, heb: string): string {
   const p = shortPhrase(x.seg.he, x.match.start, x.match.end);
   const elsewhere = st?.n ? st.groups.slice(0, 4).map((g) => `"${g.m}" (${g.n} of ${st.n} places)`).join(', ') : 'not enough other places';
   return `A study card of the Gemara gives a meaning for the expression marked ⟦ ⟧ in this sentence. Check it.
 
 Aramaic: ${markOccurrence(x.seg.he.slice(p.start, p.end), x.match.start - p.start, x.match.end - p.start)}
 Sefaria's English of the section (William Davidson / Steinsaltz; literal translation in <b>bold</b>): ${boldOnlyHtml(x.seg.enHtml)}
-Meaning on the card: "${f.meaning}"${f.cand ? `\nA second reading, built word by word from the bold pieces: "${f.cand.meaning}"` : ''}
+Meaning on the card: "${f.meaning}"${f.cand ? `\nA second reading, built word by word from the bold pieces: "${f.cand.meaning}"` : ''}${f.suspect?.length ? `\nPossible problem: the meaning ${f.suspect.join('; ')}.` : ''}
 Meaning at other places in the Talmud: ${elsewhere}
 Jastrow's dictionary:
 ${jas || '(no entry found)'}
+Steinsaltz's modern Hebrew translation and explanation of this section (each Aramaic word in bold, with its Hebrew meaning):
+${heb || '(not found)'}
 
 Decide:
 - "here": the card's meaning is right for THIS sentence (the expression may simply mean something else here than usual);
@@ -187,17 +208,40 @@ Decide:
 - "both": it cannot be settled: two meanings are possible here. Then "alternative" = the other possible meaning (a few words).${f.cand ? '\n- "second": the second reading is the right one (exactly as written).' : ''}
 "jastrow": true if Jastrow's dictionary supports the meaning you keep for this sentence.
 "other_sense": true if the meaning you keep is a really different sense from the most frequent meaning at other places (e.g. "Why" vs "What"), false if it is the same sense in other words.
-Reply only with JSON: {"verdict": "here|error|both${f.cand ? '|second' : ''}", "meaning": null, "alternative": null, "jastrow": false, "other_sense": false}`;
+The meaning must translate the expression only: no name, no word belonging to the word before or after it.
+Reply only with the JSON object, nothing before or after it: {"verdict": "here|error|both${f.cand ? '|second' : ''}", "meaning": null, "alternative": null, "jastrow": false, "other_sense": false}`;
+}
+
+/** The first complete JSON object of a reply (any text around it is ignored). */
+function firstObject(raw: string): unknown {
+  for (let a = raw.indexOf('{'); a >= 0; a = raw.indexOf('{', a + 1)) {
+    let depth = 0;
+    let inStr = false;
+    for (let i = a; i < raw.length; i++) {
+      const c = raw[i];
+      if (inStr) {
+        if (c === '\\') i++;
+        else if (c === '"') inStr = false;
+      } else if (c === '"') inStr = true;
+      else if (c === '{') depth++;
+      else if (c === '}' && --depth === 0) {
+        try {
+          return JSON.parse(raw.slice(a, i + 1));
+        } catch {
+          break;
+        }
+      }
+    }
+  }
+  return null;
 }
 
 async function decide(ctx: Ctx, x: Item, f: Resolved, st: Stats | null): Promise<Verdict | null> {
   const term = x.seg.he.slice(x.match.start, x.match.end);
-  const jas = await jastrow(ctx, term, x.seg.ref);
+  const [jas, heb] = await Promise.all([jastrow(ctx, term, x.seg.ref), steinsaltz(ctx, x.seg.ref)]);
   try {
-    const raw = await ctx.ask(decidePrompt(x, f, st, jas), 600);
-    const a = raw.indexOf('{');
-    const z = raw.lastIndexOf('}');
-    return a >= 0 && z > a ? (JSON.parse(raw.slice(a, z + 1)) as Verdict) : null;
+    const raw = await ctx.ask(decidePrompt(x, f, st, jas, heb), 2000);
+    return firstObject(raw) as Verdict | null;
   } catch (e) {
     ctx.log(`check of « ${term} » (${x.seg.ref}): ${(e as Error).message}`);
     return null;
@@ -227,13 +271,16 @@ export function makeReview(ctx: Ctx) {
         const f = found[i];
         if (!f) return null;
         const st = ctx.stats[normWord(x.seg.he.slice(x.match.start, x.match.end))] ?? null;
-        const doubt = !!f.cand || f.warn.some((w) => w === 'partial' || w === 'wide');
-        const usual = st?.n ? st.groups[0] : null;
+        const doubt = !!f.cand || !!f.suspect?.length || f.warn.some((w) => w === 'partial' || w === 'wide');
+        const many = !!st && st.n >= MIN_PLACES; // enough places to know the usual meaning
+        const usual = many ? st!.groups[0] : null;
         const mine = st?.n ? st.groups.find((g) => similar(g.m, f.meaning)) : undefined;
         const also = (): Review => (usual && !similar(usual.m, f.meaning) ? { alsoEn: usual.m, alsoN: [usual.n, st!.n] } : {});
+        // 1 to 3 other places, all with the card's meaning: confirmed; one different: reviewed
+        if (!doubt && st && st.n > 0 && !many && st.groups.length === 1 && mine) return null;
         if (!doubt && usual && mine === usual) return null;
         if (!doubt && usual && mine && mine.n >= 2 && mine.n / st!.n >= 0.2) return also();
-        if (!doubt && !usual && !f.warn.some((w) => w === 'lexicon' || w === 'literal')) return null;
+        if (!doubt && (!st || st.n === 0) && !f.warn.some((w) => w === 'lexicon' || w === 'literal')) return null;
         const v = await decide(ctx, x, f, st);
         if (ctx.report) ctx.report.decisions[v?.verdict ?? 'none'] = (ctx.report.decisions[v?.verdict ?? 'none'] ?? 0) + 1;
         if (!v) return null;
