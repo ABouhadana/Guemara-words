@@ -32,7 +32,7 @@ const GOOGLE_KEY = (process.env.GOOGLE_TRANSLATE_KEY || '').trim();
 const CLAUDE_URL = process.env.CLAUDE_URL || 'https://api.anthropic.com/v1/messages';
 const GOOGLE_URL = process.env.GOOGLE_URL || 'https://translation.googleapis.com/language/translate/v2';
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
-let CHECK_MODEL = process.env.CHECK_MODEL || 'claude-haiku-5-5'; // meanings at other places (many short questions)
+let CHECK_MODEL = process.env.CHECK_MODEL || MODEL; // meanings at other places (same careful model: accuracy first)
 const CHECK = process.env.CHECK !== '0'; // check each meaning against other places and Jastrow
 const GAP_MS = Number(process.env.SEFARIA_GAP_MS || 1000);
 const CONCURRENCY = Number(process.env.CLAUDE_CONCURRENCY || 3);
@@ -182,8 +182,12 @@ async function claude(prompt: string, maxTokens: number, model = MODEL, meta?: {
         signal: AbortSignal.timeout(180_000),
       }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }) as unknown as Response);
       if (res.ok) {
-        const data = (await res.json()) as { content: { text?: string }[]; stop_reason?: string };
+        const data = (await res.json()) as { content: { text?: string }[]; stop_reason?: string; usage?: { input_tokens?: number; output_tokens?: number } };
         if (meta) meta.stop = data.stop_reason;
+        const u = (report.tokens[model] ??= { calls: 0, input: 0, output: 0 });
+        u.calls++;
+        u.input += data.usage?.input_tokens ?? 0;
+        u.output += data.usage?.output_tokens ?? 0;
         if (data.stop_reason === 'max_tokens') {
           report.cut = (report.cut ?? 0) + 1;
           log(`Claude reply cut at ${maxTokens} tokens (${model})`);
@@ -254,7 +258,7 @@ const deps: Deps = { ask: (p, n) => claude(p, n), tr: translate, trHtml: transla
 
 // what happened in this run, for diagnosis
 type PageReport = { termsProposed?: number; termsKept: number; dropped: Record<string, number>; reply?: string; notOnPage: number; cards: number; noMeaning: string[] };
-const report: Report & { date: string; pages: Record<string, PageReport>; cut?: number } = { date: new Date().toISOString(), pages: {}, places: {}, decisions: {} };
+const report: Report & { date: string; pages: Record<string, PageReport>; cut?: number; tokens: Record<string, { calls: number; input: number; output: number }> } = { date: new Date().toISOString(), pages: {}, places: {}, decisions: {}, tokens: {} };
 const saveReport = () => writeJSON('report.json', report);
 
 // meanings at other places of the Talmud, per term (kept between runs)
@@ -449,7 +453,7 @@ async function main() {
     try {
       occurrences = await loadOccurrences(log);
       enableCheck();
-      log(`Meanings checked against up to 10 other places (${CHECK_MODEL}) and Jastrow's dictionary when in doubt`);
+      log(`Meanings checked against up to 20 other places (${CHECK_MODEL}), Jastrow's dictionary and Steinsaltz's Hebrew when in doubt`);
     } catch (e) {
       log(`Check against other places unavailable (${(e as Error).message})`);
     }
