@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Button, C, Card, ContextBox, Loading, Phrase, WordCard, WordTags, s } from '../components/ui';
+import { Button, C, Card, ContextBox, Loading, Phrase, StageLine, WordCard, WordTags, s } from '../components/ui';
 import {
-  addHistory, Answer, getSession, recordAnswer, Profile, QuizSession, QuizType, saveSession,
+  addHistory, Answer, getProgress, getSession, recordAnswer, Profile, QuizSession, QuizType, saveSession, WordProgress,
 } from '../lib/progress';
 import { prepareQuizShared, quizOrder } from '../lib/prepare';
 import { gradeTyped } from '../lib/grading';
 import { todayISO } from '../lib/storage';
+import { getStudy, markCycleStarted, Mode, saveStudy, Study, stageOf, thresholds } from '../lib/study';
+import type { WordEntry } from '../lib/words';
 
 type Phase = 'loading' | 'error' | 'lesson' | 'question' | 'feedback' | 'results';
 
@@ -15,6 +17,8 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
   const [msg, setMsg] = useState('Preparing…');
   const [err, setErr] = useState('');
   const [session, setSession] = useState<QuizSession | null>(null);
+  const [study, setStudy] = useState<Study | null>(null);
+  const [progress, setProgress] = useState<Record<string, WordProgress>>({});
   const [lessonIdx, setLessonIdx] = useState(0);
   const [qIdx, setQIdx] = useState(0);
   const [typed, setTyped] = useState('');
@@ -25,15 +29,19 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
   const start = async (forceNew = false) => {
     setPhase('loading');
     try {
+      const [st, prog] = await Promise.all([getStudy(profile.id), getProgress(profile.id)]);
+      setStudy(st);
+      setProgress(prog);
       let sess = forceNew ? null : await getSession(profile.id, type);
       if (sess && sess.pageRef !== `${profile.page.tractate} ${profile.page.daf}` && !sess.answers.length) sess = null;
+      if (sess && !sess.modes) sess = null; // prepared before the new rules
       if (!sess || (sess.finished && forceNew)) {
         sess = await prepareQuizShared(profile, type, setMsg);
         await saveSession(profile.id, sess);
       }
       setSession(sess);
       if (sess.finished) setPhase('results');
-      else if (!sess.lessonDone) { setLessonIdx(0); setPhase('lesson'); }
+      else if (!sess.lessonDone && sess.lesson.length) { setLessonIdx(Math.min(sess.lessonIdx ?? 0, sess.lesson.length - 1)); setPhase('lesson'); }
       else { setQIdx(sess.answers.length); setPhase('question'); }
     } catch (e: any) {
       setErr(String(e?.message ?? e));
@@ -58,25 +66,36 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
     );
   }
   const sess = session!;
+  const st = study!;
   const order = quizOrder(sess);
+  const t = (e: WordEntry) => thresholds(e, st);
+  const modeOf = (e: WordEntry): Mode => sess.modes?.[e.id] ?? 'mcq';
+  const title = type === 'daf' ? `This daf · ${sess.pageRef}` : 'Core vocabulary';
 
-  // ---------- leçon ----------
+  // ---------- lesson: only the new words ----------
   if (phase === 'lesson') {
-    const e = sess.entries[lessonIdx];
-    const lastOne = lessonIdx === sess.entries.length - 1;
+    const lesson = sess.lesson.map((id) => sess.entries.find((e) => e.id === id)!).filter(Boolean);
+    const e = lesson[lessonIdx];
+    const lastOne = lessonIdx === lesson.length - 1;
+    const go = async (i: number) => {
+      setLessonIdx(i);
+      const next = { ...sess, lessonIdx: i };
+      setSession(next);
+      await saveSession(profile.id, next); // so "Continue" on the home page comes back here
+    };
     return (
       <ScrollView style={s.screen} contentContainerStyle={s.pad}>
         <Text style={s.muted}>
-          Lesson · word {lessonIdx + 1} / {sess.entries.length} · {e.kind === 'master' ? 'master list' : 'page word'}
+          Lesson · new word {lessonIdx + 1} / {lesson.length} · {e.kind === 'master' ? 'core vocabulary' : 'page term'}
         </Text>
         <WordCard key={e.id} e={e} frDefault={!!profile.showFr} />
         <View style={[s.row, { gap: 8 }]}>
-          <Button title="‹ Previous" kind="secondary" disabled={lessonIdx === 0} onPress={() => setLessonIdx(lessonIdx - 1)} style={{ flex: 1 }} />
+          <Button title="‹ Previous" kind="secondary" disabled={lessonIdx === 0} onPress={() => go(lessonIdx - 1)} style={{ flex: 1 }} />
           <Button
             title={lastOne ? 'Start the test' : 'Next ›'}
             style={{ flex: 1 }}
             onPress={async () => {
-              if (!lastOne) return setLessonIdx(lessonIdx + 1);
+              if (!lastOne) return go(lessonIdx + 1);
               const next = { ...sess, lessonDone: true };
               await saveSession(profile.id, next);
               setSession(next);
@@ -85,21 +104,28 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
             }}
           />
         </View>
+        {sess.entries.length > lesson.length && (
+          <Text style={[s.muted, { fontSize: 13, textAlign: 'center', marginTop: 8 }]}>
+            {sess.entries.length - lesson.length} word{sess.entries.length - lesson.length === 1 ? '' : 's'} you have already met go straight to the test.
+          </Text>
+        )}
       </ScrollView>
     );
   }
 
   const submit = async (answer: string, mcqCorrect?: boolean) => {
     const e = order[qIdx];
+    const mode = modeOf(e);
     setBusy(true);
     let a: Answer;
-    if (sess.mode === 'mcq') {
+    if (mode === 'mcq') {
       a = { id: e.id, answer, score: mcqCorrect ? 1 : 0, verdict: mcqCorrect ? 'exact' : 'wrong' };
     } else {
       const g = await gradeTyped(e, answer);
       a = { id: e.id, answer, score: g.score, verdict: g.verdict };
     }
-    await recordAnswer(profile.id, e, sess.pageRef, a.score);
+    const p = await recordAnswer(profile.id, e, sess.pageRef, mode, a.verdict, t(e));
+    setProgress({ ...progress, [e.id]: p });
     const next = { ...sess, answers: [...sess.answers, a] };
     await saveSession(profile.id, next);
     setSession(next);
@@ -112,18 +138,21 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
   // ---------- question ----------
   if (phase === 'question') {
     const e = order[qIdx];
+    const mode = modeOf(e);
+    const checkup = stageOf(progress[e.id]) === 'mastered';
     return (
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView style={s.screen} contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
-          <Text style={s.muted}>Question {qIdx + 1} / {order.length}</Text>
+          <Text style={s.muted}>{title} · question {qIdx + 1} / {order.length}</Text>
           <Card>
             <Text style={s.word}>{e.he}</Text>
             <WordTags id={e.id} lang={e.lang} />
+            <StageLine p={progress[e.id]} t={t(e)} checkup={checkup} />
             <Phrase e={e} translations={false} />
             <ContextBox key={e.id} e={e} translations={false} />
           </Card>
           <Text style={s.h2}>What does this mean?</Text>
-          {sess.mode === 'mcq' ? (
+          {mode === 'mcq' ? (
             (sess.options[e.id] ?? [e.meaningEn]).map((opt) => (
               <Pressable
                 key={opt}
@@ -157,12 +186,15 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
   if (phase === 'feedback' && last) {
     const e = order[qIdx];
     const color = last.verdict === 'exact' ? C.good : last.verdict === 'close' ? C.mid : C.bad;
-    const label = last.verdict === 'exact' ? 'Correct: 1 point' : last.verdict === 'close' ? 'Close: 0.75 point — to review' : 'Wrong: 0 points — to review';
+    const label = last.verdict === 'exact' ? 'Correct' : last.verdict === 'close' ? 'Close — counts neither for nor against' : 'Wrong — the count starts again';
     const lastQ = qIdx === order.length - 1;
     return (
       <ScrollView style={s.screen} contentContainerStyle={s.pad}>
         <Text style={[s.h2, { color }]}>{label}</Text>
         <Text style={s.muted}>Your answer: “{last.answer}”</Text>
+        <View style={{ marginVertical: 6 }}>
+          <StageLine p={progress[e.id]} t={t(e)} after />
+        </View>
         <WordCard key={e.id} e={e} frDefault={!!profile.showFr} />
         <Button
           title={lastQ ? 'See the result' : 'Next question'}
@@ -172,8 +204,12 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
               setPhase('question');
               return;
             }
-            const total = sess.answers.reduce((t, a) => t + a.score, 0);
-            await addHistory(profile.id, { type, date: todayISO(), pageRef: sess.pageRef, mode: sess.mode, score: total, total: sess.entries.length, answers: sess.answers });
+            const total = sess.answers.reduce((x, a) => x + a.score, 0);
+            await addHistory(profile.id, { type, date: todayISO(), pageRef: sess.pageRef, mode: 'mixed', score: total, total: sess.entries.length, answers: sess.answers });
+            if (type === 'core') {
+              const fresh = await getStudy(profile.id);
+              if (markCycleStarted(fresh)) await saveStudy(profile.id, fresh);
+            }
             const done = { ...sess, finished: true };
             await saveSession(profile.id, done);
             setSession(done);
@@ -184,12 +220,12 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
     );
   }
 
-  // ---------- résultat ----------
-  const total = sess.answers.reduce((t, a) => t + a.score, 0);
+  // ---------- result ----------
+  const total = sess.answers.reduce((x, a) => x + a.score, 0);
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad}>
-      <Text style={s.h1}>Score : {fmt(total)} / {sess.entries.length}</Text>
-      <Text style={s.muted}>{type === 'daf' ? `This daf · ${sess.pageRef}` : 'Core vocabulary'} · {sess.mode === 'mcq' ? 'multiple choice' : 'typed answer'}</Text>
+      <Text style={s.h1}>Score: {fmt(total)} / {sess.entries.length}</Text>
+      <Text style={s.muted}>{title}</Text>
       {sess.answers.map((a) => {
         const e = sess.entries.find((x) => x.id === a.id);
         if (!e) return null;
@@ -204,10 +240,10 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
             <Text style={s.body}>{e.meaningEn}</Text>
             {!!profile.showFr && <Text style={[s.muted, { fontStyle: 'italic' }]}>{e.meaningFr}</Text>}
             <Text style={s.muted}>Your answer: {a.answer}</Text>
+            <StageLine p={progress[e.id]} t={t(e)} after small />
           </Card>
         );
       })}
-      <Button title="New quiz" kind="secondary" onPress={() => start(true)} />
       <Button title="Home" onPress={onExit} />
     </ScrollView>
   );
