@@ -17,7 +17,7 @@ import {
   buildEntries, Deps, Item, pageWordsPrompt, readPageWords, termKey, variants, masterId, pageWordId, preparedPath, Seg,
 } from '../src/lib/shared';
 import { commentaryTag, Corpus, countTalmud, countTractate, EXPORT_HE_VERSION, exportDaf, loadCorpus, loadOccurrences, Occurrences } from './corpus';
-import { makeReview, Stats } from './check';
+import { makeReview, Report, Stats } from './check';
 import type { WordEntry } from '../src/lib/words';
 import type { Source } from '../src/lib/sefaria';
 
@@ -170,7 +170,7 @@ async function searchBavli(word: string): Promise<string[]> {
 // ---------- Claude (quelques appels en parallèle, nouvelles tentatives) ----------
 let active = 0;
 const queue: (() => void)[] = [];
-async function claude(prompt: string, maxTokens: number, model = MODEL): Promise<string> {
+async function claude(prompt: string, maxTokens: number, model = MODEL, meta?: { stop?: string }): Promise<string> {
   if (active >= CONCURRENCY) await new Promise<void>((r) => queue.push(r));
   active++;
   try {
@@ -182,7 +182,12 @@ async function claude(prompt: string, maxTokens: number, model = MODEL): Promise
         signal: AbortSignal.timeout(180_000),
       }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }) as unknown as Response);
       if (res.ok) {
-        const data = (await res.json()) as { content: { text?: string }[] };
+        const data = (await res.json()) as { content: { text?: string }[]; stop_reason?: string };
+        if (meta) meta.stop = data.stop_reason;
+        if (data.stop_reason === 'max_tokens') {
+          report.cut = (report.cut ?? 0) + 1;
+          log(`Claude reply cut at ${maxTokens} tokens (${model})`);
+        }
         return data.content.map((c) => c.text ?? '').join('');
       }
       const body = await res.text().catch(() => '');
@@ -247,6 +252,11 @@ async function translateHtml(htmls: string[]): Promise<string[]> {
 
 const deps: Deps = { ask: (p, n) => claude(p, n), tr: translate, trHtml: translateHtml, log: (m) => log(m) };
 
+// what happened in this run, for diagnosis
+type PageReport = { termsProposed?: number; termsKept: number; dropped: Record<string, number>; reply?: string; notOnPage: number; cards: number; noMeaning: string[] };
+const report: Report & { date: string; pages: Record<string, PageReport>; cut?: number } = { date: new Date().toISOString(), pages: {}, places: {}, decisions: {} };
+const saveReport = () => writeJSON('report.json', report);
+
 // meanings at other places of the Talmud, per term (kept between runs)
 const checks = readJSON<Record<string, Stats>>('checks.json', {});
 let occurrences: Occurrences | null = null;
@@ -258,6 +268,7 @@ function enableCheck() {
     occ: occurrences,
     stats: checks,
     log: (m) => log(m),
+    report,
   });
 }
 
@@ -293,18 +304,25 @@ async function preparePage(page: Page) {
   const chosen = found.slice(0, MASTER_PER_PAGE);
 
   // key terms of the daf, sugya by sugya, with their importance level
-  const terms = readPageWords(page.segments, MASTER_HE, await claude(pageWordsPrompt(page.ref, page.segments, MASTER_HE), 8000));
+  const why: Record<string, number> = {};
+  const reply: { stop?: string } = {};
+  const terms = readPageWords(page.segments, MASTER_HE, await claude(pageWordsPrompt(page.ref, page.segments, MASTER_HE), 16000, MODEL, reply), why);
+  const pr: PageReport = { termsProposed: why.proposed, termsKept: terms.length, dropped: why, reply: reply.stop, notOnPage: 0, cards: 0, noMeaning: [] };
+  delete why.proposed;
+  report.pages[page.ref] = pr;
   const items: Item[] = chosen.map((c) => masterItem(c.w, c.seg, c.match, page.source));
   const meta = new Map<string, (typeof terms)[number] & { order: number }>();
   terms.forEach((pw, order) => {
     const seg = page.segments[pw.segIndex];
     const m = findWord(seg.he, pw.aramaic, false);
-    if (!m) return;
+    if (!m) return void pr.notOnPage++;
     const id = pageWordId(page.ref, pw.aramaic);
     meta.set(id, { ...pw, order });
     items.push({ id, kind: 'page', seg, match: m, source: page.source, hint: [pw.english], hintIsLexicon: false, acceptedFr: [], acceptedEn: [] });
   });
   const entries = await buildEntries(items, deps);
+  pr.cards = entries.length;
+  pr.noMeaning = items.filter((x) => !entries.some((e) => e.id === x.id)).map((x) => x.seg.he.slice(x.match.start, x.match.end));
   const masterEntries = entries.filter((e) => e.kind === 'master');
   // la première fiche trouvée pour un mot de la liste sert aussi de fiche générale
   for (const e of masterEntries) {
@@ -339,6 +357,7 @@ async function preparePage(page: Page) {
   writeJSON(preparedPath(tractate, daf), { ref: page.ref, source: page.source, terms: TERMS_VERSION, master: masterEntries, page: pageEntries });
   writeJSON('master.json', master);
   if (deps.review) writeJSON('checks.json', checks);
+  saveReport();
   index.pages.push(page.ref);
   saveIndex();
   const lv = (n: number) => pageEntries.filter((e) => e.level === n).length;
@@ -515,6 +534,7 @@ async function main() {
     writeJSON('master.json', master);
   }
   saveIndex();
+  saveReport();
   commit('Liste principale préparée');
   log(`Aramaic text: ${textSource.exported} pages from the Sefaria export, ${textSource.api} from the API`);
   log(`Terminé : ${index.pages.length} pages prêtes, ${Object.keys(master.entries).length}/200 mots de la liste, ${failed} échecs.`);
