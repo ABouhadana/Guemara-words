@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T23:47:29.098Z",
+ "updated": "2026-12-07T23:47:47.224Z",
  "cards": {
   "m:1@Beitzah 13a:4": {
    "verdict": "right",
@@ -157,6 +157,14 @@
    "checked": "not difficult",
    "he": "לָא קַשְׁיָא",
    "ref": "Beitzah 12b:19",
+   "date": "2026-12-07"
+  },
+  "m:29@Berakhot 53a:21": {
+   "verdict": "wrong",
+   "meaning": "This and that",
+   "checked": "this",
+   "he": "הָא וְהָא",
+   "ref": "Berakhot 53a:21",
    "date": "2026-12-07"
   }
  }
