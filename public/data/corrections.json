@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T23:52:20.299Z",
+ "updated": "2026-12-07T23:52:24.436Z",
  "cards": {
   "m:1@Beitzah 13a:4": {
    "verdict": "right",
@@ -325,6 +325,13 @@
    "checked": "taught",
    "he": "תַּנְיָא",
    "ref": "Beitzah 13a:15",
+   "date": "2026-12-07"
+  },
+  "m:53@Berakhot 52b:8": {
+   "verdict": "right",
+   "checked": "the Sages taught",
+   "he": "תָּנוּ רַבָּנַן",
+   "ref": "Berakhot 52b:8",
    "date": "2026-12-07"
   }
  }
