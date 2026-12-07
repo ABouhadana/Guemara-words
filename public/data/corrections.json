@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T23:52:33.845Z",
+ "updated": "2026-12-07T23:53:00.273Z",
  "cards": {
   "m:1@Beitzah 13a:4": {
    "verdict": "right",
@@ -346,6 +346,14 @@
    "checked": "The tanna",
    "he": "תַּנָּא",
    "ref": "Beitzah 12a:3",
+   "date": "2026-12-07"
+  },
+  "m:56@Beitzah 31a:2": {
+   "verdict": "close",
+   "meaning": "Our mishna",
+   "checked": "The mishna",
+   "he": "מַתְנִיתִין",
+   "ref": "Beitzah 31a:2",
    "date": "2026-12-07"
   }
  }
