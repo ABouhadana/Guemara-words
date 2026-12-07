@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T23:50:07.890Z",
+ "updated": "2026-12-07T23:50:13.248Z",
  "cards": {
   "m:1@Beitzah 13a:4": {
    "verdict": "right",
@@ -278,6 +278,13 @@
    "checked": "Come and hear",
    "he": "תָּא שְׁמַע",
    "ref": "Beitzah 17a:13",
+   "date": "2026-12-07"
+  },
+  "m:47@Beitzah 14b:10": {
+   "verdict": "right",
+   "checked": "shall stand",
+   "he": "תֵּיקוּ",
+   "ref": "Beitzah 14b:10",
    "date": "2026-12-07"
   }
  }
