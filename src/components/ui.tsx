@@ -338,6 +338,19 @@ export function WordCard({ e, showWord = true, frDefault = false, review, editor
 
 const VERDICT_TEXT: Record<Verdict, string> = { right: '✓ Right', close: '≈ Close', wrong: '✗ Wrong' };
 
+/** Kinds of mistakes, to group the editor's findings and improve the method. */
+export const CAUSES = [
+  'Includes a neighbouring word',
+  'Incomplete (words missing)',
+  'Includes a name',
+  'Includes Steinsaltz’s explanation',
+  'Wrong sense in this context',
+  'Too literal',
+  'Too free / paraphrased',
+  'Wrong part highlighted',
+  'Other',
+];
+
 /**
  * The editor's review of a card: Right (confirmed), Close (optionally a better wording; the app's is still accepted)
  * or Wrong (the expert meaning replaces the app's). Saved in the repository for every user.
@@ -348,6 +361,8 @@ export function ReviewBox({ e, review, token, onSaved, onDone }: {
   const [mode, setMode] = useState<Verdict | null>(null);
   const [text, setText] = useState(review?.meaning ?? '');
   const [note, setNote] = useState(review?.note ?? '');
+  const [causes, setCauses] = useState<string[]>(review?.causes ?? []);
+  const [why, setWhy] = useState(review?.why ?? '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const changed = !!review && !stillValid(e, review);
@@ -361,6 +376,8 @@ export function ReviewBox({ e, review, token, onSaved, onDone }: {
             verdict,
             ...(verdict !== 'right' && meaning && meaning !== e.meaningEn ? { meaning } : {}),
             ...(note.trim() ? { note: note.trim() } : {}),
+            ...(verdict !== 'right' && causes.length ? { causes } : {}),
+            ...(verdict !== 'right' && why.trim() ? { why: why.trim() } : {}),
             checked: e.meaningEn,
             he: e.he,
             ref: e.ref,
@@ -385,6 +402,9 @@ export function ReviewBox({ e, review, token, onSaved, onDone }: {
           Your verdict: {VERDICT_TEXT[review.verdict]}{review.meaning ? ` → “${review.meaning}”` : ''} · {review.date}
         </Text>
       )}
+      {review && !changed && (!!review.causes?.length || !!review.why) && (
+        <Text style={[s.muted, { fontSize: 13, marginTop: 2 }]}>Why: {[...(review.causes ?? []), review.why].filter(Boolean).join(' · ')}</Text>
+      )}
       {changed && <Text style={s.noteWarn}>⟳ The app’s meaning changed since your review (it was “{review!.checked}”): review it again.</Text>}
       <View style={[s.row, { gap: 6, marginTop: 8 }]}>
         <Button title={VERDICT_TEXT.right} disabled={busy} kind={review?.verdict === 'right' && !changed ? 'primary' : 'secondary'} onPress={() => save('right')} style={{ flex: 1, paddingHorizontal: 4 }} />
@@ -407,6 +427,24 @@ export function ReviewBox({ e, review, token, onSaved, onDone }: {
           )}
           <TextInput style={s.input} value={text} onChangeText={setText} placeholder="Meaning in English" autoCorrect={false} />
           <TextInput style={s.input} value={note} onChangeText={setNote} placeholder="Note (optional, shown on the card)" />
+          <Text style={[s.label, { marginTop: 8 }]}>Why was it mistranslated? (for improving the app; not shown to users)</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {CAUSES.map((c) => {
+              const on = causes.includes(c);
+              return (
+                <Pressable key={c} onPress={() => setCauses(on ? causes.filter((x) => x !== c) : [...causes, c])} style={[s.chip, { paddingVertical: 4 }, on && { backgroundColor: C.accent }]}>
+                  <Text style={{ color: on ? '#fff' : C.accent, fontSize: 13, fontWeight: '600' }}>{c}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <TextInput
+            style={[s.input, { minHeight: 70, textAlignVertical: 'top' }]}
+            value={why}
+            onChangeText={setWhy}
+            multiline
+            placeholder="How or why it went wrong (your notes)"
+          />
           <View style={[s.row, { gap: 8 }]}>
             <Button title={busy ? 'Saving…' : 'Save'} disabled={busy || (mode === 'wrong' && !text.trim())} onPress={() => save(mode)} style={{ flex: 1 }} />
             <Button title="Cancel" kind="secondary" disabled={busy} onPress={() => setMode(null)} style={{ flex: 1 }} />

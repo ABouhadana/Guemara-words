@@ -19,7 +19,9 @@ export type ReviewEntry = {
   he: string;
   ref: string;
   date: string;
-  note?: string;
+  note?: string; // shown on the card
+  causes?: string[]; // why the app got it wrong (for improving the method; not shown to users)
+  why?: string; // the editor's explanation of the mistake (not shown to users)
 };
 export type Reviews = Record<string, ReviewEntry>; // key: card id @ section ref
 type File = { updated: string; cards: Reviews };
