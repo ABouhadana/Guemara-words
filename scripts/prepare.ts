@@ -18,6 +18,7 @@ import {
 } from '../src/lib/shared';
 import { commentaryTag, Corpus, countTalmud, countTractate, EXPORT_HE_VERSION, exportDaf, loadCorpus, loadOccurrences, Occurrences } from './corpus';
 import { makeReview, Report, Stats } from './check';
+import { Aligner, buildAligner } from './aligner';
 import type { WordEntry } from '../src/lib/words';
 import type { Source } from '../src/lib/sefaria';
 
@@ -264,6 +265,7 @@ const saveReport = () => writeJSON('report.json', report);
 // meanings at other places of the Talmud, per term (kept between runs)
 const checks = readJSON<Record<string, Stats>>('checks.json', {});
 let occurrences: Occurrences | null = null;
+let aligner: Aligner | null = null;
 function enableCheck() {
   deps.review = makeReview({
     ask: (p, n) => claude(p, n),
@@ -273,6 +275,7 @@ function enableCheck() {
     stats: checks,
     log: (m) => log(m),
     report,
+    aligner,
   });
 }
 
@@ -452,6 +455,12 @@ async function main() {
     }
     try {
       occurrences = await loadOccurrences(log);
+      try {
+        aligner = buildAligner(occurrences, log);
+        (report as unknown as { aligner: Aligner['stats'] }).aligner = aligner.stats;
+      } catch (e) {
+        log(`Statistical aligner unavailable (${(e as Error).message})`);
+      }
       enableCheck();
       log(`Meanings checked against up to 20 other places (${CHECK_MODEL}), Jastrow's dictionary and Steinsaltz's Hebrew when in doubt`);
     } catch (e) {
