@@ -389,9 +389,10 @@ Rules:
 - "aramaic": an exact copy of a passage of that segment's "aramaic" field (vowels may be left out).
 - "english": an exact copy, character for character and without tags, of the words in that segment's English that translate this passage, preferably the bold. It must be the COMPLETE meaning of the passage: never stop in the middle of a phrase (not "we have nothing other" for "we have nothing other than"), never add a name or a neighbouring word. At most 8 words.
 - "i": the segment number.
+- "lang": the language of the term itself: "aramaic", "hebrew" (e.g. Mishna, baraita or verse language), or "both" if the same word is used in both.
 
 Reply only with a JSON array, in sugya order and, within a sugya, most important first:
-[{"sugya": 1, "topic": "...", "i": 0, "aramaic": "...", "english": "...", "level": 1, "role": "action|object|distinction|concept|phrasing"}]
+[{"sugya": 1, "topic": "...", "i": 0, "aramaic": "...", "english": "...", "level": 1, "role": "action|object|distinction|concept|phrasing", "lang": "aramaic|hebrew|both"}]
 
 ${JSON.stringify(segs)}`;
 }
@@ -404,6 +405,7 @@ export type PageWord = {
   sugya?: number;
   topic?: string;
   role?: string;
+  lang?: 'ar' | 'he' | 'both';
 };
 
 /** An English meaning that ends on a dangling word was cut in the middle of a phrase. */
@@ -414,7 +416,7 @@ export function readPageWords(segments: Seg[], masterWords: string[], raw: strin
   const masterNorm = masterWords.map(normWord);
   const out: PageWord[] = [];
   const seen = new Set<string>();
-  type Raw = { i: number; aramaic: string; english: string; level?: number; sugya?: number; topic?: string; role?: string };
+  type Raw = { i: number; aramaic: string; english: string; level?: number; sugya?: number; topic?: string; role?: string; lang?: string };
   for (const p of parseJSONArray<Raw>(raw)) {
     const seg = segments[p.i];
     if (!seg || typeof p.aramaic !== 'string' || typeof p.english !== 'string') continue;
@@ -436,6 +438,7 @@ export function readPageWords(segments: Seg[], masterWords: string[], raw: strin
       sugya: typeof p.sugya === 'number' ? p.sugya : undefined,
       topic: typeof p.topic === 'string' ? p.topic : undefined,
       role: typeof p.role === 'string' ? p.role : undefined,
+      lang: p.lang === 'aramaic' ? 'ar' : p.lang === 'hebrew' ? 'he' : p.lang === 'both' ? 'both' : undefined,
     });
   }
   return out;
