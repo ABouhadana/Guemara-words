@@ -7,9 +7,10 @@ import {
 import { addDays, todayISO } from '../lib/storage';
 import { MASTER } from '../lib/words';
 import { dafStatus } from '../lib/prepare';
+import { editorToken } from '../lib/corrections';
 import { CORE_DEFAULT, nextTest, READY_SHARE, stageCounts, stageOf, Study, testsDue } from '../lib/study';
 
-export type Go = 'pagePicker' | 'reader' | 'quiz' | 'quizCore' | 'progress' | 'settings' | 'profiles' | 'coreSettings' | 'dafSettings' | 'rules';
+export type Go = 'pagePicker' | 'reader' | 'quiz' | 'quizCore' | 'progress' | 'settings' | 'profiles' | 'coreSettings' | 'dafSettings' | 'rules' | 'verify';
 
 const DAF = '#1E4E8C';
 const CORE = '#B7791F';
@@ -22,6 +23,7 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
   const [words, setWords] = useState<Record<string, WordProgress>>({});
   const [history, setHistory] = useState<QuizResult[]>([]);
   const [daf, setDaf] = useState<DafStatus | null>(null);
+  const [editor, setEditor] = useState(false);
 
   const refresh = useCallback(async () => {
     setSessions({ daf: await getSession(profile.id, 'daf'), core: await getSession(profile.id, 'core') });
@@ -33,6 +35,9 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
   useEffect(() => {
     refresh();
   }, [refresh]);
+  useEffect(() => {
+    editorToken().then((t) => setEditor(!!t));
+  }, []);
 
   const setFr = async (v: boolean) => {
     const p = { ...profile, showFr: v };
@@ -191,7 +196,8 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
 
       <Button title="How it works (all the rules)" kind="secondary" onPress={() => go('rules')} />
       <Button title="Progress details and dafim studied" kind="secondary" onPress={() => go('progress')} />
-      <Button title="API keys" kind="secondary" onPress={() => go('settings')} />
+      {editor && <Button title="✓ Verify translations (editor)" onPress={() => go('verify')} />}
+      <Button title="Settings (API keys, editor mode)" kind="secondary" onPress={() => go('settings')} />
       <Button title="Switch profile" kind="ghost" onPress={() => go('profiles')} />
     </ScrollView>
   );
