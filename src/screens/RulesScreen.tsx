@@ -1,0 +1,89 @@
+import React, { useEffect, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { Card, s } from '../components/ui';
+import type { Profile } from '../lib/progress';
+import { CHECK_GAPS, getStudy, READY_SHARE, Study } from '../lib/study';
+
+/** "How it works": every rule of the app, with the user's current settings. */
+export default function RulesScreen({ profile }: { profile: Profile }) {
+  const [st, setSt] = useState<Study | null>(null);
+  useEffect(() => {
+    getStudy(profile.id).then(setSt);
+  }, [profile.id]);
+  if (!st) return null;
+  const c = st.core;
+  const d = st.daf;
+  const days = (n: number) => (n === 1 ? 'every day' : `every ${n} days`);
+
+  return (
+    <ScrollView style={s.screen} contentContainerStyle={s.pad}>
+      <Text style={s.h1}>How it works</Text>
+      <Text style={[s.muted, { marginBottom: 10 }]}>The numbers in bold are your current settings; you can change them in each section’s ⚙ Settings.</Text>
+
+      <Section title="Two sections">
+        <P><B>Core vocabulary</B>: the 200 key words of the Gemara, learnt a few at a time in cycles.</P>
+        <P><B>This daf</B>: the key terms of the page you are studying, chosen by the subjects discussed. You stay on a daf until you choose another.</P>
+      </Section>
+
+      <Section title="A word’s journey">
+        <P>1. <B>New</B>: shown in the lesson (word, meaning, a short sentence, the full section on request).</P>
+        <P>2. <B>Multiple choice</B>: until it has <B>{c.mcq}</B> (core) / <B>{d.mcq}</B> (daf) correct answers on different days.</P>
+        <P>3. <B>Typed answer</B> in English: mastered after <B>{c.typed}</B> (core) / <B>{d.typed}</B> (daf) / <B>{d.typedEssential}</B> (Essential daf terms) correct answers on different days. Only typed answers count toward mastery.</P>
+        <P>4. <B>Mastered</B>: it comes back as a check-up after {CHECK_GAPS.join(', then ')} days.</P>
+        <P>A correct answer counts at most once a day per word. A <B>wrong</B> answer starts the count of its stage again; two wrong typed answers in a row send the word back to multiple choice. A <B>close</B> answer (a synonym or near meaning) neither advances nor resets the count. A mastered word answered wrong goes back to typed answers.</P>
+        <P>Typed answers are compared with Sefaria’s English (and the accepted answers of the word list); small spelling mistakes are accepted. When the answer is not identical, Claude judges whether it is exact, close or wrong. French answers are accepted too.</P>
+      </Section>
+
+      <Section title="Core vocabulary: which words each test takes">
+        <P>You learn <B>{c.active}</B> words at a time (the active set), in cycles of <B>{c.cycleDays}</B> days, with a test <B>{days(c.every)}</B>.</P>
+        <P>Each test asks every active word not yet mastered, plus <B>{c.checkups}</B> mastered words as check-ups (due ones first, then those you have not seen for longest).</P>
+        <P>A word stays active until it is mastered. At the end of a cycle (or as soon as every active word is mastered), the mastered words leave and only their places get new words: first words already met but not mastered, then new words, those on your current daf first, then in list order.</P>
+        <P>Each word is shown in a sentence from your daf when it appears there; otherwise in a sentence found with Sefaria’s search in the Talmud Bavli.</P>
+      </Section>
+
+      <Section title="This daf: which terms each test takes">
+        <P>Each test takes <B>{d.perTest}</B> terms, <B>{days(d.every)}</B>: about half new terms (in teaching order) and half terms in progress (Essential first, then the weakest). When one group runs short, the other fills the test.</P>
+        <P>Each test also re-asks <B>{d.checkups}</B> mastered term{d.checkups === 1 ? '' : 's'} of this daf as a check-up.</P>
+        <P>Teaching order: the Essential terms of every sugya first (one sugya after the other), then Important, then Useful. Within a level, the best-ranked first. A term you already mastered on another daf is not taught again as new.</P>
+      </Section>
+
+      <Section title="This daf: results">
+        <P><B>Mastery</B>: terms mastered ÷ terms tested. <B>Coverage</B>: terms tested ÷ all key terms of the daf. <B>Essential terms mastered</B>. <B>Recent accuracy</B>: your last 3 tests on the daf. <B>Days on this daf</B>.</P>
+        <P>When <B>{Math.round(READY_SHARE * 100)}%</B> of the Essential terms are mastered, the app suggests you could move on (a hint only). When you change daf, its results are kept in the list of dafim studied.</P>
+      </Section>
+
+      <Section title="How the key terms of a daf are chosen">
+        <P>Claude reads the whole daf (Aramaic and Sefaria’s English), splits it into its sugyot (the Mishna is its own sugya) and, for each sugya, picks the terms a student needs to follow that discussion: the action or ruling in dispute, the objects discussed, the phrases that separate one case from another, and the concept behind a ruling. Terms are whole expressions of 1 to 5 words.</P>
+        <P>Each term gets a level: <B>Essential</B> (you cannot follow the sugya without it), <B>Important</B> (helps follow the argument) or <B>Useful</B> (secondary; general Gemara phrasing such as קָא סָלְקָא דַּעְתָּךְ is always here).</P>
+        <P>Ranking on the daf: level first, then how often the term appears in the tractate, then in the whole Talmud (counted in Sefaria’s full export of the Bavli).</P>
+        <P>Left out: proper names, the 200 core words on their own, and any term whose Aramaic or English is not found word for word in Sefaria, or whose English is cut in the middle of a phrase or is too long for the term.</P>
+        <P>Labels: <B>Aramaic / Hebrew / both</B> for each term (for core words, from the word list); <B>Rashi · Tosafot</B> for a core word that appears fewer than 100 times in the Bavli and at least 3 times more often (per word of text) in Rashi and Tosafot.</P>
+      </Section>
+
+      <Section title="Translations and sources">
+        <P><B>Texts</B>: Sefaria. The Aramaic of each page comes from Sefaria’s official export (checked against Sefaria’s site), the English from Sefaria’s site, page by page.</P>
+        <P><B>English</B>: the William Davidson Talmud (Koren–Steinsaltz), copied word for word: the code checks that every meaning and every sentence appears exactly in Sefaria’s English. The <B>bold</B> is the literal translation; normal type is Steinsaltz’s explanation. The meaning of a word is taken from the bold when possible.</P>
+        <P><B>The highlighted word</B> is exactly the occurrence in the short sentence, and its English is the part of that sentence that translates it.</P>
+        <P><B>French</B> (optional): Google Translate of Sefaria’s English, keeping the bold and the highlight, so the French meaning is the highlighted part of the French sentence. It is a machine translation and can pick the wrong sense.</P>
+        <P><B>⚠</B> marks a doubt: the English meaning came from Sefaria’s explanation rather than the bold; it came from the word list rather than Claude’s choice; the French meaning was translated outside the sentence; or the short sentence could not be verified.</P>
+        <P>Licence: Sefaria texts and the William Davidson English are CC-BY-NC — personal, non-commercial use.</P>
+      </Section>
+
+      <Section title="Last 6 days">
+        <P>Sunday to Friday (Shabbat is not counted). Each test due that day is a circle: <B>blue</B> for This daf, <B>gold</B> for Core vocabulary; outlined until done, filled once done. Tests are due from your first test of each section, every X days as set in ⚙ Settings.</P>
+        <P>The day is <B>green</B> when all its tests are done, <B>yellow</B> when some are, <B>red</B> when none are (today stays neutral until you do one).</P>
+      </Section>
+    </ScrollView>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <Card>
+      <Text style={s.h2}>{title}</Text>
+      <View style={{ gap: 8 }}>{children}</View>
+    </Card>
+  );
+}
+const P = ({ children }: { children: React.ReactNode }) => <Text style={s.body}>{children}</Text>;
+const B = ({ children }: { children: React.ReactNode }) => <Text style={{ fontWeight: '700' }}>{children}</Text>;

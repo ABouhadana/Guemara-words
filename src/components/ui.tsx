@@ -5,6 +5,8 @@ import type { Source } from '../lib/sefaria';
 import { tagFor, Lang, Src } from '../data/word-tags';
 import { shortPhrase } from '../lib/shared';
 import { decodeEntities } from '../lib/hebrew';
+import type { WordProgress } from '../lib/progress';
+import { stageOf, stageText } from '../lib/study';
 
 export const C = {
   bg: '#F7F3EA',
@@ -311,6 +313,45 @@ export function WordCard({ e, showWord = true, frDefault = false }: { e: WordEnt
   );
 }
 
+/** A line (label, value) with an ⓘ: a tap shows a one-line explanation under it (phones have no hover). */
+export function Tip({ label, value, info, style }: { label: React.ReactNode; value?: React.ReactNode; info: string; style?: object }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={[{ marginVertical: 3 }, style]}>
+      <Pressable onPress={() => setOpen(!open)} style={[s.row, { gap: 6 }]} accessibilityRole="button" accessibilityHint={info}>
+        <Text style={[s.body, { flexShrink: 1 }]}>{label}</Text>
+        <Text style={s.info}>ⓘ</Text>
+        {value != null && <Text style={[s.body, { marginLeft: 'auto', fontWeight: '700' }]}>{value}</Text>}
+      </Pressable>
+      {open && <Text style={s.infoText}>{info}</Text>}
+    </View>
+  );
+}
+
+const STAGE_INFO: Record<string, (t: { mcq: number; typed: number }) => string> = {
+  new: () => 'A new word: it is shown in the lesson, then asked as multiple choice.',
+  mcq: (t) => `Asked as multiple choice until ${t.mcq} correct answers on different days, then as a typed answer. A wrong answer starts the count again.`,
+  typed: (t) => `Asked as a typed answer. Mastered after ${t.typed} correct answers on different days. A wrong answer starts the count again; two in a row send it back to multiple choice.`,
+  mastered: () => 'Mastered. It comes back now and then as a check-up (after 7, 14, then 30 days); a wrong answer sends it back to typed answers.',
+};
+
+/** Where a word is in its journey, e.g. "Multiple choice · 2 of 3", with its explanation. */
+export function StageLine({ p, t, checkup, after, small }: { p?: WordProgress; t: { mcq: number; typed: number }; checkup?: boolean; after?: boolean; small?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const stage = stageOf(p);
+  const text = checkup ? 'Check-up of a mastered word' : `${after ? 'Now: ' : ''}${stageText(p, t)}`;
+  const color = stage === 'mastered' ? C.good : stage === 'typed' ? C.accent : stage === 'mcq' ? C.mid : C.muted;
+  return (
+    <View style={{ alignItems: small ? 'flex-start' : 'center', marginBottom: 4 }}>
+      <Pressable onPress={() => setOpen(!open)} style={[s.row, { gap: 6 }]}>
+        <Text style={{ color, fontWeight: '700', fontSize: small ? 13 : 14 }}>{text}</Text>
+        <Text style={s.info}>ⓘ</Text>
+      </Pressable>
+      {open && <Text style={[s.infoText, { textAlign: small ? 'left' : 'center' }]}>{STAGE_INFO[stage](t)}</Text>}
+    </View>
+  );
+}
+
 export function Label({ children }: { children: React.ReactNode }) {
   return <Text style={s.label}>{children}</Text>;
 }
@@ -348,5 +389,8 @@ export const s = StyleSheet.create({
   ctx: { marginTop: 8, paddingTop: 4, borderTopWidth: 1, borderTopColor: C.border },
   warnBox: { marginTop: 12, backgroundColor: '#FFF6E5', borderRadius: 8, padding: 10, gap: 4 },
   warnText: { color: '#8A5300', fontSize: 13, lineHeight: 18 },
+  info: { color: C.accent, fontSize: 15, fontWeight: '700' },
+  link: { color: C.accent, fontSize: 15, fontWeight: '600' },
+  infoText: { color: C.muted, fontSize: 13, lineHeight: 18, marginTop: 4, marginBottom: 2 },
   phraseBox: { backgroundColor: '#FBF8F1', borderRadius: 10, padding: 12, borderWidth: 1, borderColor: C.border },
 });
