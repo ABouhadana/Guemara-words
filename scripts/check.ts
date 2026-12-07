@@ -11,7 +11,7 @@ export const MIN_PLACES = 4;
 export const MAX_PLACES = 20;
 
 /** Meanings found elsewhere, grouped: [{ m: label, n: places }], most frequent first. */
-export type Stats = { n: number; groups: { m: string; n: number }[] };
+export type Stats = { n: number; groups: { m: string; n: number }[]; v?: number }; // v 2 = places after a negation left out
 
 type Ctx = {
   ask: (prompt: string, maxTokens: number) => Promise<string>; // careful model (decisions)
@@ -83,6 +83,21 @@ Reply only with the JSON array, nothing before or after it, one short object per
 ${JSON.stringify(data, null, 1)}`;
 }
 
+const NEG_HE = new Set(['לא', 'לאו', 'ולא', 'ולאו']);
+/** The expression is preceded by a negation that is not part of it. */
+const negated = (he: string, start: number, term: string) =>
+  !NEG_HE.has(normWord(term).split(' ')[0]) && NEG_HE.has(normWord(he.slice(0, start)).trim().split(' ').pop() ?? '');
+/** "not difficult" vs "difficult": the same word with a negation from outside the expression, never an "Also often". */
+const negationOf = (a: string, b: string) => {
+  const strip = (x: string) => normMeaning(x).replace(/\b(not|no|there is no|is not|it is not)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  return NEG.test(normMeaning(a)) !== NEG.test(normMeaning(b)) && similar(strip(a), strip(b));
+};
+const differs = (usual: string, mine: string) => !similar(usual, mine) && !negationOf(usual, mine);
+
+/** Saved before the negation rule: "difficult" and "not difficult" mixed for קַשְׁיָא (from לָא קַשְׁיָא): asked again. */
+const mixesNegation = (key: string, st: Stats) =>
+  !st.v && !NEG_HE.has(key.split(' ')[0]) && st.groups.some((g) => NEG.test(normMeaning(g.m))) && st.groups.some((g) => !NEG.test(normMeaning(g.m)));
+
 type Place = { key: string; term: string; seg: OccSeg; start: number; end: number };
 
 /** At other places Steinsaltz often expands a little ("What is the practical difference" for לְמַאי): a looser limit. */
@@ -97,6 +112,8 @@ async function placesStats(ctx: Ctx, terms: Map<string, { term: string; ref: str
     const found: Place[] = [];
     for (const seg of findOccurrences(ctx.occ, t.term, t.ref, MAX_PLACES)) {
       const m = findWord(seg.he, t.term);
+      // לא just before (לָא קַשְׁיָא for קַשְׁיָא) is another expression: its "not" would be counted as a meaning
+      if (m && negated(seg.he, m.start, t.term)) continue;
       if (m) found.push({ key, term: t.term, seg, start: m.start, end: m.end });
     }
     if (ctx.report) ctx.report.places[key] = { found: found.length };
@@ -135,7 +152,7 @@ async function placesStats(ctx: Ctx, terms: Map<string, { term: string; ref: str
   for (const key of new Set(places.map((x) => x.key))) {
     if (failed.has(key)) continue; // asked again next time
     const m = meanings.get(key) ?? [];
-    ctx.stats[key] = m.length ? group(m) : { n: 0, groups: [] };
+    ctx.stats[key] = { ...(m.length ? group(m) : { n: 0, groups: [] }), v: 2 };
   }
 }
 
@@ -265,7 +282,7 @@ export function makeReview(ctx: Ctx) {
       if (!found[i]) return;
       const term = x.seg.he.slice(x.match.start, x.match.end);
       const k = normWord(term);
-      if (!ctx.stats[k] && !terms.has(k)) terms.set(k, { term, ref: x.seg.ref });
+      if ((!ctx.stats[k] || mixesNegation(k, ctx.stats[k])) && !terms.has(k)) terms.set(k, { term, ref: x.seg.ref });
     });
     await placesStats(ctx, terms);
     return Promise.all(
@@ -280,7 +297,7 @@ export function makeReview(ctx: Ctx) {
         const many = !!st && st.n >= MIN_PLACES; // enough places to know the usual meaning
         const usual = many ? st!.groups[0] : null;
         const mine = st?.n ? st.groups.find((g) => similar(g.m, f.meaning)) : undefined;
-        const also = (): Review => (usual && !similar(usual.m, f.meaning) ? { alsoEn: usual.m, alsoN: [usual.n, st!.n] } : {});
+        const also = (): Review => (usual && differs(usual.m, f.meaning) ? { alsoEn: usual.m, alsoN: [usual.n, st!.n] } : {});
         // 1 to 3 other places, all with the card's meaning: confirmed; one different: reviewed
         if (!doubt && st && st.n > 0 && !many && st.groups.length === 1 && mine) return null;
         if (!doubt && usual && mine === usual) return null;
@@ -294,12 +311,12 @@ export function makeReview(ctx: Ctx) {
           const m = verbatimIn(x.seg.en, v.meaning);
           if (m && plausibleLength(x.seg.he.slice(x.match.start, x.match.end), m)) {
             const r: Review = { meaning: m, jastrow: !!v.jastrow };
-            if (v.other_sense && usual && !similar(usual.m, m)) Object.assign(r, { alsoEn: usual.m, alsoN: [usual.n, st!.n] });
+            if (v.other_sense && usual && differs(usual.m, m)) Object.assign(r, { alsoEn: usual.m, alsoN: [usual.n, st!.n] });
             return r;
           }
         }
         if (v.verdict === 'both' || v.verdict === 'error') {
-          const alt = typeof v.alternative === 'string' && v.alternative.trim() ? v.alternative.trim() : usual && !similar(usual.m, f.meaning) ? usual.m : null;
+          const alt = typeof v.alternative === 'string' && v.alternative.trim() ? v.alternative.trim() : usual && differs(usual.m, f.meaning) ? usual.m : null;
           if (alt && alt.split(/\s+/).length <= 8 && !similar(alt, f.meaning)) return { altEn: alt, warn: ['two'], jastrow: false };
           return { ...also(), warn: ['two'] };
         }
