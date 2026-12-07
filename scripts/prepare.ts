@@ -332,9 +332,10 @@ async function preparePage(page: Page) {
   pr.noMeaning = items.filter((x) => !entries.some((e) => e.id === x.id)).map((x) => x.seg.he.slice(x.match.start, x.match.end));
   const masterEntries = entries.filter((e) => e.kind === 'master');
   // la première fiche trouvée pour un mot de la liste sert aussi de fiche générale
+  // (a core card made with older rules is replaced by the new one)
   for (const e of masterEntries) {
     const n = Number(e.id.slice(2));
-    if (!master.entries[n]) {
+    if (!master.entries[n] || (master.entries[n].v ?? 0) < 4) {
       master.entries[n] = e;
       covered.add(n);
     }
