@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T23:53:48.639Z",
+ "updated": "2026-12-07T23:53:52.899Z",
  "cards": {
   "m:1@Beitzah 13a:4": {
    "verdict": "right",
@@ -424,6 +424,13 @@
    "checked": "teaches",
    "he": "תָּנֵי",
    "ref": "Beitzah 12a:3",
+   "date": "2026-12-07"
+  },
+  "m:69@Beitzah 12a:1": {
+   "verdict": "right",
+   "checked": "One Sage",
+   "he": "מָר",
+   "ref": "Beitzah 12a:1",
    "date": "2026-12-07"
   }
  }
