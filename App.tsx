@@ -11,7 +11,9 @@ import ReaderScreen from './src/screens/ReaderScreen';
 import QuizFlow from './src/screens/QuizFlow';
 import ProgressScreen from './src/screens/ProgressScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
-import { warmUp } from './src/lib/prepare';
+import SectionSettingsScreen from './src/screens/SectionSettingsScreen';
+import RulesScreen from './src/screens/RulesScreen';
+import { archiveDaf, warmUp } from './src/lib/prepare';
 import { pageRefOf } from './src/lib/prepare';
 import { loadCountedTags } from './src/lib/prepared';
 
@@ -27,7 +29,10 @@ const TITLES: Record<Route, string> = {
   quiz: 'Daily quiz',
   quizCore: 'Core vocabulary',
   progress: 'Progress',
-  settings: 'Settings',
+  settings: 'API keys',
+  coreSettings: 'Core vocabulary · settings',
+  dafSettings: 'This daf · settings',
+  rules: 'How it works',
 };
 
 export default function App() {
@@ -46,7 +51,7 @@ export default function App() {
   } else if (route === 'home') {
     screen = <HomeScreen key={homeKey} profile={profile} onProfile={setProfile} go={(r) => setRoute(r === 'profiles' ? 'profiles' : r)} />;
   } else if (route === 'pagePicker') {
-    screen = <PagePickerScreen profile={profile} onDone={(p) => { setProfile(p); goHome(); warmUp(p); }} />;
+    screen = <PagePickerScreen profile={profile} onDone={async (p) => { await archiveDaf(profile); setProfile(p); goHome(); warmUp(p); }} />;
   } else if (route === 'reader') {
     screen = <ReaderScreen profile={profile} />;
   } else if (route === 'quiz') {
@@ -57,6 +62,10 @@ export default function App() {
     screen = <ProgressScreen profile={profile} />;
   } else if (route === 'settings') {
     screen = <SettingsScreen />;
+  } else if (route === 'coreSettings' || route === 'dafSettings') {
+    screen = <SectionSettingsScreen key={route} profile={profile} section={route === 'coreSettings' ? 'core' : 'daf'} onRules={() => setRoute('rules')} />;
+  } else if (route === 'rules') {
+    screen = <RulesScreen profile={profile} />;
   }
 
   const showHeader = route !== 'profiles' && route !== 'home' && profile;
