@@ -156,3 +156,75 @@ export async function exportDaf(tractate: string, daf: string): Promise<string[]
 }
 
 export const EXPORT_HE_VERSION = VOCALIZED;
+
+// ---------- other places in the Talmud: Aramaic and English segments (export, William Davidson edition) ----------
+const EN_VERSION = 'William Davidson Edition - English';
+export type OccSeg = { ref: string; he: string; enHtml: string; norm: string };
+export type Occurrences = { tractates: { name: string; norm: string; segs: OccSeg[] }[] };
+
+const dafOf = (i: number) => `${Math.floor(i / 2) + 1}${i % 2 ? 'b' : 'a'}`;
+
+/**
+ * Every segment of the Bavli with its English, from the export (downloaded once per run). Amudim whose Aramaic
+ * and English do not line up segment by segment are left out.
+ */
+export async function loadOccurrences(log: (m: string) => void): Promise<Occurrences> {
+  const index = await exportIndex();
+  const bavli = (lang: string, version: string) =>
+    index.books.filter((b) => b.language === lang && b.categories[0] === 'Talmud' && b.categories[1] === 'Bavli' && b.versionTitle === version && !b.title.includes(' on '));
+  const he = bavli('Hebrew', BAVLI_VERSION);
+  const en = new Map(bavli('English', EN_VERSION).map((b) => [b.title, b]));
+  const jobs = he.filter((b) => en.has(b.title));
+  for (let i = 0; i < jobs.length; i += 6) {
+    await Promise.all(
+      jobs.slice(i, i + 6).flatMap((b) => [
+        download(b.json_url, path.join(DIR, 'bavli', `${b.title}.json`)),
+        download(en.get(b.title)!.json_url, path.join(DIR, 'english', `${b.title}.json`)),
+      ]),
+    );
+  }
+  const out: Occurrences = { tractates: [] };
+  let n = 0;
+  for (const b of jobs) {
+    const H = (JSON.parse(fs.readFileSync(path.join(DIR, 'bavli', `${b.title}.json`), 'utf8')) as { text?: unknown[] }).text ?? [];
+    const E = (JSON.parse(fs.readFileSync(path.join(DIR, 'english', `${b.title}.json`), 'utf8')) as { text?: unknown[] }).text ?? [];
+    const segs: OccSeg[] = [];
+    for (let a = 0; a < H.length; a++) {
+      const hs = flatten(H[a]);
+      const es = flatten(E[a]);
+      if (!hs.length || hs.length !== es.length) continue;
+      hs.forEach((h, k) => {
+        const t = stripHtml(h);
+        segs.push({ ref: `${b.title} ${dafOf(a)}:${k + 1}`, he: t, enHtml: es[k], norm: ` ${normWord(t)} ` });
+      });
+    }
+    n += segs.length;
+    out.tractates.push({ name: b.title, norm: segs.map((s) => s.norm).join(''), segs });
+  }
+  log(`Other places: ${n.toLocaleString()} segments with their English in ${out.tractates.length} tractates`);
+  return out;
+}
+
+/**
+ * Up to `max` other places where a term appears, spread over the tractates (at most 2 per tractate, taken in
+ * turn), never the segment of the card itself.
+ */
+export function findOccurrences(o: Occurrences, term: string, exclude: string, max = 10): OccSeg[] {
+  const t = normWord(term);
+  if (!t) return [];
+  const re = new RegExp(` [ודבלהמכש]?${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?= )`);
+  const per: OccSeg[][] = [];
+  for (const tr of o.tractates) {
+    if (!tr.norm.includes(t)) continue;
+    const hits: OccSeg[] = [];
+    for (const s of tr.segs) {
+      if (s.ref === exclude || !re.test(s.norm)) continue;
+      hits.push(s);
+      if (hits.length >= 2) break;
+    }
+    if (hits.length) per.push(hits);
+  }
+  const out: OccSeg[] = [];
+  for (let k = 0; out.length < max && per.some((h) => k < h.length); k++) for (const h of per) if (h[k] && out.length < max) out.push(h[k]);
+  return out;
+}

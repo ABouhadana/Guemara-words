@@ -16,7 +16,8 @@ import { TRACTATES, pagesOf, BAVLI_SEGMENT_RE } from '../src/data/tractates';
 import {
   buildEntries, Deps, Item, pageWordsPrompt, readPageWords, termKey, variants, masterId, pageWordId, preparedPath, Seg,
 } from '../src/lib/shared';
-import { commentaryTag, Corpus, countTalmud, countTractate, EXPORT_HE_VERSION, exportDaf, loadCorpus } from './corpus';
+import { commentaryTag, Corpus, countTalmud, countTractate, EXPORT_HE_VERSION, exportDaf, loadCorpus, loadOccurrences, Occurrences } from './corpus';
+import { makeReview, Stats } from './check';
 import type { WordEntry } from '../src/lib/words';
 import type { Source } from '../src/lib/sefaria';
 
@@ -31,12 +32,14 @@ const GOOGLE_KEY = (process.env.GOOGLE_TRANSLATE_KEY || '').trim();
 const CLAUDE_URL = process.env.CLAUDE_URL || 'https://api.anthropic.com/v1/messages';
 const GOOGLE_URL = process.env.GOOGLE_URL || 'https://translation.googleapis.com/language/translate/v2';
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
+let CHECK_MODEL = process.env.CHECK_MODEL || 'claude-haiku-5-5'; // meanings at other places (many short questions)
+const CHECK = process.env.CHECK !== '0'; // check each meaning against other places and Jastrow
 const GAP_MS = Number(process.env.SEFARIA_GAP_MS || 1000);
 const CONCURRENCY = Number(process.env.CLAUDE_CONCURRENCY || 3);
 const DEADLINE = Date.now() + Number(process.env.MAX_MINUTES || 330) * 60_000;
 const COMMIT = process.env.COMMIT === '1';
 const MASTER_PER_PAGE = 12;
-const TERMS_VERSION = 2; // 2 = key terms chosen by sugya, with level and counts
+const TERMS_VERSION = 3; // 3 = meanings found word by word, checked against other places (and Jastrow)
 
 const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -167,7 +170,7 @@ async function searchBavli(word: string): Promise<string[]> {
 // ---------- Claude (quelques appels en parallèle, nouvelles tentatives) ----------
 let active = 0;
 const queue: (() => void)[] = [];
-async function claude(prompt: string, maxTokens: number): Promise<string> {
+async function claude(prompt: string, maxTokens: number, model = MODEL): Promise<string> {
   if (active >= CONCURRENCY) await new Promise<void>((r) => queue.push(r));
   active++;
   try {
@@ -175,7 +178,7 @@ async function claude(prompt: string, maxTokens: number): Promise<string> {
       const res = await fetch(CLAUDE_URL, {
         method: 'POST',
         headers: { 'x-api-key': CLAUDE_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-        body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] }),
+        body: JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] }),
         signal: AbortSignal.timeout(180_000),
       }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }) as unknown as Response);
       if (res.ok) {
@@ -183,7 +186,7 @@ async function claude(prompt: string, maxTokens: number): Promise<string> {
         return data.content.map((c) => c.text ?? '').join('');
       }
       const body = await res.text().catch(() => '');
-      if (attempt >= 5 || res.status === 400 || res.status === 401 || res.status === 403) {
+      if (attempt >= 5 || res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404) {
         throw new Error(`Claude ${res.status} ${body.slice(0, 200)}`);
       }
       await sleep(10_000 * attempt);
@@ -243,6 +246,20 @@ async function translateHtml(htmls: string[]): Promise<string[]> {
 }
 
 const deps: Deps = { ask: (p, n) => claude(p, n), tr: translate, trHtml: translateHtml, log: (m) => log(m) };
+
+// meanings at other places of the Talmud, per term (kept between runs)
+const checks = readJSON<Record<string, Stats>>('checks.json', {});
+let occurrences: Occurrences | null = null;
+function enableCheck() {
+  deps.review = makeReview({
+    ask: (p, n) => claude(p, n),
+    askCheap: (p, n) => claude(p, n, CHECK_MODEL),
+    sefaria: <T,>(url: string) => sefaria<T>(url),
+    occ: occurrences,
+    stats: checks,
+    log: (m) => log(m),
+  });
+}
 
 // ---------- fiches ----------
 function masterItem(w: MasterWord, seg: Seg, match: Match, source: Source): Item {
@@ -321,6 +338,7 @@ async function preparePage(page: Page) {
     .map(({ order, ...e }, k) => ({ ...e, rank: k + 1 }));
   writeJSON(preparedPath(tractate, daf), { ref: page.ref, source: page.source, terms: TERMS_VERSION, master: masterEntries, page: pageEntries });
   writeJSON('master.json', master);
+  if (deps.review) writeJSON('checks.json', checks);
   index.pages.push(page.ref);
   saveIndex();
   const lv = (n: number) => pageEntries.filter((e) => e.level === n).length;
@@ -340,7 +358,7 @@ function itemFromEntry(e: WordEntry): Item | null {
 
 /** Met à jour les fiches générales des mots de la liste (pages : refaites entièrement, voir main). */
 async function upgradeAll() {
-  const old = (e: WordEntry) => e.v !== 3;
+  const old = (e: WordEntry) => (e.v ?? 0) < 4;
   // fiches générales des mots de la liste
   const stale = Object.values(master.entries).filter(old);
   for (let i = 0; i < stale.length && timeLeft(); i += 30) {
@@ -401,6 +419,21 @@ async function main() {
     for (const w of MASTER) tags[w.n] = commentaryTag(corpus, w.he);
     writeJSON('tags.json', tags);
     log(`Rashi/Tosafot labels: ${Object.values(tags).filter((t) => t.src).length} commentary words among the 200`);
+  }
+  if (CHECK) {
+    try {
+      await claude('Réponds seulement : ok', 5, CHECK_MODEL);
+    } catch (e) {
+      log(`Model ${CHECK_MODEL} refused (${(e as Error).message.slice(0, 80)}): other places are checked with ${MODEL}`);
+      CHECK_MODEL = MODEL;
+    }
+    try {
+      occurrences = await loadOccurrences(log);
+      enableCheck();
+      log(`Meanings checked against up to 10 other places (${CHECK_MODEL}) and Jastrow's dictionary when in doubt`);
+    } catch (e) {
+      log(`Check against other places unavailable (${(e as Error).message})`);
+    }
   }
   const explicit = (process.env.PAGES || '').includes(':');
   if (!explicit) await upgradeAll();
