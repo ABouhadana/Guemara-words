@@ -9,12 +9,13 @@
 Each headword is identified by its PLACE on the page (column and height), never by its letters alone, so two
 entries with the same letters (בַּר / בָּר) stay two entries.
 
-1. Find (hires, overlapping strips, two passes cut at different places, slightly reduced): every headword
-   line with its height on the page and whether a yellow bubble touches it. Gives the list of headwords.
+1. Find (code, no AI): the places where a headword line may start, from the thickness of the strokes near the
+   right edge of each column (bold Hebrew). Exact positions; generous on purpose.
 2. Read A (hires, 2 x 2 tiles): every entry in full (headword line, grammar, senses, SEE), attached to the
    headword found at the same place.
-3. For each headword, three vowel-by-vowel reads of a small image centred on it, at full resolution:
-   C (sharp scan, CLAUDE_MODEL), D (clean copy, same place, CLAUDE_MODEL), E (sharp scan, JUDGE_MODEL).
+3. For each place, small images starting at that line, at full resolution: C (sharp scan, CLAUDE_MODEL) says
+   whether a headword line starts there and copies it; if so, D (clean copy, same place, CLAUDE_MODEL) and
+   E (sharp scan, JUDGE_MODEL) do the same, vowel by vowel. A place is a headword only if C and E say so.
 Confirmed:
   - no bubble: C, D and E identical (letters AND vowels); otherwise the judge (JUDGE_MODEL) sees both images
     and its reading counts if it equals at least two of C, D, E;
@@ -31,6 +32,8 @@ Env: ANTHROPIC_API_KEY, PRIVATE_DIR (default private), FRANK_PAGES (e.g. "1-267"
 import base64, difflib, hashlib, io, json, os, re, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
+import numpy as np
+from scipy import ndimage
 
 PRIVATE = os.environ.get('PRIVATE_DIR', 'private')
 HIRES_DIR = os.path.join(PRIVATE, 'frank', 'hires')   # full-quality scans (some yellow bubbles)
@@ -260,14 +263,14 @@ Transcribe every entry whose headword line appears in this image. Reply only wit
 Skip the part of an entry whose headword line is above this image."""
 
 PROMPT_ONE = RULES + """
-This image is centred on one headword line of the dictionary. Its letters (without vowels) should be: {letters}
-Find that bold headword line (if several bold lines are visible, the one nearest the vertical middle) and copy it exactly.
+This image is a narrow band of one column of the dictionary. Does a headword line (large bold Hebrew beginning an entry, at the right edge of the column) begin in this band, near its top? Ordinary text lines, bold English glosses, Hebrew examples and headwords cut by the image's edge do not count.
+If yes, copy that bold headword line exactly.
 """ + VOWELS + """
 Also say whether a yellow comment bubble (small yellow speech-bubble shape) touches or covers any part of it.
-Reply only with JSON: {{"head": "exactly as printed", "bubble": true/false}}"""
+Reply only with JSON: {{"headword": true/false, "head": "exactly as printed, or null", "bubble": true/false}}"""
 
 JUDGE_PROMPT = RULES + """
-Readings of this headword line disagree, or a yellow comment bubble touches it. You see the same place in two different scans of the book: first the sharp scan (it may carry yellow comment bubbles), then the clean copy (no bubbles, less sharp). The headword line is the bold line nearest the middle; its letters (without vowels) should be: {letters}
+Readings of this headword line disagree, or a yellow comment bubble touches it. You see the same place in two different scans of the book: first the sharp scan (it may carry yellow comment bubbles), then the clean copy (no bubbles, less sharp). The headword line is the bold Hebrew line at the right edge, near the top of each image.
 """ + VOWELS + """
 Where a yellow bubble hides part of the headword in the sharp scan, take that part from the clean copy. Write the headword line exactly as printed.
 Readings so far (C and E from the sharp scan, D from the clean copy): {readings}
@@ -299,58 +302,65 @@ def json_object(text):
         return {}
 
 
-def find_heads(hires):
-    """headwords on the page: two passes of strips cut at different places; a headword is the same one when
-    it is in the same column within 90 px of height and its letters are alike."""
-    found = []
-    for shift in (0.0, 0.5):
-        for (c, k), (x0, y0, x1, y1), t in strips(hires, FIND_SCALE, shift):
-            for x in json_array(ask([image_part(t, True), {'type': 'text', 'text': PROMPT_FIND}], 2000, 'frank-find', MODEL)):
-                if not (isinstance(x, dict) and isinstance(x.get('head'), str) and x['head'].strip()):
-                    continue
-                try:
-                    yf = float(x.get('y'))
-                except Exception:
-                    continue
-                gy = y0 + max(0.0, min(1.0, yf)) * (y1 - y0)
-                found.append({'col': c, 'y': gy, 'head': x['head'].strip(), 'whole': x.get('whole') is not False,
-                              'bubble': bool(x.get('bubble')), 'x0': x0, 'x1': x1})
-    found.sort(key=lambda f: (f['col'], f['y']))
-    groups = []
-    for f in found:
-        g = next((g for g in groups if g['col'] == f['col'] and abs(g['y'] - f['y']) < 90
-                  and difflib.SequenceMatcher(None, strip_marks(g['heads'][0]), strip_marks(f['head'])).ratio() >= 0.5), None)
-        if g:
-            g['heads'].append(f['head'])
-            g['ys'].append(f['y'])
-            g['y'] = sum(g['ys']) / len(g['ys'])
-            g['bubble'] |= f['bubble']
-            g['whole'] |= f['whole']
-        else:
-            groups.append({'col': f['col'], 'y': f['y'], 'ys': [f['y']], 'heads': [f['head']], 'bubble': f['bubble'],
-                           'whole': f['whole'], 'x0': f['x0'], 'x1': f['x1']})
-    return sorted(groups, key=lambda g: (g['col'], g['y']))
+def candidates(hires, scale=0.5):
+    """Places on the page where a headword line may start, found by code (exact positions, no AI):
+    (1) bold strokes that survive thinning, near the right edge of a column (Hebrew starts at the right);
+    (2) text lines whose strokes are thicker than ordinary text, near the right edge.
+    Generous on purpose: the reads then say whether each place really holds a headword line.
+    Returns [{'col', 'y'}] with y the top of the line on the page."""
+    H = hires.size[1]
+    out = []
+    for c, (x0, x1) in enumerate(columns(hires)):
+        a = np.array(hires.crop((x0, 0, x1, H)).convert('L').resize((max(1, int((x1 - x0) * scale)), int(H * scale)), Image.LANCZOS))
+        ink = a < 140
+        ink[:, ink.mean(0) > 0.3] = False            # vertical rules, dark book edges
+        W = a.shape[1]
+        ys = []
+        er = ndimage.binary_erosion(ink, structure=np.ones((3, 3)), iterations=2)
+        rows = np.where(er[:, int(W * 0.72):].any(1))[0]
+        for y in rows:
+            if not ys or y - ys[-1][1] > 12:
+                ys.append([y, y])
+            else:
+                ys[-1][1] = y
+        found = [g[0] for g in ys if er[g[0]:g[1] + 1, int(W * 0.72):].sum() >= 3]
+        edges = [np.where(r)[0].max() for r in ink if r.any()]
+        R = int(np.percentile(edges, 90)) if edges else W - 1
+        zone = ink[:, max(0, R - int(W * 0.28)):R + 3]
+        on = zone.mean(1) > 0.01
+        dt = ndimage.distance_transform_edt(zone)
+        y = 0
+        while y < len(on):
+            if on[y]:
+                z = y
+                while z < len(on) and on[z]:
+                    z += 1
+                band = dt[y:z]
+                vals = band[band > 0]
+                if z - y >= 6 and len(vals) and np.percentile(vals, 95) >= 2.2:
+                    found.append(y)
+                y = z
+            else:
+                y += 1
+        for fy in sorted(found):
+            py = int(fy / scale)
+            if py < 230 or py > H - 380:                  # running head; page number and the band below the page
+                continue
+            if out and out[-1]['col'] == c and py - out[-1]['y'] < 40:
+                continue
+            out.append({'col': c, 'y': py})
+    return out
 
 
-def letters_of(g):
-    """the most common letters among the find readings (ignoring unreadable marks)"""
-    c = {}
-    for h in g['heads']:
-        k = strip_marks(h)
-        c[k] = c.get(k, 0) + 1
-    return max(c, key=c.get)
-
-
-def window(img, x0, x1, y, half):
+def window(img, x0, x1, y0, y1):
     h = img.size[1]
-    return img.crop((x0, max(0, int(y - half)), x1, min(h, int(y + half))))
+    return img.crop((x0, max(0, int(y0)), x1, min(h, int(y1))))
 
 
 def read_page(p):
     hires = Image.open(os.path.join(HIRES_DIR, f'p{p:03d}.png')).convert('RGB')
     clean = Image.open(os.path.join(CLEAN_DIR, f'p{p:03d}.png')).convert('L')
-    heads_ = find_heads(hires)
-    # full entries (senses), attached to the nearest headword found in the same column
+    # full entries (senses), attached later to the headword at the same place
     a_found = []
     for (c, r), t in grid(hires, 2):
         h = hires.size[1]
@@ -364,35 +374,40 @@ def read_page(p):
                     e['_y'] = None
                 e['_col'] = c
                 a_found.append(e)
-    # mapping a height on the sharp scan to the clean copy, column by column
+    # a height on the sharp scan, on the clean copy (top of the running head to the page number, whole width)
     hc, cc = columns(hires), columns(clean)
-    # (top of the running head to the page number, over the whole width: the same in both scans)
     (ht, hb), (ct, cb) = text_rows(hires, hc[0][0], hc[1][1]), text_rows(clean, cc[0][0], cc[1][1])
-    tomap_ = lambda y: ct + (y - ht) * (cb - ct) / max(1, hb - ht)
-    maps = [(hcol, ccol, tomap_) for hcol, ccol in zip(hc, cc)]
+    tomap = lambda y: ct + (y - ht) * (cb - ct) / max(1, hb - ht)
     out = []
-    for g in heads_:
-        letters = letters_of(g)
-        (hx0, hx1), (cx0, cx1), tomap = maps[g['col']]
-        sharp = window(hires, hx0, hx1, g['y'], 170)
-        cy = tomap(g['y'])
-        soft = window(clean, cx0, cx1, cy, 150)   # wider: the two scans line up only roughly
+    for cand in candidates(hires):
+        (hx0, hx1), (cx0, cx1) = hc[cand['col']], cc[cand['col']]
+        sharp = window(hires, hx0, hx1, cand['y'] - 30, cand['y'] + 120)
+        cy = tomap(cand['y'])
+        soft = window(clean, cx0, cx1, cy - 45, cy + 95)    # wider: the two scans line up only roughly
         reads = {}
-        for name, img, colour, model in (('C', sharp, True, MODEL), ('D', soft, False, MODEL), ('E', sharp, True, JUDGE)):
-            r = json_object(ask([image_part(img, colour), {'type': 'text', 'text': PROMPT_ONE.format(letters=letters)}], 400, f'frank-read-{name}', model))
-            reads[name] = {'head': (r.get('head') or '').strip(), 'bubble': bool(r.get('bubble'))}
-        # the full entry: same column, nearest height, letters alike
-        cand = [e for e in a_found if e['_col'] == g['col'] and e['_y'] is not None and abs(e['_y'] - g['y']) < 260]
-        cand.sort(key=lambda e: (-difflib.SequenceMatcher(None, strip_marks(e['head']), letters).ratio(), abs(e['_y'] - g['y'])))
-        entry = cand[0] if cand and difflib.SequenceMatcher(None, strip_marks(cand[0]['head']), letters).ratio() >= 0.5 else None
-        if entry is not None:
-            for e in a_found:  # the same entry seen in two tiles: keep the fullest
-                if e is not entry and e['_col'] == entry['_col'] and e['_y'] is not None and abs(e['_y'] - entry['_y']) < 120 \
-                        and strip_marks(e['head']) == strip_marks(entry['head']) \
-                        and len(json.dumps(e.get('senses') or [], ensure_ascii=False)) > len(json.dumps(entry.get('senses') or [], ensure_ascii=False)):
-                    entry = e
-        out.append({'g': g, 'letters': letters, 'reads': reads, 'entry': entry, 'sharp': sharp, 'soft': soft})
-    return p, out
+        r = json_object(ask([image_part(sharp, True), {'type': 'text', 'text': PROMPT_ONE}], 400, 'frank-read-C', MODEL))
+        reads['C'] = {'is': r.get('headword') is True, 'head': (r.get('head') or '').strip(), 'bubble': bool(r.get('bubble'))}
+        if not reads['C']['is']:
+            continue                                           # not a headword line (cheap check first)
+        for name, img, colour, model in (('D', soft, False, MODEL), ('E', sharp, True, JUDGE)):
+            r = json_object(ask([image_part(img, colour), {'type': 'text', 'text': PROMPT_ONE}], 400, f'frank-read-{name}', model))
+            reads[name] = {'is': r.get('headword') is True, 'head': (r.get('head') or '').strip(), 'bubble': bool(r.get('bubble'))}
+        if not reads['E']['is']:
+            continue                                           # the strongest model says it is not a headword line
+        letters = strip_marks(reads['E']['head'] or reads['C']['head'])
+        cand_a = [e for e in a_found if e['_col'] == cand['col'] and e['_y'] is not None and abs(e['_y'] - cand['y']) < 300]
+        cand_a.sort(key=lambda e: (-difflib.SequenceMatcher(None, strip_marks(e['head']), letters).ratio(), abs(e['_y'] - cand['y'])))
+        entry = cand_a[0] if cand_a and difflib.SequenceMatcher(None, strip_marks(cand_a[0]['head']), letters).ratio() >= 0.6 else None
+        out.append({'g': {'col': cand['col'], 'y': cand['y'], 'heads': [reads['C']['head']], 'bubble': False},
+                    'letters': letters, 'reads': reads, 'entry': entry, 'sharp': sharp, 'soft': soft})
+    # the same headword found at two nearby places: keep one
+    kept = []
+    for it in out:
+        prev = kept[-1] if kept else None
+        if prev and prev['g']['col'] == it['g']['col'] and it['g']['y'] - prev['g']['y'] < 120 and prev['letters'] == it['letters']:
+            continue
+        kept.append(it)
+    return p, kept
 
 
 def judge(item):
