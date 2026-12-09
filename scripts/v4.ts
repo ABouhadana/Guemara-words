@@ -228,6 +228,8 @@ export function codeChecks(aramaic: string, meaning: string, literal?: string): 
 
 // ---------- 1/6. ArtScroll (private): text of the amud, read twice ----------
 export type ArtPage = { readA: string; readB: string; agreement: number };
+const nextAmud = (d: string) => (d.endsWith('a') ? d.slice(0, -1) + 'b' : `${parseInt(d, 10) + 1}a`);
+const prevAmud = (d: string) => (d.endsWith('b') ? d.slice(0, -1) + 'a' : parseInt(d, 10) > 2 ? `${parseInt(d, 10) - 1}b` : null);
 export function artscroll(tractate: string, daf: string): ArtPage | null {
   try {
     return JSON.parse(fs.readFileSync(path.join(ART_DIR, tractate.replace(/ /g, '_'), `${daf}.json`), 'utf8')) as ArtPage;
@@ -361,6 +363,27 @@ export async function v4Page(
         }
       } catch (e) {
         ctx.log(`${pageRef}: ArtScroll check failed for items ${k}+ (${(e as Error).message})`);
+      }
+    }
+    // ArtScroll's pages don't line up exactly with the amud: a passage not found here may be on the neighbouring page
+    const lost = cards.map((c, i) => ({ c, i })).filter(({ c }) => c.as === 'not_found' || c.as === undefined);
+    for (const nb of lost.length ? [nextAmud(daf), prevAmud(daf)] : []) {
+      const near = nb ? artscroll(tractate, nb) : null;
+      const still = lost.filter(({ c }) => c.as === 'not_found' || c.as === undefined);
+      if (!near || !still.length) continue;
+      for (let k = 0; k < still.length; k += 25) {
+        const part = still.slice(k, k + 25).map(({ c, i }) => ({ i, e: c, meaning: meaning(c) }));
+        try {
+          for (const v of parseJSONArray<ArtVerdict>(await ctx.ask(artCheckPrompt(near, part), 6000, undefined, 'artscroll-check'))) {
+            const c = cards[v.i];
+            if (!c || !['agree', 'close', 'disagree'].includes(v.verdict)) continue;
+            c.as = v.verdict;
+            c.asIssue = v.issue ?? null;
+            c.asSense = v.artscroll_sense ?? null;
+          }
+        } catch (e) {
+          ctx.log(`${pageRef}: ArtScroll check on ${nb} failed (${(e as Error).message})`);
+        }
       }
     }
   } else ctx.log(`${pageRef}: no ArtScroll text — every card stays "owner"`);
