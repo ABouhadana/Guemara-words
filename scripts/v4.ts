@@ -147,6 +147,8 @@ export function shadowed(he: string, m: Match, word: string, others: { he: strin
     if (o.he !== he || o.word === word) continue;
     if (normWord(o.word).split(' ').length > len && o.m.start <= m.start && o.m.end >= m.end) return true;
   }
+  // core word 113 is Aramaic אַתְּ "you", not the Hebrew object marker אֶת
+  if (normWord(word) === normWord('את') && he.slice(m.start, m.end).includes('\u05B6')) return true;
   if (normWord(word) === normWord('מר')) {
     const next = he.slice(m.end).trim().split(/\s+/)[0] ?? '';
     if (NAME_AFTER.has(normWord(next))) return true;
@@ -184,7 +186,8 @@ export function refinePrompt(cards: { i: number; e: WordEntry; heb: string; jas:
 
 Decide whether the literal meaning, read alone on a card, teaches the right meaning of the expression HERE.
 - "literal_ok": true if a student reading only that meaning would understand the expression correctly here. It is false when it: drops a negation (לא, אין, אינה…), drops a pronoun the Aramaic has (לֵיהּ = "to him"), is cut off ("taught us an unattributed"), copies an explanation instead of a translation ("The Gemara answers" for אֲמַר לֵיהּ), renders an idiom word for word so the sense is lost ("it seems well" for שַׁפִּיר דָּמֵי = it is permitted), or gives a sense that does not fit this sentence.
-- "plain": ONLY when literal_ok is false: the correct meaning here, in plain English, at most 8 words, in your own words. For an idiom, put the literal reading in brackets after it: "it is permitted (lit. it seems well)". Never add a name. Otherwise null.
+- If "literal_meaning" is empty (no translation could be found), literal_ok is false and "plain" is required.
+- "plain": ONLY when literal_ok is false: the correct meaning here, in plain English, at most 8 words, in your own words. Translate ONLY the marked words: do not add the words around them (for מַאי give "what…?", not "what is the verse"; for אִי הָכִי give "if so", not what follows), and add no comment in brackets except the literal reading of an idiom: "it is permitted (lit. it seems well)". Never add a name. Otherwise null.
 - "sense": for items that have "senses", the id of the sense that applies here (always give it). Otherwise null.
 - "evidence": one short line saying what supports your answer (the Hebrew explanation, Jastrow, the bold, the grammar).
 Never use or imitate any other published translation; rely only on what is given and on the Aramaic itself.
@@ -196,15 +199,30 @@ ${JSON.stringify(data, null, 1)}`;
 
 // ---------- 5. code checks (free) ----------
 const NEG_AR = new Set(['לא', 'ולא', 'דלא', 'אין', 'ואין', 'אינה', 'אינו', 'אינן', 'אינם', 'לית', 'ליתא', 'אל'].map(normWord));
-const NEG_EN = /\b(not|no|never|nothing|none|cannot|neither|nor|without|prohibited|forbidden)\b|n't\b/i;
+const NEG_EN = /\b(not|no|never|nothing|none|cannot|neither|nor|without|prohibited|forbidden|only|prohibition|unless|rather than|except)\b|n't\b|\bun[a-z]{3,}|\b(in|im|ir|il|dis|non)-?[a-z]{4,}(ed|able|ible|ent|ant|ful|ar)\b/i;
+const PRONOUN_EN = /\b(him|her|it|them|this|that|he|she|they|one|his|its|their|himself|herself|itself)\b|\bto [A-Z]/i;
+const FUNCTION_WORD = new Set(['משום', 'כי', 'או', 'מאי', 'אלא', 'והא', 'הא', 'דהא', 'איתיביה', 'ואי', 'אי', 'מפני'].map(normWord));
+const lettersOnly = (t: string) => t.replace(/\(lit\.[^)]*\)/g, '').replace(/[^A-Za-z' ]+/g, ' ').trim().split(/\s+/).filter(Boolean);
 const DANGLING = /\b(a|an|the|of|to|than|with|and|or|that|which|for|from|by|in|on|at|as|other|his|her|its|their|our|your|my)$/i;
-export function codeChecks(aramaic: string, meaning: string): string[] {
+export function codeChecks(aramaic: string, meaning: string, literal?: string): string[] {
   const fail: string[] = [];
+  const raw = aramaic.split(/\s+/);
   const words = normWord(aramaic).split(' ');
-  if (words.some((w) => NEG_AR.has(w)) && !NEG_EN.test(meaning)) fail.push('negation lost');
-  if (words.some((w) => w === normWord('ליה') || w === normWord('לה')) && !/\b(him|her|it|them|to [A-Z])/.test(meaning)) fail.push('pronoun lost (לֵיהּ)');
-  if (DANGLING.test(meaning.replace(/[\s,.;:!?)\]]+$/, ''))) fail.push('cut mid-phrase');
-  if (/^(the gemara|the mishna|the tanna|the baraita)\b/i.test(meaning) && !/גמרא|משנה|תנא|ברייתא/.test(normWord(aramaic))) fail.push('explanation, not translation');
+  // אִין (with hiriq) is "yes", not a negation
+  const neg = words.some((w, k) => NEG_AR.has(w) && !(w === normWord('אין') && /^[\u05D0]\u05B4/.test(raw[k] ?? '')));
+  if (neg && !NEG_EN.test(meaning)) fail.push('negation lost');
+  if (words.some((w) => w === normWord('ליה') || w === normWord('לה')) && !PRONOUN_EN.test(meaning)) fail.push('pronoun lost (לֵיהּ)');
+  if (!(words.length === 1 && FUNCTION_WORD.has(words[0])) && DANGLING.test(meaning.replace(/[\s,.;:!?)\]]+$/, ''))) fail.push('cut mid-phrase');
+  if (/^(the gemara|the mishna|the tanna|the baraita)\b/i.test(meaning) && !/גמרא|משנה|מתני|תנא|ברייתא/.test(normWord(aramaic))) fail.push('explanation, not translation');
+  // the plain line says much more than the expression (it took in the words around it, or a comment)
+  if (literal !== undefined && meaning !== literal && words.length <= 2) {
+    const n = lettersOnly(meaning).length;
+    if (n > Math.max(3 * words.length + 2, lettersOnly(literal).length + 3)) fail.push('wider than the expression');
+  }
+  if (words[0] === normWord('אבל') && !/\b(but|however|yet|whereas)\b/i.test(meaning)) fail.push('word lost (אֲבָל = but)');
+  if (/^ו?הא?אמר$|^והאמרי$/.test(words[0] ?? '') && !/\b(say|said|says|stated|taught)\b/i.test(meaning)) fail.push('word lost (אָמַר = said)');
+  if (normWord(aramaic).includes(normWord('הכי קאמר')) && !/\bmean/i.test(meaning)) fail.push('idiom taken literally (הכי קאמר = this is what he means)');
+  if (/\((objection|challenge|question|answer|introduces|asks|from a source)[^)]*\)/i.test(meaning)) fail.push('comment in the meaning');
   return fail;
 }
 
@@ -231,16 +249,17 @@ For each card, find where ArtScroll explains the marked expression (the cards ar
 - "agree": same meaning (different wording is fine);
 - "close": right sense, but the card's wording is incomplete or misleading for a learner;
 - "disagree": the card teaches a different meaning (check above all: a lost negation, a lost pronoun, wrong scope, a phrase cut off, an idiom taken literally, an explanation instead of a translation);
+A card must translate the marked words only: if its meaning also covers words outside the marks (the next phrase, the subject, the topic of the passage), it is at best "close" with issue "scope", even when ArtScroll's sense of the whole passage matches.
 - "not_found": you cannot find this place in the text.
 Give "issue" (negation|pronoun|scope|truncation|literal|sense|other) for close/disagree, and "artscroll_sense": ArtScroll's meaning in your own words, at most 8 words (never copy its sentences).
 
 Reply only with a JSON array: [{"i": 0, "verdict": "agree", "issue": null, "artscroll_sense": "..."}]
 
 ArtScroll, read A:
-${clean(art.readA).slice(0, 14000)}
+${clean(art.readA).slice(0, 48000)}
 
 ArtScroll, read B:
-${clean(art.readB).slice(0, 9000)}
+${clean(art.readB).slice(0, art.readA.length > 24000 ? 12000 : 30000)}
 
 Cards:
 ${JSON.stringify(data, null, 1)}`;
@@ -324,7 +343,7 @@ export async function v4Page(
   const meaning = (c: V4Card) => c.plainEn ?? c.literalEn;
   // 5. code checks
   for (const c of cards) {
-    const f = codeChecks(c.he, meaning(c));
+    const f = codeChecks(c.he, meaning(c), c.literalEn);
     if (f.length) c.checks = f;
   }
   // 6. ArtScroll check of every card
@@ -379,9 +398,10 @@ export async function v4Page(
       if (a && b) c.judges = [a, b];
       if (a && b && sameJ.get(k)) {
         c.status = 'settled';
-        if (!sameC.get(k)) {
+        const flagged = !!c.checks || c.as === 'close' || c.as === 'disagree';
+        if (!sameC.get(k) || flagged) {
           c.plainEn = a;
-          c.why = 'judges agree on a different meaning';
+          c.why = !sameC.get(k) ? 'judges agree on a different meaning' : "card was flagged; judges' wording used";
         } else c.why = 'judges agree with the card';
       } else {
         c.status = 'owner';
@@ -390,5 +410,5 @@ export async function v4Page(
     }
   }
   for (const c of cards) c.meaningEn = meaning(c);
-  return cards;
+  return cards.filter((c) => c.meaningEn.trim());
 }

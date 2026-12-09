@@ -410,6 +410,7 @@ export type Deps = {
   trHtml: (htmls: string[]) => Promise<string[]>; // traduction en gardant <b> et <mark>
   log?: (m: string) => void;
   review?: (items: Item[], found: (Resolved | null)[]) => Promise<(Review | null)[]>;
+  keepAll?: boolean; // method v4: keep a chosen term even when no meaning was found (the next step supplies it)
 };
 
 /** Place le sens dans le texte de Sefaria : de préférence une occurrence en gras, dans la phrase si possible. */
@@ -581,7 +582,10 @@ export async function buildEntries(items: Item[], deps: Deps): Promise<WordEntry
   const built: Built[] = [];
   items.forEach((x, i) => {
     const f = found[i];
-    if (!f) return;
+    if (!f) {
+      if (deps.keepAll) built.push({ x, warn: ['phrase'], meaning: '', p: shortPhrase(x.seg.he, x.match.start, x.match.end), pieces: 1, rv: null });
+      return;
+    }
     const rv = reviews[i];
     let { meaning, pieces } = f;
     const chars = richText(x.seg.enHtml);

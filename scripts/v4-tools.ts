@@ -10,7 +10,7 @@ import { boldOnlyHtml, parseJSONArray } from '../src/lib/shared';
 import type { WordEntry } from '../src/lib/words';
 import { findOccurrences, loadOccurrences } from './corpus';
 import { jastrow } from './check';
-import { artCheckPrompt, artscroll, ArtVerdict, cacheGet, cachePut, countStep, PRIVATE, stepCost, steps, CoreSenses } from './v4';
+import { artCheckPrompt, artscroll, ArtVerdict, codeChecks, cacheGet, cachePut, countStep, PRIVATE, stepCost, steps, CoreSenses } from './v4';
 
 const KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
@@ -157,6 +157,15 @@ async function calibrate() {
     problemsCaught: `${caught}/${bad.length}`,
     falseAlarms: `${falseAlarm}/${rows.filter((r) => r.gold === '✓').length}`,
     notFound: rows.filter((r) => r.checker === '?').length,
+    // what the method actually uses: free code checks OR the ArtScroll checker (close/disagree/not found → not auto)
+    safetyNet: (() => {
+      const flagged = (r: (typeof rows)[number]) => codeChecks(r.he, r.meaning).length > 0 || r.checker !== '✓';
+      return {
+        problemsStopped: `${bad.filter(flagged).length}/${bad.length}`,
+        rightCardsSentToJudges: `${rows.filter((r) => r.gold === '✓' && flagged(r)).length}/${rows.filter((r) => r.gold === '✓').length}`,
+        problemsAutoAccepted: bad.filter((r) => !flagged(r)).map((r) => `${r.ref} ${r.he} = ${r.meaning}`),
+      };
+    })(),
     matrix: m,
     cost: stepCost(),
     steps,

@@ -282,7 +282,7 @@ async function translateHtml(htmls: string[]): Promise<string[]> {
 }
 
 const deps: Deps = V4
-  ? { ask: (p, n) => claude(p, n, MODEL, { step: 'meaning-literal' }), tr: async (t) => t.map(() => ''), trHtml: async (t) => t.map(() => ''), log: (m) => log(m) } // French comes last, after validation
+  ? { ask: (p, n) => claude(p, n, MODEL, { step: 'meaning-literal' }), tr: async (t) => t.map(() => ''), trHtml: async (t) => t.map(() => ''), log: (m) => log(m), keepAll: true } // French comes last, after validation
   : { ask: (p, n) => claude(p, n), tr: translate, trHtml: translateHtml, log: (m) => log(m) };
 const sefCtx = { sefaria: <T,>(url: string) => sefaria<T>(url) } as unknown as Parameters<typeof jastrowOf>[0];
 const senses = V4 ? loadSenses() : {};
