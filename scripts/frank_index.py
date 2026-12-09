@@ -459,7 +459,7 @@ def main():
              and os.path.exists(os.path.join(CLEAN_DIR, f'p{p:03d}.png'))]
     log('pages', len(pages))
     index, report = [], {}
-    with ThreadPoolExecutor(3) as ex:
+    with ThreadPoolExecutor(int(os.environ.get("FRANK_WORKERS", "6"))) as ex:   # pages read at the same time
         results = list(ex.map(read_page, pages))
     for p, items in results:
         entries = decide(p, items)
