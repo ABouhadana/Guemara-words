@@ -263,8 +263,9 @@ Transcribe every entry whose headword line appears in this image. Reply only wit
 Skip the part of an entry whose headword line is above this image."""
 
 PROMPT_ONE = RULES + """
-This image is a narrow band of one column of the dictionary. Does a headword line (large bold Hebrew beginning an entry, at the right edge of the column) begin in this band, near its top? Ordinary text lines, bold English glosses, Hebrew examples and headwords cut by the image's edge do not count.
-If yes, copy that bold headword line exactly.
+This image is a narrow band of one column of the dictionary. Is there a headword line in it: large bold Hebrew at the right edge of the column, beginning an entry (often followed by an English gloss in bold on the left)?
+Ignore any line cut by the top or bottom edge of the image; look at the whole lines. Ordinary text lines, Hebrew examples in normal type, and bold English alone do not count.
+If there is a headword line, copy it exactly (if there are two, the upper one).
 """ + VOWELS + """
 Also say whether a yellow comment bubble (small yellow speech-bubble shape) touches or covers any part of it.
 Reply only with JSON: {"headword": true/false, "head": "exactly as printed, or null", "bubble": true/false}"""
@@ -382,19 +383,17 @@ def read_page(p):
     out = []
     for cand in candidates(hires):
         (hx0, hx1), (cx0, cx1) = hc[cand['col']], cc[cand['col']]
-        sharp = window(hires, hx0, hx1, cand['y'] - 30, cand['y'] + 120)
+        sharp = window(hires, hx0, hx1, cand['y'] - 15, cand['y'] + 110)
         cy = tomap(cand['y'])
         soft = window(clean, cx0, cx1, cy - 45, cy + 95)    # wider: the two scans line up only roughly
         reads = {}
-        r = json_object(ask([image_part(sharp, True), {'type': 'text', 'text': PROMPT_ONE}], 400, 'frank-read-C', MODEL))
-        reads['C'] = {'is': r.get('headword') is True, 'head': (r.get('head') or '').strip(), 'bubble': bool(r.get('bubble'))}
-        if not reads['C']['is']:
-            continue                                           # not a headword line (cheap check first)
-        for name, img, colour, model in (('D', soft, False, MODEL), ('E', sharp, True, JUDGE)):
-            r = json_object(ask([image_part(img, colour), {'type': 'text', 'text': PROMPT_ONE}], 400, f'frank-read-{name}', model))
+        for name, img, colour, model in (('C', sharp, True, MODEL), ('E', sharp, True, JUDGE)):
+            r = json_object(ask([image_part(img, colour), {'type': 'text', 'text': PROMPT_ONE}], 600, f'frank-read-{name}', model))
             reads[name] = {'is': r.get('headword') is True, 'head': (r.get('head') or '').strip(), 'bubble': bool(r.get('bubble'))}
-        if not reads['E']['is']:
-            continue                                           # the strongest model says it is not a headword line
+        if not (reads['C']['is'] or reads['E']['is']):
+            continue                                           # neither read sees a headword line here
+        r = json_object(ask([image_part(soft), {'type': 'text', 'text': PROMPT_ONE}], 600, 'frank-read-D', MODEL))
+        reads['D'] = {'is': r.get('headword') is True, 'head': (r.get('head') or '').strip(), 'bubble': False}
         letters = strip_marks(reads['E']['head'] or reads['C']['head'])
         cand_a = [e for e in a_found if e['_col'] == cand['col'] and e['_y'] is not None and abs(e['_y'] - cand['y']) < 300]
         cand_a.sort(key=lambda e: (-difflib.SequenceMatcher(None, strip_marks(e['head']), letters).ratio(), abs(e['_y'] - cand['y'])))
