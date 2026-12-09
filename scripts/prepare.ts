@@ -21,6 +21,8 @@ import { makeReview, Report, Stats } from './check';
 import { Aligner, buildAligner } from './aligner';
 import type { WordEntry } from '../src/lib/words';
 import type { Source } from '../src/lib/sefaria';
+import { V4, cacheGet, cachePut, countStep, steps, stepCost, termsPrompt, readTerms, shadowed, v4Page, loadSenses } from './v4';
+import { jastrow as jastrowOf, steinsaltz as steinsaltzOf } from './check';
 
 type MasterWord = { n: number; cat: string; he: string; fr: string; en: string };
 const MASTER = MOTS as MasterWord[];
@@ -74,6 +76,11 @@ function commit(msg: string) {
 let lastCall = 0;
 let chain: Promise<unknown> = Promise.resolve();
 function sefaria<T>(url: string, init?: RequestInit): Promise<T> {
+  const key = url + (init?.body ? `|${String(init.body)}` : '');
+  if (V4) {
+    const hit = cacheGet<T>('sefaria', key);
+    if (hit !== undefined) return Promise.resolve(hit);
+  }
   const run = async () => {
     for (let attempt = 1; ; attempt++) {
       const wait = lastCall + GAP_MS - Date.now();
@@ -81,7 +88,11 @@ function sefaria<T>(url: string, init?: RequestInit): Promise<T> {
       lastCall = Date.now();
       try {
         const res = await fetch(SEFARIA + url, { ...init, signal: AbortSignal.timeout(30_000) });
-        if (res.ok) return (await res.json()) as T;
+        if (res.ok) {
+          const data = (await res.json()) as T;
+          if (V4) cachePut('sefaria', key, data);
+          return data;
+        }
         if (res.status === 404 || attempt >= 4) throw new Error(`Sefaria ${res.status} ${url}`);
       } catch (e) {
         if (attempt >= 4) throw e;
@@ -171,7 +182,17 @@ async function searchBavli(word: string): Promise<string[]> {
 // ---------- Claude (quelques appels en parallèle, nouvelles tentatives) ----------
 let active = 0;
 const queue: (() => void)[] = [];
-async function claude(prompt: string, maxTokens: number, model = MODEL, meta?: { stop?: string }): Promise<string> {
+async function claude(prompt: string, maxTokens: number, model = MODEL, meta?: { stop?: string; step?: string }): Promise<string> {
+  const step = meta?.step ?? 'other';
+  const ckey = `${model}|${maxTokens}|${prompt}`;
+  if (V4) {
+    const hit = cacheGet<{ text: string; stop?: string }>('claude', ckey);
+    if (hit) {
+      countStep(step, model, true);
+      if (meta) meta.stop = hit.stop;
+      return hit.text;
+    }
+  }
   if (active >= CONCURRENCY) await new Promise<void>((r) => queue.push(r));
   active++;
   try {
@@ -193,7 +214,12 @@ async function claude(prompt: string, maxTokens: number, model = MODEL, meta?: {
           report.cut = (report.cut ?? 0) + 1;
           log(`Claude reply cut at ${maxTokens} tokens (${model})`);
         }
-        return data.content.map((c) => c.text ?? '').join('');
+        const text = data.content.map((c) => c.text ?? '').join('');
+        if (V4) {
+          countStep(step, model, false, data.usage?.input_tokens ?? 0, data.usage?.output_tokens ?? 0);
+          if (data.stop_reason !== 'max_tokens') cachePut('claude', ckey, { text, stop: data.stop_reason });
+        }
+        return text;
       }
       const body = await res.text().catch(() => '');
       if (attempt >= 5 || res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404) {
@@ -255,12 +281,16 @@ async function translateHtml(htmls: string[]): Promise<string[]> {
   return htmls.map((t) => trhCache.get(t)!);
 }
 
-const deps: Deps = { ask: (p, n) => claude(p, n), tr: translate, trHtml: translateHtml, log: (m) => log(m) };
+const deps: Deps = V4
+  ? { ask: (p, n) => claude(p, n, MODEL, { step: 'meaning-literal' }), tr: async (t) => t.map(() => ''), trHtml: async (t) => t.map(() => ''), log: (m) => log(m) } // French comes last, after validation
+  : { ask: (p, n) => claude(p, n), tr: translate, trHtml: translateHtml, log: (m) => log(m) };
+const sefCtx = { sefaria: <T,>(url: string) => sefaria<T>(url) } as unknown as Parameters<typeof jastrowOf>[0];
+const senses = V4 ? loadSenses() : {};
 
 // what happened in this run, for diagnosis
 type PageReport = { termsProposed?: number; termsKept: number; dropped: Record<string, number>; reply?: string; notOnPage: number; cards: number; noMeaning: string[] };
 const report: Report & { date: string; pages: Record<string, PageReport>; cut?: number; tokens: Record<string, { calls: number; input: number; output: number }> } = { date: new Date().toISOString(), pages: {}, places: {}, decisions: {}, tokens: {} };
-const saveReport = () => writeJSON('report.json', report);
+const saveReport = () => writeJSON('report.json', V4 ? { ...report, steps, cost: stepCost() } : report);
 
 // meanings at other places of the Talmud, per term (kept between runs)
 const checks = readJSON<Record<string, Stats>>('checks.json', {});
@@ -307,13 +337,19 @@ async function preparePage(page: Page) {
     const hit = findInTexts(texts, w.he); // d'abord le mot seul, sinon avec préfixe
     if (hit) found.push({ w, seg: page.segments[hit.index], match: hit.match });
   }
+  if (V4) {
+    const occ = found.map((f) => ({ he: f.seg.he, m: f.match, word: f.w.he }));
+    for (let k = found.length - 1; k >= 0; k--) if (shadowed(found[k].seg.he, found[k].match, found[k].w.he, occ)) found.splice(k, 1);
+  }
   found.sort((a, b) => Number(covered.has(a.w.n)) - Number(covered.has(b.w.n)) || a.w.n - b.w.n);
   const chosen = found.slice(0, MASTER_PER_PAGE);
 
   // key terms of the daf, sugya by sugya, with their importance level
   const why: Record<string, number> = {};
-  const reply: { stop?: string } = {};
-  const terms = readPageWords(page.segments, MASTER_HE, await claude(pageWordsPrompt(page.ref, page.segments, MASTER_HE), 16000, MODEL, reply), why);
+  const reply: { stop?: string; step?: string } = {};
+  const terms = V4
+    ? readTerms(page.segments, MASTER_HE, await claude(termsPrompt(page.ref, page.segments, MASTER_HE), 16000, MODEL, Object.assign(reply, { step: 'terms' })), why)
+    : readPageWords(page.segments, MASTER_HE, await claude(pageWordsPrompt(page.ref, page.segments, MASTER_HE), 16000, MODEL, reply), why);
   const pr: PageReport = { termsProposed: why.proposed, termsKept: terms.length, dropped: why, reply: reply.stop, notOnPage: 0, cards: 0, noMeaning: [] };
   delete why.proposed;
   report.pages[page.ref] = pr;
@@ -327,7 +363,16 @@ async function preparePage(page: Page) {
     meta.set(id, { ...pw, order });
     items.push({ id, kind: 'page', seg, match: m, source: page.source, hint: [pw.english], hintIsLexicon: false, acceptedFr: [], acceptedEn: [] });
   });
-  const entries = await buildEntries(items, deps);
+  let entries = await buildEntries(items, deps);
+  if (V4) {
+    entries = await v4Page(page.ref, entries, {
+      ask: (p, n, model, step) => claude(p, n, model ?? MODEL, { step }),
+      heb: (ref) => steinsaltzOf(sefCtx, ref),
+      jas: (term, ref) => jastrowOf(sefCtx, term, ref),
+      senses,
+      log: (m) => log(m),
+    });
+  }
   pr.cards = entries.length;
   pr.noMeaning = items.filter((x) => !entries.some((e) => e.id === x.id)).map((x) => x.seg.he.slice(x.match.start, x.match.end));
   const masterEntries = entries.filter((e) => e.kind === 'master');
@@ -422,14 +467,14 @@ function wantedPages(): string[] {
 }
 
 async function main() {
-  if (!CLAUDE_KEY || !GOOGLE_KEY) throw new Error('Il manque ANTHROPIC_API_KEY ou GOOGLE_TRANSLATE_KEY (secrets GitHub).');
+  if (!CLAUDE_KEY || (!GOOGLE_KEY && !V4)) throw new Error('Il manque ANTHROPIC_API_KEY ou GOOGLE_TRANSLATE_KEY (secrets GitHub).');
   // Vérifie les deux clés avant de commencer : on s'arrête tout de suite si l'une est refusée.
   try {
     await claude('Réponds seulement : ok', 5);
   } catch (e) {
     throw new Error(`Clé Claude refusée : vérifiez le secret ANTHROPIC_API_KEY (et le modèle « ${MODEL} »). Détail : ${(e as Error).message}`);
   }
-  try {
+  if (!V4) try {
     await translate(['test']);
   } catch (e) {
     throw new Error(`Clé Google refusée : vérifiez le secret GOOGLE_TRANSLATE_KEY. Détail : ${(e as Error).message}`);
@@ -510,7 +555,7 @@ async function main() {
   commit('Pages préparées');
 
   // 2. Liste principale : les mots encore sans fiche (pages déjà chargées d'abord, sinon recherche Sefaria)
-  const todo = MASTER.filter((w) => !master.entries[w.n]);
+  const todo = V4 ? [] : MASTER.filter((w) => !master.entries[w.n]);
   log(`${todo.length} mots de la liste sans fiche`);
   for (let i = 0; i < todo.length && timeLeft(); i += 10) {
     const batch: { w: MasterWord; seg: Seg; match: Match; source: Source }[] = [];
