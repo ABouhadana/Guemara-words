@@ -41,13 +41,38 @@ def page_range():
     return out
 
 
-def tiles(img, cols, rows, overlap=0.06):
+def gutter(img):
+    """x (fraction of width) of the white gap between the two columns. The page images include the book's
+    inner margin, so the gap is near 0.58 on odd pages and 0.48 on even pages, never at the middle."""
+    g = img.convert('L')
+    w, h = g.size
+    px = g.load()
+    ys = range(int(h * 0.08), int(h * 0.9), 3)
+    x0, x1 = int(w * 0.38), int(w * 0.66)
+    frac = [sum(1 for y in ys if px[x, y] < 128) / len(ys) for x in range(x0, x1)]
+    med = [sorted(frac[max(0, i - 6):i + 7])[len(frac[max(0, i - 6):i + 7]) // 2] for i in range(len(frac))]  # drops the thin rule line
+    best, i = (0, 0, 0), 0
+    while i < len(med):
+        if med[i] < 0.02:
+            j = i
+            while j < len(med) and med[j] < 0.02:
+                j += 1
+            if j - i > best[0]:
+                best = (j - i, i, j)
+            i = j
+        else:
+            i += 1
+    return (x0 + (best[1] + best[2]) // 2) / w if best[0] / w >= 0.01 else None
+
+
+def tiles(img, cols, rows, overlap=0.06, page=0):
+    """cols must be 2: one tile column per printed column, cut in the white gap between them."""
     w, h = img.size
+    g = gutter(img) or (0.585 if page % 2 else 0.48)
+    spans = [(0, min(w, int(w * (g + 0.012)))), (max(0, int(w * (g - 0.012))), w)]
     out = []
     for c in range(cols):
-        # the book prints the Hebrew-English columns side by side; cut at the middle with a small overlap
-        x0 = max(0, int(w * (c / cols - (overlap / 2 if c else 0))))
-        x1 = min(w, int(w * ((c + 1) / cols + (overlap / 2 if c < cols - 1 else 0))))
+        x0, x1 = spans[c]
         for r in range(rows):
             y0 = max(0, int(h * (r / rows - (overlap if r else 0))))
             y1 = min(h, int(h * ((r + 1) / rows + (overlap if r < rows - 1 else 0))))
@@ -121,17 +146,25 @@ def strip_marks(s):
     return re.sub(r'[֑-ׇ*¹²³\d]', '', s or '').strip()
 
 
+def suspicious(h):
+    if '?' in h:
+        return 'unreadable mark'
+    if not re.match(r'^[\u05D0-\u05EA(]', h):
+        return 'does not start with a letter (cut off?)'
+    return None
+
+
 def read_page(p):
     img = Image.open(os.path.join(PAGES_DIR, f'p{p:03d}.png'))
     a_entries, b_heads = [], []
-    for (c, r), t in tiles(img, 2, 2):
+    for (c, r), t in tiles(img, 2, 2, page=p):
         content = [{'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/png', 'data': png64(t)}},
                    {'type': 'text', 'text': PROMPT_A}]
         for e in json_array(ask(content, 6000, 'frank-read-A', MODEL)):
             if isinstance(e, dict):
                 e['tile'] = [c, r]
                 a_entries.append(e)
-    for (c, r), t in tiles(img, 2, 3):
+    for (c, r), t in tiles(img, 2, 3, 0.1, page=p):
         content = [{'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/png', 'data': png64(t)}},
                    {'type': 'text', 'text': PROMPT_B}]
         b_heads += [h for h in json_array(ask(content, 1500, 'frank-read-B', MODEL)) if isinstance(h, str)]
@@ -154,7 +187,7 @@ def merge(p, a_entries, b_heads):
         bbase.setdefault(strip_marks(x), set()).add(x)
     out = []
     for h, (_, e) in by.items():
-        agree = h in bset
+        agree = h in bset and suspicious(h) is None
         alt = sorted(bbase.get(strip_marks(h), set()) - {h})
         out.append({'page': p, 'head': h, 'bare': strip_marks(h), 'forms': e.get('forms'), 'grammar': e.get('grammar'),
                     'senses': e.get('senses') or [], 'explanation': e.get('explanation'), 'see': e.get('see') or [],
@@ -171,7 +204,7 @@ Items: """
 def judge(p, disputed):
     img = Image.open(os.path.join(PAGES_DIR, f'p{p:03d}.png'))
     fixed = {}
-    for (c, _), t in tiles(img, 2, 1):
+    for (c, _), t in tiles(img, 2, 1, page=p):
         items = [{'i': i, 'reading_A': d['head'], 'reading_B': d['readB']} for i, d in enumerate(disputed)]
         content = [{'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/png', 'data': png64(t)}},
                    {'type': 'text', 'text': JUDGE_PROMPT + json.dumps(items, ensure_ascii=False)}]
@@ -199,8 +232,18 @@ def main():
                 pick = votes[0] if votes else None
                 e['judge'] = pick
                 # confirmed if the judge's reading equals one of the two reads
-                if pick and (pick == e['head'] or pick in e['readB']):
+                if pick and suspicious(pick) is None and (pick == e['head'] or pick in e['readB']):
                     e['head'], e['bare'], e['agree'], e['settledBy'] = pick, strip_marks(pick), True, 'judge'
+        for e in entries:
+            if suspicious(e['head']):
+                e['flag'] = suspicious(e['head'])
+        # one entry per headword after the judge's corrections (keep the confirmed / fuller one)
+        uniq = {}
+        for e in entries:
+            k = e['head']
+            if k not in uniq or (e['agree'], len(json.dumps(e['senses'], ensure_ascii=False))) > (uniq[k]['agree'], len(json.dumps(uniq[k]['senses'], ensure_ascii=False))):
+                uniq[k] = e
+        entries = list(uniq.values())
         index += entries
         report[p] = {'entries': len(entries), 'agree': sum(e['agree'] for e in entries), 'onlyInReadB': missing}
         log(f'p{p}', report[p]['entries'], 'entries', report[p]['entries'] - report[p]['agree'], 'unconfirmed')
