@@ -203,7 +203,7 @@ const NEG_EN = /\b(not|no|never|nothing|none|cannot|neither|nor|without|prohibit
 const PRONOUN_EN = /\b(him|her|it|them|this|that|he|she|they|one|his|its|their|himself|herself|itself)\b|\bto [A-Z]/i;
 const FUNCTION_WORD = new Set(['משום', 'כי', 'או', 'מאי', 'אלא', 'והא', 'הא', 'דהא', 'איתיביה', 'ואי', 'אי', 'מפני'].map(normWord));
 const lettersOnly = (t: string) => t.replace(/\(lit\.[^)]*\)/g, '').replace(/[^A-Za-z' ]+/g, ' ').trim().split(/\s+/).filter(Boolean);
-const DANGLING = /\b(a|an|the|of|to|than|with|and|or|that|which|for|from|by|in|on|at|as|other|his|her|its|their|our|your|my)$/i;
+const DANGLING = /\b(a|an|the|of|to|than|with|and|or|that|which|for|from|by|in|on|at|as|his|her|its|their|our|your|my)$/i;
 export function codeChecks(aramaic: string, meaning: string, literal?: string): string[] {
   const fail: string[] = [];
   const raw = aramaic.split(/\s+/);
@@ -279,7 +279,7 @@ export function judgePrompt(art: ArtPage | null, cases: { i: number; e: WordEntr
       jastrow: jas.slice(0, 700),
     };
   });
-  return `You are an expert in Talmudic Aramaic. For each item, give the meaning of the expression marked ⟦ ⟧ in this sentence, as it should appear on a study card: plain English, at most 8 words, your own words, complete (keep negations and pronouns), no names. For an idiom add the literal reading in "literal".
+  return `You are an expert in Talmudic Aramaic. For each item, give the meaning of the expression marked ⟦ ⟧ in this sentence, as it should appear on a study card: plain English, at most 8 words, your own words, complete (keep negations and pronouns), no names. Translate ONLY the marked words: leave out the words around them (the subject, the next phrase, the topic of the passage) and add no explanation in brackets. For an idiom add the literal reading in "literal".
 You have Sefaria's English (Steinsaltz: bold = literal, plain = explanation), Steinsaltz's modern Hebrew, Jastrow's entry${art ? ', and the ArtScroll English of the amud read by OCR (noisy; ArtScroll explains phrase by phrase)' : ''}. Weigh them; where they differ, decide from the Aramaic.
 
 Reply only with a JSON array: [{"i": 0, "meaning": "...", "literal": null}]
@@ -400,8 +400,15 @@ export async function v4Page(
         c.status = 'settled';
         const flagged = !!c.checks || c.as === 'close' || c.as === 'disagree';
         if (!sameC.get(k) || flagged) {
-          c.plainEn = a;
-          c.why = !sameC.get(k) ? 'judges agree on a different meaning' : "card was flagged; judges' wording used";
+          // take the judges' wording that passes the free checks (not wider than the expression, no comments, nothing lost)
+          const ok = [a, b].find((x) => codeChecks(c.he, x, c.literalEn).length === 0);
+          if (ok) {
+            c.plainEn = ok;
+            c.why = !sameC.get(k) ? 'judges agree on a different meaning' : "card was flagged; judges' wording used";
+          } else {
+            c.status = 'owner';
+            c.why = "judges agree, but their wording fails the checks: " + codeChecks(c.he, a, c.literalEn).join(', ');
+          }
         } else c.why = 'judges agree with the card';
       } else {
         c.status = 'owner';
