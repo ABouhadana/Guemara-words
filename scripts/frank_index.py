@@ -267,7 +267,7 @@ This image is a narrow band of one column of the dictionary. Does a headword lin
 If yes, copy that bold headword line exactly.
 """ + VOWELS + """
 Also say whether a yellow comment bubble (small yellow speech-bubble shape) touches or covers any part of it.
-Reply only with JSON: {{"headword": true/false, "head": "exactly as printed, or null", "bubble": true/false}}"""
+Reply only with JSON: {"headword": true/false, "head": "exactly as printed, or null", "bubble": true/false}"""
 
 JUDGE_PROMPT = RULES + """
 Readings of this headword line disagree, or a yellow comment bubble touches it. You see the same place in two different scans of the book: first the sharp scan (it may carry yellow comment bubbles), then the clean copy (no bubbles, less sharp). The headword line is the bold Hebrew line at the right edge, near the top of each image.
@@ -292,6 +292,7 @@ def suspicious(h):
 # ---------- reading ----------
 
 def json_object(text):
+    text = text.replace('{{', '{').replace('}}', '}')
     m = re.search(r'\{.*\}', text, re.S)
     if not m:
         return {}
