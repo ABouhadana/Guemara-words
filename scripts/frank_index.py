@@ -1,38 +1,49 @@
 #!/usr/bin/env python3
-"""Build the private index of Frank's Practical Talmud Dictionary from the page images.
+"""Build the private index of Frank's Practical Talmud Dictionary from two different scans of the book.
 
-Two different scans of the book are used, so that a misreading caused by one scan is not repeated:
-  clean = private/frank/clean (the owner's clean copy, no comment bubbles, 200 dpi)
-  drive = private/frank/pages (the sharper Drive scans, with yellow comment bubbles)
-Read A: clean scan, 2 columns x 2 rows; Claude transcribes every entry (headword with exact vowels,
-        grammar line, numbered senses, first line of the explanation, SEE references).
-Read B: Drive scan, 2 columns x 3 rows; Claude lists only the headwords, with exact vowels.
-Read C: clean scan, 2 columns x 4 rows, enlarged 2x; Claude lists only the headwords and is told to look at
-        each vowel mark (qamats vs patach, tsere vs segol, hiriq, shva, dagesh).
-A headword is confirmed only when all three reads give the identical string (letters AND vowels).
-Otherwise a judge (stronger model) sees the enlarged column from both scans; its reading is confirmed only if
-it also equals at least two of the three reads. Anything else stays unconfirmed (for the owner).
+  hires = private/frank/hires: the owner's full-quality scans (Drive "Practical Dictionary Talmud_By page"),
+          one image per printed page at full resolution, made by scripts/frank_pages.py. Some pages carry
+          yellow comment bubbles (listed in hires/bubbles.json).
+  clean = private/frank/clean: the owner's clean copy (no bubbles, black and white, 200 dpi).
+
+The API shrinks any image above ~1.15 megapixels, so every headword read uses strips small enough to be seen
+at full resolution (one printed column wide, a few entries high).
+
+Read A (hires, 2 x 2 tiles): every entry in full (headword, grammar, numbered senses, SEE). Its headword
+       gives the letters; its vowels are not trusted on their own because these tiles are shrunk.
+Read B (hires, full-resolution strips): headwords only, and whether a yellow bubble touches each one.
+Read C (hires, full-resolution strips cut at other places): headwords only, vowel mark by vowel mark,
+       and whether a yellow bubble touches each one.
+Read D (clean copy, full resolution): headwords only, vowel mark by vowel mark.
+
+Confirmed:
+  - headword not touched by a bubble: B, C and D give the identical string (letters AND vowels);
+    otherwise the judge (stronger model) sees the same place in both scans, and its reading counts if it
+    equals at least two of B, C, D.
+  - headword touched by a bubble: the clean copy decides what the bubble hides. Always goes to the judge,
+    who sees both scans; confirmed only if the judge's reading equals D.
+Anything else stays unconfirmed, for the owner.
 
 Everything stays in the private repo; answers are cached in private/cache/frank so a re-run only pays for
 what changed.
 
-Env: ANTHROPIC_API_KEY, PRIVATE_DIR (default private), FRANK_PAGES (e.g. "1-267" or "40-45"),
-     CLAUDE_MODEL (reads A and B), JUDGE_MODEL (disagreements).
+Env: ANTHROPIC_API_KEY, PRIVATE_DIR (default private), FRANK_PAGES (e.g. "1-267" or "50-53"),
+     CLAUDE_MODEL (reads), JUDGE_MODEL (disagreements).
 """
-import base64, hashlib, io, json, os, re, sys, time, unicodedata, urllib.request
+import base64, difflib, hashlib, io, json, os, re, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
 PRIVATE = os.environ.get('PRIVATE_DIR', 'private')
-PAGES_DIR = os.path.join(PRIVATE, 'frank', 'pages')   # Drive scans (bubbles)
+HIRES_DIR = os.path.join(PRIVATE, 'frank', 'hires')   # full-quality scans (some yellow bubbles)
 CLEAN_DIR = os.path.join(PRIVATE, 'frank', 'clean')   # clean copy (no bubbles)
 OUT = os.path.join(PRIVATE, 'frank')
 CACHE = os.path.join(PRIVATE, 'cache', 'frank')
 KEY = os.environ.get('ANTHROPIC_API_KEY', '').strip()
 MODEL = os.environ.get('CLAUDE_MODEL', 'claude-sonnet-5-5')
 JUDGE = os.environ.get('JUDGE_MODEL', 'claude-opus-5-5')
-VOWEL = os.environ.get('VOWEL_MODEL', '') or MODEL
 PRICE = {'claude-sonnet-5-5': (3, 15), 'claude-opus-5-5': (15, 75)}
+MAX_PX, MAX_SIDE = 1_100_000, 1560   # below the API's resizing limits: the model sees every pixel
 usage = {}
 
 
@@ -49,9 +60,10 @@ def page_range():
     return out
 
 
+# ---------- page geometry ----------
+
 def gutter(img, fallback=False):
-    """x (fraction of width) of the white gap between the two columns. The page images include the book's
-    inner margin, so the gap is near 0.58 on odd pages and 0.48 on even pages, never at the middle."""
+    """x (fraction of width) of the white gap between the two printed columns."""
     g = img.convert('L')
     w, h = g.size
     px = g.load()
@@ -78,33 +90,98 @@ def gutter(img, fallback=False):
     return (x0 + lo) / w
 
 
-def tiles(img, cols, rows, overlap=0.06, page=0, clean=False, scale=1):
-    """cols must be 2: one tile column per printed column, cut in the white gap between them."""
+def trim_dark_edges(img, x0, x1):
+    """narrow [x0, x1) so it leaves out the dark edge of the book (columns that are almost all dark)."""
+    g = img.convert('L')
+    w, h = g.size
+    px = g.load()
+    ys = range(int(h * 0.1), int(h * 0.9), 7)
+    dark = lambda x: sum(1 for y in ys if px[x, y] < 110) / len(ys) > 0.3   # dark or dithered book edge
+    while x0 < x1 - 50 and dark(x0):
+        x0 += 1
+    while x1 > x0 + 50 and dark(x1 - 1):
+        x1 -= 1
+    return x0, x1
+
+
+def columns(img):
+    """the two printed columns as (x0, x1), cut in the white gap between them, with a little overlap."""
     w, h = img.size
     g = gutter(img)
     m = 0.012
-    if g is None:
-        # no clean white gap (skewed page or a note across both columns): cut at the emptiest line, with more overlap
-        g, m = (gutter(img, True) or 0.5) if clean else (0.585 if page % 2 else 0.48), 0.03
+    if g is None:  # skewed page or a note across both columns: cut at the emptiest line, with more overlap
+        g, m = (gutter(img, True) or 0.5), 0.03
     spans = [(0, min(w, int(w * (g + m)))), (max(0, int(w * (g - m))), w)]
+    return [trim_blank(img, *trim_dark_edges(img, a, b)) for a, b in spans]
+
+
+def trim_blank(img, x0, x1, keep=25):
+    """narrow [x0, x1) to the printed text (plus a small margin), so a strip wastes no pixels on blank paper.
+    Ink columns are grouped (gaps under 150 px join); the group with most ink is the text, and groups within
+    150 px of it are kept too (a comment bubble or the rule line beside the headwords)."""
+    g = img.convert('L')
+    w, h = g.size
+    px = g.load()
+    ys = range(int(h * 0.1), int(h * 0.88), 5)   # leaves out the dark band some scans have below the page
+    dens = [sum(1 for y in ys if px[x, y] < 128) / len(ys) for x in range(x0, x1)]
+    groups, cur = [], None
+    for i, d in enumerate(dens):
+        if d > 0.01:
+            if cur and i - cur[1] <= 150:
+                cur[1], cur[2] = i, cur[2] + d
+            else:
+                cur = [i, i, d]
+                groups.append(cur)
+    if not groups:
+        return x0, x1
+    main = max(groups, key=lambda g: g[2])
+    a, b = main[0], main[1]
+    return max(x0, x0 + a - keep), min(x1, x0 + b + 1 + keep)
+
+
+def grid(img, rows, overlap=0.06):
+    """2 columns x rows tiles (shrunk by the API if large: used only for the full-entry read)."""
+    w, h = img.size
     out = []
-    for c in range(cols):
-        x0, x1 = spans[c]
+    for c, (x0, x1) in enumerate(columns(img)):
         for r in range(rows):
             y0 = max(0, int(h * (r / rows - (overlap if r else 0))))
             y1 = min(h, int(h * ((r + 1) / rows + (overlap if r < rows - 1 else 0))))
-            t = img.crop((x0, y0, x1, y1)).convert('L')
-            if scale != 1:
-                t = t.resize((t.width * scale, t.height * scale), Image.LANCZOS)
-            out.append(((c, r), t))
+            out.append(((c, r), img.crop((x0, y0, x1, y1))))
     return out
 
 
-def png64(img):
+def strips(img, shift=0.0):
+    """full-resolution strips: one column wide, as high as the API allows without shrinking, overlapping by
+    ~200 px so every headword is whole in at least one strip. shift moves the cuts (read C vs read B)."""
+    w, h = img.size
+    out = []
+    for c, (x0, x1) in enumerate(columns(img)):
+        cw = max(x1 - x0, 1)
+        sh = int(min(MAX_SIDE, MAX_PX / cw))
+        y, k = (-int((sh - 200) * shift)), 0
+        while True:
+            y0 = max(0, y)
+            y1 = min(h, y0 + sh if y >= 0 else y + sh)
+            out.append(((c, k), (x0, y0, x1, y1), img.crop((x0, y0, x1, y1))))
+            k += 1
+            if y1 >= h:
+                break
+            y = y1 - 200
+    return out
+
+
+def png64(img, colour=False):
     b = io.BytesIO()
-    img.convert('L').save(b, 'PNG', optimize=True)
+    (img.convert('RGB') if colour else img.convert('L')).save(b, 'PNG', optimize=True)
     return base64.b64encode(b.getvalue()).decode()
 
+
+def image_part(img, colour=False):
+    return {'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/png', 'data': png64(img, colour)}}
+
+
+# ---------- API ----------
 
 def ask(content, max_tokens, step, model):
     key = hashlib.sha1(json.dumps([model, max_tokens, content], sort_keys=True).encode()).hexdigest()
@@ -145,9 +222,15 @@ def json_array(text):
         return []
 
 
+# ---------- prompts ----------
+
 RULES = """This is part of a page of Frank, "The Practical Talmud Dictionary". Each entry has a Hebrew/Aramaic headword in large bold type at the right, sometimes followed by variant forms, a grammar note (e.g. prt., inf., fut., the root in parentheses), then numbered English senses in bold, each often with a Hebrew equivalent, examples, notes and a SEE line.
-Copy every Hebrew headword EXACTLY as printed: every letter, every vowel point and dagesh, the * and superscript numbers, slashes and semicolons between forms. Never add, drop or normalize a vowel. If a vowel is not legible, write the letter followed by ? (e.g. ב?ע).
-Ignore comment bubbles (small speech-bubble shapes) if any; if one covers part of a headword, mark the hidden letters with ?."""
+Copy every Hebrew headword EXACTLY as printed: every letter, every vowel point and dagesh, the * and superscript numbers, slashes and semicolons between forms. Never add, drop or normalize a vowel. If a letter or vowel is not legible or is hidden, write ? in its place (e.g. ב?ע)."""
+
+VOWELS = """Look at every letter's vowel marks one by one before writing it. Easily confused, so check each time:
+qamats (a small T under the letter) vs patach (a flat line); tsere (two dots side by side) vs segol (three dots) vs shva (two dots one above the other); hataf vowels (patach/qamats/segol with a shva beside it);
+hiriq (one dot below) vs no vowel; holam (dot above) vs shuruq (dot inside vav); dagesh (dot inside the letter) present or not; shin vs sin dot.
+Write exactly what is printed, even if it looks unusual."""
 
 PROMPT_A = RULES + """
 Transcribe every entry whose headword appears in this image. Reply only with a JSON array:
@@ -157,144 +240,175 @@ Transcribe every entry whose headword appears in this image. Reply only with a J
   "cut": true if the entry continues beyond the bottom of the image}]
 If the image starts in the middle of an entry, add one item {"head": null, "continues": true, "senses": [...]} for the visible part."""
 
-PROMPT_B = RULES + """
-List only the headwords (the large bold Hebrew words that begin entries) visible in this image, top to bottom, exactly as printed.
+PROMPT_HEADS_HIRES = RULES + """
+List only the headwords (the large bold Hebrew words that begin entries) that are WHOLE in this image, top to bottom. Skip a headword cut by the top or bottom edge.
+Some pages have yellow comment bubbles (small yellow speech-bubble shapes) stuck on them. For each headword say whether a yellow bubble touches or covers any part of it, its vowels included.
+Reply only with a JSON array: [{"head": "exactly as printed", "bubble": true/false}]"""
+
+PROMPT_B = PROMPT_HEADS_HIRES
+PROMPT_C = PROMPT_HEADS_HIRES + "\n" + VOWELS
+PROMPT_D = RULES + """
+List only the headwords (the large bold Hebrew words that begin entries) that are WHOLE in this image, top to bottom. Skip a headword cut by the top or bottom edge.
+""" + VOWELS + """
 Reply only with a JSON array of strings."""
 
-
-PROMPT_C = RULES + """
-List only the headwords (the large bold Hebrew words that begin entries) visible in this enlarged image, top to bottom.
-Look at every letter's vowel marks one by one before writing it. Easily confused, so check each time:
-qamats (a small T under the letter) vs patach (a flat line); tsere (two dots side by side) vs segol (three dots) vs shva (two dots one above the other);
-hiriq (one dot below) vs no vowel; holam (dot above) vs shuruq (dot inside vav); dagesh (dot inside the letter) present or not; shin vs sin dot.
-Write exactly what is printed, even if it looks unusual. Reply only with a JSON array of strings."""
+JUDGE_PROMPT = RULES + """
+Readings of a headword disagree, or a yellow comment bubble touches it. You see the same place in two different scans of the book: first the sharp scan (it may carry yellow comment bubbles), then the clean copy (no bubbles, less sharp).
+""" + VOWELS + """
+Where a yellow bubble hides part of the headword in the sharp scan, take that part from the clean copy. Write the headword exactly as printed.
+Reply only with a JSON array: [{"i": 0, "head": "exactly as printed"}]
+Item (readings B and C are from the sharp scan, D from the clean copy): """
 
 
 def strip_marks(s):
-    return re.sub(r'[֑-ׇ*¹²³\d]', '', s or '').strip()
+    return re.sub(r'[֑-ׇ*¹²³\d?]', '', s or '').strip()
 
 
 def suspicious(h):
     if '?' in h:
-        return 'unreadable mark'
-    if not re.match(r'^[\u05D0-\u05EA(]', h):
+        return 'unreadable or hidden mark'
+    if not re.match(r'^[א-ת(]', h):
         return 'does not start with a letter (cut off?)'
     return None
 
 
+# ---------- reading ----------
+
+def heads(items):
+    """[(head, bubble)] from a list of strings or {"head", "bubble"} objects"""
+    out = []
+    for x in items:
+        if isinstance(x, str):
+            out.append((x.strip(), False))
+        elif isinstance(x, dict) and isinstance(x.get('head'), str):
+            out.append((x['head'].strip(), bool(x.get('bubble'))))
+    return out
+
+
 def read_page(p):
-    clean = Image.open(os.path.join(CLEAN_DIR, f'p{p:03d}.png'))
-    drive_f = os.path.join(PAGES_DIR, f'p{p:03d}.png')
-    a_entries, b_heads, c_heads = [], [], []
-    for (c, r), t in tiles(clean, 2, 2, page=p, clean=True):
-        content = [{'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/png', 'data': png64(t)}},
-                   {'type': 'text', 'text': PROMPT_A}]
-        for e in json_array(ask(content, 6000, 'frank-read-A', MODEL)):
+    hires = Image.open(os.path.join(HIRES_DIR, f'p{p:03d}.png')).convert('RGB')
+    clean = Image.open(os.path.join(CLEAN_DIR, f'p{p:03d}.png')).convert('L')
+    a_entries, reads = [], {'B': [], 'C': [], 'D': []}
+    for (c, r), t in grid(hires, 2):
+        for e in json_array(ask([image_part(t), {'type': 'text', 'text': PROMPT_A}], 6000, 'frank-read-A', MODEL)):
             if isinstance(e, dict):
                 e['tile'] = [c, r]
                 a_entries.append(e)
-    if os.path.exists(drive_f):
-        for (c, r), t in tiles(Image.open(drive_f), 2, 3, 0.1, page=p):
-            content = [{'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/png', 'data': png64(t)}},
-                       {'type': 'text', 'text': PROMPT_B}]
-            b_heads += [h for h in json_array(ask(content, 1500, 'frank-read-B', MODEL)) if isinstance(h, str)]
-    for (c, r), t in tiles(clean, 2, 4, 0.08, page=p, clean=True, scale=2):
-        content = [{'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/png', 'data': png64(t)}},
-                   {'type': 'text', 'text': PROMPT_C}]
-        c_heads += [h for h in json_array(ask(content, 1500, 'frank-read-C', VOWEL)) if isinstance(h, str)]
-    return p, a_entries, b_heads, c_heads
+    for name, img, prompt, shift, colour in (('B', hires, PROMPT_B, 0.0, True),
+                                             ('C', hires, PROMPT_C, 0.5, True),
+                                             ('D', clean, PROMPT_D, 0.0, False)):
+        for (c, k), box, t in strips(img, shift):
+            for h, bub in heads(json_array(ask([image_part(t, colour), {'type': 'text', 'text': prompt}], 1500, f'frank-read-{name}', MODEL))):
+                if h:
+                    reads[name].append({'head': h, 'bubble': bub, 'col': c, 'box': box})
+    return p, a_entries, reads
 
 
-def merge(p, a_entries, b_heads, c_heads):
-    """One entry per headword; keep the fullest reading of an entry seen in two overlapping tiles."""
+def merge(p, a_entries, reads):
+    """One entry per headword (by its letters); attach every reading of it from B, C, D."""
     by = {}
     for e in a_entries:
         h = (e.get('head') or '').strip()
         if not h:
             continue
         score = len(json.dumps(e.get('senses') or [], ensure_ascii=False)) + (0 if e.get('cut') else 50)
-        if h not in by or score > by[h][0]:
-            by[h] = (score, e)
-    bset = set(x.strip() for x in b_heads)
-    cset = set(x.strip() for x in c_heads)
-    bbase, cbase = {}, {}
-    for x in bset:
-        bbase.setdefault(strip_marks(x), set()).add(x)
-    for x in cset:
-        cbase.setdefault(strip_marks(x), set()).add(x)
+        k = strip_marks(h)
+        if k not in by or score > by[k][0]:
+            by[k] = (score, e)
+    found = {n: {} for n in reads}
+    for n, rs in reads.items():
+        for x in rs:
+            found[n].setdefault(strip_marks(x['head']), []).append(x)
+    # a letter hidden by a bubble (or misread) changes the letters: attach such readings by similarity,
+    # and never let them confirm a headword without the judge
+    fuzzy = set()
+    for n in found:
+        for kk in [kk for kk in found[n] if kk not in by]:
+            best = max(by, key=lambda k: difflib.SequenceMatcher(None, k, kk).ratio(), default=None)
+            if best and not found[n].get(best) and difflib.SequenceMatcher(None, best, kk).ratio() >= 0.75:
+                found[n][best] = found[n].pop(kk)
+                fuzzy.add(best)
     out = []
-    for h, (_, e) in by.items():
-        agree = h in bset and h in cset and suspicious(h) is None
-        out.append({'page': p, 'head': h, 'bare': strip_marks(h), 'forms': e.get('forms'), 'grammar': e.get('grammar'),
-                    'senses': e.get('senses') or [], 'explanation': e.get('explanation'), 'see': e.get('see') or [],
-                    'agree': agree, 'settledBy': 'three reads' if agree else None,
-                    'readA': h, 'readB': sorted(bbase.get(strip_marks(h), set())), 'readC': sorted(cbase.get(strip_marks(h), set()))})
-    seen = {strip_marks(h) for h in by}
-    missing_in_a = sorted(x for x in bset | cset if strip_marks(x) not in seen)
-    return out, missing_in_a
-
-
-JUDGE_PROMPT = RULES + """
-Three careful readings of this column (two different scans of the same page are shown, enlarged) disagree on how some headwords are printed. For each item, look at the images, check every vowel mark (qamats vs patach, tsere vs segol vs shva, hiriq, holam, dagesh, shin/sin dot) and write the headword exactly as printed. If the two scans seem to differ, follow the clearer one. Reply only with a JSON array: [{"i": 0, "head": "exactly as printed"}]
-Items: """
+    for k, (_, e) in by.items():
+        rb = sorted({x['head'] for x in found['B'].get(k, [])})
+        rc = sorted({x['head'] for x in found['C'].get(k, [])})
+        rd = sorted({x['head'] for x in found['D'].get(k, [])})
+        bubble = any(x['bubble'] for n in ('B', 'C') for x in found[n].get(k, []))
+        boxes = {n: (found[n][k][0]['box'] if found[n].get(k) else None) for n in ('B', 'C', 'D')}
+        b = rb[0] if len(rb) == 1 else None
+        # a headword touched by a bubble is never confirmed without the judge looking at the clean copy
+        agree = (not bubble) and k not in fuzzy and b is not None and rc == [b] and rd == [b] and suspicious(b) is None
+        out.append({'page': p, 'head': b if agree else e['head'].strip(), 'bare': k, 'forms': e.get('forms'),
+                    'grammar': e.get('grammar'), 'senses': e.get('senses') or [], 'explanation': e.get('explanation'),
+                    'see': e.get('see') or [], 'agree': agree, 'settledBy': 'B=C=D' if agree else None,
+                    'bubble': bubble, 'readA': e['head'].strip(), 'readB': rb, 'readC': rc, 'readD': rd, '_boxes': boxes})
+    missing = sorted({x['head'] for n in reads for x in reads[n] if strip_marks(x['head']) not in by})
+    return out, missing
 
 
 def judge(p, disputed):
-    clean = tiles(Image.open(os.path.join(CLEAN_DIR, f'p{p:03d}.png')), 2, 1, page=p, clean=True, scale=2)
-    drive_f = os.path.join(PAGES_DIR, f'p{p:03d}.png')
-    drive = tiles(Image.open(drive_f), 2, 1, page=p) if os.path.exists(drive_f) else []
+    """one call per headword: the sharp strip where B or C found it, and the clean strip where D found it."""
+    hires = Image.open(os.path.join(HIRES_DIR, f'p{p:03d}.png')).convert('RGB')
+    clean = Image.open(os.path.join(CLEAN_DIR, f'p{p:03d}.png')).convert('L')
     fixed = {}
-    for k, ((c, _), t) in enumerate(clean):
-        items = [{'i': i, 'reading_A': d['readA'], 'reading_B': d['readB'], 'reading_C': d['readC']} for i, d in enumerate(disputed)]
-        imgs = [t] + ([drive[k][1]] if k < len(drive) else [])
-        content = [{'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/png', 'data': png64(x)}} for x in imgs]
-        content.append({'type': 'text', 'text': JUDGE_PROMPT + json.dumps(items, ensure_ascii=False)})
-        for r in json_array(ask(content, 2000, 'frank-judge', JUDGE)):
-            if isinstance(r, dict) and isinstance(r.get('i'), int) and r.get('head'):
-                fixed.setdefault(r['i'], []).append(r['head'].strip())
+    for i, d in enumerate(disputed):
+        bx = d['_boxes']['B'] or d['_boxes']['C']
+        dx = d['_boxes']['D']
+        imgs = []
+        if bx:
+            imgs.append(image_part(hires.crop(tuple(bx)), True))
+        if dx:
+            imgs.append(image_part(clean.crop(tuple(dx))))
+        if not imgs:
+            continue
+        item = [{'i': 0, 'letters': d['bare'], 'reading_A': d['readA'], 'reading_B': d['readB'], 'reading_C': d['readC'],
+                 'reading_D': d['readD'], 'bubble_on_sharp_scan': d['bubble']}]
+        for r in json_array(ask(imgs + [{'type': 'text', 'text': JUDGE_PROMPT + json.dumps(item, ensure_ascii=False)}], 800, 'frank-judge', JUDGE)):
+            if isinstance(r, dict) and r.get('head'):
+                fixed[i] = r['head'].strip()
     return fixed
 
 
 def main():
     if not KEY:
         sys.exit('ANTHROPIC_API_KEY missing')
-    pages = [p for p in page_range() if os.path.exists(os.path.join(CLEAN_DIR, f'p{p:03d}.png'))]
+    pages = [p for p in page_range() if os.path.exists(os.path.join(HIRES_DIR, f'p{p:03d}.png'))
+             and os.path.exists(os.path.join(CLEAN_DIR, f'p{p:03d}.png'))]
     log('pages', len(pages))
     index, report = [], {}
     with ThreadPoolExecutor(3) as ex:
         results = list(ex.map(read_page, pages))
-    for p, a, b, c in results:
-        entries, missing = merge(p, a, b, c)
+    for p, a, reads in results:
+        entries, missing = merge(p, a, reads)
         disputed = [e for e in entries if not e['agree']]
         if disputed:
             fixed = judge(p, disputed)
             for i, e in enumerate(disputed):
-                votes = fixed.get(i, [])
-                pick = votes[0] if votes else None
+                pick = fixed.get(i)
                 e['judge'] = pick
-                # confirmed only if the judge's reading also equals at least two of the three reads
-                n = (pick == e['readA']) + (pick in e['readB']) + (pick in e['readC']) if pick else 0
-                if pick and suspicious(pick) is None and n >= 2:
-                    e['head'], e['bare'], e['agree'], e['settledBy'] = pick, strip_marks(pick), True, 'judge + 2 reads'
+                if not pick or suspicious(pick):
+                    continue
+                if e['bubble']:
+                    ok, how = e['readD'] == [pick], 'bubble: clean copy + judge'   # the clean copy decides what a bubble hides
+                else:
+                    ok, how = (pick in e['readB']) + (pick in e['readC']) + (pick in e['readD']) >= 2, 'judge + 2 reads'
+                if ok:
+                    e['head'], e['bare'], e['agree'], e['settledBy'] = pick, strip_marks(pick), True, how
         for e in entries:
+            e.pop('_boxes', None)
             if suspicious(e['head']):
                 e['flag'] = suspicious(e['head'])
-        # one entry per headword after the judge's corrections (keep the confirmed / fuller one)
-        uniq = {}
-        for e in entries:
-            k = e['head']
-            if k not in uniq or (e['agree'], len(json.dumps(e['senses'], ensure_ascii=False))) > (uniq[k]['agree'], len(json.dumps(uniq[k]['senses'], ensure_ascii=False))):
-                uniq[k] = e
-        entries = list(uniq.values())
         index += entries
-        report[p] = {'entries': len(entries), 'agree': sum(e['agree'] for e in entries), 'notInReadA': missing}
-        log(f'p{p}', report[p]['entries'], 'entries', report[p]['entries'] - report[p]['agree'], 'unconfirmed')
+        report[p] = {'entries': len(entries), 'agree': sum(e['agree'] for e in entries),
+                     'bubble': sum(e['bubble'] for e in entries), 'notInReadA': missing}
+        log(f'p{p}', report[p]['entries'], 'entries', report[p]['entries'] - report[p]['agree'], 'unconfirmed,',
+            report[p]['bubble'], 'touched by a bubble')
     os.makedirs(OUT, exist_ok=True)
     old = json.load(open(os.path.join(OUT, 'index.json'))) if os.path.exists(os.path.join(OUT, 'index.json')) else {'entries': []}
     keep = [e for e in old['entries'] if e['page'] not in set(pages)]
     allE = sorted(keep + index, key=lambda e: (e['page'], e['head']))
     cost = {k: round(v['in'] / 1e6 * PRICE.get(v['model'], (3, 15))[0] + v['out'] / 1e6 * PRICE.get(v['model'], (3, 15))[1], 2) for k, v in usage.items()}
-    json.dump({'source': 'Frank, The Practical Talmud Dictionary (private working index; read A + C from the clean copy, read B from the Drive scans)', 'entries': allE},
+    json.dump({'source': 'Frank, The Practical Talmud Dictionary (private working index; full-quality scans + clean copy)', 'entries': allE},
               open(os.path.join(OUT, 'index.json'), 'w'), ensure_ascii=False, indent=0)
     json.dump({'pages': report, 'usage': usage, 'cost': cost,
                'totals': {'entries': len(allE), 'confirmed': sum(e['agree'] for e in allE)}},
