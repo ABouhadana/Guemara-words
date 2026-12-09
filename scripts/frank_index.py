@@ -234,7 +234,7 @@ Write exactly what is printed, even if it looks unusual."""
 
 PROMPT_A = RULES + """
 Transcribe every entry whose headword appears in this image. Reply only with a JSON array:
-[{"head": "headword exactly", "forms": "other forms on the headword line, exactly, or null", "grammar": "grammar note as printed or null",
+[{"head": "the whole bold headword line exactly (every bold form on it, with its separators ; / and its * and superscript numbers)", "grammar": "grammar note as printed or null",
   "senses": [{"n": 1, "en": "bold English gloss exactly", "he": "Hebrew equivalent exactly or null"}],
   "explanation": "first sentence of the explanatory text, or null", "see": ["SEE references exactly"],
   "cut": true if the entry continues beyond the bottom of the image}]
@@ -242,6 +242,7 @@ If the image starts in the middle of an entry, add one item {"head": null, "cont
 
 PROMPT_HEADS_HIRES = RULES + """
 List only the headwords (the large bold Hebrew words that begin entries) that are WHOLE in this image, top to bottom. Skip a headword cut by the top or bottom edge.
+Give each headword line whole: every bold form on it, with its separators ; / and its * and superscript numbers (e.g. "בַּר אֱינִישׁ; בַּר נַשׁ*").
 Some pages have yellow comment bubbles (small yellow speech-bubble shapes) stuck on them. For each headword say whether a yellow bubble touches or covers any part of it, its vowels included.
 Reply only with a JSON array: [{"head": "exactly as printed", "bubble": true/false}]"""
 
@@ -249,6 +250,7 @@ PROMPT_B = PROMPT_HEADS_HIRES
 PROMPT_C = PROMPT_HEADS_HIRES + "\n" + VOWELS
 PROMPT_D = RULES + """
 List only the headwords (the large bold Hebrew words that begin entries) that are WHOLE in this image, top to bottom. Skip a headword cut by the top or bottom edge.
+Give each headword line whole: every bold form on it, with its separators ; / and its * and superscript numbers (e.g. "בַּר אֱינִישׁ; בַּר נַשׁ*").
 """ + VOWELS + """
 Reply only with a JSON array of strings."""
 
@@ -288,61 +290,99 @@ def heads(items):
 def read_page(p):
     hires = Image.open(os.path.join(HIRES_DIR, f'p{p:03d}.png')).convert('RGB')
     clean = Image.open(os.path.join(CLEAN_DIR, f'p{p:03d}.png')).convert('L')
-    a_entries, reads = [], {'B': [], 'C': [], 'D': []}
+    a_tiles, reads = [], {'B': [], 'C': [], 'D': []}
     for (c, r), t in grid(hires, 2):
-        for e in json_array(ask([image_part(t), {'type': 'text', 'text': PROMPT_A}], 6000, 'frank-read-A', MODEL)):
-            if isinstance(e, dict):
-                e['tile'] = [c, r]
-                a_entries.append(e)
+        a_tiles.append((c, [e for e in json_array(ask([image_part(t), {'type': 'text', 'text': PROMPT_A}], 6000, 'frank-read-A', MODEL))
+                            if isinstance(e, dict) and isinstance(e.get('head'), str) and e['head'].strip()]))
     for name, img, prompt, shift, colour in (('B', hires, PROMPT_B, 0.0, True),
                                              ('C', hires, PROMPT_C, 0.5, True),
                                              ('D', clean, PROMPT_D, 0.0, False)):
         for (c, k), box, t in strips(img, shift):
-            for h, bub in heads(json_array(ask([image_part(t, colour), {'type': 'text', 'text': prompt}], 1500, f'frank-read-{name}', MODEL))):
-                if h:
-                    reads[name].append({'head': h, 'bubble': bub, 'col': c, 'box': box})
-    return p, a_entries, reads
+            items = [{'head': h, 'bubble': bub, 'box': box}
+                     for h, bub in heads(json_array(ask([image_part(t, colour), {'type': 'text', 'text': prompt}], 1500, f'frank-read-{name}', MODEL))) if h]
+            reads[name].append((c, items))
+    return p, a_tiles, reads
 
 
-def merge(p, a_entries, reads):
-    """One entry per headword (by its letters); attach every reading of it from B, C, D."""
-    by = {}
-    for e in a_entries:
-        h = (e.get('head') or '').strip()
-        if not h:
-            continue
-        score = len(json.dumps(e.get('senses') or [], ensure_ascii=False)) + (0 if e.get('cut') else 50)
-        k = strip_marks(h)
-        if k not in by or score > by[k][0]:
-            by[k] = (score, e)
-    found = {n: {} for n in reads}
-    for n, rs in reads.items():
-        for x in rs:
-            found[n].setdefault(strip_marks(x['head']), []).append(x)
-    # a letter hidden by a bubble (or misread) changes the letters: attach such readings by similarity,
-    # and never let them confirm a headword without the judge
-    fuzzy = set()
-    for n in found:
-        for kk in [kk for kk in found[n] if kk not in by]:
-            best = max(by, key=lambda k: difflib.SequenceMatcher(None, k, kk).ratio(), default=None)
-            if best and not found[n].get(best) and difflib.SequenceMatcher(None, best, kk).ratio() >= 0.75:
-                found[n][best] = found[n].pop(kk)
-                fuzzy.add(best)
+def sequence(tiles, key):
+    """One list per page, in reading order (column by column, top to bottom), from overlapping tiles/strips.
+    A headword whole in two overlapping pieces is at the end of one and the start of the next: the longest run
+    of headwords (same letters, same order, up to 4) that ends the previous piece and starts the next one is
+    kept once, with both readings. Returns [{'items': [...]}] slots."""
+    seq, prev_col, prev = [], None, []
+    for col, items in tiles:
+        k = 0
+        if col == prev_col:
+            pb = [strip_marks(key(s_['items'][0])) for s_ in prev]
+            nb = [strip_marks(key(it)) for it in items]
+            for n in range(min(4, len(pb), len(nb)), 0, -1):
+                if pb[-n:] == nb[:n]:
+                    k = n
+                    break
+            for s_, it in zip(prev[-k:] if k else [], items[:k]):
+                s_['items'].append(it)
+        new = [{'items': [it]} for it in items[k:]]
+        seq += new
+        prev = (prev[-k:] if k else []) + new if col == prev_col else new
+        prev_col = col
+    return seq
+
+
+def align(a_bare, x_bare):
+    """map positions of x onto a (same letters in the same order; a run of the same length with different
+    letters is mapped one to one and marked uncertain)."""
+    out = {}
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a_bare, x_bare, autojunk=False).get_opcodes():
+        if op == 'equal':
+            out.update({i1 + d: (j1 + d, False) for d in range(i2 - i1)})
+        elif op == 'replace':
+            if i2 - i1 == j2 - j1:
+                out.update({i1 + d: (j1 + d, True) for d in range(i2 - i1)})
+            else:  # pair by similarity, keeping the order
+                j = j1
+                for i in range(i1, i2):
+                    for jj in range(j, j2):
+                        if difflib.SequenceMatcher(None, a_bare[i], x_bare[jj]).ratio() >= 0.6:
+                            out[i], j = (jj, True), jj + 1
+                            break
+    return out
+
+
+def merge(p, a_tiles, reads):
+    """One entry per headword of read A (in page order); attach the readings of the same headword from B, C, D,
+    found by aligning the four lists of headwords in page order (so two entries with the same letters but
+    different vowels, like בַּר and בָּר, stay two entries)."""
+    a_seq = sequence(a_tiles, lambda e: e['head'])
+    for s_ in a_seq:  # the fullest transcription of an entry seen in two tiles
+        s_['entry'] = max(s_['items'], key=lambda e: len(json.dumps(e.get('senses') or [], ensure_ascii=False)) + (0 if e.get('cut') else 50))
+    a_bare = [strip_marks(s_['entry']['head']) for s_ in a_seq]
+    seqs = {n: sequence(reads[n], lambda x: x['head']) for n in reads}
+    maps = {n: align(a_bare, [strip_marks(s_['items'][0]['head']) for s_ in seqs[n]]) for n in seqs}
+    used = {n: set() for n in seqs}
     out = []
-    for k, (_, e) in by.items():
-        rb = sorted({x['head'] for x in found['B'].get(k, [])})
-        rc = sorted({x['head'] for x in found['C'].get(k, [])})
-        rd = sorted({x['head'] for x in found['D'].get(k, [])})
-        bubble = any(x['bubble'] for n in ('B', 'C') for x in found[n].get(k, []))
-        boxes = {n: (found[n][k][0]['box'] if found[n].get(k) else None) for n in ('B', 'C', 'D')}
-        b = rb[0] if len(rb) == 1 else None
-        # a headword touched by a bubble is never confirmed without the judge looking at the clean copy
-        agree = (not bubble) and k not in fuzzy and b is not None and rc == [b] and rd == [b] and suspicious(b) is None
-        out.append({'page': p, 'head': b if agree else e['head'].strip(), 'bare': k, 'forms': e.get('forms'),
+    for i, s_ in enumerate(a_seq):
+        e = s_['entry']
+        r, unsure, bubble, boxes = {}, False, False, {}
+        for n in ('B', 'C', 'D'):
+            m = maps[n].get(i)
+            if m is None:
+                r[n], boxes[n] = [], None
+                continue
+            j, fz = m
+            used[n].add(j)
+            slot = seqs[n][j]['items']
+            r[n] = sorted({x['head'] for x in slot})
+            boxes[n] = slot[0]['box']
+            unsure |= fz
+            bubble |= any(x['bubble'] for x in slot)
+        b = r['B'][0] if len(r['B']) == 1 else None
+        # a headword touched by a bubble, or matched only uncertainly, is never confirmed without the judge
+        agree = (not bubble) and (not unsure) and b is not None and r['C'] == [b] and r['D'] == [b] and suspicious(b) is None
+        out.append({'page': p, 'order': i, 'head': b if agree else e['head'].strip(), 'bare': a_bare[i],
                     'grammar': e.get('grammar'), 'senses': e.get('senses') or [], 'explanation': e.get('explanation'),
                     'see': e.get('see') or [], 'agree': agree, 'settledBy': 'B=C=D' if agree else None,
-                    'bubble': bubble, 'readA': e['head'].strip(), 'readB': rb, 'readC': rc, 'readD': rd, '_boxes': boxes})
-    missing = sorted({x['head'] for n in reads for x in reads[n] if strip_marks(x['head']) not in by})
+                    'bubble': bubble, 'readA': e['head'].strip(), 'readB': r['B'], 'readC': r['C'], 'readD': r['D'], '_boxes': boxes})
+    missing = sorted({seqs[n][j]['items'][0]['head'] for n in seqs for j in range(len(seqs[n])) if j not in used[n]})
     return out, missing
 
 
@@ -406,7 +446,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     old = json.load(open(os.path.join(OUT, 'index.json'))) if os.path.exists(os.path.join(OUT, 'index.json')) else {'entries': []}
     keep = [e for e in old['entries'] if e['page'] not in set(pages)]
-    allE = sorted(keep + index, key=lambda e: (e['page'], e['head']))
+    allE = sorted(keep + index, key=lambda e: (e['page'], e.get('order', 0), e['head']))
     cost = {k: round(v['in'] / 1e6 * PRICE.get(v['model'], (3, 15))[0] + v['out'] / 1e6 * PRICE.get(v['model'], (3, 15))[1], 2) for k, v in usage.items()}
     json.dump({'source': 'Frank, The Practical Talmud Dictionary (private working index; full-quality scans + clean copy)', 'entries': allE},
               open(os.path.join(OUT, 'index.json'), 'w'), ensure_ascii=False, indent=0)
