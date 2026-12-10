@@ -56,6 +56,7 @@ export type WordEntry = {
   countTalmud?: number; // occurrences in the whole Bavli
   key?: string; // same term on other pages
   lang?: 'ar' | 'he' | 'both'; // page terms: Aramaic, Hebrew or both
+  note?: string; // the editor's note (Lexique verification), shown as ⓘ next to the word
 };
 
 export type Located = { segment: Segment; match: Match; source: Source };

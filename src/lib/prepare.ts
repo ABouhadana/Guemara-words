@@ -1,9 +1,10 @@
-// Two daily quizzes: "This daf" (words of the chosen page) and "Core vocabulary" (the 200-word list).
+// Two daily quizzes: "This daf" (words of the chosen page) and "Core vocabulary" (the Lexique 500).
 // 1) page prepared in advance → no calls; 2) otherwise built live (Claude and Sefaria in parallel).
 import { getPage, Page } from './sefaria';
 import { todayISO } from './storage';
 import { getHistory, getProgress, getSession, isMastered, Profile, QuizSession, QuizType, saveSession, WordProgress } from './progress';
-import { buildMasterEntries, buildPageEntries, loadPageWords, MASTER, masterId, masterOnPage, WordEntry } from './words';
+import { buildPageEntries, loadPageWords, WordEntry } from './words';
+import { LEXICON, isLexId, lexEntry, lexId, lexInfo, loadDecisions } from './lexicon';
 import { makeOptions, shuffle } from './grading';
 import { preparedMaster, preparedPage } from './prepared';
 import { coreTestIds, dafResults, DafSummary, dafTestIds, ensureCycle, getStudy, modeFor, saveStudy, stageOf } from './study';
@@ -49,27 +50,23 @@ function session(type: QuizType, pageRef: string, entries: WordEntry[], progress
   };
 }
 
-/** Core vocabulary test: the active set (cycle rules in study.ts) and check-ups of mastered words. */
+/**
+ * Core vocabulary test (the Lexique 500): the active set (cycle rules in study.ts) and check-ups of mastered words.
+ * Cards come from the Lexique and a sentence of the Bavli where the word appears (prepared once, no AI); the
+ * meaning is the editor's when he changed it in the verification, else the Lexique's.
+ */
 async function coreQuiz(profile: Profile, pageRef: string, onMsg: (m: string) => void): Promise<QuizSession> {
-  const [prep, global, progress, st] = await Promise.all([preparedPage(pageRef), preparedMaster(), getProgress(profile.id), getStudy(profile.id)]);
-  const onPage = new Map((prep?.master ?? []).map((e) => [e.id, e]));
-  const order = [...onPage.keys(), ...MASTER.map((w) => masterId(w.n)).filter((id) => !onPage.has(id))];
-  ensureCycle(st, progress, order);
+  onMsg('Loading the Lexique…');
+  const [info, decisions, progress, st] = await Promise.all([lexInfo(), loadDecisions(), getProgress(profile.id), getStudy(profile.id)]);
+  // the old 200-word list's cycle is replaced by one of the Lexique
+  if (st.cycle && st.cycle.active.some((id) => !isLexId(id))) st.cycle = undefined;
+  const all = LEXICON.map((w) => lexEntry(w, info[w.n], decisions[w.n])).filter((e): e is WordEntry => !!e);
+  const byId = new Map(all.map((e) => [e.id, e]));
+  ensureCycle(st, progress, LEXICON.map((w) => lexId(w.n)).filter((id) => byId.has(id)));
   await saveStudy(profile.id, st);
-  const ids = coreTestIds(st, progress);
-  const found = new Map<string, WordEntry>();
-  for (const id of ids) {
-    const e = onPage.get(id) ?? global[id.slice(2)];
-    if (e) found.set(id, e);
-  }
-  const missing = ids.filter((id) => !found.has(id)).map((id) => Number(id.slice(2)));
-  if (missing.length) {
-    onMsg(`Loading ${pageRef} from Sefaria…`);
-    const page = await getPage(pageRef);
-    for (const e of await buildMasterEntries(missing, missing.length, page, masterOnPage(page), onMsg, global)) found.set(e.id, e);
-  }
-  const entries = ids.map((id) => found.get(id)).filter((e): e is WordEntry => !!e);
-  return session('core', pageRef, entries, progress, Object.values(global));
+  const entries = coreTestIds(st, progress).map((id) => byId.get(id)).filter((e): e is WordEntry => !!e);
+  if (!entries.length && !all.length) throw new Error('The Lexique could not be loaded. Check the connection and try again.');
+  return session('core', pageRef, entries, progress, all);
 }
 
 /** Daf test: new terms in teaching order, terms in progress, and check-ups of mastered terms of this daf. */

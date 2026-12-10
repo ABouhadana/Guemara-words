@@ -14,6 +14,8 @@ import SettingsScreen from './src/screens/SettingsScreen';
 import SectionSettingsScreen from './src/screens/SectionSettingsScreen';
 import RulesScreen from './src/screens/RulesScreen';
 import VerifyScreen from './src/screens/VerifyScreen';
+import LexHomeScreen from './src/screens/LexHomeScreen';
+import LexReviewScreen from './src/screens/LexReviewScreen';
 import { archiveDaf, warmUp } from './src/lib/prepare';
 import { pageRefOf } from './src/lib/prepare';
 import { loadCountedTags } from './src/lib/prepared';
@@ -22,7 +24,7 @@ import { loadReviews } from './src/lib/corrections';
 loadCountedTags();
 loadReviews();
 
-type Route = 'profiles' | 'home' | Exclude<Go, 'profiles'>;
+type Route = 'profiles' | 'home' | 'lexReview' | Exclude<Go, 'profiles'>;
 
 const TITLES: Record<Route, string> = {
   profiles: '',
@@ -37,6 +39,8 @@ const TITLES: Record<Route, string> = {
   dafSettings: 'This daf · settings',
   rules: 'How it works',
   verify: 'Verify translations',
+  lexHome: '',
+  lexReview: 'Verify · Lexique 500',
 };
 
 export default function App() {
@@ -72,9 +76,13 @@ export default function App() {
     screen = <RulesScreen profile={profile} />;
   } else if (route === 'verify') {
     screen = <VerifyScreen />;
+  } else if (route === 'lexHome') {
+    screen = <LexHomeScreen key={homeKey} onReview={() => setRoute('lexReview')} />;
+  } else if (route === 'lexReview') {
+    screen = <LexReviewScreen onPause={() => { setHomeKey((k) => k + 1); setRoute('lexHome'); }} />;
   }
 
-  const showHeader = route !== 'profiles' && route !== 'home' && profile;
+  const showHeader = route !== 'profiles' && route !== 'home' && route !== 'lexReview' && profile;
 
   return (
     <SafeAreaProvider>

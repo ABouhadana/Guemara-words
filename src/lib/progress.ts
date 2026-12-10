@@ -109,7 +109,10 @@ export const isDifficult = (p: WordProgress) => !isMastered(p) && p.wrong + p.cl
 
 // ---------- quiz du jour et historique ----------
 export async function getSession(pid: string, type: QuizType, date = todayISO()): Promise<QuizSession | null> {
-  return getJSON<QuizSession>(`quiz:${pid}:${type}:${date}`);
+  const x = await getJSON<QuizSession>(`quiz:${pid}:${type}:${date}`);
+  // a core test prepared from the old 200-word list is dropped: the core vocabulary is now the Lexique 500
+  if (x && type === 'core' && !x.finished && x.entries.some((e) => !e.id.startsWith('lx:'))) return null;
+  return x;
 }
 export async function saveSession(pid: string, s: QuizSession): Promise<void> {
   await setJSON(`quiz:${pid}:${s.type}:${s.date}`, s);

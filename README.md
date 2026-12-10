@@ -33,8 +33,14 @@ Dans le navigateur, choisissez Google pour la traduction (DeepL refuse les appel
 
 - **Sefaria seulement** : araméen (William Davidson, vocalisé), anglais Koren–Steinsaltz, Rashi et Tosafot,
   recherche dans le Talmud Bavli. Cache local, 1,5 s entre deux appels, aucun téléchargement en masse.
-- **Liste principale** (`src/data/gemara-mots.json`, 200 mots) : la phrase est d'abord cherchée sur la page,
-  sinon par la recherche Sefaria dans le Bavli ; la référence trouvée est gardée.
+- **Vocabulaire de base : le Lexique 500** (`src/data/lexique-500.json`) remplace l'ancienne liste de 200 mots.
+  Hébreu/araméen, anglais et français exactement comme dans le PDF du Lexique. Les phrases du Bavli de chaque mot
+  sont préparées une fois, sans IA (`scripts/lexicon.ts` → `public/data/lexicon.json`).
+- **Vérification du Lexique** (mode éditeur) : écran d'accueil (progrès par niveau ou série, filtres, reprise)
+  et une fiche par mot (sens principal à choisir, sens alternatifs à garder, sens personnel, note, « plus tard »).
+  Les décisions sont publiées dans `public/data/lexicon-reviews.json` ; ce que proposent les sources ira dans
+  `public/data/lexicon-sources.json`.
+- **Ancienne liste** (`src/data/gemara-mots.json`, 200 mots) : gardée comme archive, encore utilisée par la préparation des pages.
 - **Mots de la page** : proposés par Claude, gardés seulement si l'araméen est bien dans le segment
   et si l'anglais se trouve mot pour mot dans la traduction Sefaria.
 - **Sens anglais** : passage exact de la traduction Sefaria (vérifié mot pour mot, sinon rejeté).

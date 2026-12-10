@@ -21,7 +21,7 @@ export default function RulesScreen({ profile }: { profile: Profile }) {
       <Text style={[s.muted, { marginBottom: 10 }]}>The numbers in bold are your current settings; you can change them in each section’s ⚙ Settings.</Text>
 
       <Section title="Two sections">
-        <P><B>Core vocabulary</B>: the 200 key words of the Gemara, learnt a few at a time in cycles.</P>
+        <P><B>Core vocabulary</B>: the 500 key words and expressions of the Gemara (the Lexique), learnt a few at a time in cycles.</P>
         <P><B>This daf</B>: the key terms of the page you are studying, chosen by the subjects discussed. You stay on a daf until you choose another.</P>
       </Section>
 
@@ -56,7 +56,7 @@ export default function RulesScreen({ profile }: { profile: Profile }) {
         <P>Claude reads the whole daf (Aramaic and Sefaria’s English), splits it into its sugyot (the Mishna is its own sugya) and, for each sugya, picks the terms a student needs to follow that discussion: the action or ruling in dispute, the objects discussed, the phrases that separate one case from another, and the concept behind a ruling. Terms are whole expressions of 1 to 5 words.</P>
         <P>Each term gets a level: <B>Essential</B> (you cannot follow the sugya without it), <B>Important</B> (helps follow the argument) or <B>Useful</B> (secondary; general Gemara phrasing such as קָא סָלְקָא דַּעְתָּךְ is always here).</P>
         <P>Ranking on the daf: level first, then how often the term appears in the tractate, then in the whole Talmud (counted in Sefaria’s full export of the Bavli).</P>
-        <P>Left out: proper names, the 200 core words on their own, and any term whose Aramaic or English is not found word for word in Sefaria, or whose English is cut in the middle of a phrase or is too long for the term.</P>
+        <P>Left out: proper names, the core words on their own, and any term whose Aramaic or English is not found word for word in Sefaria, or whose English is cut in the middle of a phrase or is too long for the term.</P>
         <P>Labels: <B>Aramaic / Hebrew / both</B> for each term (for core words, from the word list); <B>Rashi · Tosafot</B> for a core word that appears fewer than 100 times in the Bavli and at least 3 times more often (per word of text) in Rashi and Tosafot.</P>
       </Section>
 

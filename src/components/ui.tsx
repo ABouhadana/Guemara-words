@@ -22,6 +22,20 @@ export const C = {
   bad: '#C53030',
   hl: '#FCE7A8',
   border: '#E4DED0',
+  // softer shades of the colours above (verification of the Lexique)
+  inkSoft: '#4A5263',
+  goodSoft: '#E6F2EA',
+  goodInk: '#22663F',
+  goodPale: '#F2F8F4',
+  goodLine: '#BFDCC9',
+  warnSoft: '#FDF1DE',
+  warnInk: '#8A5308',
+  accentPale: '#F1F6FC',
+  accentLine: '#C9D8EE',
+  sand: '#F3ECDD',
+  sandInk: '#7A5A1E',
+  sandPale: '#FAF6EE',
+  sandLine: '#E2D6BC',
 };
 
 export function Button({ title, onPress, kind = 'primary', disabled, style }: {
@@ -248,10 +262,18 @@ export function ContextBox({ e, translations, fr = false }: { e: WordEntry; tran
 
 /** Small FR switch shown at the top right of a card. */
 export function FrToggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
+  // off: a grey pill; on: the colours of the French flag
   return (
     <Pressable onPress={() => onChange(!on)} hitSlop={8} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel="French translation"
-      style={[s.frToggle, on && { backgroundColor: '#16A34A', borderColor: '#16A34A' }]}>
-      <Text style={{ color: on ? '#fff' : '#A3A3A3', fontWeight: '800', fontSize: 13 }}>FR</Text>
+      style={[s.frToggle, on && { borderColor: '#0055A4', backgroundColor: '#FFFFFF', overflow: 'hidden' }]}>
+      {on && (
+        <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, flexDirection: 'row' }}>
+          <View style={{ flex: 1, backgroundColor: '#0055A4' }} />
+          <View style={{ flex: 1, backgroundColor: '#FFFFFF' }} />
+          <View style={{ flex: 1, backgroundColor: '#EF4135' }} />
+        </View>
+      )}
+      <Text style={[{ color: '#A3A3A3', fontWeight: '800', fontSize: 13 }, on && { color: '#FFFFFF', textShadowColor: '#00214D', textShadowRadius: 3, textShadowOffset: { width: 0, height: 0 } }]}>FR</Text>
     </Pressable>
   );
 }
@@ -292,6 +314,7 @@ export function WordCard({ e, showWord = true, frDefault = false, review, editor
   e: WordEntry; showWord?: boolean; frDefault?: boolean; review?: ReviewEntry; editor?: string | null; onReviewed?: (r: Reviews) => void;
 }) {
   const [fr, setFr] = useState(frDefault);
+  const [noteOpen, setNoteOpen] = useState(false);
   const shown = applyReview(e, review);
   const warns = (shown.warn ?? []).filter((k) => (fr || k !== 'ctx') && k !== 'two');
   return (
@@ -300,9 +323,15 @@ export function WordCard({ e, showWord = true, frDefault = false, review, editor
         <FrToggle on={fr} onChange={setFr} />
       </View>
       {showWord && <Text style={[s.word, { paddingHorizontal: 44 }]}>{e.he}</Text>}
+      {!!e.note && (
+        <Pressable onPress={() => setNoteOpen(!noteOpen)} accessibilityRole="button" accessibilityLabel="Note about this word" style={{ alignSelf: 'center', marginTop: -4, marginBottom: 6 }}>
+          <Text style={s.info}>ⓘ{noteOpen ? '' : ' Note'}</Text>
+        </Pressable>
+      )}
+      {!!e.note && noteOpen && <Text style={[s.infoText, { textAlign: 'center', marginTop: 0 }]}>{e.note}</Text>}
       <WordTags id={e.id} lang={e.lang} />
       <TermRank e={e} />
-      <Label>{shown.reviewed ? 'Meaning (expert-reviewed)' : 'Meaning (Sefaria)'}</Label>
+      <Label>{shown.reviewed ? 'Meaning (expert-reviewed)' : e.id.startsWith('lx:') ? 'Meaning (Lexique, not yet verified)' : 'Meaning (Sefaria)'}</Label>
       <Text style={s.meaningMain}>{shown.meaningEn}{(has(shown, 'literal') || has(shown, 'lexicon') || has(shown, 'partial') || has(shown, 'wide')) && <Warn />}</Text>
       {!!shown.reviewed && <Text style={s.noteReviewed}>✓ Expert-reviewed{shown.sefariaEn ? ` · Sefaria’s wording: “${shown.sefariaEn}”` : ''}</Text>}
       {!!review?.note && stillValid(e, review) && <Text style={[s.muted, { fontSize: 14, marginTop: 2 }]}>Note: {review.note}</Text>}

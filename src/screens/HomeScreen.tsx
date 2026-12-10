@@ -5,12 +5,12 @@ import {
   getHistory, getProgress, getSession, isMastered, Profile, QuizResult, QuizSession, QuizType, updateProfile, WordProgress,
 } from '../lib/progress';
 import { addDays, todayISO } from '../lib/storage';
-import { MASTER } from '../lib/words';
+import { LEXICON } from '../lib/lexicon';
 import { dafStatus } from '../lib/prepare';
 import { editorToken } from '../lib/corrections';
 import { CORE_DEFAULT, nextTest, READY_SHARE, stageCounts, stageOf, Study, testsDue } from '../lib/study';
 
-export type Go = 'pagePicker' | 'reader' | 'quiz' | 'quizCore' | 'progress' | 'settings' | 'profiles' | 'coreSettings' | 'dafSettings' | 'rules' | 'verify';
+export type Go = 'pagePicker' | 'reader' | 'quiz' | 'quizCore' | 'progress' | 'settings' | 'profiles' | 'coreSettings' | 'dafSettings' | 'rules' | 'verify' | 'lexHome';
 
 const DAF = '#1E4E8C';
 const CORE = '#B7791F';
@@ -57,7 +57,7 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
     return due.due ? 'Start today’s test' : `Practise now (next test in ${due.inDays} day${due.inDays > 1 ? 's' : ''})`;
   };
 
-  const coreWords = Object.values(words).filter((w) => w.kind === 'master');
+  const coreWords = Object.values(words).filter((w) => w.kind === 'master' && w.id.startsWith('lx:'));
   const active = st?.cycle?.active ?? [];
   const cycleDay = st?.cycle ? Math.round((Date.parse(todayISO()) - Date.parse(st.cycle.start)) / 86_400_000) + 1 : 0;
   const lastCycle = st?.cycleLog[st.cycleLog.length - 1];
@@ -124,7 +124,7 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
           <Text style={[s.label, { marginTop: 0 }]}>Core vocabulary</Text>
           <Pressable onPress={() => go('coreSettings')} hitSlop={10}><Text style={s.link}>⚙ Settings</Text></Pressable>
         </View>
-        <Text style={[s.h2, { marginTop: 0, marginBottom: 2 }]}>The {MASTER.length} key words of the Gemara</Text>
+        <Text style={[s.h2, { marginTop: 0, marginBottom: 2 }]}>The {LEXICON.length} key words of the Gemara (Lexique)</Text>
         {st?.cycle?.started ? (
           <Text style={s.muted}>Cycle {st.cycle.n} · day {Math.min(cycleDay, st.core.cycleDays)} of {st.core.cycleDays} · {active.length} active words</Text>
         ) : st?.cycle ? (
@@ -140,8 +140,8 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
             <StageBar counts={stageCounts(active, words)} />
           </>
         )}
-        <Text style={[s.label, { marginBottom: 0 }]}>All 200 words</Text>
-        <ThinBar value={coreWords.filter(isMastered).length} total={MASTER.length} color={CORE} />
+        <Text style={[s.label, { marginBottom: 0 }]}>All {LEXICON.length} words</Text>
+        <ThinBar value={coreWords.filter(isMastered).length} total={LEXICON.length} color={CORE} />
         <View style={{ marginTop: 6 }}>
           {(() => {
             const tried = coreWords.reduce((t, w) => t + (w.checkTry ?? 0), 0);
@@ -160,7 +160,7 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
           })()}
           {st && st.cycleLog.length > 0 && (() => {
             const per = st.cycleLog.reduce((t, c) => t + c.mastered.length, 0) / st.cycleLog.length;
-            const left = MASTER.length - coreWords.filter(isMastered).length;
+            const left = LEXICON.length - coreWords.filter(isMastered).length;
             const cycles = per > 0 ? Math.ceil(left / per) : null;
             const months = cycles ? (cycles * st.core.cycleDays) / 30 : null;
             return (
@@ -196,7 +196,8 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
 
       <Button title="How it works (all the rules)" kind="secondary" onPress={() => go('rules')} />
       <Button title="Progress details and dafim studied" kind="secondary" onPress={() => go('progress')} />
-      {editor && <Button title="✓ Verify translations (editor)" onPress={() => go('verify')} />}
+      {editor && <Button title="✓ Verify the Lexique 500 (editor)" onPress={() => go('lexHome')} />}
+      {editor && <Button title="✓ Verify translations (editor)" kind="secondary" onPress={() => go('verify')} />}
       <Button title="Settings (API keys, editor mode)" kind="secondary" onPress={() => go('settings')} />
       <Button title="Switch profile" kind="ghost" onPress={() => go('profiles')} />
     </ScrollView>

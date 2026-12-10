@@ -1,0 +1,4505 @@
+{
+ "source": "Lexique de Guemara – 500 mots et expressions essentiels (Lexique_Guemara_500.pdf). Hebrew/Aramaic, English and French exactly as in the PDF; vowel points re-attached to their letters.",
+ "words": [
+  {
+   "n": 1,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "מַאי?",
+   "en": "What? Which?",
+   "fr": "Quoi ? Quel ?"
+  },
+  {
+   "n": 2,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "אַמַּאי?",
+   "en": "Why?",
+   "fr": "Pourquoi ?"
+  },
+  {
+   "n": 3,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "הֵיכִי?",
+   "en": "How?",
+   "fr": "Comment ?"
+  },
+  {
+   "n": 4,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "הֵיכָא?",
+   "en": "Where? In what case?",
+   "fr": "Où ? Dans quel cas ?"
+  },
+  {
+   "n": 5,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "מַאן?",
+   "en": "Who?",
+   "fr": "Qui ?"
+  },
+  {
+   "n": 6,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "מַאי טַעְמָא?",
+   "en": "What is the reason?",
+   "fr": "Pour quelle raison ?"
+  },
+  {
+   "n": 7,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "מְנָלַן?",
+   "en": "How do we know?",
+   "fr": "D'où le savons-nous ?"
+  },
+  {
+   "n": 8,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "מַאי קָאָמַר?",
+   "en": "What is he saying?",
+   "fr": "Que veut-il dire ?"
+  },
+  {
+   "n": 9,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "הֵיכִי דָמֵי?",
+   "en": "What are the circumstances?",
+   "fr": "De quel cas s'agit-il ?"
+  },
+  {
+   "n": 10,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "מַאי שְׁנָא?",
+   "en": "What is different?",
+   "fr": "Quelle différence ?"
+  },
+  {
+   "n": 11,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "מַאי בֵּינַיְיהוּ?",
+   "en": "What is the difference between them?",
+   "fr": "Quelle différence pratique ?"
+  },
+  {
+   "n": 12,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "לְמַאי?",
+   "en": "For what purpose?",
+   "fr": "Dans quel but ?"
+  },
+  {
+   "n": 13,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "כַּמָּה?",
+   "en": "How much? How many?",
+   "fr": "Combien ?"
+  },
+  {
+   "n": 14,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "אֵימַתַי?",
+   "en": "When?",
+   "fr": "Quand ?"
+  },
+  {
+   "n": 15,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "אֵיזֶהוּ?",
+   "en": "Which is it?",
+   "fr": "Lequel ?"
+  },
+  {
+   "n": 16,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "מִי?",
+   "en": "Is it so? Who?",
+   "fr": "Est-ce que ? Qui ?"
+  },
+  {
+   "n": 17,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "אִינִי?",
+   "en": "Is that so?",
+   "fr": "Est-ce vraiment ainsi ?"
+  },
+  {
+   "n": 18,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "פְּשִׁיטָא!",
+   "en": "It is obvious!",
+   "fr": "C'est évident !"
+  },
+  {
+   "n": 19,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "וְהָא",
+   "en": "But isn't it the case that",
+   "fr": "Mais pourtant"
+  },
+  {
+   "n": 20,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "וְהָאָמַר",
+   "en": "But didn't he say?",
+   "fr": "Mais n'a-t-il pas dit ?"
+  },
+  {
+   "n": 21,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "אִי הָכִי",
+   "en": "If so",
+   "fr": "S'il en est ainsi"
+  },
+  {
+   "n": 22,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "לְמֵימְרָא?",
+   "en": "Does this imply?",
+   "fr": "Cela implique-t-il ?"
+  },
+  {
+   "n": 23,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "קַשְׁיָא",
+   "en": "A difficulty",
+   "fr": "Difficulté; objection non résolue"
+  },
+  {
+   "n": 24,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "קֻשְׁיָא",
+   "en": "Objection; difficulty",
+   "fr": "Objection; difficulté"
+  },
+  {
+   "n": 25,
+   "level": 1,
+   "series": 1,
+   "theme": "Questions fondamentales",
+   "he": "תֵּיקוּ",
+   "en": "The dilemma remains unresolved",
+   "fr": "Question laissée sans réponse"
+  },
+  {
+   "n": 26,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "אָמַר",
+   "en": "He said; says",
+   "fr": "Il a dit; il dit"
+  },
+  {
+   "n": 27,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "אָמַר לֵיהּ",
+   "en": "He said to him",
+   "fr": "Il lui a dit"
+  },
+  {
+   "n": 28,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "תְּנַן",
+   "en": "We learned in a mishna",
+   "fr": "Nous avons appris dans la Michna"
+  },
+  {
+   "n": 29,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "תַּנְיָא",
+   "en": "It is taught in a baraita",
+   "fr": "Il est enseigné dans une baraïta"
+  },
+  {
+   "n": 30,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "תָּנוּ רַבָּנַן",
+   "en": "The Sages taught",
+   "fr": "Nos maîtres ont enseigné"
+  },
+  {
+   "n": 31,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "אִיתְּמַר",
+   "en": "It was stated",
+   "fr": "Il a été énoncé"
+  },
+  {
+   "n": 32,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "תָּנָא",
+   "en": "Tanna; taught",
+   "fr": "Tanna; il a enseigné"
+  },
+  {
+   "n": 33,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "מַתְנִיתִין",
+   "en": "The mishna",
+   "fr": "Notre Michna"
+  },
+  {
+   "n": 34,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "בָּרַיְיתָא",
+   "en": "Baraita",
+   "fr": "Enseignement extérieur à la Michna"
+  },
+  {
+   "n": 35,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "רֵישָׁא",
+   "en": "First clause",
+   "fr": "Première partie"
+  },
+  {
+   "n": 36,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "סֵיפָא",
+   "en": "Latter clause",
+   "fr": "Dernière partie"
+  },
+  {
+   "n": 37,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "קְרָא",
+   "en": "Verse",
+   "fr": "Verset"
+  },
+  {
+   "n": 38,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "דִּכְתִיב",
+   "en": "As it is written",
+   "fr": "Comme il est écrit"
+  },
+  {
+   "n": 39,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "שֶׁנֶּאֱמַר",
+   "en": "As it is stated",
+   "fr": "Comme il est dit"
+  },
+  {
+   "n": 40,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "אֶלָּא",
+   "en": "Rather; but; except",
+   "fr": "Mais plutôt; sauf"
+  },
+  {
+   "n": 41,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "לָא קַשְׁיָא",
+   "en": "It is not difficult",
+   "fr": "Pas de contradiction"
+  },
+  {
+   "n": 42,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "הָכִי קָאָמַר",
+   "en": "This is what he is saying",
+   "fr": "Voici ce qu'il veut dire"
+  },
+  {
+   "n": 43,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "שָׁאנֵי",
+   "en": "It is different",
+   "fr": "C'est différent"
+  },
+  {
+   "n": 44,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "מִשּׁוּם",
+   "en": "Because of; in the name of",
+   "fr": "À cause de; au nom de"
+  },
+  {
+   "n": 45,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "דְּהָא",
+   "en": "As; because",
+   "fr": "Car; puisque"
+  },
+  {
+   "n": 46,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "דִּילְמָא",
+   "en": "Perhaps; lest",
+   "fr": "Peut-être; de peur que"
+  },
+  {
+   "n": 47,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "אֵימָא",
+   "en": "Say; emend to read",
+   "fr": "Dis; lis plutôt"
+  },
+  {
+   "n": 48,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "תָּא שְׁמַע",
+   "en": "Come and hear",
+   "fr": "Viens entendre une preuve"
+  },
+  {
+   "n": 49,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "שְׁמַע מִינַּהּ",
+   "en": "Infer from it",
+   "fr": "Déduis-en"
+  },
+  {
+   "n": 50,
+   "level": 1,
+   "series": 2,
+   "theme": "Réponses et sources",
+   "he": "קָא מַשְׁמַע לַן",
+   "en": "It teaches us",
+   "fr": "Il nous enseigne"
+  },
+  {
+   "n": 51,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "אִי",
+   "en": "If; or",
+   "fr": "Si; ou"
+  },
+  {
+   "n": 52,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "אוֹ",
+   "en": "Or",
+   "fr": "Ou"
+  },
+  {
+   "n": 53,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "נָמֵי",
+   "en": "Also; too",
+   "fr": "Aussi; également"
+  },
+  {
+   "n": 54,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "אֲפִילּוּ",
+   "en": "Even",
+   "fr": "Même"
+  },
+  {
+   "n": 55,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "כִּי",
+   "en": "When; because; as; if",
+   "fr": "Lorsque; car; comme; si"
+  },
+  {
+   "n": 56,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "כֵּיוָן",
+   "en": "Since; once",
+   "fr": "Puisque; dès que"
+  },
+  {
+   "n": 57,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "כֵּיוָן דְּ",
+   "en": "Given that; since",
+   "fr": "Étant donné que"
+  },
+  {
+   "n": 58,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "אַף עַל גַּב",
+   "en": "Although",
+   "fr": "Bien que"
+  },
+  {
+   "n": 59,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "אַף עַל פִּי",
+   "en": "Even though",
+   "fr": "Même si"
+  },
+  {
+   "n": 60,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "כָּל שֶׁכֵּן",
+   "en": "All the more so",
+   "fr": "À plus forte raison"
+  },
+  {
+   "n": 61,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "מִכָּל מָקוֹם",
+   "en": "In any event",
+   "fr": "Quoi qu'il en soit"
+  },
+  {
+   "n": 62,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "מִיהוּ",
+   "en": "However",
+   "fr": "Cependant"
+  },
+  {
+   "n": 63,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "הַשְׁתָּא",
+   "en": "Now; given this",
+   "fr": "Maintenant; dans ce cas"
+  },
+  {
+   "n": 64,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "מֵעִיקָּרָא",
+   "en": "Initially",
+   "fr": "Au départ"
+  },
+  {
+   "n": 65,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "לְבַסּוֹף",
+   "en": "Ultimately",
+   "fr": "Finalement"
+  },
+  {
+   "n": 66,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "בָּתַר",
+   "en": "After; following",
+   "fr": "Après; suivant"
+  },
+  {
+   "n": 67,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "קַמֵּי",
+   "en": "Before; in the presence of",
+   "fr": "Devant; auprès de"
+  },
+  {
+   "n": 68,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "הִלְכָּךְ",
+   "en": "Therefore",
+   "fr": "Par conséquent"
+  },
+  {
+   "n": 69,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "וְתוּ",
+   "en": "Furthermore; again",
+   "fr": "De plus; encore"
+  },
+  {
+   "n": 70,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "אֲכַתִּי",
+   "en": "Still; yet",
+   "fr": "Encore; toujours"
+  },
+  {
+   "n": 71,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "אַדְּרַבָּה",
+   "en": "On the contrary",
+   "fr": "Au contraire"
+  },
+  {
+   "n": 72,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "בִּשְׁלָמָא",
+   "en": "Granted; it works out well",
+   "fr": "Cela se comprend bien"
+  },
+  {
+   "n": 73,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "אַטּוּ",
+   "en": "Is that to say?",
+   "fr": "Est-ce donc que ?"
+  },
+  {
+   "n": 74,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "לְעוֹלָם",
+   "en": "Always; actually",
+   "fr": "Toujours; en réalité"
+  },
+  {
+   "n": 75,
+   "level": 1,
+   "series": 3,
+   "theme": "Mots de liaison",
+   "he": "בֵּין",
+   "en": "Between; whether",
+   "fr": "Entre; que ce soit"
+  },
+  {
+   "n": 76,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "אִית",
+   "en": "There is",
+   "fr": "Il y a"
+  },
+  {
+   "n": 77,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "לֵית",
+   "en": "There is not",
+   "fr": "Il n'y a pas"
+  },
+  {
+   "n": 78,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "אִיכָּא",
+   "en": "There is; there are",
+   "fr": "Il existe; certains disent"
+  },
+  {
+   "n": 79,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "לֵיכָּא",
+   "en": "There is no",
+   "fr": "Il n'existe pas"
+  },
+  {
+   "n": 80,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "הָכָא",
+   "en": "Here; in this case",
+   "fr": "Ici; dans ce cas"
+  },
+  {
+   "n": 81,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "הָתָם",
+   "en": "There; in that case",
+   "fr": "Là-bas; dans cet autre cas"
+  },
+  {
+   "n": 82,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "הָכִי",
+   "en": "So; in this manner",
+   "fr": "Ainsi"
+  },
+  {
+   "n": 83,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "הַאי",
+   "en": "This one; this",
+   "fr": "Celui-ci; ce"
+  },
+  {
+   "n": 84,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "הָהוּא",
+   "en": "That one; that person",
+   "fr": "Celui-là; cet homme"
+  },
+  {
+   "n": 85,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "הָנֵי",
+   "en": "These",
+   "fr": "Ceux-ci"
+  },
+  {
+   "n": 86,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "הָנְהוּ",
+   "en": "Those",
+   "fr": "Ceux-là"
+  },
+  {
+   "n": 87,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "אֲנָא",
+   "en": "I; me",
+   "fr": "Moi; je"
+  },
+  {
+   "n": 88,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "אַתְּ",
+   "en": "You",
+   "fr": "Toi; tu"
+  },
+  {
+   "n": 89,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "אִיהוּ",
+   "en": "He; him",
+   "fr": "Lui; il"
+  },
+  {
+   "n": 90,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "אִינְהוּ",
+   "en": "They; them",
+   "fr": "Eux; ils"
+  },
+  {
+   "n": 91,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "אִיהִי",
+   "en": "She; her",
+   "fr": "Elle"
+  },
+  {
+   "n": 92,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "לֵיהּ",
+   "en": "To him; for him",
+   "fr": "À lui; pour lui"
+  },
+  {
+   "n": 93,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "לְהוּ",
+   "en": "To them; for them",
+   "fr": "À eux; pour eux"
+  },
+  {
+   "n": 94,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "דִּידֵיהּ",
+   "en": "His; his own",
+   "fr": "Le sien; de lui"
+  },
+  {
+   "n": 95,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "דִּידַהּ",
+   "en": "Hers; her own",
+   "fr": "Le sien à elle"
+  },
+  {
+   "n": 96,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "דִּידַן",
+   "en": "Ours",
+   "fr": "Le nôtre"
+  },
+  {
+   "n": 97,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "דִּידְהוּ",
+   "en": "Theirs",
+   "fr": "Le leur"
+  },
+  {
+   "n": 98,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "חַד",
+   "en": "One",
+   "fr": "Un; l'un"
+  },
+  {
+   "n": 99,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "תְּרֵי",
+   "en": "Two",
+   "fr": "Deux"
+  },
+  {
+   "n": 100,
+   "level": 1,
+   "series": 4,
+   "theme": "Pronoms et mots courants",
+   "he": "תְּלָת",
+   "en": "Three",
+   "fr": "Trois"
+  },
+  {
+   "n": 101,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "אֲזַל",
+   "en": "He went",
+   "fr": "Il est allé"
+  },
+  {
+   "n": 102,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "אֲתָא",
+   "en": "He came",
+   "fr": "Il est venu"
+  },
+  {
+   "n": 103,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "חֲזָא",
+   "en": "He saw",
+   "fr": "Il a vu"
+  },
+  {
+   "n": 104,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "שְׁמַע",
+   "en": "He heard; hear",
+   "fr": "Il a entendu; écoute"
+  },
+  {
+   "n": 105,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "יָדַע",
+   "en": "He knew",
+   "fr": "Il savait"
+  },
+  {
+   "n": 106,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "סָבַר",
+   "en": "He thought; held",
+   "fr": "Il pensait; estimait"
+  },
+  {
+   "n": 107,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "בְּעָא",
+   "en": "He asked; sought",
+   "fr": "Il demanda; voulut"
+  },
+  {
+   "n": 108,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "עֲבַד",
+   "en": "He did; worked",
+   "fr": "Il fit; travailla"
+  },
+  {
+   "n": 109,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "יְהַב",
+   "en": "He gave",
+   "fr": "Il donna"
+  },
+  {
+   "n": 110,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "שְׁקַל",
+   "en": "He took; weighed",
+   "fr": "Il prit; pesa"
+  },
+  {
+   "n": 111,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "אָכֵיל",
+   "en": "He eats",
+   "fr": "Il mange"
+  },
+  {
+   "n": 112,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "שָׁתֵי",
+   "en": "He drinks",
+   "fr": "Il boit"
+  },
+  {
+   "n": 113,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "יָתֵיב",
+   "en": "He sits; resides",
+   "fr": "Il est assis; réside"
+  },
+  {
+   "n": 114,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "קָם",
+   "en": "He stood up",
+   "fr": "Il se leva"
+  },
+  {
+   "n": 115,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "נְפַק",
+   "en": "He went out",
+   "fr": "Il sortit"
+  },
+  {
+   "n": 116,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "עָיֵיל",
+   "en": "He enters",
+   "fr": "Il entre"
+  },
+  {
+   "n": 117,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "אַשְׁכַּח",
+   "en": "He found",
+   "fr": "Il trouva"
+  },
+  {
+   "n": 118,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "זְבַן",
+   "en": "He bought",
+   "fr": "Il acheta"
+  },
+  {
+   "n": 119,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "זַבֵּין",
+   "en": "He sold",
+   "fr": "Il vendit"
+  },
+  {
+   "n": 120,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "כְּתַב",
+   "en": "He wrote",
+   "fr": "Il écrivit"
+  },
+  {
+   "n": 121,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "קָרֵי",
+   "en": "He reads; calls",
+   "fr": "Il lit; appelle"
+  },
+  {
+   "n": 122,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "הֲדַר",
+   "en": "He returned; again",
+   "fr": "Il revint; de nouveau"
+  },
+  {
+   "n": 123,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "שְׁדַר",
+   "en": "He sent",
+   "fr": "Il envoya"
+  },
+  {
+   "n": 124,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "שְׁתַק",
+   "en": "He remained silent",
+   "fr": "Il se tut"
+  },
+  {
+   "n": 125,
+   "level": 2,
+   "series": 5,
+   "theme": "Verbes usuels",
+   "he": "מַיְיתֵי",
+   "en": "He brings; cites",
+   "fr": "Il apporte; cite"
+  },
+  {
+   "n": 126,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "אָסוּר",
+   "en": "Forbidden; bound",
+   "fr": "Interdit; lié"
+  },
+  {
+   "n": 127,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "מֻתָּר",
+   "en": "Permitted; untied",
+   "fr": "Permis; délié"
+  },
+  {
+   "n": 128,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "חַיָּיב",
+   "en": "Obligated; liable",
+   "fr": "Obligé; passible"
+  },
+  {
+   "n": 129,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "פָּטוּר",
+   "en": "Exempt",
+   "fr": "Exempt"
+  },
+  {
+   "n": 130,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "כָּשֵׁר",
+   "en": "Valid; fit",
+   "fr": "Valide; apte"
+  },
+  {
+   "n": 131,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "פָּסוּל",
+   "en": "Invalid; disqualified",
+   "fr": "Invalide; disqualifié"
+  },
+  {
+   "n": 132,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "טָמֵא",
+   "en": "Ritually impure",
+   "fr": "Impur rituellement"
+  },
+  {
+   "n": 133,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "טָהוֹר",
+   "en": "Ritually pure",
+   "fr": "Pur rituellement"
+  },
+  {
+   "n": 134,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "לְכַתְּחִילָּה",
+   "en": "Ideally; ab initio",
+   "fr": "A priori"
+  },
+  {
+   "n": 135,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "בְּדִיעֲבַד",
+   "en": "After the fact",
+   "fr": "Après coup"
+  },
+  {
+   "n": 136,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "דְּאוֹרָיְיתָא",
+   "en": "By Torah law",
+   "fr": "D'origine biblique"
+  },
+  {
+   "n": 137,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "דְּרַבָּנַן",
+   "en": "By rabbinic law",
+   "fr": "D'origine rabbinique"
+  },
+  {
+   "n": 138,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "סָפֵק",
+   "en": "Doubt; uncertainty",
+   "fr": "Doute"
+  },
+  {
+   "n": 139,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "וַדַּאי",
+   "en": "Certainly; definite",
+   "fr": "Certainement; certitude"
+  },
+  {
+   "n": 140,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "שׁוֹגֵג",
+   "en": "Unwitting; inadvertent",
+   "fr": "Involontaire; par erreur"
+  },
+  {
+   "n": 141,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "מֵזִיד",
+   "en": "Intentional; deliberate",
+   "fr": "Intentionnel"
+  },
+  {
+   "n": 142,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "אוֹנֶס",
+   "en": "Coercion; unavoidable circumstances",
+   "fr": "Contrainte; force majeure"
+  },
+  {
+   "n": 143,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "רָצוֹן",
+   "en": "Will; consent",
+   "fr": "Volonté; consentement"
+  },
+  {
+   "n": 144,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "גְּזֵירָה",
+   "en": "Decree",
+   "fr": "Décret"
+  },
+  {
+   "n": 145,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "תַּקָּנָה",
+   "en": "Ordinance; remedy",
+   "fr": "Institution; remède"
+  },
+  {
+   "n": 146,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "מִצְוָה",
+   "en": "Commandment; mitzva",
+   "fr": "Commandement"
+  },
+  {
+   "n": 147,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "עֲבֵירָה",
+   "en": "Transgression",
+   "fr": "Transgression"
+  },
+  {
+   "n": 148,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "אִיסּוּרָא",
+   "en": "Prohibition",
+   "fr": "Interdiction"
+  },
+  {
+   "n": 149,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "מָמוֹנָא",
+   "en": "Money; monetary law",
+   "fr": "Argent; droit patrimonial"
+  },
+  {
+   "n": 150,
+   "level": 2,
+   "series": 6,
+   "theme": "Halakha fondamentale",
+   "he": "הִלְכְתָא",
+   "en": "Halakha; ruling",
+   "fr": "Règle; décision halakhique"
+  },
+  {
+   "n": 151,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "וּרְמִינְהוּ",
+   "en": "A contradiction is raised",
+   "fr": "On oppose deux sources"
+  },
+  {
+   "n": 152,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "מֵיתִיבִי",
+   "en": "An objection is raised",
+   "fr": "On soulève une objection"
+  },
+  {
+   "n": 153,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "אֵיתִיבֵיהּ",
+   "en": "He raised an objection to him",
+   "fr": "Il lui objecta"
+  },
+  {
+   "n": 154,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "מַתְקִיף לַהּ",
+   "en": "He objects to it",
+   "fr": "Il conteste cet argument"
+  },
+  {
+   "n": 155,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "אִיבַּעְיָא לְהוּ",
+   "en": "A dilemma was raised before them",
+   "fr": "Une question leur fut posée"
+  },
+  {
+   "n": 156,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "בָּעֵי",
+   "en": "He asks; wants; requires",
+   "fr": "Il demande; veut; nécessite"
+  },
+  {
+   "n": 157,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "הָא וְהָא",
+   "en": "This case and that case",
+   "fr": "Ce cas et cet autre"
+  },
+  {
+   "n": 158,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "הָכָא בְּמַאי עָסְקִינַן?",
+   "en": "What are we dealing with here?",
+   "fr": "De quel cas parlons-nous ici ?"
+  },
+  {
+   "n": 159,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "שָׁאנֵי הָכָא",
+   "en": "Here it is different",
+   "fr": "Ici c'est différent"
+  },
+  {
+   "n": 160,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "מִשּׁוּם הָכִי",
+   "en": "For this reason",
+   "fr": "Pour cette raison"
+  },
+  {
+   "n": 161,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "וְאִיבָּעֵית אֵימָא",
+   "en": "And if you wish, say",
+   "fr": "Autre réponse possible"
+  },
+  {
+   "n": 162,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "לָא צְרִיכָא",
+   "en": "It is necessary for the case where",
+   "fr": "Il s'agit précisément du cas où"
+  },
+  {
+   "n": 163,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "צְרִיכָא",
+   "en": "It is necessary",
+   "fr": "C'est nécessaire"
+  },
+  {
+   "n": 164,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "תְּיוּבְתָּא",
+   "en": "Refutation",
+   "fr": "Réfutation"
+  },
+  {
+   "n": 165,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "מִסְתַּבְּרָא",
+   "en": "It stands to reason",
+   "fr": "Il est logique de penser"
+  },
+  {
+   "n": 166,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "סָלְקָא דַּעְתָּךְ אֲמִינָא",
+   "en": "It might enter your mind to say",
+   "fr": "Tu aurais pu penser"
+  },
+  {
+   "n": 167,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "גּוּפָא",
+   "en": "Returning to the matter itself",
+   "fr": "Revenons au propos lui-même"
+  },
+  {
+   "n": 168,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "תְּנִינָא",
+   "en": "We learned it",
+   "fr": "Nous l'avons appris"
+  },
+  {
+   "n": 169,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "תָּנֵי",
+   "en": "He teaches; recites",
+   "fr": "Il enseigne; récite"
+  },
+  {
+   "n": 170,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "גָּרְסִינַן",
+   "en": "We read; study",
+   "fr": "Nous lisons; étudions"
+  },
+  {
+   "n": 171,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "מָר",
+   "en": "The Master",
+   "fr": "Le maître"
+  },
+  {
+   "n": 172,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "רַבָּנַן",
+   "en": "The Rabbis; the Sages",
+   "fr": "Les Sages"
+  },
+  {
+   "n": 173,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "פְּלִיגִי",
+   "en": "They disagree",
+   "fr": "Ils divergent"
+  },
+  {
+   "n": 174,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "מוֹדֶה",
+   "en": "He agrees; concedes",
+   "fr": "Il reconnaît; admet"
+  },
+  {
+   "n": 175,
+   "level": 2,
+   "series": 7,
+   "theme": "Objections et réponses",
+   "he": "כּוּלֵּי עָלְמָא",
+   "en": "Everyone; all agree",
+   "fr": "Tout le monde"
+  },
+  {
+   "n": 176,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "הֲוָה אָמִינָא",
+   "en": "Initial assumption",
+   "fr": "Hypothèse initiale"
+  },
+  {
+   "n": 177,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "מַסְקָנָא",
+   "en": "Conclusion",
+   "fr": "Conclusion"
+  },
+  {
+   "n": 178,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "סְבָרָא",
+   "en": "Reasoning; logical argument",
+   "fr": "Raisonnement; logique"
+  },
+  {
+   "n": 179,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "רְאָיָה",
+   "en": "Proof",
+   "fr": "Preuve"
+  },
+  {
+   "n": 180,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "פִּירְכָא",
+   "en": "Rebuttal",
+   "fr": "Objection logique"
+  },
+  {
+   "n": 181,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "תֵּירוּץ",
+   "en": "Resolution",
+   "fr": "Réponse; résolution"
+  },
+  {
+   "n": 182,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "מַחֲלוֹקֶת",
+   "en": "Dispute",
+   "fr": "Désaccord"
+  },
+  {
+   "n": 183,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "טַעְמָא",
+   "en": "Reason; taste",
+   "fr": "Raison; goût"
+  },
+  {
+   "n": 184,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "דִּינָא",
+   "en": "Law; judgment",
+   "fr": "Loi; jugement"
+  },
+  {
+   "n": 185,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "חוּמְרָא",
+   "en": "Stringency",
+   "fr": "Rigueur"
+  },
+  {
+   "n": 186,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "קוּלָּא",
+   "en": "Leniency",
+   "fr": "Indulgence"
+  },
+  {
+   "n": 187,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "נַפְקָא מִינָּה",
+   "en": "Practical difference",
+   "fr": "Conséquence pratique"
+  },
+  {
+   "n": 188,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "לְשִׁיטָתוֹ",
+   "en": "In accordance with his approach",
+   "fr": "Selon sa propre opinion"
+  },
+  {
+   "n": 189,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "דַּוְקָא",
+   "en": "Specifically; precisely",
+   "fr": "Précisément; exclusivement"
+  },
+  {
+   "n": 190,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "לָאו דַּוְקָא",
+   "en": "Not necessarily",
+   "fr": "Pas nécessairement"
+  },
+  {
+   "n": 191,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "מִמֵּילָא",
+   "en": "Automatically; consequently",
+   "fr": "De soi-même; par conséquent"
+  },
+  {
+   "n": 192,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "בְּעָלְמָא",
+   "en": "In general; merely",
+   "fr": "En général; simplement"
+  },
+  {
+   "n": 193,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "סְתָמָא",
+   "en": "Unspecified; anonymous",
+   "fr": "Sans précision; anonyme"
+  },
+  {
+   "n": 194,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "בְּהֶדְיָא",
+   "en": "Explicitly",
+   "fr": "Explicitement"
+  },
+  {
+   "n": 195,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "מִכְּלָל",
+   "en": "By inference",
+   "fr": "On en déduit"
+  },
+  {
+   "n": 196,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "מַהוּ דְּתֵימָא",
+   "en": "Lest you say; you might think",
+   "fr": "Tu aurais pu penser"
+  },
+  {
+   "n": 197,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "חַסּוֹרֵי מְחַסְּרָא",
+   "en": "The text is incomplete",
+   "fr": "Le texte est incomplet"
+  },
+  {
+   "n": 198,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "מַאן דְּאָמַר",
+   "en": "The one who says",
+   "fr": "Celui qui soutient cette opinion"
+  },
+  {
+   "n": 199,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "כְּמַאן?",
+   "en": "In accordance with whom?",
+   "fr": "Selon qui ?"
+  },
+  {
+   "n": 200,
+   "level": 2,
+   "series": 8,
+   "theme": "Raisonnement",
+   "he": "עַד כָּאן לָא פְּלִיגִי",
+   "en": "They disagree only to this extent",
+   "fr": "Ils ne divergent que jusque-là"
+  },
+  {
+   "n": 201,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "אֶלָּא מֵעַתָּה",
+   "en": "If so, then",
+   "fr": "Mais alors"
+  },
+  {
+   "n": 202,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "מִי סָבְרַתְּ?",
+   "en": "Do you think?",
+   "fr": "Penses-tu vraiment ?"
+  },
+  {
+   "n": 203,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "מִי דָּמֵי?",
+   "en": "Are they comparable?",
+   "fr": "Est-ce comparable ?"
+  },
+  {
+   "n": 204,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "לָא מִיבַּעְיָא",
+   "en": "It is not necessary to say",
+   "fr": "Non seulement; il va sans dire"
+  },
+  {
+   "n": 205,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "אוֹרְחֵיהּ",
+   "en": "Its usual manner",
+   "fr": "Son habitude"
+  },
+  {
+   "n": 206,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "גָּמְרִינַן",
+   "en": "We learn; derive",
+   "fr": "Nous apprenons; déduisons"
+  },
+  {
+   "n": 207,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "סְתִירָה",
+   "en": "Contradiction",
+   "fr": "Contradiction"
+  },
+  {
+   "n": 208,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "אוּקִימְתָא",
+   "en": "Interpretive qualification",
+   "fr": "Interprétation limitant le cas"
+  },
+  {
+   "n": 209,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "לְאַפּוֹקֵי",
+   "en": "To exclude",
+   "fr": "Pour exclure"
+  },
+  {
+   "n": 210,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "לְרַבּוֹת",
+   "en": "To include",
+   "fr": "Pour inclure"
+  },
+  {
+   "n": 211,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "לְמַעוֹטֵי",
+   "en": "To exclude; diminish",
+   "fr": "Pour exclure; diminuer"
+  },
+  {
+   "n": 212,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "הֲדַר בֵּיהּ",
+   "en": "He retracted",
+   "fr": "Il revint sur son opinion"
+  },
+  {
+   "n": 213,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "אַלִּיבָּא דְּ",
+   "en": "According to the opinion of",
+   "fr": "Selon l'opinion de"
+  },
+  {
+   "n": 214,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "לְטַעְמֵיהּ",
+   "en": "In accordance with his reasoning",
+   "fr": "Selon son raisonnement"
+  },
+  {
+   "n": 215,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "בְּעַל כָּרְחָךְ",
+   "en": "Necessarily; against your will",
+   "fr": "Nécessairement; malgré toi"
+  },
+  {
+   "n": 216,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "מְצִיעֲתָא",
+   "en": "Middle clause",
+   "fr": "Partie intermédiaire"
+  },
+  {
+   "n": 217,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "מְנָא הָנֵי מִילֵּי?",
+   "en": "From where are these matters derived?",
+   "fr": "D'où ces enseignements ?"
+  },
+  {
+   "n": 218,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "תַּלְמוּד לוֹמַר",
+   "en": "Scripture teaches",
+   "fr": "Le verset enseigne"
+  },
+  {
+   "n": 219,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "יָחִיד",
+   "en": "Individual; lone opinion",
+   "fr": "Individu; opinion isolée"
+  },
+  {
+   "n": 220,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "רַבִּים",
+   "en": "Many; majority",
+   "fr": "Nombreux; majorité"
+  },
+  {
+   "n": 221,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "אִילֵימָא",
+   "en": "If you say",
+   "fr": "Si tu veux dire"
+  },
+  {
+   "n": 222,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "אִילּוּ",
+   "en": "If; if only",
+   "fr": "Si; si seulement"
+  },
+  {
+   "n": 223,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "קַל וָחוֹמֶר",
+   "en": "A fortiori inference",
+   "fr": "Raisonnement a fortiori"
+  },
+  {
+   "n": 224,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "קוֹדֶם",
+   "en": "Before",
+   "fr": "Avant"
+  },
+  {
+   "n": 225,
+   "level": 3,
+   "series": 9,
+   "theme": "Formules intermédiaires",
+   "he": "בֵּינְתַיִם",
+   "en": "Meanwhile",
+   "fr": "Entre-temps"
+  },
+  {
+   "n": 226,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "מִינַּהּ",
+   "en": "From it",
+   "fr": "D'elle; de cela"
+  },
+  {
+   "n": 227,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "מִינֵּיהּ",
+   "en": "From him; from it",
+   "fr": "De lui; de cela"
+  },
+  {
+   "n": 228,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "מִינַּיְיהוּ",
+   "en": "From them",
+   "fr": "D'eux"
+  },
+  {
+   "n": 229,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "דּוּמְיָא",
+   "en": "Similar to",
+   "fr": "À la manière de"
+  },
+  {
+   "n": 230,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "כְּעֵין",
+   "en": "Of the kind of; similar to",
+   "fr": "Du type de; semblable à"
+  },
+  {
+   "n": 231,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "כְּגוֹן",
+   "en": "For example; such as",
+   "fr": "Par exemple; tel que"
+  },
+  {
+   "n": 232,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "כְּדִתְנַן",
+   "en": "As we learned in a mishna",
+   "fr": "Comme nous avons appris"
+  },
+  {
+   "n": 233,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "כְּדִתַנְיָא",
+   "en": "As taught in a baraita",
+   "fr": "Comme il est enseigné"
+  },
+  {
+   "n": 234,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "כִּדְאָמַר",
+   "en": "As he said",
+   "fr": "Comme il a dit"
+  },
+  {
+   "n": 235,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "כִּדְקָאָמַר",
+   "en": "As he is saying",
+   "fr": "Comme il le dit"
+  },
+  {
+   "n": 236,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "כִּדְבָעֵינַן",
+   "en": "As we will explain; as required",
+   "fr": "Comme nous le verrons; comme requis"
+  },
+  {
+   "n": 237,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "מִדְּ",
+   "en": "From the fact that",
+   "fr": "Du fait que"
+  },
+  {
+   "n": 238,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "מִדְּקָתָנֵי",
+   "en": "From the fact that it teaches",
+   "fr": "Du fait qu'il enseigne"
+  },
+  {
+   "n": 239,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "דַּיְיקָא",
+   "en": "It is precise; infer",
+   "fr": "On déduit précisément"
+  },
+  {
+   "n": 240,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "דִּיּוּק",
+   "en": "Inference from wording",
+   "fr": "Déduction de formulation"
+  },
+  {
+   "n": 241,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "מִסֵּיפָא",
+   "en": "From the latter clause",
+   "fr": "De la fin"
+  },
+  {
+   "n": 242,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "מֵרֵישָׁא",
+   "en": "From the first clause",
+   "fr": "Du début"
+  },
+  {
+   "n": 243,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "הֶקֵּשׁ",
+   "en": "Juxtaposition; analogy",
+   "fr": "Assimilation scripturaire"
+  },
+  {
+   "n": 244,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "גְּזֵירָה שָׁוָה",
+   "en": "Verbal analogy",
+   "fr": "Analogie de termes bibliques"
+  },
+  {
+   "n": 245,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "בִּנְיַן אָב",
+   "en": "General paradigm",
+   "fr": "Principe général dérivé"
+  },
+  {
+   "n": 246,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "כְּלָל",
+   "en": "Generalization; at all",
+   "fr": "Règle générale; du tout"
+  },
+  {
+   "n": 247,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "פְּרָט",
+   "en": "Detail; particular",
+   "fr": "Détail; cas particulier"
+  },
+  {
+   "n": 248,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "רִיבּוּי",
+   "en": "Amplification; inclusion",
+   "fr": "Inclusion"
+  },
+  {
+   "n": 249,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "מִיעוּט",
+   "en": "Restriction; minority",
+   "fr": "Exclusion; minorité"
+  },
+  {
+   "n": 250,
+   "level": 3,
+   "series": 10,
+   "theme": "Déductions et comparaisons",
+   "he": "צַד הַשָּׁוֶה",
+   "en": "Common denominator",
+   "fr": "Caractéristique commune"
+  },
+  {
+   "n": 251,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "גַּבְרָא",
+   "en": "Man; person",
+   "fr": "Homme; personne"
+  },
+  {
+   "n": 252,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "אִינִישׁ",
+   "en": "Person; someone",
+   "fr": "Personne; quelqu'un"
+  },
+  {
+   "n": 253,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "אִינָשֵׁי",
+   "en": "People",
+   "fr": "Gens"
+  },
+  {
+   "n": 254,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "אִיתְּתָא",
+   "en": "Woman; wife",
+   "fr": "Femme; épouse"
+  },
+  {
+   "n": 255,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "בַּר",
+   "en": "Son; capable of; outside",
+   "fr": "Fils; apte à; extérieur"
+  },
+  {
+   "n": 256,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "בְּרָא",
+   "en": "Son",
+   "fr": "Fils"
+  },
+  {
+   "n": 257,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "בְּרַתָּא",
+   "en": "Daughter",
+   "fr": "Fille"
+  },
+  {
+   "n": 258,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "אַבָּא",
+   "en": "Father; title",
+   "fr": "Père; titre honorifique"
+  },
+  {
+   "n": 259,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "אִימָּא",
+   "en": "Mother",
+   "fr": "Mère"
+  },
+  {
+   "n": 260,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "אֲחוּהּ",
+   "en": "His brother",
+   "fr": "Son frère"
+  },
+  {
+   "n": 261,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "אֲחוּהוֹן",
+   "en": "Their brother",
+   "fr": "Leur frère"
+  },
+  {
+   "n": 262,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "חַבְרָא",
+   "en": "Companion",
+   "fr": "Compagnon"
+  },
+  {
+   "n": 263,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "חַבְרֵיהּ",
+   "en": "His fellow",
+   "fr": "Son compagnon"
+  },
+  {
+   "n": 264,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "תַּלְמִיד",
+   "en": "Student; disciple",
+   "fr": "Élève; disciple"
+  },
+  {
+   "n": 265,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "רַבֵּיהּ",
+   "en": "His teacher",
+   "fr": "Son maître"
+  },
+  {
+   "n": 266,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "דַּיָּינָא",
+   "en": "Judge",
+   "fr": "Juge"
+  },
+  {
+   "n": 267,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "סָהֲדָא",
+   "en": "Witness",
+   "fr": "Témoin"
+  },
+  {
+   "n": 268,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "סָהֲדֵי",
+   "en": "Witnesses",
+   "fr": "Témoins"
+  },
+  {
+   "n": 269,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "שְׁלִיחָא",
+   "en": "Agent; messenger",
+   "fr": "Mandataire; messager"
+  },
+  {
+   "n": 270,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "עַבְדָּא",
+   "en": "Servant; slave",
+   "fr": "Serviteur; esclave"
+  },
+  {
+   "n": 271,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "מָרֵיהּ",
+   "en": "His master; owner",
+   "fr": "Son maître; propriétaire"
+  },
+  {
+   "n": 272,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "בַּעַל",
+   "en": "Owner; husband",
+   "fr": "Propriétaire; mari"
+  },
+  {
+   "n": 273,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "יָתוֹם",
+   "en": "Orphan",
+   "fr": "Orphelin"
+  },
+  {
+   "n": 274,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "אַלְמָנָה",
+   "en": "Widow",
+   "fr": "Veuve"
+  },
+  {
+   "n": 275,
+   "level": 3,
+   "series": 11,
+   "theme": "Personnes et relations",
+   "he": "גֵּר",
+   "en": "Convert; resident alien",
+   "fr": "Converti; étranger résident selon contexte"
+  },
+  {
+   "n": 276,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "אֲמַרוּ",
+   "en": "They said",
+   "fr": "Ils dirent"
+  },
+  {
+   "n": 277,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "אִיתְּמַר נָמֵי",
+   "en": "It was also stated",
+   "fr": "Il a aussi été énoncé"
+  },
+  {
+   "n": 278,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "אוֹקִים",
+   "en": "He established; interpreted",
+   "fr": "Il établit; interpréta"
+  },
+  {
+   "n": 279,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "אוֹתֵיב",
+   "en": "He objected; seated",
+   "fr": "Il objecta; fit asseoir"
+  },
+  {
+   "n": 280,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "שַׁנִּי",
+   "en": "He answered; distinguished",
+   "fr": "Il répondit; distingua"
+  },
+  {
+   "n": 281,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "פָּרֵיךְ",
+   "en": "He challenges",
+   "fr": "Il objecte"
+  },
+  {
+   "n": 282,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "פָּשֵׁיט",
+   "en": "He resolves; extends",
+   "fr": "Il résout; étend"
+  },
+  {
+   "n": 283,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "דָּחֵי",
+   "en": "He rejects; refutes",
+   "fr": "Il repousse; réfute"
+  },
+  {
+   "n": 284,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "מְחַיֵּיב",
+   "en": "He deems liable",
+   "fr": "Il rend passible"
+  },
+  {
+   "n": 285,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "מְפַטֵּר",
+   "en": "He exempts",
+   "fr": "Il exempte"
+  },
+  {
+   "n": 286,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "מַתִּיר",
+   "en": "He permits; unties",
+   "fr": "Il permet; dénoue"
+  },
+  {
+   "n": 287,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "אוֹסֵר",
+   "en": "He prohibits; binds",
+   "fr": "Il interdit; attache"
+  },
+  {
+   "n": 288,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "מְטַמֵּא",
+   "en": "He renders impure",
+   "fr": "Il rend impur"
+  },
+  {
+   "n": 289,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "מְטַהֵר",
+   "en": "He renders pure",
+   "fr": "Il purifie"
+  },
+  {
+   "n": 290,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "מְקַדֵּשׁ",
+   "en": "He sanctifies; betroths",
+   "fr": "Il sanctifie; fiance"
+  },
+  {
+   "n": 291,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "מְגָרֵשׁ",
+   "en": "He divorces; expels",
+   "fr": "Il divorce; expulse"
+  },
+  {
+   "n": 292,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "קָנֵי",
+   "en": "He acquires",
+   "fr": "Il acquiert"
+  },
+  {
+   "n": 293,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "מַקְנֵי",
+   "en": "He conveys ownership",
+   "fr": "Il transfère la propriété"
+  },
+  {
+   "n": 294,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "מַפְקֵיר",
+   "en": "He declares ownerless",
+   "fr": "Il abandonne la propriété"
+  },
+  {
+   "n": 295,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "מַחֲזִיק",
+   "en": "He holds; takes possession",
+   "fr": "Il détient; prend possession"
+  },
+  {
+   "n": 296,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "מְשַׁלֵּם",
+   "en": "He pays; compensates",
+   "fr": "Il paie; indemnise"
+  },
+  {
+   "n": 297,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "פָּרַע",
+   "en": "He repaid; uncovered",
+   "fr": "Il rembourse; découvre"
+  },
+  {
+   "n": 298,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "תָּבַע",
+   "en": "He claimed; demanded",
+   "fr": "Il réclama"
+  },
+  {
+   "n": 299,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "כָּפַר",
+   "en": "He denied",
+   "fr": "Il nia"
+  },
+  {
+   "n": 300,
+   "level": 3,
+   "series": 12,
+   "theme": "Verbes intermédiaires",
+   "he": "אוֹדֵי",
+   "en": "He admitted; acknowledged",
+   "fr": "Il admit; reconnut"
+  },
+  {
+   "n": 301,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "הַשְׁתָּא דְּאָתֵית לְהָכִי",
+   "en": "Now that you have arrived at this explanation",
+   "fr": "Maintenant que tu en arrives là"
+  },
+  {
+   "n": 302,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "אִי נָמֵי",
+   "en": "Alternatively; or also",
+   "fr": "Ou bien; autre possibilité"
+  },
+  {
+   "n": 303,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "אִי בָּעֵית אֵימָא",
+   "en": "If you wish, say",
+   "fr": "Si tu veux, dis"
+  },
+  {
+   "n": 304,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "אִי אֶפְשָׁר",
+   "en": "It is impossible",
+   "fr": "Impossible"
+  },
+  {
+   "n": 305,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "אֶפְשָׁר",
+   "en": "Possible",
+   "fr": "Possible"
+  },
+  {
+   "n": 306,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "מִי אִיכָּא?",
+   "en": "Is there really?",
+   "fr": "Existe-t-il vraiment ?"
+  },
+  {
+   "n": 307,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "מִי אִית לֵיהּ?",
+   "en": "Does he hold? Does he have?",
+   "fr": "Admet-il ? Possède-t-il ?"
+  },
+  {
+   "n": 308,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "לֵית לֵיהּ",
+   "en": "He does not have; does not hold",
+   "fr": "Il n'a pas; n'admet pas"
+  },
+  {
+   "n": 309,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "אִית לֵיהּ",
+   "en": "He has; holds",
+   "fr": "Il a; admet"
+  },
+  {
+   "n": 310,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "לָא סָלְקָא דַּעְתָּךְ",
+   "en": "Do not let it enter your mind",
+   "fr": "Ne le pense pas"
+  },
+  {
+   "n": 311,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "לָא שָׁנוּ אֶלָּא",
+   "en": "They taught only",
+   "fr": "Ils n'ont enseigné que"
+  },
+  {
+   "n": 312,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "אֲבָל",
+   "en": "But; however",
+   "fr": "Mais; cependant"
+  },
+  {
+   "n": 313,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "הָנֵי מִילֵּי",
+   "en": "These matters; this applies",
+   "fr": "Ces propos; cela vaut"
+  },
+  {
+   "n": 314,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "בַּמֶּה דְּבָרִים אֲמוּרִים?",
+   "en": "In what case is this stated?",
+   "fr": "Dans quel cas cela s'applique-t-il ?"
+  },
+  {
+   "n": 315,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "לָא שְׁנָא",
+   "en": "It is no different",
+   "fr": "Il n'y a pas de différence"
+  },
+  {
+   "n": 316,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "לָא מִיבַּעְיָא קָאָמַר",
+   "en": "He states it in a not only form",
+   "fr": "Il enseigne sous forme de non seulement"
+  },
+  {
+   "n": 317,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "הָכִי נָמֵי",
+   "en": "So too",
+   "fr": "Il en est ainsi également"
+  },
+  {
+   "n": 318,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "הָכִי הַשְׁתָּא?",
+   "en": "How can these be compared?",
+   "fr": "Comment comparer ?"
+  },
+  {
+   "n": 319,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "מַתְקִיף לַהּ רַב",
+   "en": "Rav objects to this",
+   "fr": "Rav conteste cela"
+  },
+  {
+   "n": 320,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "תַּנָּא הֵיכָא קָאֵי?",
+   "en": "Where is the tanna standing?",
+   "fr": "À quel contexte le Tanna se réfère-t-il ?"
+  },
+  {
+   "n": 321,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "מַאי לָאו?",
+   "en": "Is it not the case that?",
+   "fr": "N'est-ce pas que ?"
+  },
+  {
+   "n": 322,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "לָאו",
+   "en": "No; prohibition",
+   "fr": "Non; interdiction biblique"
+  },
+  {
+   "n": 323,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "אִין",
+   "en": "Yes",
+   "fr": "Oui"
+  },
+  {
+   "n": 324,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "אֵין הָכִי נָמֵי",
+   "en": "Yes, indeed",
+   "fr": "Oui, effectivement"
+  },
+  {
+   "n": 325,
+   "level": 3,
+   "series": 13,
+   "theme": "Formules avancées",
+   "he": "לְמַעֲשֶׂה",
+   "en": "In practice",
+   "fr": "En pratique"
+  },
+  {
+   "n": 326,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "אֵין מִקְרָא יוֹצֵא מִידֵי פְּשׁוּטוֹ",
+   "en": "A verse retains its plain meaning",
+   "fr": "Le verset conserve son sens simple"
+  },
+  {
+   "n": 327,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "דִּבְּרָה תוֹרָה כִּלְשׁוֹן בְּנֵי אָדָם",
+   "en": "The Torah speaks in human language",
+   "fr": "La Torah parle le langage humain"
+  },
+  {
+   "n": 328,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "אֵין מוּקְדָּם וּמְאוּחָר בַּתּוֹרָה",
+   "en": "The Torah is not necessarily chronological",
+   "fr": "La Torah ne suit pas toujours la chronologie"
+  },
+  {
+   "n": 329,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "סְמָכִין",
+   "en": "Textual supports",
+   "fr": "Appuis textuels"
+  },
+  {
+   "n": 330,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "אַסְמַכְתָּא",
+   "en": "Scriptural support; conditional undertaking",
+   "fr": "Appui scripturaire; engagement conditionnel"
+  },
+  {
+   "n": 331,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "יָתֵר",
+   "en": "Extra; redundant",
+   "fr": "Superflu; supplémentaire"
+  },
+  {
+   "n": 332,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "מְיוּתָּר",
+   "en": "Superfluous",
+   "fr": "Superflu"
+  },
+  {
+   "n": 333,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "מֻפְנֶה",
+   "en": "Available for inference",
+   "fr": "Disponible pour une déduction"
+  },
+  {
+   "n": 334,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "דָּרֵישׁ",
+   "en": "He expounds",
+   "fr": "Il interprète le texte"
+  },
+  {
+   "n": 335,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "דְּרָשָׁה",
+   "en": "Exposition; homily",
+   "fr": "Interprétation; enseignement"
+  },
+  {
+   "n": 336,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "פְּשָׁט",
+   "en": "Plain meaning",
+   "fr": "Sens simple"
+  },
+  {
+   "n": 337,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "מַשְׁמַע",
+   "en": "It indicates; implies",
+   "fr": "Cela signifie; implique"
+  },
+  {
+   "n": 338,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "מַשְׁמָעוּת",
+   "en": "Meaning; implication",
+   "fr": "Signification"
+  },
+  {
+   "n": 339,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "לִישָּׁנָא",
+   "en": "Language; wording; version",
+   "fr": "Langage; formulation; version"
+  },
+  {
+   "n": 340,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "לִישָּׁנָא אַחֲרִינָא",
+   "en": "Alternative version",
+   "fr": "Autre version"
+  },
+  {
+   "n": 341,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "אִיכָּא דְּאָמְרִי",
+   "en": "Some say",
+   "fr": "Certains disent"
+  },
+  {
+   "n": 342,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "אִיכָּא דְּמַתְנֵי",
+   "en": "Some teach",
+   "fr": "Certains enseignent"
+  },
+  {
+   "n": 343,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "תָּנֵי וְהָדַר מְפָרֵשׁ",
+   "en": "He teaches and then explains",
+   "fr": "Il enseigne puis explique"
+  },
+  {
+   "n": 344,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "פֵּירוּשׁ",
+   "en": "Explanation",
+   "fr": "Explication"
+  },
+  {
+   "n": 345,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "מְפָרֵשׁ",
+   "en": "He explains",
+   "fr": "Il explique"
+  },
+  {
+   "n": 346,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "סָתַם",
+   "en": "He stated anonymously; closed",
+   "fr": "Il a laissé anonyme; fermé"
+  },
+  {
+   "n": 347,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "סְתַם מִשְׁנָה",
+   "en": "Anonymous mishna",
+   "fr": "Michna anonyme"
+  },
+  {
+   "n": 348,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "יֵשׁ אֵם לַמִּקְרָא",
+   "en": "The vocalized reading is authoritative",
+   "fr": "Priorité à la lecture traditionnelle"
+  },
+  {
+   "n": 349,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "יֵשׁ אֵם לַמָּסוֹרֶת",
+   "en": "The written tradition is authoritative",
+   "fr": "Priorité à la graphie transmise"
+  },
+  {
+   "n": 350,
+   "level": 3,
+   "series": 14,
+   "theme": "Méthodes d'interprétation",
+   "he": "דָּבָר הַלָּמֵד מֵעִנְיָנוֹ",
+   "en": "A matter inferred from its context",
+   "fr": "Déduction du contexte"
+  },
+  {
+   "n": 351,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "חֲזָקָה",
+   "en": "Presumption; possession",
+   "fr": "Présomption; possession"
+  },
+  {
+   "n": 352,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "רוֹב",
+   "en": "Majority",
+   "fr": "Majorité"
+  },
+  {
+   "n": 353,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "מִיעוּטָא",
+   "en": "Minority",
+   "fr": "Minorité"
+  },
+  {
+   "n": 354,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "קָבוּעַ",
+   "en": "Fixed; established",
+   "fr": "Fixe; établi"
+  },
+  {
+   "n": 355,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "פָּרִישׁ",
+   "en": "Separated; withdraws",
+   "fr": "Séparé; se retire"
+  },
+  {
+   "n": 356,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "בִּיטּוּל",
+   "en": "Nullification",
+   "fr": "Annulation; neutralisation"
+  },
+  {
+   "n": 357,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "תַּעֲרוֹבֶת",
+   "en": "Mixture",
+   "fr": "Mélange"
+  },
+  {
+   "n": 358,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "טַעַם כְּעִיקָּר",
+   "en": "Taste is treated as substance",
+   "fr": "Le goût a statut de substance"
+  },
+  {
+   "n": 359,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "נוֹתֵן טַעַם",
+   "en": "Imparts flavor",
+   "fr": "Donne du goût"
+  },
+  {
+   "n": 360,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "פָּגוּם",
+   "en": "Impaired; defective",
+   "fr": "Altéré; défectueux"
+  },
+  {
+   "n": 361,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "הֶיתֵּר",
+   "en": "Permission; permitted substance",
+   "fr": "Permission; chose permise"
+  },
+  {
+   "n": 362,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "אִיסּוּר הֲנָאָה",
+   "en": "Prohibition of benefit",
+   "fr": "Interdiction de profiter"
+  },
+  {
+   "n": 363,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "דָּבָר שֶׁאֵינוֹ מִתְכַּוֵּן",
+   "en": "Unintended consequence",
+   "fr": "Acte sans intention du résultat"
+  },
+  {
+   "n": 364,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "פְּסִיק רֵישֵׁיהּ",
+   "en": "Inevitable consequence",
+   "fr": "Conséquence inévitable"
+  },
+  {
+   "n": 365,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "מְלָאכָה",
+   "en": "Labor; prohibited labor",
+   "fr": "Travail; activité interdite le Chabbat"
+  },
+  {
+   "n": 366,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "מֻקְצֶה",
+   "en": "Set aside; muktze",
+   "fr": "Mis à l'écart"
+  },
+  {
+   "n": 367,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "גְּרָמָא",
+   "en": "Indirect causation",
+   "fr": "Causalité indirecte"
+  },
+  {
+   "n": 368,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "שִׁינּוּי",
+   "en": "Change; unusual manner",
+   "fr": "Modification; manière inhabituelle"
+  },
+  {
+   "n": 369,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "שְׁבוּת",
+   "en": "Rabbinic Shabbat restriction",
+   "fr": "Restriction rabbinique du Chabbat"
+  },
+  {
+   "n": 370,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "עֲשֵׂה",
+   "en": "Positive commandment",
+   "fr": "Commandement positif"
+  },
+  {
+   "n": 371,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "לֹא תַעֲשֶׂה",
+   "en": "Negative commandment",
+   "fr": "Commandement négatif"
+  },
+  {
+   "n": 372,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "דּוֹחֶה",
+   "en": "Overrides; displaces",
+   "fr": "Repousse; prévaut sur"
+  },
+  {
+   "n": 373,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "פִּיקּוּחַ נֶפֶשׁ",
+   "en": "Preservation of life",
+   "fr": "Sauvetage d'une vie"
+  },
+  {
+   "n": 374,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "כַּוָּנָה",
+   "en": "Intention; concentration",
+   "fr": "Intention; concentration"
+  },
+  {
+   "n": 375,
+   "level": 4,
+   "series": 15,
+   "theme": "Principes halakhiques",
+   "he": "מִשְׁנָה",
+   "en": "Mishna; teaching",
+   "fr": "Michna; enseignement"
+  },
+  {
+   "n": 376,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "נֶזֶק",
+   "en": "Damage",
+   "fr": "Dommage"
+  },
+  {
+   "n": 377,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "מַזִּיק",
+   "en": "One who causes damage",
+   "fr": "Auteur du dommage"
+  },
+  {
+   "n": 378,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "נִיזָּק",
+   "en": "Injured party",
+   "fr": "Victime du dommage"
+  },
+  {
+   "n": 379,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "תַּם",
+   "en": "Innocuous; innocent",
+   "fr": "Non averti; intègre"
+  },
+  {
+   "n": 380,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "מוּעָד",
+   "en": "Forewarned",
+   "fr": "Averti; réputé dangereux"
+  },
+  {
+   "n": 381,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "קֶרֶן",
+   "en": "Horn; principal",
+   "fr": "Corne; capital; principal"
+  },
+  {
+   "n": 382,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "שֵׁן",
+   "en": "Tooth; damage by eating",
+   "fr": "Dent; dommage par consommation"
+  },
+  {
+   "n": 383,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "רֶגֶל",
+   "en": "Foot; trampling damage",
+   "fr": "Pied; dommage par déplacement"
+  },
+  {
+   "n": 384,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "בּוֹר",
+   "en": "Pit",
+   "fr": "Fosse"
+  },
+  {
+   "n": 385,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "אֵשׁ",
+   "en": "Fire",
+   "fr": "Feu"
+  },
+  {
+   "n": 386,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "גְּנֵיבָה",
+   "en": "Theft",
+   "fr": "Vol clandestin"
+  },
+  {
+   "n": 387,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "גְּזֵילָה",
+   "en": "Robbery",
+   "fr": "Vol par appropriation ouverte"
+  },
+  {
+   "n": 388,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "גַּנָּב",
+   "en": "Thief",
+   "fr": "Voleur"
+  },
+  {
+   "n": 389,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "גַּזְלָן",
+   "en": "Robber",
+   "fr": "Brigand; spoliateur"
+  },
+  {
+   "n": 390,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "שׁוֹמֵר",
+   "en": "Bailee; guardian",
+   "fr": "Gardien"
+  },
+  {
+   "n": 391,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "פִּיקָּדוֹן",
+   "en": "Deposit",
+   "fr": "Dépôt confié"
+  },
+  {
+   "n": 392,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "הַלְוָאָה",
+   "en": "Loan",
+   "fr": "Prêt"
+  },
+  {
+   "n": 393,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "חוֹב",
+   "en": "Debt; obligation",
+   "fr": "Dette; obligation"
+  },
+  {
+   "n": 394,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "מַלְוֶה",
+   "en": "Lender",
+   "fr": "Prêteur"
+  },
+  {
+   "n": 395,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "לוֹוֶה",
+   "en": "Borrower",
+   "fr": "Emprunteur"
+  },
+  {
+   "n": 396,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "עָרֵב",
+   "en": "Guarantor; mixed",
+   "fr": "Garant; mélangé"
+  },
+  {
+   "n": 397,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "מַשְׁכּוֹן",
+   "en": "Collateral; pledge",
+   "fr": "Gage"
+  },
+  {
+   "n": 398,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "קִנְיָן",
+   "en": "Acquisition; act of acquisition",
+   "fr": "Acquisition; acte d'acquisition"
+  },
+  {
+   "n": 399,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "מֶקַח",
+   "en": "Purchase; transaction",
+   "fr": "Achat; transaction"
+  },
+  {
+   "n": 400,
+   "level": 4,
+   "series": 16,
+   "theme": "Droit civil",
+   "he": "מִמְכָּר",
+   "en": "Sale",
+   "fr": "Vente"
+  },
+  {
+   "n": 401,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "בֵּית דִּין",
+   "en": "Court",
+   "fr": "Tribunal"
+  },
+  {
+   "n": 402,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "עֵד",
+   "en": "Witness",
+   "fr": "Témoin"
+  },
+  {
+   "n": 403,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "עֵדוּת",
+   "en": "Testimony",
+   "fr": "Témoignage"
+  },
+  {
+   "n": 404,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "הַתְרָאָה",
+   "en": "Forewarning",
+   "fr": "Avertissement préalable"
+  },
+  {
+   "n": 405,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "טַעֲנָה",
+   "en": "Claim; argument",
+   "fr": "Prétention; argument"
+  },
+  {
+   "n": 406,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "תּוֹבֵעַ",
+   "en": "Claimant",
+   "fr": "Demandeur"
+  },
+  {
+   "n": 407,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "נִתְבָּע",
+   "en": "Defendant",
+   "fr": "Défendeur"
+  },
+  {
+   "n": 408,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "הוֹדָאָה",
+   "en": "Admission; acknowledgment",
+   "fr": "Aveu; reconnaissance"
+  },
+  {
+   "n": 409,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "כְּפִירָה",
+   "en": "Denial",
+   "fr": "Dénégation"
+  },
+  {
+   "n": 410,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "שְׁבוּעָה",
+   "en": "Oath",
+   "fr": "Serment"
+  },
+  {
+   "n": 411,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "נֶדֶר",
+   "en": "Vow",
+   "fr": "Vœu"
+  },
+  {
+   "n": 412,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "עֵד אֶחָד",
+   "en": "Single witness",
+   "fr": "Témoin unique"
+  },
+  {
+   "n": 413,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "עֵדִים זוֹמְמִים",
+   "en": "Conspiring witnesses",
+   "fr": "Témoins convaincus de faux témoignage par alibi"
+  },
+  {
+   "n": 414,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "הַכְחָשָׁה",
+   "en": "Contradiction",
+   "fr": "Contradiction de témoignages"
+  },
+  {
+   "n": 415,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "הֲזָמָה",
+   "en": "Discrediting witnesses by alibi",
+   "fr": "Réfutation par alibi des témoins"
+  },
+  {
+   "n": 416,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "דְּרִישָׁה",
+   "en": "Inquiry",
+   "fr": "Investigation"
+  },
+  {
+   "n": 417,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "חֲקִירָה",
+   "en": "Interrogation",
+   "fr": "Interrogatoire"
+  },
+  {
+   "n": 418,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "פְּסַק דִּין",
+   "en": "Court ruling",
+   "fr": "Jugement rendu"
+  },
+  {
+   "n": 419,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "מִיתַת בֵּית דִּין",
+   "en": "Court-imposed death penalty",
+   "fr": "Peine capitale judiciaire"
+  },
+  {
+   "n": 420,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "מַלְקוֹת",
+   "en": "Lashes",
+   "fr": "Flagellation judiciaire"
+  },
+  {
+   "n": 421,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "קְנָס",
+   "en": "Fine; penalty",
+   "fr": "Amende; pénalité"
+  },
+  {
+   "n": 422,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "תַּשְׁלוּמִין",
+   "en": "Payments; compensation",
+   "fr": "Paiements; indemnisation"
+  },
+  {
+   "n": 423,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "כֶּפֶל",
+   "en": "Double payment",
+   "fr": "Double paiement"
+  },
+  {
+   "n": 424,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "פְּשָׁרָה",
+   "en": "Compromise",
+   "fr": "Compromis"
+  },
+  {
+   "n": 425,
+   "level": 4,
+   "series": 17,
+   "theme": "Procédure judiciaire",
+   "he": "דִּין תּוֹרָה",
+   "en": "Torah adjudication",
+   "fr": "Jugement selon la Torah"
+  },
+  {
+   "n": 426,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "קָרְבָּן",
+   "en": "Offering",
+   "fr": "Sacrifice; offrande"
+  },
+  {
+   "n": 427,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "עוֹלָה",
+   "en": "Burnt offering",
+   "fr": "Holocauste; offrande entièrement brûlée"
+  },
+  {
+   "n": 428,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "חַטָּאת",
+   "en": "Sin offering; sin",
+   "fr": "Offrande expiatoire; faute"
+  },
+  {
+   "n": 429,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "אָשָׁם",
+   "en": "Guilt offering",
+   "fr": "Offrande de culpabilité"
+  },
+  {
+   "n": 430,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "שְׁלָמִים",
+   "en": "Peace offering",
+   "fr": "Offrande de paix"
+  },
+  {
+   "n": 431,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "מִנְחָה",
+   "en": "Meal offering; afternoon prayer",
+   "fr": "Offrande végétale; prière de l'après-midi"
+  },
+  {
+   "n": 432,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "נְסָכִים",
+   "en": "Libations",
+   "fr": "Libations"
+  },
+  {
+   "n": 433,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "מִזְבֵּחַ",
+   "en": "Altar",
+   "fr": "Autel"
+  },
+  {
+   "n": 434,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "עֲבוֹדָה",
+   "en": "Service; labor",
+   "fr": "Service; travail"
+  },
+  {
+   "n": 435,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "שְׁחִיטָה",
+   "en": "Slaughter",
+   "fr": "Abattage rituel"
+  },
+  {
+   "n": 436,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "זְרִיקָה",
+   "en": "Sprinkling; throwing",
+   "fr": "Aspersion; projection"
+  },
+  {
+   "n": 437,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "קַבָּלָה",
+   "en": "Receiving; tradition",
+   "fr": "Réception; tradition"
+  },
+  {
+   "n": 438,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "הוֹלָכָה",
+   "en": "Conveyance",
+   "fr": "Transport"
+  },
+  {
+   "n": 439,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "הַקְטָרָה",
+   "en": "Burning on the altar",
+   "fr": "Combustion sur l'autel"
+  },
+  {
+   "n": 440,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "פִּיגּוּל",
+   "en": "Piggul; offering invalidated by improper time intent",
+   "fr": "Sacrifice invalidé par intention de temps"
+  },
+  {
+   "n": 441,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "נוֹתָר",
+   "en": "Leftover sacrificial meat",
+   "fr": "Reste sacrificiel hors délai"
+  },
+  {
+   "n": 442,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "מְעִילָה",
+   "en": "Misuse of consecrated property",
+   "fr": "Usage illicite du sacré"
+  },
+  {
+   "n": 443,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "הֶקְדֵּשׁ",
+   "en": "Consecrated property",
+   "fr": "Bien consacré"
+  },
+  {
+   "n": 444,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "חוּלִּין",
+   "en": "Non-sacred items",
+   "fr": "Profane; non consacré"
+  },
+  {
+   "n": 445,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "תְּרוּמָה",
+   "en": "Teruma; priestly portion",
+   "fr": "Prélèvement sacerdotal"
+  },
+  {
+   "n": 446,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "מַעֲשֵׂר",
+   "en": "Tithe",
+   "fr": "Dîme"
+  },
+  {
+   "n": 447,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "טְבִילָה",
+   "en": "Ritual immersion",
+   "fr": "Immersion rituelle"
+  },
+  {
+   "n": 448,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "מִקְוֶה",
+   "en": "Ritual bath",
+   "fr": "Bain rituel"
+  },
+  {
+   "n": 449,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "אַב הַטֻּמְאָה",
+   "en": "Primary source of impurity",
+   "fr": "Source majeure d'impureté"
+  },
+  {
+   "n": 450,
+   "level": 4,
+   "series": 18,
+   "theme": "Temple et pureté",
+   "he": "וְלַד הַטֻּמְאָה",
+   "en": "Derivative impurity",
+   "fr": "Impureté dérivée"
+  },
+  {
+   "n": 451,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "קִידּוּשִׁין",
+   "en": "Betrothal",
+   "fr": "Fiançailles juridiques"
+  },
+  {
+   "n": 452,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "נִישּׂוּאִין",
+   "en": "Marriage",
+   "fr": "Mariage"
+  },
+  {
+   "n": 453,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "גֵּט",
+   "en": "Bill of divorce",
+   "fr": "Acte de divorce"
+  },
+  {
+   "n": 454,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "כְּתוּבָּה",
+   "en": "Marriage contract; settlement",
+   "fr": "Contrat matrimonial; somme due"
+  },
+  {
+   "n": 455,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "יִבּוּם",
+   "en": "Levirate marriage",
+   "fr": "Lévirat"
+  },
+  {
+   "n": 456,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "חֲלִיצָה",
+   "en": "Halitza",
+   "fr": "Rite libérant du lévirat"
+  },
+  {
+   "n": 457,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "עֶרְוָה",
+   "en": "Forbidden relation; nakedness",
+   "fr": "Relation interdite; nudité"
+  },
+  {
+   "n": 458,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "מַמְזֵר",
+   "en": "Mamzer",
+   "fr": "Personne née de certaines unions interdites"
+  },
+  {
+   "n": 459,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "כֹּהֵן",
+   "en": "Priest",
+   "fr": "Prêtre"
+  },
+  {
+   "n": 460,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "לֵוִי",
+   "en": "Levite",
+   "fr": "Lévite"
+  },
+  {
+   "n": 461,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "יִשְׂרָאֵל",
+   "en": "Israelite",
+   "fr": "Israélite"
+  },
+  {
+   "n": 462,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "קָטָן",
+   "en": "Minor; small",
+   "fr": "Mineur; petit"
+  },
+  {
+   "n": 463,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "גָּדוֹל",
+   "en": "Adult; great",
+   "fr": "Majeur; grand"
+  },
+  {
+   "n": 464,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "שׁוֹטֶה",
+   "en": "Legally incompetent person",
+   "fr": "Personne juridiquement incapable selon critères talmudiques"
+  },
+  {
+   "n": 465,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "חֵרֵשׁ",
+   "en": "Deaf person; historical legal category",
+   "fr": "Sourd; catégorie juridique historique"
+  },
+  {
+   "n": 466,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "שָׁלִיחַ",
+   "en": "Agent",
+   "fr": "Mandataire"
+  },
+  {
+   "n": 467,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "שְׁלִיחוּת",
+   "en": "Agency",
+   "fr": "Mandat"
+  },
+  {
+   "n": 468,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "זְכוּת",
+   "en": "Right; merit; benefit",
+   "fr": "Droit; mérite; avantage"
+  },
+  {
+   "n": 469,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "חוֹבָה",
+   "en": "Obligation; liability",
+   "fr": "Obligation; désavantage"
+  },
+  {
+   "n": 470,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "בְּרֵירָה",
+   "en": "Retroactive designation",
+   "fr": "Détermination rétroactive"
+  },
+  {
+   "n": 471,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "תְּנַאי",
+   "en": "Condition",
+   "fr": "Condition"
+  },
+  {
+   "n": 472,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "מַעֲשֶׂה",
+   "en": "Act; incident",
+   "fr": "Acte; récit"
+  },
+  {
+   "n": 473,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "דַּעַת",
+   "en": "Awareness; intent; opinion",
+   "fr": "Conscience; intention; avis"
+  },
+  {
+   "n": 474,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "רְשׁוּת",
+   "en": "Domain; permission; authority",
+   "fr": "Domaine; permission; autorité"
+  },
+  {
+   "n": 475,
+   "level": 4,
+   "series": 19,
+   "theme": "Statut personnel et obligations",
+   "he": "חִיּוּב",
+   "en": "Obligation; liability",
+   "fr": "Obligation; responsabilité"
+  },
+  {
+   "n": 476,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "הָא גּוּפָא קַשְׁיָא",
+   "en": "This itself is difficult",
+   "fr": "Cela même est contradictoire"
+  },
+  {
+   "n": 477,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "קַשְׁיָא רֵישָׁא אַסֵּיפָא",
+   "en": "The first clause contradicts the latter",
+   "fr": "Le début contredit la fin"
+  },
+  {
+   "n": 478,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "תְּיוּבְתָּא דְּרַב",
+   "en": "A refutation of Rav",
+   "fr": "Réfutation de Rav"
+  },
+  {
+   "n": 479,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "לֵימָא מְסַיַּיע לֵיהּ?",
+   "en": "Shall we say this supports him?",
+   "fr": "Disons que cela le soutient ?"
+  },
+  {
+   "n": 480,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "סִיּוּעָא",
+   "en": "Support; corroboration",
+   "fr": "Soutien; preuve favorable"
+  },
+  {
+   "n": 481,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "לֵימָא כְּתַנָּאֵי?",
+   "en": "Shall we say it is a tannaitic dispute?",
+   "fr": "Disons que cela dépend des Tannaïm ?"
+  },
+  {
+   "n": 482,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "תַּנָּאֵי הִיא",
+   "en": "It is a tannaitic dispute",
+   "fr": "C'est une divergence de Tannaïm"
+  },
+  {
+   "n": 483,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "מַאן תַּנָּא?",
+   "en": "Who is the tanna?",
+   "fr": "Quel Tanna enseigne cela ?"
+  },
+  {
+   "n": 484,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "מַאן דְּמַתְנֵי",
+   "en": "The one who teaches",
+   "fr": "Celui qui enseigne"
+  },
+  {
+   "n": 485,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "מַאן דְּפָלֵיג",
+   "en": "The one who disagrees",
+   "fr": "Celui qui diverge"
+  },
+  {
+   "n": 486,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "בְּמַאי קָמִיפַּלְגִי?",
+   "en": "With regard to what do they disagree?",
+   "fr": "Sur quoi divergent-ils ?"
+  },
+  {
+   "n": 487,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "מַר סָבַר",
+   "en": "One Sage holds",
+   "fr": "Un maître estime"
+  },
+  {
+   "n": 488,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "וּמַר סָבַר",
+   "en": "And the other Sage holds",
+   "fr": "Et l'autre maître estime"
+  },
+  {
+   "n": 489,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "לְכוּלֵּי עָלְמָא",
+   "en": "According to everyone",
+   "fr": "Selon tous"
+  },
+  {
+   "n": 490,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "אֲפִילּוּ תֵּימָא",
+   "en": "Even if you say",
+   "fr": "Même si tu dis"
+  },
+  {
+   "n": 491,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "אֲפִילּוּ הָכִי",
+   "en": "Even so",
+   "fr": "Même ainsi"
+  },
+  {
+   "n": 492,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "מִכְּלַל דְּ",
+   "en": "It follows that",
+   "fr": "Cela implique que"
+  },
+  {
+   "n": 493,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "מִדְּלָא",
+   "en": "From the fact that not",
+   "fr": "Du fait que non"
+  },
+  {
+   "n": 494,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "הָא קָא מַשְׁמַע לַן",
+   "en": "This is what it teaches us",
+   "fr": "Voici ce qu'il nous enseigne"
+  },
+  {
+   "n": 495,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "לְאַשְׁמוֹעִינַן",
+   "en": "To teach us",
+   "fr": "Pour nous enseigner"
+  },
+  {
+   "n": 496,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "תַּרְתֵּי",
+   "en": "Two things; two points",
+   "fr": "Deux choses; deux objections"
+  },
+  {
+   "n": 497,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "חֲדָא",
+   "en": "One thing; one point",
+   "fr": "Une chose; un argument"
+  },
+  {
+   "n": 498,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "חֲדָא מִתַּרְתֵּי",
+   "en": "One of the two",
+   "fr": "L'une des deux"
+  },
+  {
+   "n": 499,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "לְמֵימְרָא דְּ",
+   "en": "To imply that",
+   "fr": "Cela implique que"
+  },
+  {
+   "n": 500,
+   "level": 4,
+   "series": 20,
+   "theme": "Formules de synthèse",
+   "he": "וְהִלְכְתָא",
+   "en": "And the halakha is",
+   "fr": "Et la décision halakhique est"
+  }
+ ]
+}

@@ -3,7 +3,7 @@ name: Publier la version web sur GitHub Pages
 on:
   push:
     branches: [main]
-    paths-ignore: ['public/data/corrections.json']
+    paths-ignore: ['public/data/corrections.json', 'public/data/lexicon-reviews.json']
   workflow_dispatch:
 
 permissions:

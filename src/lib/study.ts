@@ -232,7 +232,7 @@ export function testsDue(day: string, history: QuizResult[], st: Study): { core:
 /** Core test: the active words not yet mastered, plus the set number of check-ups of mastered core words. */
 export function coreTestIds(st: Study, progress: Record<string, WordProgress>): string[] {
   const active = (st.cycle?.active ?? []).filter((id) => stageOf(progress[id]) !== 'mastered');
-  const mastered = Object.values(progress).filter((p) => p.kind === 'master' && stageOf(p) === 'mastered');
+  const mastered = Object.values(progress).filter((p) => p.kind === 'master' && p.id.startsWith('lx:') && stageOf(p) === 'mastered'); // Lexique only
   return [...active, ...checkups(mastered, st.core.checkups)];
 }
 
