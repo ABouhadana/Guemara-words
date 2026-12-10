@@ -511,7 +511,10 @@ async function main() {
     });
   }
   fs.mkdirSync(RES, { recursive: true });
-  fs.writeFileSync(path.join(RES, 'lexicon-materials.json'), JSON.stringify(Object.fromEntries(material), null, 1));
+  // kept for every word (a recheck of a few words must not erase the others' materials)
+  const matFile = path.join(RES, 'lexicon-materials.json');
+  const prevMat = fs.existsSync(matFile) ? JSON.parse(fs.readFileSync(matFile, 'utf8')) : {};
+  fs.writeFileSync(matFile, JSON.stringify({ ...prevMat, ...Object.fromEntries(material) }, null, 1));
   const ctxFile = path.join(RES, 'lexicon-contexts.json');
   const prevCtx = fs.existsSync(ctxFile) ? JSON.parse(fs.readFileSync(ctxFile, 'utf8')) : {};
   fs.writeFileSync(ctxFile, JSON.stringify({ ...prevCtx, ...Object.fromEntries(contexts) }));
