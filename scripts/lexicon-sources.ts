@@ -33,6 +33,9 @@ const KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
 const STRONG = process.env.JUDGE1_MODEL || 'claude-opus-5-5';
 const ONLY = (process.env.LEX_WORDS || '').trim();
+// RECHECK=1: only the words that no source confirmed in the last results; their main sentence is replaced by one
+// where the word has the Lexique's meaning (chosen among the sorted places), then every source checks it again
+const RECHECK = process.env.RECHECK === '1';
 const RES = path.join(PRIVATE, 'results');
 const OUT = path.join(RES, 'lexicon-sources.json');
 const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...a);
@@ -192,6 +195,18 @@ Reply only with JSON: [{"meaning": "...", "ids": [1, 4, 7]}]
 
 ${JSON.stringify(items, null, 1)}`;
   return jsonArr<Group>(await ask(prompt, 1500, 'lex-meanings', MODEL)).filter((g) => g.meaning && Array.isArray(g.ids));
+}
+
+/** which group of places has the Lexique's meaning (the same sense, wording may differ); -1 if none */
+async function lexiqueGroup(w: Word, groups: Group[]): Promise<number> {
+  if (!groups.length) return -1;
+  const prompt = `A Talmud vocabulary list gives the word ${w.he} the meaning "${w.en}". Below are groups of places where the word appears, each with the meaning it has there. Which group has the SAME sense as the list's meaning (wording may differ; one of the list's glosses is enough)? A group where the letters are another word (a name, a homograph) is never it.
+Reply only with JSON: {"group": <number, or 0 if none>}
+
+${groups.map((g, i) => `${i + 1}. ${g.meaning} (${g.ids.length} places)`).join('\n')}`;
+  const m = (await ask(prompt, 200, 'lex-recheck-group', MODEL)).match(/"group"\s*:\s*(\d+)/);
+  const k = m ? Number(m[1]) : 0;
+  return k >= 1 && k <= groups.length ? k - 1 : -1;
 }
 
 // ---------- 2a. Steinsaltz HE: bold Aramaic → [Hebrew] pairs ----------
@@ -396,7 +411,10 @@ async function main() {
     const [a, b] = ONLY.split('-').map(Number);
     words = words.filter((w) => w.n >= a && w.n <= (b || a));
   }
-  log(`${words.length} words`);
+  const prevAll = fs.existsSync(OUT) ? (JSON.parse(fs.readFileSync(OUT, 'utf8')) as { words: Record<string, LexSources> }).words : {};
+  if (RECHECK) words = words.filter((w) => prevAll[w.n] && !prevAll[w.n].agree.length);
+  const noLexSense = new Set<number>();
+  log(`${words.length} words${RECHECK ? ' (recheck: no source confirmed them)' : ''}`);
   const { occ, byAmud } = loadCorpus();
   const al = buildAligner(occ, log);
 
@@ -409,8 +427,24 @@ async function main() {
       const cs = cands[w.n] ?? [];
       const groups = await sortMeanings(w, cs).catch(() => [] as Group[]);
       const total = groups.reduce((s, g) => s + g.ids.length, 0) || 1;
-      const mainGroup = groups.find((g) => g.ids.some((i) => cs[i - 1]?.ref === main.ref));
-      const list: Ctx[] = [{ ...main, ...(mainGroup ? { share: mainGroup.ids.length / total, meaning: mainGroup.meaning } : {}) }];
+      let mainGroup = groups.find((g) => g.ids.some((i) => cs[i - 1]?.ref === main.ref));
+      let first: Ctx = main;
+      if (RECHECK) {
+        // a sentence where the word has the Lexique's meaning (a page recorded in ArtScroll first)
+        const gi = await lexiqueGroup(w, groups).catch(() => -1);
+        if (gi < 0) noLexSense.add(w.n);
+        else if (groups[gi] !== mainGroup) {
+          const ids = groups[gi].ids.filter((i) => cs[i - 1]);
+          const rec = ids.find((i) => { const a = amudOf(cs[i - 1].ref); return !!a && !!artscroll(a.tractate, a.daf); });
+          const pick = cs[(rec ?? ids[0]) - 1];
+          if (pick) {
+            first = pick;
+            mainGroup = groups[gi];
+          }
+        }
+      }
+      const list: Ctx[] = [{ ...first, ...(mainGroup ? { share: mainGroup.ids.length / total, meaning: mainGroup.meaning } : {}) }];
+      if (first !== main) list.push(main);
       for (const g of [...groups].sort((a, b) => b.ids.length - a.ids.length)) {
         if (list.length >= 6 || g === mainGroup || /other word/i.test(g.meaning) || g.ids.length < Math.max(2, 0.05 * total)) continue;
         const c = cs[g.ids[0] - 1];
@@ -601,6 +635,7 @@ async function main() {
     for (const e of frank[n]?.near ?? [])
       if (e.why.includes('two models') && e.kind !== 'inside' && lettersOf(e.head) === lettersOf(w.he)) warnings.push(`Frank has a different word ${e.head} (p. ${e.page}).`);
     if (!inf?.count) warnings.push('No Gemara passage: commentary or yeshiva term.');
+    if (noLexSense.has(n)) warnings.push("None of the word's places in the Talmud (sample of 30) has the Lexique's meaning: the Lexique may be wrong.");
     out[n] = {
       agree,
       badges,
