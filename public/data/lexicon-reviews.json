@@ -1,9 +1,14 @@
 {
- "updated": "2026-12-10T17:48:05.032Z",
+ "updated": "2026-12-10T17:48:11.781Z",
  "words": {
   "1": {
    "checked": "What? Which?",
    "date": "2026-12-10T17:48:04.664Z",
+   "status": "later"
+  },
+  "2": {
+   "checked": "Why?",
+   "date": "2026-12-10T17:48:11.352Z",
    "status": "later"
   }
  }
