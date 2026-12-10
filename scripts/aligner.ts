@@ -26,7 +26,25 @@ const tokens = (s: string) =>
     .filter((w) => w.length > 1);
 const content = (s: string) => tokens(s).filter((w) => !STOP.has(w));
 
+/** The agreed ✓✓ rule: is OUR reading of Sefaria's (Steinsaltz's) meaning confirmed by the counts? */
+export type Confirm = {
+  status: 'confirmed' | 'disagree' | 'unknown';
+  n: number; // sentences of the word looked at
+  share: number; // share of them where the aligner finds a clear match for the word
+  lower: number; // credible minimum of that share (95% lower bound, Wilson)
+  freq: number | null; // share of the word's sentences translated with the meaning's main English word
+  reasons: string[];
+};
+/** 95% lower bound of a proportion (Wilson): few examples need a high share, many examples less. */
+export function wilsonLower(k: number, n: number, z = 1.96): number {
+  if (!n) return 0;
+  const p = k / n;
+  return (p + (z * z) / (2 * n) - z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / (1 + (z * z) / n);
+}
+export const CONFIRM_MIN = Number(process.env.ALIGNER_CONFIRM_MIN || 0.6);
+
 export type Aligner = {
+  confirm: (he: string, start: number, end: number, enHtml: string, meaning: string, phrase: string | null) => Confirm;
   /** Evidence against a card's meaning, in plain words (empty when the aligner agrees or cannot tell). */
   check: (he: string, start: number, end: number, enHtml: string, meaning: string, phrase: string | null) => string[];
   stats: { checked: number; agree: number; disagree: number; unknown: number };
@@ -140,5 +158,43 @@ export function buildAligner(occ: Occurrences, log: (m: string) => void): Aligne
     return reasons.slice(0, 3);
   };
 
-  return { check, stats };
+  /** reliability of the aligner for a term: in how many of its sentences does one of its own English words appear in bold */
+  const reliable = new Map<string, { n: number; k: number }>();
+  const reliability = (expr: string) => {
+    const key = normWord(expr);
+    if (reliable.has(key)) return reliable.get(key)!;
+    const mine = assoc(expr);
+    const { sample } = segsOf(expr);
+    const take = sample.length > 400 ? sample.filter((_, k) => k % Math.ceil(sample.length / 400) === 0) : sample;
+    let k = 0;
+    if (mine) for (const i of take) if ([...bold[i]].some((w) => (mine.get(w) ?? 0) >= MIN_SCORE)) k++;
+    const r = { n: mine ? take.length : 0, k };
+    reliable.set(key, r);
+    return r;
+  };
+
+  const confirm: Aligner['confirm'] = (he, start, end, enHtml, meaning, phrase) => {
+    const expr = he.slice(start, end);
+    const mine = assoc(expr);
+    const r = reliability(expr);
+    const share = r.n ? r.k / r.n : 0;
+    const lower = wilsonLower(r.k, r.n);
+    const base = { n: r.n, share, lower, freq: null as number | null };
+    if (!mine || lower < CONFIRM_MIN) return { ...base, status: 'unknown', reasons: [] };
+    const objections = check(he, start, end, enHtml, meaning, phrase);
+    if (objections.length) return { ...base, status: 'disagree', reasons: objections };
+    // the meaning's own words: at least one strongly linked to the expression and to no neighbour more strongly
+    const pw = phraseWords(he, start, end);
+    const T = new Set(pw.target);
+    const own = new Set(pw.words.filter((_, k) => T.has(k)).map((w) => normWord(w)));
+    const others = pw.words.filter((w, k) => !T.has(k) && !own.has(normWord(w))).map((w) => assoc(w));
+    const words = content(meaning).filter((w) => (mine.get(w) ?? 0) >= MIN_SCORE && others.every((o) => (o?.get(w) ?? 0) <= (mine.get(w) ?? 0)));
+    if (!words.length) return { ...base, status: 'unknown', reasons: [] };
+    const top = words.reduce((a, b) => ((mine.get(a) ?? 0) >= (mine.get(b) ?? 0) ? a : b));
+    const { sample } = segsOf(expr);
+    const freq = sample.length ? sample.filter((i) => bold[i].has(top)).length / sample.length : null;
+    return { ...base, freq, status: 'confirmed', reasons: [] };
+  };
+
+  return { check, confirm, stats };
 }
