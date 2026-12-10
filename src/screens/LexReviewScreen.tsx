@@ -174,7 +174,10 @@ function WordReview({ n, pos, total, nextN, info, src, decision, token, onSaved,
             <FrToggle on={fr} onChange={setFr} />
           </View>
           <Text style={[s.word, { paddingHorizontal: 44 }]}>{w.he}</Text>
-          {info?.vowels === 'differs' && (
+          {(src?.warnings ?? []).map((t, i) => (
+            <View key={i} style={s.warnBox}><Text style={s.warnText}>⚠ {t}</Text></View>
+          ))}
+          {info?.vowels === 'differs' && !src?.warnings?.length && (
             <View style={s.warnBox}><Text style={s.warnText}>⚠ The vowels differ from Sefaria, which usually writes {info.sefariaForm}. The sentence below may be another word with the same letters.</Text></View>
           )}
           {!info?.contexts.length && (
@@ -201,12 +204,13 @@ function WordReview({ n, pos, total, nextN, info, src, decision, token, onSaved,
 
         {/* main meaning: choose one */}
         <View style={{ backgroundColor: state === 'agree' ? C.goodSoft : C.accentSoft, borderRadius: 14, padding: 12, gap: 8 }}>
-          <Text style={[label, { color: state === 'agree' ? C.goodInk : C.accent, fontWeight: '700' }]}>{state === 'agree' ? 'Main meaning · all sources agree' : 'Main meaning · choose one'}</Text>
+          <Text style={[label, { color: state === 'agree' ? C.goodInk : C.accent, fontWeight: '700' }]}>{state === 'agree' ? 'Main meaning · all sources agree' : src?.oneFamily && !src.same.length && !src.other.length ? 'Main meaning · one family only' : 'Main meaning · choose one'}</Text>
           <Pressable onPress={() => setPick({ kind: 'proposed' })} style={optionStyle(pick.kind === 'proposed')}>
             <Radio on={pick.kind === 'proposed'} color={tint.on} />
             <View style={{ flex: 1, gap: 5 }}>
-              {!!agree.length && <View style={[s.row, { flexWrap: 'wrap', gap: 4 }]}>{agree.map((a) => <SrcBadge key={a} name={a} tone="agree" />)}</View>}
+              {!!agree.length && <View style={[s.row, { flexWrap: 'wrap', gap: 4 }]}>{(src?.badges?.length ? src.badges : agree).map((a) => <SrcBadge key={a} name={a} tone="agree" />)}</View>}
               <Text style={{ fontSize: 17, fontWeight: '700', color: pick.kind === 'proposed' ? C.ink : C.inkSoft }}>{w.en}</Text>
+              {src?.share != null && <Text style={[s.muted, { fontSize: 12 }]}>This meaning in {Math.round(src.share * 100)}% of the places sampled</Text>}
               {fr && <Text style={{ fontSize: 15, color: C.accent, fontStyle: 'italic' }}>{w.fr}</Text>}
             </View>
           </Pressable>
@@ -216,8 +220,9 @@ function WordReview({ n, pos, total, nextN, info, src, decision, token, onSaved,
               <Pressable key={i} onPress={() => setPick({ kind: 'same', i })} style={optionStyle(on)}>
                 <Radio on={on} color={C.accent} />
                 <View style={{ flex: 1, gap: 5 }}>
-                  <View style={[s.row, { flexWrap: 'wrap', gap: 4 }]}>{p.sources.map((x) => <SrcBadge key={x} name={x} tone="other" />)}</View>
+                  <View style={[s.row, { flexWrap: 'wrap', gap: 4 }]}>{(p.badges?.length ? p.badges : p.sources).map((x) => <SrcBadge key={x} name={x} tone="other" />)}</View>
                   <Text style={{ fontSize: 17, fontWeight: '700', color: on ? C.ink : C.inkSoft }}>{p.text}</Text>
+                  {!!p.srcText && <Text style={[s.muted, { fontSize: 12 }]}>“{p.srcText}”</Text>}
                 </View>
               </Pressable>
             );
@@ -251,13 +256,14 @@ function WordReview({ n, pos, total, nextN, info, src, decision, token, onSaved,
                   <Radio on={on} color={C.sandInk} />
                   <View style={{ flex: 1, gap: 5 }}>
                     <View style={[s.row, { flexWrap: 'wrap', gap: 6 }]}>
-                      {p.sources.map((x) => <SrcBadge key={x} name={x} tone="other" />)}
+                      {(p.badges?.length ? p.badges : p.sources).map((x) => <SrcBadge key={x} name={x} tone="other" />)}
                       {!!p.ref && (
                         <Pressable onPress={() => setPanel(i)} hitSlop={6}><Text style={{ color: C.accent, fontSize: 13, fontWeight: '600', textDecorationLine: 'underline' }}>{p.ref}</Text></Pressable>
                       )}
                       {!p.ref && !!p.detail && <Text style={[s.muted, { fontSize: 12 }]}>{p.detail}</Text>}
                     </View>
                     <Text style={{ fontSize: 17, fontWeight: '700', color: on ? C.ink : C.inkSoft }}>{p.text}</Text>
+                    {p.share != null && <Text style={[s.muted, { fontSize: 12 }]}>{Math.round(p.share * 100)}% of places</Text>}
                   </View>
                   <Text style={{ alignSelf: 'center', borderRadius: 8, overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 4, fontSize: 12, fontWeight: '700', backgroundColor: on ? C.sandInk : C.sand, color: on ? '#fff' : C.sandInk }}>{on ? '✓ Kept' : '+ Keep'}</Text>
                 </Pressable>
