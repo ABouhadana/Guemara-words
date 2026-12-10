@@ -78,8 +78,9 @@ let last = 0;
 async function sefaria<T>(url: string): Promise<T | null> {
   const hit = cacheGet<T>('sefaria', url);
   if (hit !== undefined) return hit;
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    const w = last + 700 - Date.now();
+  // Sefaria refused some lookups in run 1 (too fast): one request every 1.2 s, patient retries
+  for (let attempt = 1; attempt <= 6; attempt++) {
+    const w = last + 1200 - Date.now();
     if (w > 0) await sleep(w);
     last = Date.now();
     try {
@@ -93,8 +94,9 @@ async function sefaria<T>(url: string): Promise<T | null> {
     } catch {
       /* retry */
     }
-    await sleep(3000 * attempt);
+    await sleep(5000 * attempt);
   }
+  log(`Sefaria: no answer for ${url.slice(0, 90)}`);
   return null;
 }
 const jsonArr = <T,>(t: string): T[] => {
@@ -117,7 +119,9 @@ const flat = (s: string) =>
     .replace(/[^\p{L}\p{N}'"]+/gu, ' ')
     .toLowerCase()
     .trim();
-const quoted = (q: string, material: string) => flat(q).length >= 2 && flat(material).includes(flat(q));
+// a quote is checked without quotation marks (the material can be JSON, where they are escaped)
+const unq = (s: string) => flat(s).replace(/"/g, ' ').replace(/\s+/g, ' ').trim();
+const quoted = (q: string, material: string) => unq(q).length >= 2 && unq(material).includes(unq(q));
 /** ≥ 90% of the quote's words found in order in the OCR text (one OCR typo does not reject a right quote) */
 function fuzzyIn(q: string, text: string): boolean {
   const a = flat(q).split(' ').filter(Boolean);
@@ -530,7 +534,8 @@ async function main() {
     // aligner: our reading of Sefaria's meaning, checked by counting
     const sef = agreeClaims.find((c) => c.source === 'Sefaria');
     if (sef) {
-      const conf = al.confirm(c0.he, c0.hlStart, c0.hlEnd, c0.enHtml, sef.evidence, null);
+      // the meaning we read in Sefaria is the Lexique's (Sefaria agrees with it); the quote may run over neighbouring words
+      const conf = al.confirm(c0.he, c0.hlStart, c0.hlEnd, c0.enHtml, w.en.replace(/[?!]/g, ''), null);
       if (conf.status === 'confirmed' && freeChecksOk(c0.he.slice(c0.hlStart, c0.hlEnd), w.en)) {
         report.alignerConfirmed++;
         badges.push(label(sef) + ' ✓✓');

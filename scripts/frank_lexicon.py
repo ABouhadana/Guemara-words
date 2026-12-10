@@ -131,7 +131,7 @@ def page(p):
 
 PROMPT_HEAD = fi.RULES + '\n' + fi.VOWELS + """
 This image shows one bold headword line of the dictionary, enlarged. Copy that bold line exactly (only bold forms).
-Reply only with JSON: {"head": "..."}"""
+Do the letter-by-letter vowel check silently: write nothing but the JSON. Reply only with JSON: {"head": "..."}"""
 
 
 def reread(e):
@@ -147,7 +147,8 @@ def reread(e):
     soft = enlarge(fi.window(clean, cx0 + (cx1 - cx0) // 3, cx1, cy - 35, cy + 60))
     r = {}
     for name, img, colour, model in (('S1', sharp, True, fi.MODEL), ('S2', sharp, True, fi.JUDGE), ('K', soft, False, fi.JUDGE)):
-        r[name] = (fi.json_object(fi.ask([fi.image_part(img, colour), {'type': 'text', 'text': PROMPT_HEAD}], 300, f'frank2-head-{name}', model)).get('head') or '').strip()
+        # room for the answer even if the model writes its check first (300 tokens cut most answers in run 1)
+        r[name] = (fi.json_object(fi.ask([fi.image_part(img, colour), {'type': 'text', 'text': PROMPT_HEAD}], 1200, f'frank2-head-{name}', model)).get('head') or '').strip()
     a, b, k = vf(r['S1']), vf(r['S2']), vf(r['K'])
     ok = bool(k) and (a == b == k if not e.get('bubble') else (k == b and (a == k or not a)))
     return (r['K'] if ok else None), r
@@ -248,7 +249,14 @@ def main():
     if not fi.KEY:
         sys.exit('ANTHROPIC_API_KEY missing')
     # 1. every unconfirmed headword read again
-    todo = sorted((e for e in INDEX if not e.get('agree')), key=lambda e: e['page'])
+    # FRANK_REREAD=all: every unconfirmed headword; default: only those that could be a Lexique word (same letters,
+    # with or without a prefix, inside a longer expression) — the rest waits for the daf cards
+    lex_cons = {cons(w['he'].replace('?', '').replace('!', '')) for w in LEX}
+    lex_cons |= {c[1:] for c in lex_cons if len(c) > 3 and c[0] in PRE} | {c[2:] for c in lex_cons if len(c) > 4 and c[0] in PRE and c[1] in PRE}
+    def relevant(e):
+        fs = {cons(f) for f in forms(head_of(e))}
+        return any(f in lex_cons or any(f' {l} ' in f' {f} ' for l in lex_cons if len(l) > 2) for f in fs)
+    todo = sorted((e for e in INDEX if not e.get('agree') and (os.environ.get('FRANK_REREAD') == 'all' or relevant(e))), key=lambda e: e['page'])
     fi.log(f'{len(todo)} unconfirmed headwords: read again')
     with ThreadPoolExecutor(6) as ex:
         rr = list(ex.map(reread, todo))
