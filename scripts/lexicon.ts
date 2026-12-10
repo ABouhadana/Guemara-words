@@ -34,6 +34,16 @@ for (const t of fs.existsSync(ART_DIR) ? fs.readdirSync(ART_DIR) : [])
   for (const f of fs.readdirSync(path.join(ART_DIR, t))) if (/^\d+[ab]\.json$/.test(f)) ART.add(`${t.replace(/_/g, ' ')} ${f.slice(0, -5)}`);
 const inArt = (ref: string) => ART.has(ref.split(':')[0]);
 const OUT = path.join('public', 'data', 'lexicon.json');
+// LEX_CANDIDATES_ONLY=3,137,…: only redo the candidate places of these words (both spellings, with and without
+// ו/י; up to 80 places, those with the Lexique's vowels first); lexicon.json is left as it is
+const CAND_ONLY = new Set((process.env.LEX_CANDIDATES_ONLY || '').split(',').filter(Boolean).map(Number));
+/** vowels compared without the ו/י that only mark a vowel (מֻקְצֶה = מוּקְצֶה, הֶקֵּשׁ = הֶיקֵּשׁ) */
+const plene = (s: string) =>
+  vowelForm(s)
+    .replace(/וּ/g, 'ֻ')
+    .replace(/וֹ/g, 'ֹ')
+    .replace(/([ִֵֶ])י(?![ְ-ּ])/g, '$1')
+    .replace(/[וי](?![ְ-ּ])/g, '');
 
 const MAX_LEN = 420; // prefer short segments: they fit on a phone
 
@@ -89,6 +99,7 @@ function main() {
   const out: Record<string, LexInfo> = {};
   const candidates: Record<string, LexContext[]> = {};
   for (const w of words) {
+    if (CAND_ONLY.size && !CAND_ONLY.has(w.n)) continue;
     const term = w.he.replace(/[?!]/g, '').trim();
     const tokens = normWord(term).split(' ').filter(Boolean);
     const glued = tokens.length > 1 && tokens[tokens.length - 1].length === 1;
@@ -133,7 +144,12 @@ function main() {
     };
     // the exact spelling first; another spelling only when Sefaria never writes it so
     let r = scan(exactRe);
-    if (!r.hits.length && loose) r = scan(looseRe);
+    if (CAND_ONLY.size && loose) {
+      // both spellings, every place once
+      const l = scan(looseRe);
+      const seen = new Set(r.hits.map((h) => `${h.s.ref}|${h.start}`));
+      r = { ...r, hits: [...r.hits, ...l.hits.filter((h) => !seen.has(`${h.s.ref}|${h.start}`))] };
+    } else if (!r.hits.length && loose) r = scan(looseRe);
     const { hits, forms, tractates } = r;
     // contexts: exact vocalization first, short segments first, spread over the tractates (one per tractate in turn)
     // a sentence that reads well on a phone: not too long (Aramaic and English), not a fragment
@@ -144,9 +160,12 @@ function main() {
     const glossOf = (h: Hit) => al.rendering(h.s.he, h.start, h.end, h.s.enHtml);
     const cands: Hit[] = [];
     const perTr = new Map<string, number>();
-    for (const round of [1, 2, 3])
-      for (const h of pool) {
-        if (cands.length >= 30) break;
+    const MAX_C = CAND_ONLY.size ? 80 : 30;
+    const want = plene(term);
+    const pool2 = CAND_ONLY.size ? [...pool].sort((a, b) => Number(plene(b.s.he.slice(b.start, b.end)) === want) - Number(plene(a.s.he.slice(a.start, a.end)) === want)) : pool;
+    for (const round of CAND_ONLY.size ? [1, 2, 3, 4, 5, 6, 8, 10] : [1, 2, 3])
+      for (const h of pool2) {
+        if (cands.length >= MAX_C) break;
         if (cands.includes(h) || (perTr.get(h.s.tractate) ?? 0) >= round) continue;
         perTr.set(h.s.tractate, (perTr.get(h.s.tractate) ?? 0) + 1);
         cands.push(h);
@@ -174,12 +193,15 @@ function main() {
       }),
     };
   }
-  fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  fs.writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString(), words: out }));
+  if (!CAND_ONLY.size) {
+    fs.mkdirSync(path.dirname(OUT), { recursive: true });
+    fs.writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString(), words: out }));
+  }
   // the candidates stay private (input of the lexicon stage)
   const CAND = path.join(process.env.PRIVATE_DIR || '../guemara-private', 'results', 'lexicon-candidates.json');
   fs.mkdirSync(path.dirname(CAND), { recursive: true });
-  fs.writeFileSync(CAND, JSON.stringify(candidates));
+  const prevCand = CAND_ONLY.size && fs.existsSync(CAND) ? JSON.parse(fs.readFileSync(CAND, 'utf8')) : {};
+  fs.writeFileSync(CAND, JSON.stringify({ ...prevCand, ...candidates }));
   const v = Object.values(out);
   console.log(
     `${v.length} words · no place found: ${v.filter((x) => !x.count).length} · vowels differ from Sefaria: ${v.filter((x) => x.vowels === 'differs').length} · ${(fs.statSync(OUT).size / 1e6).toFixed(1)} MB`,

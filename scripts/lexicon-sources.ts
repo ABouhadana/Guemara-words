@@ -194,7 +194,7 @@ Group the places by the meaning the marked words have there (a distinct sense, n
 Reply only with JSON: [{"meaning": "...", "ids": [1, 4, 7]}]
 
 ${JSON.stringify(items, null, 1)}`;
-  return jsonArr<Group>(await ask(prompt, 1500, 'lex-meanings', MODEL)).filter((g) => g.meaning && Array.isArray(g.ids));
+  return jsonArr<Group>(await ask(prompt, cands.length > 30 ? 4000 : 1500, 'lex-meanings', MODEL)).filter((g) => g.meaning && Array.isArray(g.ids));
 }
 
 /** which group of places has the Lexique's meaning (the same sense, wording may differ); -1 if none */
