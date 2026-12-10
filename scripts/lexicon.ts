@@ -10,9 +10,13 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { normalize, normWord, stripHtml } from '../src/lib/hebrew';
 import LEX from '../src/data/lexique-500.json';
+import { buildAligner } from './aligner';
+import type { Occurrences } from './corpus';
 
 type Word = { n: number; level: number; series: number; theme: string; he: string; en: string; fr: string };
-export type LexContext = { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: string };
+// gloss: the English word Sefaria's bold uses for the word here (statistical aligner); share: how often the word is
+// translated so in the Bavli (sentences looked at). One context per meaning, the most frequent meanings first.
+export type LexContext = { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: string; gloss?: string | null; share?: number };
 export type LexInfo = {
   count: number; // places in the Bavli (with a ו/ד prefix too)
   tractates: number;
@@ -30,7 +34,7 @@ for (const t of fs.existsSync(ART_DIR) ? fs.readdirSync(ART_DIR) : [])
   for (const f of fs.readdirSync(path.join(ART_DIR, t))) if (/^\d+[ab]\.json$/.test(f)) ART.add(`${t.replace(/_/g, ' ')} ${f.slice(0, -5)}`);
 const inArt = (ref: string) => ART.has(ref.split(':')[0]);
 const OUT = path.join('public', 'data', 'lexicon.json');
-const MAX_CONTEXTS = 3;
+
 const MAX_LEN = 420; // prefer short segments: they fit on a phone
 
 const flatten = (x: unknown, out: string[] = []): string[] => {
@@ -80,7 +84,10 @@ function main() {
   const words = (LEX as { words: Word[] }).words;
   const segs = loadSegs();
   console.log(`${segs.length.toLocaleString()} segments`);
+  const occ: Occurrences = { tractates: [{ name: 'all', norm: '', segs }] };
+  const al = buildAligner(occ, console.log);
   const out: Record<string, LexInfo> = {};
+  const candidates: Record<string, LexContext[]> = {};
   for (const w of words) {
     const term = w.he.replace(/[?!]/g, '').trim();
     const tokens = normWord(term).split(' ').filter(Boolean);
@@ -132,16 +139,29 @@ function main() {
     // a sentence that reads well on a phone: not too long (Aramaic and English), not a fragment
     const size = (h: Hit) => Math.abs(h.s.he.length + h.s.enHtml.replace(/<[^>]+>/g, '').length / 2 - 220);
     const pool = [...hits].sort((a, b) => Number(b.same) - Number(a.same) || Number(b.exactCons) - Number(a.exactCons) || Number(inArt(b.s.ref)) - Number(inArt(a.s.ref)) || Number(a.s.he.length > MAX_LEN) - Number(b.s.he.length > MAX_LEN) || size(a) - size(b));
+    // candidates for the sentence per meaning (sorted by meaning later, by a model, in the lexicon stage): up to 30
+    // places spread over the tractates, with the aligner's English word for each as a hint
+    const glossOf = (h: Hit) => al.rendering(h.s.he, h.start, h.end, h.s.enHtml);
+    const cands: Hit[] = [];
+    const perTr = new Map<string, number>();
+    for (const round of [1, 2, 3])
+      for (const h of pool) {
+        if (cands.length >= 30) break;
+        if (cands.includes(h) || (perTr.get(h.s.tractate) ?? 0) >= round) continue;
+        perTr.set(h.s.tractate, (perTr.get(h.s.tractate) ?? 0) + 1);
+        cands.push(h);
+      }
+    candidates[w.n] = cands.map((h) => ({ ref: h.s.ref, he: h.s.he, hlStart: h.start, hlEnd: h.end, enHtml: h.s.enHtml, gloss: glossOf(h) }));
+    // until then: the main place (exact vowels, recorded in ArtScroll, short) and two other tractates
     const chosen: typeof hits = [];
     const used = new Set<string>();
     for (const h of pool) {
-      if (chosen.length >= MAX_CONTEXTS) break;
-      if (!chosen.length && inArt(h.s.ref)) { used.add(h.s.tractate); chosen.push(h); continue; }
-      if (used.has(h.s.tractate)) continue;
+      if (chosen.length >= 3) break;
+      if (chosen.length && used.has(h.s.tractate)) continue;
       used.add(h.s.tractate);
       chosen.push(h);
     }
-    for (const h of pool) if (chosen.length < MAX_CONTEXTS && !chosen.includes(h)) chosen.push(h);
+    for (const h of pool) if (chosen.length < 3 && !chosen.includes(h)) chosen.push(h);
     const top = [...forms.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
     const vowels: LexInfo['vowels'] = !hits.length ? 'unknown' : forms.has(target) ? 'same' : 'differs';
     out[w.n] = {
@@ -149,11 +169,17 @@ function main() {
       tractates: tractates.size,
       vowels,
       ...(vowels === 'differs' && top ? { sefariaForm: top } : {}),
-      contexts: chosen.map((h) => ({ ref: h.s.ref, he: h.s.he, hlStart: h.start, hlEnd: h.end, enHtml: h.s.enHtml })),
+      contexts: chosen.map((h) => {
+        return { ref: h.s.ref, he: h.s.he, hlStart: h.start, hlEnd: h.end, enHtml: h.s.enHtml };
+      }),
     };
   }
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString(), words: out }));
+  // the candidates stay private (input of the lexicon stage)
+  const CAND = path.join(process.env.PRIVATE_DIR || '../guemara-private', 'results', 'lexicon-candidates.json');
+  fs.mkdirSync(path.dirname(CAND), { recursive: true });
+  fs.writeFileSync(CAND, JSON.stringify(candidates));
   const v = Object.values(out);
   console.log(
     `${v.length} words · no place found: ${v.filter((x) => !x.count).length} · vowels differ from Sefaria: ${v.filter((x) => x.vowels === 'differs').length} · ${(fs.statSync(OUT).size / 1e6).toFixed(1)} MB`,

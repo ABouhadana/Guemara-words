@@ -24,7 +24,7 @@ export const lexN = (id: string) => Number(id.slice(3));
 export const lexTerm = (w: LexWord) => w.he.replace(/[?!]/g, '').trim();
 
 // ---------- places in the Bavli (prepared once) ----------
-export type LexContext = { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: string };
+export type LexContext = { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: string; gloss?: string | null; share?: number };
 export type LexInfo = { count: number; tractates: number; vowels: 'same' | 'differs' | 'unknown'; sefariaForm?: string; contexts: LexContext[] };
 
 async function fetchJSON<T>(url: string, ms = 20000): Promise<T | null> {
@@ -65,12 +65,19 @@ export type Proposal = {
   detail?: string; // e.g. "general sense" (a dictionary)
   he?: string; hlStart?: number; hlEnd?: number; enHtml?: string; // that passage (Sefaria), when known
   srcText?: string; // the source's own sentence there, with the meaning (private sources are fetched for the editor only)
+  badges?: string[]; // how each source gives it: "Sefaria · context", "Jastrow · cites this page"…
+  share?: number; // how often the word has this meaning in the Bavli (0–1), when known
 };
 export type LexSources = {
   agree: SourceName[]; // sources that give the Lexique's meaning
   same: Proposal[]; // other meanings for the same passage (choose one)
   other: Proposal[]; // meanings in other passages or general senses (keep any)
   checked: SourceName[]; // sources compared so far
+  badges?: string[]; // agreeing sources as shown: "Sefaria ✓✓" (aligner confirms our reading), "· context" (from an explanation), "Jastrow · cites this page"
+  families?: number; // independent families agreeing: Steinsaltz (Sefaria + Steinsaltz HE), ArtScroll, Frank, Jastrow
+  oneFamily?: boolean; // only the Steinsaltz family confirms the Lexique's meaning
+  share?: number; // how often the word has the main passage's meaning in the Bavli (0–1)
+  warnings?: string[]; // spelling differences, aligner disagreement, Sefaria/Steinsaltz split…
 };
 let sourcesP: Promise<Record<string, LexSources>> | null = null;
 export function lexSources(): Promise<Record<string, LexSources>> {
@@ -89,7 +96,8 @@ export function lexSources(): Promise<Record<string, LexSources>> {
 /** Sources differ (something to choose), all agree, or not compared yet. */
 export function sourceState(src?: LexSources): 'differ' | 'agree' | 'none' {
   if (!src || !src.checked.length) return 'none';
-  return src.same.length || src.other.length ? 'differ' : 'agree';
+  // "all sources agree" only when an independent family besides Steinsaltz confirms it
+  return src.same.length || src.other.length || src.oneFamily || src.families === 0 ? 'differ' : 'agree';
 }
 
 // ---------- the editor's decisions ----------

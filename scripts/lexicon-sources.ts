@@ -1,48 +1,54 @@
 // Lexique 500: what each source says about every word, compared with the Lexique's English → lexicon-sources.json,
-// read by the verification screen (agreeing sources as ✓ badges, other meanings to choose from).
+// read by the verification screen. Rules agreed with the owner on 2026-12-10 (private doc "source-review").
 //
-// For each word, at the card's passage (public/data/lexicon.json, contexts[0]; a place on an amud read from the
-// ArtScroll recordings comes first) and in general:
-//   Sefaria (William Davidson English, literal in bold) · Steinsaltz's Hebrew · ArtScroll (that amud, OCR) ·
-//   Jastrow (possible senses; a headword with the same letters but other vowels is another word and is left out) ·
-//   Frank (only an entry with exactly the same letters AND vowels, from private/results/lexicon-frank.json).
-// 1. ArtScroll (CLAUDE_MODEL, one call per amud): ArtScroll's meaning of each word at that place, with the exact words.
-// 2. Comparison (JUDGE1_MODEL, a few words per call): per source, the same meaning as the Lexique, another meaning
-//    here, or another meaning elsewhere; every source's claim must quote that source's own words.
-// 3. Free checks: a quote not found in what the source really says → that source does not count for that meaning.
-// Frank's wording is never copied into the output (its meanings are in our own words, with page and sense number).
+// 1. Meanings: up to 30 places of the word (results/lexicon-candidates.json, from scripts/lexicon.ts) are sorted by
+//    meaning (CLAUDE_MODEL, the aligner's English word as a hint). The card keeps its main place; one place is added
+//    for every other real meaning (max 6), with how often each meaning occurs → results/lexicon-contexts.json.
+// 2. Sources at each place: Sefaria (bold = literal, plain = context) · Steinsaltz HE (bold Aramaic → [Hebrew]
+//    pairs kept) · ArtScroll (owner's recordings; the amud plus the end/start of its neighbours, the occurrence's
+//    number on the amud, quotes checked ≥ 90%) · Jastrow (all entries, uncut, "v. X" references followed; which entry
+//    is this word is decided BLIND to the Lexique by two models; "cites this page" when its sense cites the amud) ·
+//    Frank (results/lexicon-frank.json: linked entries and senses that two reads agree on).
+// 3. Comparison with the Lexique (JUDGE1_MODEL): agree / another meaning here / another meaning elsewhere; each
+//    claim must quote its source; code checks the quotes and labels literal vs context.
+// 4. Aligner (no AI): Sefaria ✓✓ when it confirms our reading of Steinsaltz (Wilson ≥ 60%, own words, free checks
+//    pass); if it disagrees, Sefaria does not count and the word goes to the owner with the evidence.
+// 5. Families: Steinsaltz (Sefaria + Steinsaltz HE), ArtScroll, Frank, Jastrow. "One family only" and a split
+//    between Sefaria and Steinsaltz HE are shown as warnings; the Lexique's text is never changed.
 //
-// Env: ANTHROPIC_API_KEY, PRIVATE_DIR, CLAUDE_MODEL, JUDGE1_MODEL. Output: <PRIVATE>/results/lexicon-sources.json
+// Env: ANTHROPIC_API_KEY, PRIVATE_DIR, CLAUDE_MODEL, JUDGE1_MODEL, LEX_WORDS (e.g. "1-25").
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import LEX from '../src/data/lexique-500.json';
 import INFO from '../public/data/lexicon.json';
 import { normWord, stripHtml } from '../src/lib/hebrew';
-import { boldOnlyHtml, markOccurrence, shortPhrase } from '../src/lib/shared';
-import type { LexInfo, LexSources, Proposal, SourceName } from '../src/lib/lexicon';
-import { jastrow, steinsaltz } from './check';
+import { boldRuns, markOccurrence, richText, shortPhrase } from '../src/lib/shared';
+import type { LexContext, LexSources, Proposal, SourceName } from '../src/lib/lexicon';
+import { buildAligner } from './aligner';
+import type { Occurrences, OccSeg } from './corpus';
 import { artscroll, cacheGet, cachePut, countStep, PRIVATE, stepCost, steps } from './v4';
 
 const KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
 const STRONG = process.env.JUDGE1_MODEL || 'claude-opus-5-5';
-const ONLY = (process.env.LEX_WORDS || '').trim(); // e.g. "1-25" for a trial
-const OUT = path.join(PRIVATE, 'results', 'lexicon-sources.json');
+const ONLY = (process.env.LEX_WORDS || '').trim();
+const RES = path.join(PRIVATE, 'results');
+const OUT = path.join(RES, 'lexicon-sources.json');
 const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 type Word = { n: number; he: string; en: string; fr: string };
-type FrankEntry = { page: number; head: string; senses?: { n: number; en: string; he?: string | null }[]; grammar?: string | null; see?: string[]; explanation?: string | null };
-type FrankWord = { status: 'match' | 'differs' | 'unclear' | 'none'; entries: FrankEntry[]; differs: { page: number; head: string }[] };
+type Ctx = LexContext & { share?: number; meaning?: string };
 
-// ---------- Claude, cached in the private repo ----------
+// ---------- Claude and Sefaria, cached in the private repo ----------
 let active = 0;
 const waiting: (() => void)[] = [];
 async function ask(prompt: string, maxTokens: number, step: string, model: string): Promise<string> {
   const k = `${model}|${maxTokens}|${prompt}`;
   const hit = cacheGet<{ text: string }>('claude', k);
   if (hit) return countStep(step, model, true), hit.text;
-  if (active >= 4) await new Promise<void>((r) => waiting.push(r));
+  if (active >= 5) await new Promise<void>((r) => waiting.push(r));
   active++;
   try {
     for (let attempt = 1; ; attempt++) {
@@ -69,20 +75,28 @@ async function ask(prompt: string, maxTokens: number, step: string, model: strin
   }
 }
 let last = 0;
-async function sefaria<T>(url: string): Promise<T> {
+async function sefaria<T>(url: string): Promise<T | null> {
   const hit = cacheGet<T>('sefaria', url);
   if (hit !== undefined) return hit;
-  const w = last + 1000 - Date.now();
-  if (w > 0) await sleep(w);
-  last = Date.now();
-  const res = await fetch('https://www.sefaria.org' + url, { signal: AbortSignal.timeout(30_000) });
-  if (!res.ok) throw new Error(`Sefaria ${res.status}`);
-  const d = (await res.json()) as T;
-  cachePut('sefaria', url, d);
-  return d;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const w = last + 700 - Date.now();
+    if (w > 0) await sleep(w);
+    last = Date.now();
+    try {
+      const res = await fetch('https://www.sefaria.org' + url, { signal: AbortSignal.timeout(30_000) });
+      if (res.ok) {
+        const d = (await res.json()) as T;
+        cachePut('sefaria', url, d);
+        return d;
+      }
+      if (res.status === 404) return null;
+    } catch {
+      /* retry */
+    }
+    await sleep(3000 * attempt);
+  }
+  return null;
 }
-const ctx = { sefaria } as unknown as Parameters<typeof jastrow>[0];
-
 const jsonArr = <T,>(t: string): T[] => {
   const m = t.match(/\[[\s\S]*\]/);
   try {
@@ -93,11 +107,9 @@ const jsonArr = <T,>(t: string): T[] => {
 };
 
 // ---------- text helpers ----------
-/** letters, vowels, dagesh, shin/sin dots only */
 const vowelForm = (s: string) => s.normalize('NFC').replace(/[^ְ-ׇּׁׂא-ת ]/g, '').replace(/\s+/g, ' ').trim();
-/** for checking a quote: no vowels, no punctuation, lower case, one space */
 const flat = (s: string) =>
-  stripHtml(s)
+  stripHtml(s || '')
     .normalize('NFC')
     .replace(/[֑-ׇ]/g, '')
     .replace(/[’‘]/g, "'")
@@ -105,75 +117,224 @@ const flat = (s: string) =>
     .replace(/[^\p{L}\p{N}'"]+/gu, ' ')
     .toLowerCase()
     .trim();
-const quoted = (quote: string, material: string) => {
-  const q = flat(quote);
-  return q.length >= 2 && flat(material || '').includes(q);
-};
+const quoted = (q: string, material: string) => flat(q).length >= 2 && flat(material).includes(flat(q));
+/** ≥ 90% of the quote's words found in order in the OCR text (one OCR typo does not reject a right quote) */
+function fuzzyIn(q: string, text: string): boolean {
+  const a = flat(q).split(' ').filter(Boolean);
+  const b = flat(text).split(' ');
+  if (!a.length) return false;
+  for (let i = 0; i < b.length; i++) {
+    if (b[i] !== a[0] && b[i] !== a[1]) continue;
+    let k = 0;
+    for (let j = i; j < Math.min(b.length, i + a.length * 2) && k < a.length; j++) if (b[j] === a[k]) k++;
+    if (k / a.length >= 0.9) return true;
+  }
+  return false;
+}
 const amudOf = (ref: string) => {
-  const m = ref.match(/^(.*) (\d+[ab])(?::\d+)?$/);
-  return m ? { tractate: m[1], daf: m[2] } : null;
+  const m = ref.match(/^(.*) (\d+)([ab])(?::\d+)?$/);
+  return m ? { tractate: m[1], daf: `${m[2]}${m[3]}`, num: Number(m[2]), side: m[3] } : null;
 };
-const ctxPhrase = (c: LexInfo['contexts'][number]) => {
+const neighbour = (num: number, side: string, d: -1 | 1) => (d === 1 ? (side === 'a' ? `${num}b` : `${num + 1}a`) : side === 'b' ? `${num}a` : `${num - 1}b`);
+const phrase = (c: Ctx) => {
   const p = shortPhrase(c.he, c.hlStart, c.hlEnd, 6, 18);
   return markOccurrence(c.he.slice(p.start, p.end), c.hlStart - p.start, c.hlEnd - p.start);
 };
+const boldText = (html: string) => {
+  const ch = richText(html);
+  return boldRuns(ch).map((r) => ch.slice(r.start, r.end).map((c) => c.c).join('')).join(' | ');
+};
 const clean = (t: string) => t.replace(/[^\S\n]+/g, ' ').replace(/\n{2,}/g, '\n').trim();
+const lettersOf = (s: string) => normWord(s).replace(/ /g, '');
 
-/** Jastrow lines, leaving out a headword with the same letters as the word but other vowels (another word). */
-function jastrowFor(raw: string, term: string): string {
-  const want = vowelForm(term);
-  const letters = normWord(term);
-  return raw
-    .split('\n')
-    .filter((line) => {
-      const head = line.split(':')[0];
-      const vf = vowelForm(head);
-      const hasVowels = /[ְ-ּ]/.test(head);
-      return !(hasVowels && normWord(head) === letters && vf !== want);
-    })
-    .join('\n')
-    .slice(0, 1500);
+// ---------- corpus (aligner, occurrence number on the amud) ----------
+function loadCorpus(): { occ: Occurrences; byAmud: Map<string, OccSeg[]> } {
+  const DIR = path.join(PRIVATE, 'corpus', 'bavli');
+  const fl = (t: unknown): string[] => (typeof t === 'string' ? [t] : Array.isArray(t) ? t.flatMap(fl) : []);
+  const read = (f: string) => JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString('utf8')) as { text: unknown[] };
+  const occ: Occurrences = { tractates: [] };
+  const byAmud = new Map<string, OccSeg[]>();
+  for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.he.json.gz'))) {
+    const t = f.slice(0, -11);
+    const H = read(path.join(DIR, f)).text;
+    const E = read(path.join(DIR, `${t}.en.json.gz`)).text;
+    const segs: OccSeg[] = [];
+    for (let a = 0; a < H.length; a++) {
+      const hs = fl(H[a]);
+      const es = fl(E[a]);
+      if (!hs.length || hs.length !== es.length) continue;
+      const amud = `${t} ${Math.floor(a / 2) + 1}${a % 2 ? 'b' : 'a'}`;
+      const list: OccSeg[] = [];
+      hs.forEach((h, k) => {
+        const he = stripHtml(h);
+        list.push({ ref: `${amud}:${k + 1}`, he, enHtml: es[k], norm: ` ${normWord(he)} ` });
+      });
+      segs.push(...list);
+      byAmud.set(amud, list);
+    }
+    occ.tractates.push({ name: t, norm: '', segs });
+  }
+  return { occ, byAmud };
 }
 
-// ---------- 1. ArtScroll at the card's place ----------
-type ArtAnswer = { n: number; found: boolean; meaning?: string | null; quote?: string | null };
-async function artscrollStep(words: { w: Word; c: LexInfo['contexts'][number] }[]): Promise<Map<number, ArtAnswer & { page: string }>> {
-  const byAmud = new Map<string, typeof words>();
-  for (const x of words) {
+// ---------- 1. meanings ----------
+type Group = { meaning: string; ids: number[] };
+async function sortMeanings(w: Word, cands: Ctx[]): Promise<Group[]> {
+  if (cands.length < 2) return [];
+  const items = cands.map((c, i) => ({ id: i + 1, aramaic: phrase(c), english_bold: boldText(c.enHtml).slice(0, 300), aligner_hint: c.gloss ?? null }));
+  const prompt = `Below are places in the Talmud where the expression ${w.he} appears (marked ⟦ ⟧), each with the literal (bold) part of the Koren-Steinsaltz English, and a statistical hint (the English word most linked to it there; often wrong for small words).
+Group the places by the meaning the marked words have there (a distinct sense, not a wording variant; places where the marked letters are another word go in their own group "other word"). Give each group a short English meaning (max 6 words, the marked words only).
+Reply only with JSON: [{"meaning": "...", "ids": [1, 4, 7]}]
+
+${JSON.stringify(items, null, 1)}`;
+  return jsonArr<Group>(await ask(prompt, 1500, 'lex-meanings', MODEL)).filter((g) => g.meaning && Array.isArray(g.ids));
+}
+
+// ---------- 2a. Steinsaltz HE: bold Aramaic → [Hebrew] pairs ----------
+type Stz = { pair: { aramaic: string; hebrew: string | null } | null; explanation: string };
+async function steinsaltzAt(c: Ctx, term: string): Promise<Stz | null> {
+  const fl = (t: unknown): string[] => (typeof t === 'string' ? [t] : Array.isArray(t) ? t.flatMap(fl) : []);
+  const d = await sefaria<{ versions?: { language?: string; text?: unknown }[] }>(`/api/v3/texts/${encodeURIComponent(`Steinsaltz on ${c.ref}`)}?version=hebrew`);
+  const html = fl(d?.versions?.find((v) => v.language === 'he')?.text ?? d?.versions?.[0]?.text).join(' ');
+  if (!html) return null;
+  const pairs = [...html.matchAll(/<b>([\s\S]*?)<\/b>\s*(?:<small>\s*\[([\s\S]*?)\]\s*<\/small>)?/g)].map((m) => ({ aramaic: stripHtml(m[1]).trim(), hebrew: m[2] ? stripHtml(m[2]).trim() : null }));
+  const want = lettersOf(term);
+  const pair =
+    pairs.find((p) => lettersOf(p.aramaic) === want) ??
+    pairs.find((p) => lettersOf(p.aramaic).includes(want) && want.length >= 2) ??
+    pairs.find((p) => want.includes(lettersOf(p.aramaic)) && lettersOf(p.aramaic).length >= 2) ??
+    null;
+  return { pair, explanation: stripHtml(html).slice(0, 1500) };
+}
+
+// ---------- 2b. Jastrow: all entries, uncut, references followed; which entry is this word: blind, two models ----------
+type JEntry = { headword: string; senses: { n: number; text: string; cites: string[] }[] };
+function parseJastrow(e: { headword?: string; content?: unknown }): JEntry {
+  const senses: JEntry['senses'] = [];
+  const walk = (x: unknown) => {
+    if (Array.isArray(x)) x.forEach(walk);
+    else if (x && typeof x === 'object') {
+      const o = x as Record<string, unknown>;
+      if (typeof o.definition === 'string') {
+        const cites = [...o.definition.matchAll(/data-ref="([^"]+)"/g)].map((m) => m[1]).filter((r) => !r.startsWith('Jastrow'));
+        senses.push({ n: senses.length + 1, text: stripHtml(o.definition).replace(/\s+/g, ' ').trim().slice(0, 600), cites });
+      }
+      for (const [k, v] of Object.entries(o)) if (k !== 'definition') walk(v);
+    }
+  };
+  walk(e.content);
+  return { headword: e.headword ?? '', senses };
+}
+async function jastrowEntries(term: string, ref: string): Promise<JEntry[]> {
+  type Raw = { headword?: string; parent_lexicon?: string; content?: unknown };
+  const words = [term, ...(term.includes(' ') ? term.split(' ') : [])];
+  const raw: Raw[] = [];
+  for (const t of words) {
+    const list = await sefaria<Raw[]>(`/api/words/${encodeURIComponent(t.replace(/[?!.,:;]/g, ''))}?lookup_ref=${encodeURIComponent(ref)}`);
+    for (const e of Array.isArray(list) ? list : []) if ((e.parent_lexicon ?? '').includes('Jastrow') && !raw.some((r) => r.headword === e.headword)) raw.push(e);
+  }
+  const out = raw.map(parseJastrow);
+  // "v. X": the entry it points to (one level)
+  for (const e of [...out]) {
+    const only = e.senses.length <= 2 && e.senses.every((s) => /\bv\.\s/.test(s.text) && s.text.length < 160);
+    if (!only) continue;
+    const target = JSON.stringify(raw.find((r) => r.headword === e.headword)?.content ?? '').match(/data-ref=\\"Jastrow, ([^"\\]+?) ?\d*\\"/);
+    if (!target) continue;
+    const list = await sefaria<Raw[]>(`/api/words/${encodeURIComponent(target[1].replace(/ [IVX]+$/, ''))}`);
+    for (const r of Array.isArray(list) ? list : [])
+      if ((r.parent_lexicon ?? '').includes('Jastrow') && !out.some((o) => o.headword === r.headword)) out.push({ ...parseJastrow(r), headword: `${r.headword} (from ${e.headword})` });
+  }
+  return out.slice(0, 8);
+}
+type JPick = { entry: JEntry; sense: number; strong: boolean } | null;
+async function jastrowPick(w: Word, cs: Ctx[], entries: JEntry[]): Promise<JPick> {
+  if (!entries.length) return null;
+  const sents = cs.slice(0, 3).map((c) => ({ ref: c.ref, aramaic: phrase(c), english: c.enHtml.replace(/<(?!\/?b>)[^>]+>/g, '').slice(0, 600) }));
+  const cands = entries.map((e, i) => ({ id: i + 1, headword: e.headword, senses: e.senses.map((s) => ({ n: s.n, text: s.text.slice(0, 350) })) }));
+  const prompt = `Which of these entries of Jastrow's dictionary is the word marked ⟦ ⟧ in the FIRST sentence (the English is the Koren-Steinsaltz translation, literal part in bold)? The other sentences show the same word elsewhere.
+The spelling may differ a little (vowels, prefix, verb form); a homograph or a word that only looks alike is "different".
+For each entry answer "same", "different" or "unclear"; for "same" give the number of the sense that fits the first sentence (0 if none fits it).
+Reply only with JSON: [{"id": 1, "verdict": "same|different|unclear", "sense": 2}]
+
+Word: ${w.he}
+Sentences: ${JSON.stringify(sents)}
+Entries: ${JSON.stringify(cands)}`;
+  const [a, b] = await Promise.all([ask(prompt, 800, 'lex-jastrow-1', STRONG), ask(prompt, 800, 'lex-jastrow-2', MODEL)]);
+  const A = new Map(jsonArr<{ id: number; verdict: string; sense?: number }>(a).map((x) => [x.id, x]));
+  const B = new Map(jsonArr<{ id: number; verdict: string; sense?: number }>(b).map((x) => [x.id, x]));
+  for (let i = 0; i < entries.length; i++) {
+    const x = A.get(i + 1);
+    const y = B.get(i + 1);
+    if (x?.verdict === 'same' && y?.verdict === 'same') {
+      const sense = x.sense && x.sense === y.sense ? x.sense : 0;
+      const am = amudOf(cs[0].ref);
+      const cites = sense ? entries[i].senses[sense - 1]?.cites ?? [] : [];
+      const strong = !!am && cites.some((r) => amudOf(r)?.tractate === am.tractate && amudOf(r)?.daf === am.daf);
+      return { entry: entries[i], sense, strong };
+    }
+  }
+  return null;
+}
+
+// ---------- 2c. ArtScroll at every recorded place ----------
+type ArtAnswer = { key: string; found: boolean; meaning?: string | null; quote?: string | null; literal?: boolean };
+async function artscrollStep(items: { key: string; c: Ctx; term: string }[], byAmud: Map<string, OccSeg[]>): Promise<Map<string, ArtAnswer>> {
+  const groups = new Map<string, typeof items>();
+  for (const x of items) {
     const a = amudOf(x.c.ref);
     if (!a || !artscroll(a.tractate, a.daf)) continue;
     const k = `${a.tractate}|${a.daf}`;
-    byAmud.set(k, [...(byAmud.get(k) ?? []), x]);
+    groups.set(k, [...(groups.get(k) ?? []), x]);
   }
-  const out = new Map<number, ArtAnswer & { page: string }>();
-  log(`ArtScroll: ${[...byAmud.values()].reduce((s, v) => s + v.length, 0)} words on ${byAmud.size} amudim`);
+  const out = new Map<string, ArtAnswer>();
+  log(`ArtScroll: ${[...groups.values()].reduce((s, v) => s + v.length, 0)} places on ${groups.size} amudim`);
   await Promise.all(
-    [...byAmud.entries()].map(async ([k, list]) => {
+    [...groups.entries()].map(async ([k, list]) => {
       const [tractate, daf] = k.split('|');
+      const a = amudOf(`${tractate} ${daf}`)!;
       const art = artscroll(tractate, daf)!;
-      const items = list.map(({ w, c }) => ({ n: w.n, segment: c.ref.split(':').pop(), aramaic_phrase: ctxPhrase(c) }));
-      const prompt = `Below is the ArtScroll (Schottenstein) English of one amud of the Talmud (${tractate} ${daf}), read by OCR from a screen recording, twice. ArtScroll explains the Gemara phrase by phrase: an Aramaic/Hebrew phrase in bold, then its English. The OCR garbles most Hebrew letters and some English; read through the noise.
+      const prev = artscroll(tractate, neighbour(a.num, a.side, -1));
+      const next = artscroll(tractate, neighbour(a.num, a.side, 1));
+      const segs = byAmud.get(`${tractate} ${daf}`) ?? [];
+      const data = list.map(({ key, c, term }) => {
+        // which occurrence of the word on the amud (1st, 2nd…), counted in Sefaria's text
+        const t = ` ${normWord(term)} `;
+        let nth = 0;
+        for (const s of segs) {
+          const before = s.ref === c.ref ? ` ${normWord(c.he.slice(0, c.hlEnd))} ` : s.norm;
+          nth += before.split(t).length - 1;
+          if (s.ref === c.ref) break;
+        }
+        return { key, segment: c.ref.split(':').pop(), occurrence_on_amud: Math.max(1, nth), aramaic_phrase: phrase(c) };
+      });
+      const prompt = `Below is the ArtScroll (Schottenstein) English of one amud of the Talmud (${tractate} ${daf}), read by OCR from a screen recording (read A, and read B as a second reading), with the end of the previous amud and the start of the next one (a passage can spill over). ArtScroll translates phrase by phrase: the literal translation in bold, its explanation in plain type (the OCR lost the bold; tell them apart by style: the literal rendering follows the Aramaic closely). The OCR garbles most Hebrew letters; read through the noise.
 
-For each item, find the place where ArtScroll translates the marked expression ⟦ ⟧ ("segment" is Sefaria's segment number; the items follow the order of the amud) and give:
+For each item find where ArtScroll translates the marked expression ⟦ ⟧ ("segment" is Sefaria's segment number; "occurrence_on_amud" says which occurrence of these words on the amud it is) and give:
 - "found": false if you cannot find that place;
-- "meaning": how ArtScroll renders the MARKED words only, in at most 8 words, as close to ArtScroll's own words as possible;
-- "quote": ArtScroll's English for those words, copied EXACTLY from read A (or read B) as the OCR gives it, at most 15 words.
-Reply only with a JSON array: [{"n": 1, "found": true, "meaning": "...", "quote": "..."}]
+- "meaning": ArtScroll's rendering of the MARKED words only, at most 8 words;
+- "quote": ArtScroll's words for them, copied from the OCR text as it is, at most 15 words;
+- "literal": true if the quote is ArtScroll's literal translation, false if it is only its explanation.
+Reply only with a JSON array: [{"key": "...", "found": true, "meaning": "...", "quote": "...", "literal": true}]
 
 Items:
-${JSON.stringify(items, null, 1)}
+${JSON.stringify(data, null, 1)}
 
-ArtScroll, read A:
-${clean(art.readA).slice(0, 48000)}
+End of the previous amud:
+${prev ? clean(prev.readA).slice(-5000) : '(not recorded)'}
 
-ArtScroll, read B:
-${clean(art.readB).slice(0, 24000)}`;
+ArtScroll ${daf}, read A:
+${clean(art.readA)}
+
+ArtScroll ${daf}, read B:
+${clean(art.readB).slice(0, 30000)}
+
+Start of the next amud:
+${next ? clean(next.readA).slice(0, 5000) : '(not recorded)'}`;
       try {
         for (const r of jsonArr<ArtAnswer>(await ask(prompt, 4000, 'lex-artscroll', MODEL))) {
-          if (!list.some((x) => x.w.n === r.n)) continue;
-          // the quote must really be in the OCR text
-          const ok = !!r.found && !!r.quote && (quoted(r.quote, art.readA) || quoted(r.quote, art.readB));
-          out.set(r.n, { ...r, found: ok, page: `${tractate} ${daf}` });
+          if (!list.some((x) => x.key === r.key)) continue;
+          const all = [art.readA, art.readB, prev?.readA ?? '', next?.readA ?? ''].join('\n');
+          out.set(r.key, { ...r, found: !!r.found && !!r.quote && fuzzyIn(r.quote, all) });
         }
       } catch (e) {
         log(`ArtScroll ${k}: ${(e as Error).message}`);
@@ -183,25 +344,23 @@ ${clean(art.readB).slice(0, 24000)}`;
   return out;
 }
 
-// ---------- 2. comparison ----------
+// ---------- 3. comparison ----------
 type Claim = { source: SourceName; evidence: string };
 type Answer = { n: number; agree: Claim[]; same: { text: string; sources: Claim[] }[]; other: { text: string; ref?: string | null; sources: Claim[] }[] };
-
 function comparePrompt(items: unknown[]): string {
-  return `You compare the meaning given by a Talmud vocabulary list (the "Lexique") with what independent sources say, for each word below. The word appears in a main passage (Aramaic with the word marked ⟦ ⟧). The sources:
-- "Sefaria": the William Davidson English of the main passage (Steinsaltz; the literal translation in <b>bold</b>, explanation in plain text) and of up to two other passages;
-- "Steinsaltz HE": Steinsaltz's modern Hebrew of the main passage (each Aramaic word in bold followed by its Hebrew);
-- "ArtScroll": ArtScroll's rendering of the word at the main passage (null if not available);
-- "Jastrow": dictionary entries (possible senses only);
-- "Frank": Frank's Practical Talmud Dictionary entry for exactly this word (numbered senses), or null.
-
-For each word decide, source by source:
-1. "agree": the source gives the Lexique's meaning for the marked word at the main passage (wording may differ; the Lexique may give several glosses, e.g. "What? Which?" agrees with "what"). A dictionary (Jastrow, Frank) agrees when one of its senses is the Lexique's meaning AND fits the main passage.
-2. "same": the source gives a DIFFERENT meaning for the marked word at the main passage (a passage source), or a dictionary sense that fits the main passage clearly better than the Lexique's meaning. Group sources giving the same different meaning into one item.
-3. "other": a real, distinct meaning of this word in another passage given here (Sefaria, with "ref") or a distinct sense of the dictionaries that the word really has in the Bavli ("ref": null). Leave out mere wording variants of the Lexique's meaning, senses of a different word, and obscure senses. At most 4 items.
-Rules for "text" (the meaning to show on a study card): English, at most 8 words, translate ONLY the marked word(s) (not the subject or the next words), keep negations and pronouns, no explanation in brackets. Use your own words for Frank and Jastrow (never copy their wording); translate Steinsaltz's Hebrew into English.
-Every claim needs "evidence": words copied EXACTLY from that source's material given below (Steinsaltz HE: the Hebrew words; ArtScroll: from its quote; Frank: from its sense; at most 15 words). A source with no material, or saying nothing about the word, is simply left out. Never use any source other than those given.
-
+  return `You compare the meaning given by a Talmud vocabulary list (the "Lexique") with what independent sources say, for each word below. The word is marked ⟦ ⟧ in a main passage; other passages show its other meanings.
+Sources:
+- "Sefaria": the Koren-Steinsaltz English (literal translation in <b>bold</b>, explanation in plain text);
+- "Steinsaltz HE": Steinsaltz's Hebrew: "pair" is the Aramaic word with its bracketed Hebrew translation, "explanation" his running Hebrew text;
+- "ArtScroll": ArtScroll's rendering at that passage (from the owner's recordings), with its exact words;
+- "Jastrow": the Jastrow entry and sense that two independent readers matched to this word here (null if none);
+- "Frank": the entry of Frank's Practical Talmud Dictionary linked to this word, with its senses (null if none).
+For each word, source by source:
+1. "agree": the source gives the Lexique's meaning for the marked word at the MAIN passage (wording may differ; the Lexique may give several glosses). A dictionary agrees when its sense is the Lexique's meaning and fits the main passage.
+2. "same": the source gives a DIFFERENT meaning for the marked word at the main passage (group sources giving the same different meaning).
+3. "other": a distinct meaning in another passage given here ("ref" = that passage), or a distinct dictionary sense the word really has in the Bavli ("ref": null). Not wording variants of the Lexique's meaning, not senses of another word. At most 5.
+"text": English, at most 8 words, the marked words only, keep negations and pronouns, no brackets; your own words for Frank and Jastrow; translate Steinsaltz's Hebrew into English.
+Every claim needs "evidence": words copied EXACTLY from that source's material below (Steinsaltz HE: the Hebrew words; at most 15 words). Leave a source out if it has no material or says nothing about the word.
 Reply only with a JSON array:
 [{"n": 1, "agree": [{"source": "Sefaria", "evidence": "..."}], "same": [{"text": "...", "sources": [{"source": "ArtScroll", "evidence": "..."}]}], "other": [{"text": "...", "ref": "Shabbat 2a:3", "sources": [{"source": "Sefaria", "evidence": "..."}]}]}]
 
@@ -209,66 +368,125 @@ Words:
 ${JSON.stringify(items, null, 1)}`;
 }
 
+/** the free checks already used for the cards: לֵיהּ → "him"; no meaning ending on a dangling word */
+const DANGLE = new Set(['to', 'of', 'the', 'a', 'an', 'you', "didn't", 'is', 'are', 'that', 'for', 'with', 'and', 'or', 'but', 'what']);
+function freeChecksOk(he: string, meaning: string): boolean {
+  const m = meaning.toLowerCase().replace(/’/g, "'").trim();
+  if (normWord(he).includes('ליה') && !/\bhim\b/.test(m)) return false;
+  const lastW = m.split(/\s+/).pop()?.replace(/[?.!,]/g, '') ?? '';
+  return !DANGLE.has(lastW);
+}
+const FAMILY: Record<SourceName, string> = { Sefaria: 'Steinsaltz', 'Steinsaltz HE': 'Steinsaltz', ArtScroll: 'ArtScroll', Frank: 'Frank', Jastrow: 'Jastrow', Aligner: 'Steinsaltz' };
+
 // ---------- main ----------
 async function main() {
   if (!KEY) throw new Error('ANTHROPIC_API_KEY missing');
-  const info = (INFO as unknown as { words: Record<string, LexInfo> }).words;
-  const frankFile = path.join(PRIVATE, 'results', 'lexicon-frank.json');
-  const frank: Record<string, FrankWord> = fs.existsSync(frankFile) ? JSON.parse(fs.readFileSync(frankFile, 'utf8')).words : {};
-  if (!Object.keys(frank).length) log('lexicon-frank.json missing: Frank is not compared');
+  const info = (INFO as unknown as { words: Record<string, { count: number; vowels: string; sefariaForm?: string; contexts: Ctx[] }> }).words;
+  const candFile = path.join(RES, 'lexicon-candidates.json');
+  const cands: Record<string, Ctx[]> = fs.existsSync(candFile) ? JSON.parse(fs.readFileSync(candFile, 'utf8')) : {};
+  const frankFile = path.join(RES, 'lexicon-frank.json');
+  type FW = { status: string; entries: { page: number; head: string; kind: string; sense: number | null; senses: { n: number; en: string; he?: string | null }[]; grammar?: string | null }[]; near: { page: number; head: string; kind: string; why: string }[] };
+  const frank: Record<string, FW> = fs.existsSync(frankFile) ? JSON.parse(fs.readFileSync(frankFile, 'utf8')).words : {};
   let words = (LEX as { words: Word[] }).words;
   if (ONLY) {
     const [a, b] = ONLY.split('-').map(Number);
     words = words.filter((w) => w.n >= a && w.n <= (b || a));
   }
-  const withCtx = words.filter((w) => info[w.n]?.contexts?.length).map((w) => ({ w, c: info[w.n].contexts[0] }));
-  log(`${words.length} words, ${withCtx.length} with a passage`);
+  log(`${words.length} words`);
+  const { occ, byAmud } = loadCorpus();
+  const al = buildAligner(occ, log);
 
-  const art = await artscrollStep(withCtx);
+  // 1. meanings → contexts (the main place stays first)
+  const contexts = new Map<number, Ctx[]>();
+  await Promise.all(
+    words.map(async (w) => {
+      const main = info[w.n]?.contexts?.[0];
+      if (!main) return contexts.set(w.n, []);
+      const cs = cands[w.n] ?? [];
+      const groups = await sortMeanings(w, cs).catch(() => [] as Group[]);
+      const total = groups.reduce((s, g) => s + g.ids.length, 0) || 1;
+      const mainGroup = groups.find((g) => g.ids.some((i) => cs[i - 1]?.ref === main.ref));
+      const list: Ctx[] = [{ ...main, ...(mainGroup ? { share: mainGroup.ids.length / total, meaning: mainGroup.meaning } : {}) }];
+      for (const g of [...groups].sort((a, b) => b.ids.length - a.ids.length)) {
+        if (list.length >= 6 || g === mainGroup || /other word/i.test(g.meaning) || g.ids.length < Math.max(2, 0.05 * total)) continue;
+        const c = cs[g.ids[0] - 1];
+        if (c && !list.some((x) => x.ref === c.ref)) list.push({ ...c, share: g.ids.length / total, meaning: g.meaning });
+      }
+      for (const c of info[w.n].contexts.slice(1)) if (list.length < 3 && !list.some((x) => x.ref === c.ref)) list.push(c);
+      contexts.set(w.n, list);
+    }),
+  );
+  log('meanings sorted');
 
-  // the other sources, fetched once (cached)
+  // 2. sources
+  const art = await artscrollStep(
+    words.flatMap((w) => (contexts.get(w.n) ?? []).map((c, i) => ({ key: `${w.n}:${i}`, c, term: w.he.replace(/[?!]/g, '') }))),
+    byAmud,
+  );
+  const stz = new Map<string, Stz | null>();
+  const jas = new Map<number, JPick>();
+  await Promise.all(
+    words.map(async (w) => {
+      const cs = contexts.get(w.n) ?? [];
+      const term = w.he.replace(/[?!]/g, '').trim();
+      for (let i = 0; i < cs.length; i++) stz.set(`${w.n}:${i}`, await steinsaltzAt(cs[i], term).catch(() => null));
+      if (cs.length) jas.set(w.n, await jastrowPick(w, cs, await jastrowEntries(term, cs[0].ref).catch(() => [])).catch(() => null));
+    }),
+  );
+  log('Steinsaltz and Jastrow fetched');
+
   const material = new Map<number, Record<string, unknown>>();
-  const raw = new Map<number, Record<string, string>>(); // for the quote checks
-  for (const { w, c } of withCtx) {
-    const term = w.he.replace(/[?!]/g, '').trim();
-    const [jas, heb] = await Promise.all([jastrow(ctx, term, c.ref).catch(() => ''), steinsaltz(ctx, c.ref).catch(() => '')]);
-    const j = jastrowFor(jas, term);
-    const a = art.get(w.n);
+  const raw = new Map<number, Record<string, string>>();
+  for (const w of words) {
+    const cs = contexts.get(w.n) ?? [];
+    if (!cs.length) continue;
+    const at = (i: number) => {
+      const s = stz.get(`${w.n}:${i}`);
+      const a = art.get(`${w.n}:${i}`);
+      return {
+        ref: cs[i].ref,
+        aramaic: phrase(cs[i]),
+        sefaria_english: cs[i].enHtml.replace(/<(?!\/?b>)[^>]+>/g, '').slice(0, 1200),
+        steinsaltz_hebrew: s ? { pair: s.pair, explanation: s.explanation.slice(0, 700) } : null,
+        artscroll: a?.found ? { meaning: a.meaning, quote: a.quote } : null,
+        ...(cs[i].meaning ? { how_often: `${Math.round((cs[i].share ?? 0) * 100)}% of places` } : {}),
+      };
+    };
+    const j = jas.get(w.n);
     const f = frank[w.n];
-    const fr = f?.status === 'match' ? f.entries.map((e) => ({ page: e.page, headword: e.head, grammar: e.grammar ?? null, senses: (e.senses ?? []).map((s) => ({ n: s.n, en: s.en, he: s.he ?? null })), see: e.see ?? [] })) : null;
-    const others = info[w.n].contexts.slice(1).map((o) => ({ ref: o.ref, aramaic: ctxPhrase(o), sefaria_english: o.enHtml.slice(0, 900) }));
+    const fr = f?.status === 'linked' ? f.entries.map((e) => ({ page: e.page, headword: e.head, link: e.kind, grammar: e.grammar ?? null, senses: e.senses, sense_matched: e.sense })) : null;
     material.set(w.n, {
       n: w.n,
       word: w.he,
       lexique_meaning: w.en,
-      main_passage: { ref: c.ref, aramaic: ctxPhrase(c), sefaria_english: c.enHtml.slice(0, 1500) },
-      steinsaltz_hebrew: heb || null,
-      artscroll: a?.found ? { meaning: a.meaning, quote: a.quote } : null,
-      jastrow: j || null,
+      main_passage: at(0),
+      jastrow: j ? { headword: j.entry.headword, senses: j.entry.senses.map((s) => ({ n: s.n, text: s.text.slice(0, 350) })), sense_matched: j.sense } : null,
       frank: fr,
-      other_passages: others,
+      other_passages: cs.slice(1).map((_, i) => at(i + 1)),
     });
     raw.set(w.n, {
-      Sefaria: [c.enHtml, ...info[w.n].contexts.slice(1).map((o) => o.enHtml)].join(' | '),
-      'Steinsaltz HE': heb,
-      ArtScroll: a?.found ? `${a.quote} ${a.meaning}` : '',
-      Jastrow: j,
+      Sefaria: cs.map((c) => c.enHtml).join(' | '),
+      'Steinsaltz HE': cs.map((_, i) => { const s = stz.get(`${w.n}:${i}`); return s ? `${s.pair?.aramaic ?? ''} ${s.pair?.hebrew ?? ''} ${s.explanation}` : ''; }).join(' | '),
+      ArtScroll: cs.map((_, i) => { const a = art.get(`${w.n}:${i}`); return a?.found ? `${a.quote} ${a.meaning}` : ''; }).join(' | '),
+      Jastrow: j ? JSON.stringify(j.entry) : '',
       Frank: fr ? JSON.stringify(fr) : '',
     });
   }
+  fs.mkdirSync(RES, { recursive: true });
+  fs.writeFileSync(path.join(RES, 'lexicon-materials.json'), JSON.stringify(Object.fromEntries(material), null, 1));
+  const ctxFile = path.join(RES, 'lexicon-contexts.json');
+  const prevCtx = fs.existsSync(ctxFile) ? JSON.parse(fs.readFileSync(ctxFile, 'utf8')) : {};
+  fs.writeFileSync(ctxFile, JSON.stringify({ ...prevCtx, ...Object.fromEntries(contexts) }));
 
-  // what each source said, kept for the audit (private)
-  fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  fs.writeFileSync(path.join(path.dirname(OUT), 'lexicon-materials.json'), JSON.stringify(Object.fromEntries(material), null, 1));
   const ids = [...material.keys()];
   const answers = new Map<number, Answer>();
   const batches: number[][] = [];
-  for (let k = 0; k < ids.length; k += 4) batches.push(ids.slice(k, k + 4));
+  for (let k = 0; k < ids.length; k += 3) batches.push(ids.slice(k, k + 3));
   let done = 0;
   await Promise.all(
     batches.map(async (b) => {
       try {
-        for (const r of jsonArr<Answer>(await ask(comparePrompt(b.map((n) => material.get(n))), 6000, 'lex-compare', STRONG))) if (b.includes(r.n)) answers.set(r.n, r);
+        for (const r of jsonArr<Answer>(await ask(comparePrompt(b.map((n) => material.get(n))), 7000, 'lex-compare', STRONG))) if (b.includes(r.n)) answers.set(r.n, r);
       } catch (e) {
         log(`compare ${b.join(',')}: ${(e as Error).message}`);
       }
@@ -276,11 +494,13 @@ async function main() {
     }),
   );
 
-  // 3. free checks and the file for the screen
+  // 4–5. checks, labels, families, warnings
   const out: Record<string, LexSources> = {};
-  const report = { words: 0, agreeAll: 0, differ: 0, noAnswer: [] as number[], rejected: [] as { n: number; source: string; evidence: string }[] };
-  const PASSAGE: SourceName[] = ['Sefaria', 'Steinsaltz HE', 'ArtScroll'];
+  const report = { words: 0, agreeAll: 0, oneFamily: 0, differ: 0, split: 0, alignerConfirmed: 0, alignerDisagree: 0, noAnswer: [] as number[], rejected: [] as { n: number; source: string; evidence: string }[] };
   for (const n of ids) {
+    const w = words.find((x) => x.n === n)!;
+    const cs = contexts.get(n)!;
+    const c0 = cs[0];
     const r = answers.get(n);
     const mat = raw.get(n)!;
     const checked = (Object.keys(mat) as SourceName[]).filter((s) => mat[s]);
@@ -289,57 +509,110 @@ async function main() {
       continue;
     }
     const ok = (c: Claim) => {
-      const good = !!c && checked.includes(c.source) && !!c.evidence && quoted(c.evidence, mat[c.source]);
+      const good = !!c && checked.includes(c.source) && !!c.evidence && (c.source === 'ArtScroll' ? fuzzyIn(c.evidence, mat.ArtScroll) || quoted(c.evidence, mat.ArtScroll) : quoted(c.evidence, mat[c.source]));
       if (c && !good) report.rejected.push({ n, source: c.source, evidence: c.evidence });
       return good;
     };
-    const c0 = info[n].contexts[0];
-    const a = art.get(n);
-    const frankEntry = frank[n]?.entries?.[0];
-    const srcText = (cl: Claim) =>
-      cl.source === 'ArtScroll' ? a?.quote ?? undefined : cl.source === 'Steinsaltz HE' || cl.source === 'Jastrow' ? cl.evidence : undefined;
-    const detail = (cl: Claim[]) => {
-      const f = cl.find((x) => x.source === 'Frank');
-      return f && frankEntry ? `Frank p. ${frankEntry.page}` : undefined;
+    const warnings: string[] = [];
+    const badges: string[] = [];
+    let agreeClaims = (r.agree ?? []).filter(ok);
+    // labels: literal or context
+    const label = (c: Claim, i = 0): string => {
+      if (c.source === 'Sefaria') return quoted(c.evidence, boldText(cs[i]?.enHtml ?? '')) ? 'Sefaria' : 'Sefaria · context';
+      if (c.source === 'Steinsaltz HE') {
+        const p = stz.get(`${n}:${i}`)?.pair;
+        return p && quoted(c.evidence, `${p.aramaic} ${p.hebrew ?? ''}`) ? 'Steinsaltz HE' : 'Steinsaltz HE · context';
+      }
+      if (c.source === 'ArtScroll') return art.get(`${n}:${i}`)?.literal === false ? 'ArtScroll · context' : 'ArtScroll';
+      if (c.source === 'Jastrow') return jas.get(n)?.strong ? 'Jastrow · cites this page' : 'Jastrow';
+      return c.source;
     };
+    // aligner: our reading of Sefaria's meaning, checked by counting
+    const sef = agreeClaims.find((c) => c.source === 'Sefaria');
+    if (sef) {
+      const conf = al.confirm(c0.he, c0.hlStart, c0.hlEnd, c0.enHtml, sef.evidence, null);
+      if (conf.status === 'confirmed' && freeChecksOk(c0.he.slice(c0.hlStart, c0.hlEnd), w.en)) {
+        report.alignerConfirmed++;
+        badges.push(label(sef) + ' ✓✓');
+      } else if (conf.status === 'disagree') {
+        report.alignerDisagree++;
+        agreeClaims = agreeClaims.filter((c) => c !== sef);
+        warnings.push(`Aligner disagrees with our reading of Sefaria: ${conf.reasons.join('; ')}`);
+      } else badges.push(label(sef));
+    }
+    for (const c of agreeClaims) if (c.source !== 'Sefaria') badges.push(label(c));
+    const agree = [...new Set(agreeClaims.map((c) => c.source))];
+    const srcText = (cl: Claim, i: number) => (cl.source === 'ArtScroll' ? art.get(`${n}:${i}`)?.quote ?? undefined : cl.source === 'Steinsaltz HE' || cl.source === 'Jastrow' ? cl.evidence : undefined);
+    const fEntry = frank[n]?.entries?.[0];
     const passage = (ref?: string | null) => {
-      const c = ref ? info[n].contexts.find((x) => x.ref === ref) : undefined;
-      return c ? { ref: c.ref, he: c.he, hlStart: c.hlStart, hlEnd: c.hlEnd, enHtml: c.enHtml } : {};
+      const i = ref ? cs.findIndex((x) => x.ref === ref) : -1;
+      return { i, p: i >= 0 ? { ref: cs[i].ref, he: cs[i].he, hlStart: cs[i].hlStart, hlEnd: cs[i].hlEnd, enHtml: cs[i].enHtml } : {} };
     };
-    const agree = [...new Set((r.agree ?? []).filter(ok).map((c) => c.source))];
     const same: Proposal[] = (r.same ?? [])
       .map((p) => ({ p, src: (p.sources ?? []).filter(ok).filter((c) => !agree.includes(c.source)) }))
       .filter(({ p, src }) => p.text && src.length)
-      .map(({ p, src }) => ({
-        text: p.text.trim(),
-        sources: [...new Set(src.map((c) => c.source))],
-        ref: c0.ref, he: c0.he, hlStart: c0.hlStart, hlEnd: c0.hlEnd, enHtml: c0.enHtml,
-        ...(srcText(src.find((c) => PASSAGE.includes(c.source)) ?? src[0]) ? { srcText: srcText(src.find((c) => PASSAGE.includes(c.source)) ?? src[0]) } : {}),
-        ...(detail(src) ? { detail: detail(src) } : {}),
-      }));
+      .map(({ p, src }) => {
+        const lead = src.find((c) => ['ArtScroll', 'Steinsaltz HE', 'Sefaria'].includes(c.source)) ?? src[0];
+        return {
+          text: p.text.trim(),
+          sources: [...new Set(src.map((c) => c.source))],
+          badges: src.map((c) => label(c)),
+          ref: c0.ref, he: c0.he, hlStart: c0.hlStart, hlEnd: c0.hlEnd, enHtml: c0.enHtml,
+          ...(srcText(lead, 0) ? { srcText: srcText(lead, 0) } : {}),
+          ...(src.some((c) => c.source === 'Frank') && fEntry ? { detail: `Frank p. ${fEntry.page}` } : {}),
+        };
+      });
     const other: Proposal[] = (r.other ?? [])
       .map((p) => ({ p, src: (p.sources ?? []).filter(ok) }))
       .filter(({ p, src }) => p.text && src.length)
-      .map(({ p, src }) => ({
-        text: p.text.trim(),
-        sources: [...new Set(src.map((c) => c.source))],
-        ...passage(p.ref),
-        ...(!p.ref || !info[n].contexts.some((x) => x.ref === p.ref) ? { detail: detail(src) ?? 'general sense' } : {}),
-        ...(srcText(src[0]) ? { srcText: srcText(src[0]) } : {}),
-      }));
-    out[n] = { agree, same, other, checked };
+      .map(({ p, src }) => {
+        const { i, p: ps } = passage(p.ref);
+        return {
+          text: p.text.trim(),
+          sources: [...new Set(src.map((c) => c.source))],
+          badges: src.map((c) => label(c, Math.max(0, i))),
+          ...ps,
+          ...(i >= 0 && cs[i].share != null ? { share: Math.round((cs[i].share ?? 0) * 100) / 100 } : {}),
+          ...(i < 0 ? { detail: src.some((c) => c.source === 'Frank') && fEntry ? `Frank p. ${fEntry.page}` : 'general sense' } : {}),
+          ...(srcText(src[0], Math.max(0, i)) ? { srcText: srcText(src[0], Math.max(0, i)) } : {}),
+        };
+      });
+    // families; Sefaria and Steinsaltz HE split
+    const famAgree = new Set(agree.map((s) => FAMILY[s]));
+    const stzOther = same.some((p) => p.sources.includes('Sefaria') || p.sources.includes('Steinsaltz HE'));
+    if (famAgree.has('Steinsaltz') && stzOther) {
+      famAgree.delete('Steinsaltz');
+      report.split++;
+      warnings.push('Sefaria and Steinsaltz HE disagree here (same author, different renderings): see both below.');
+    }
+    const oneFamily = famAgree.size === 1 && famAgree.has('Steinsaltz');
+    if (oneFamily) warnings.push('Only the Steinsaltz family (Sefaria, Steinsaltz HE) confirms this meaning.');
+    // spelling warnings (the Lexique is never changed)
+    const inf = info[n];
+    if (inf?.vowels === 'differs' && inf.sefariaForm) warnings.push(`Lexique: ${w.he.replace(/[?!]/g, '')} · Sefaria usually: ${inf.sefariaForm}`);
+    for (const e of frank[n]?.entries ?? []) if (e.kind !== 'exact' && e.kind !== 'form' && vowelForm(e.head) !== vowelForm(w.he)) warnings.push(`Frank lists it as ${e.head} (p. ${e.page}), linked by meaning (${e.kind}).`);
+    for (const e of frank[n]?.near ?? []) if (e.why.includes('two models')) warnings.push(`Frank has a different word ${e.head} (p. ${e.page}).`);
+    if (!inf?.count) warnings.push('No Gemara passage: commentary or yeshiva term.');
+    out[n] = {
+      agree,
+      badges,
+      families: famAgree.size,
+      oneFamily,
+      ...(c0.share != null ? { share: Math.round(c0.share * 100) / 100 } : {}),
+      same,
+      other,
+      checked,
+      ...(warnings.length ? { warnings } : {}),
+    };
     report.words++;
     if (same.length || other.length) report.differ++;
+    else if (oneFamily) report.oneFamily++;
     else report.agreeAll++;
   }
   const cost = stepCost();
-  fs.mkdirSync(path.dirname(OUT), { recursive: true });
   const prev = fs.existsSync(OUT) ? (JSON.parse(fs.readFileSync(OUT, 'utf8')) as { words: Record<string, LexSources> }).words : {};
-  fs.writeFileSync(
-    OUT,
-    JSON.stringify({ updated: new Date().toISOString(), report, steps, cost, costTotal: Object.values(cost).reduce((a, b) => a + b, 0), words: { ...prev, ...out } }, null, 1),
-  );
-  log(`${report.words} words compared: ${report.agreeAll} all sources agree, ${report.differ} with other meanings; ${report.rejected.length} claims rejected (quote not in the source); no answer: ${report.noAnswer.length}`);
+  fs.writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString(), report, steps, cost, costTotal: Object.values(cost).reduce((a, b) => a + b, 0), words: { ...prev, ...out } }, null, 1));
+  log(`${report.words} words: ${report.agreeAll} all agree (2+ families), ${report.oneFamily} one family only, ${report.differ} with other meanings, ${report.split} Sefaria/Steinsaltz split; aligner ✓✓ ${report.alignerConfirmed}, disagrees ${report.alignerDisagree}; ${report.rejected.length} claims rejected; no answer ${report.noAnswer.length}`);
   log('cost', cost);
 }
 

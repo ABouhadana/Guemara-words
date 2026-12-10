@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
-"""Frank's dictionary for the Lexique 500: which entry (if any) is the SAME word, letters AND vowels.
+"""Frank's dictionary for the Lexique 500 (rules agreed with the owner, 2026-12-10, private doc source-review).
 
-Uses the index built by scripts/frank_index.py (private/frank/index.json). For every Lexique word:
-  1. a confirmed headword with exactly the Lexique's letters and vowels → "match";
-  2. otherwise every entry with the same letters (any vowels, confirmed or not) is read again, blind to the
-     Lexique: the headword line alone, enlarged 2x, by two models on the sharp scan and once on the clean copy,
-     vowel by vowel. Confirmed only if the three reads are identical (under a bubble: the clean copy decides
-     and both sharp reads must agree with it where they can see). Then:
-       same vowels as the Lexique → "match"; other vowels → "differs" (a different entry: never a source,
-       only shown to the owner); reads disagree → "unclear" (not used);
-  3. a matched entry whose senses were not read (no full entry read) gets its entry read in full (strong model).
-Nothing is ever copied into the public app: the output stays in private/results/lexicon-frank.json.
-
-Env: ANTHROPIC_API_KEY, PRIVATE_DIR (default private), CLAUDE_MODEL, JUDGE_MODEL.
+1. Headwords: every unconfirmed headword of the index is read again, blind, enlarged 2x: two models on the sharp
+   scan and one on the clean copy. Confirmed only if the three reads are identical (under a yellow bubble the clean
+   copy decides and the sharp reads must agree with it where they see).
+2. Links between a Lexique word and a Frank entry, found by code (first rule that applies):
+   exact    letters + vowels identical (a dagesh on בגדכפת at the START of a word is ignored)
+   form     the word is one of the verb forms printed in the entry's grammar note, in two independent reads
+   --- the following are only candidates; the meaning check decides ---
+   sound    same letters, vowels that sound alike (qamats/patach, tsere/segol)
+   prefix   a prefix (ו ד ה ב ל כ מ ש) before the entry, the rest keeping exactly its vowels
+   spelling one silent ו/י more or less, vowels otherwise identical
+   inside   the Lexique expression inside a longer Frank expression (letters), or a bold sub-expression of an entry
+   Several entries for the same word (homographs) also go to the meaning check, which picks one.
+3. Entries: every linked or candidate entry is read in full twice more (two models, blind): senses, grammar note,
+   bold sub-expressions with their meanings. A sense counts only if two reads agree.
+4. Meaning check (two models, BLIND to the Lexique's meaning): is the Frank entry the word used in the Gemara
+   sentences (Sefaria Aramaic + English)? "same" by both → linked; "different" by both → not; else → owner.
+5. Missed entries: every "SEE: X" reference not found among the headwords, and breaks in alphabetical order.
+Output (private): results/lexicon-frank.json (per word + equivalence table + owner list), results/frank-anomalies.json.
+Env: ANTHROPIC_API_KEY, PRIVATE_DIR, CLAUDE_MODEL (Sonnet), JUDGE_MODEL (Opus).
 """
 import json, os, re, sys, unicodedata, itertools
 from concurrent.futures import ThreadPoolExecutor
@@ -22,10 +29,16 @@ sys.path.insert(0, os.path.dirname(__file__))
 import frank_index as fi  # noqa: E402
 
 PRIVATE = fi.PRIVATE
+HERE = os.path.dirname(__file__)
 OUT = os.path.join(PRIVATE, 'results', 'lexicon-frank.json')
-LEX = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'src', 'data', 'lexique-500.json')))['words']
+LEX = json.load(open(os.path.join(HERE, '..', 'src', 'data', 'lexique-500.json')))['words']
+INFO = json.load(open(os.path.join(HERE, '..', 'public', 'data', 'lexicon.json')))['words']
+INDEX = json.load(open(os.path.join(PRIVATE, 'frank', 'index.json')))['entries']
+PRE = 'ודהבלכמש'
+HEB = 'א-ת'
 
 
+# ---------- spelling ----------
 def vf(s):
     """letters, vowel points, dagesh, shin/sin dots (no cantillation, stress mark, *, numbers)."""
     s = unicodedata.normalize('NFC', s or '')
@@ -34,7 +47,23 @@ def vf(s):
 
 
 def cons(s):
-    return re.sub(r'[^א-ת ]', '', vf(s)).replace('ך', 'כ').replace('ם', 'מ').replace('ן', 'נ').replace('ף', 'פ').replace('ץ', 'צ')
+    return re.sub(r'[^א-ת ]', '', vf(s)).translate(str.maketrans('ךםןףץ', 'כמנפצ'))
+
+
+def dag(s):
+    """a dagesh on בגדכפת at the start of a word is ignored (it depends on the word before)."""
+    return ' '.join(re.sub(r'^([בגדכפת])ּ', r'\1', w) for w in vf(s).split())
+
+
+SND = str.maketrans({'ָ': 'ַ', 'ֶ': 'ֵ', 'ֲ': 'ַ', 'ֳ': 'ַ', 'ֱ': 'ֵ'})
+
+
+def snd(s):
+    return dag(s).translate(SND)
+
+
+def bare(s):
+    return re.sub(r'[וי](?![ְ-ּׁׂ])', '', dag(s))
 
 
 def forms(head):
@@ -60,36 +89,57 @@ def forms(head):
     return out
 
 
-PROMPT_HEAD = fi.RULES + '\n' + fi.VOWELS + """
-This image shows one bold headword line of the dictionary, enlarged. Copy that bold line exactly (only bold forms).
-Reply only with JSON: {"head": "..."}"""
+def strip_prefix(t, k):
+    w = t.split()
+    first, n, i = w[0], 0, 0
+    while i < len(first) and n < k:
+        if 'א' <= first[i] <= 'ת':
+            if first[i] not in PRE:
+                return None
+            n += 1
+        i += 1
+    while i < len(first) and not ('א' <= first[i] <= 'ת'):
+        i += 1
+    rest = first[i:]
+    if len(re.findall(f'[{HEB}]', rest)) < 2:
+        return None
+    return dag(' '.join([rest] + w[1:]))
 
-PROMPT_ENTRY = fi.RULES + """
-This image shows one column of the page from the entry whose headword line is at the top. Transcribe THAT entry only
-(stop at the next bold headword line). Reply only with JSON:
-{"head": "the bold headword line", "grammar": "grammar note or null", "senses": [{"n": 1, "en": "bold English gloss exactly", "he": "Hebrew equivalent or null"}], "see": ["..."]}"""
 
-
+# ---------- images ----------
 def enlarge(img):
     return img.resize((img.width * 2, img.height * 2), Image.LANCZOS)
 
 
-pages = {}
+import functools, threading
+_lock = threading.Lock()
+
+
+@functools.lru_cache(maxsize=6)   # full-size scans are large: keep only a few pages in memory (work goes page by page)
+def _page(p):
+    hires = Image.open(os.path.join(fi.HIRES_DIR, f'p{p:03d}.png')).convert('RGB')
+    clean = Image.open(os.path.join(fi.CLEAN_DIR, f'p{p:03d}.png')).convert('L')
+    hc, cc = fi.columns(hires), fi.columns(clean)
+    (ht, hb), (ct, cb) = fi.text_rows(hires, hc[0][0], hc[1][1]), fi.text_rows(clean, cc[0][0], cc[1][1])
+    return hires, clean, hc, cc, (lambda y: ct + (y - ht) * (cb - ct) / max(1, hb - ht))
 
 
 def page(p):
-    if p not in pages:
-        hires = Image.open(os.path.join(fi.HIRES_DIR, f'p{p:03d}.png')).convert('RGB')
-        clean = Image.open(os.path.join(fi.CLEAN_DIR, f'p{p:03d}.png')).convert('L')
-        hc, cc = fi.columns(hires), fi.columns(clean)
-        (ht, hb), (ct, cb) = fi.text_rows(hires, hc[0][0], hc[1][1]), fi.text_rows(clean, cc[0][0], cc[1][1])
-        pages[p] = (hires, clean, hc, cc, lambda y: ct + (y - ht) * (cb - ct) / max(1, hb - ht))
-    return pages[p]
+    with _lock:
+        return _page(p)
+
+
+PROMPT_HEAD = fi.RULES + '\n' + fi.VOWELS + """
+This image shows one bold headword line of the dictionary, enlarged. Copy that bold line exactly (only bold forms).
+Reply only with JSON: {"head": "..."}"""
 
 
 def reread(e):
     """headword line read again, enlarged, blind: two models on the sharp scan, one on the clean copy."""
-    hires, clean, hc, cc, tomap = page(e['page'])
+    try:
+        hires, clean, hc, cc, tomap = page(e['page'])
+    except FileNotFoundError:
+        return None, {}
     x0, x1 = hc[e['col']]
     sharp = enlarge(fi.window(hires, x0 + (x1 - x0) // 3, x1, e['y'] - 10, e['y'] + 75))
     cx0, cx1 = cc[e['col']]
@@ -97,84 +147,255 @@ def reread(e):
     soft = enlarge(fi.window(clean, cx0 + (cx1 - cx0) // 3, cx1, cy - 35, cy + 60))
     r = {}
     for name, img, colour, model in (('S1', sharp, True, fi.MODEL), ('S2', sharp, True, fi.JUDGE), ('K', soft, False, fi.JUDGE)):
-        r[name] = (fi.json_object(fi.ask([fi.image_part(img, colour), {'type': 'text', 'text': PROMPT_HEAD}], 300, f'lexfrank-{name}', model)).get('head') or '').strip()
+        r[name] = (fi.json_object(fi.ask([fi.image_part(img, colour), {'type': 'text', 'text': PROMPT_HEAD}], 300, f'frank2-head-{name}', model)).get('head') or '').strip()
     a, b, k = vf(r['S1']), vf(r['S2']), vf(r['K'])
     ok = bool(k) and (a == b == k if not e.get('bubble') else (k == b and (a == k or not a)))
     return (r['K'] if ok else None), r
 
 
-def read_entry(e):
+PROMPT_ENTRY = fi.RULES + """
+This image shows one column of the page starting at the entry whose bold headword line is at the top. Transcribe THAT
+entry only (stop at the next bold headword line at the right edge). Copy Hebrew exactly, with every vowel mark.
+Reply only with JSON:
+{"head": "the bold headword line", "grammar": "the grammar note exactly (forms with their labels), or null",
+ "senses": [{"n": 1, "en": "bold English gloss exactly", "he": "Hebrew equivalent or null"}],
+ "sub": [{"he": "a bold Hebrew/Aramaic expression explained INSIDE the entry", "en": "its English explanation"}],
+ "see": ["SEE references exactly"]}"""
+
+
+def read_entry(e, model, tag):
     hires, clean, hc, cc, tomap = page(e['page'])
     x0, x1 = hc[e['col']]
-    E = [z for z in INDEX if z['page'] == e['page'] and z['col'] == e['col'] and z['y'] > e['y'] + 40]
-    y1 = min([z['y'] for z in E], default=hires.size[1]) + 20
+    nxt = [z['y'] for z in INDEX if z['page'] == e['page'] and z['col'] == e['col'] and z['y'] > e['y'] + 40]
+    y1 = min(nxt, default=hires.size[1]) + 20
     img = fi.window(hires, x0, x1, e['y'] - 20, min(y1, e['y'] + 1500))
     if img.width * img.height > fi.MAX_PX:
         f = (fi.MAX_PX / (img.width * img.height)) ** 0.5
         img = img.resize((int(img.width * f), int(img.height * f)), Image.LANCZOS)
-    return fi.json_object(fi.ask([fi.image_part(img, True), {'type': 'text', 'text': PROMPT_ENTRY}], 2500, 'lexfrank-entry', fi.JUDGE))
+    return fi.json_object(fi.ask([fi.image_part(img, True), {'type': 'text', 'text': PROMPT_ENTRY}], 3000, f'frank2-entry-{tag}', model))
 
 
-INDEX = json.load(open(os.path.join(PRIVATE, 'frank', 'index.json')))['entries']
+def words_of(s):
+    return set(w for w in re.findall(r"[a-z']+", (s or '').lower()) if len(w) > 2 and w not in {'the', 'and', 'for', 'with', 'that', 'this', 'one', 'not'})
+
+
+def same_gloss(a, b):
+    A, B = words_of(a), words_of(b)
+    return bool(A and B) and len(A & B) / min(len(A), len(B)) >= 0.5
+
+
+def agreed_senses(reads):
+    """senses of the first read that another read also gives (a sense counts only if two reads agree)."""
+    main = reads[0].get('senses') or []
+    others = [r.get('senses') or [] for r in reads[1:]]
+    return [s for s in main if any(any(same_gloss(s.get('en'), o.get('en')) for o in ol) for ol in others)]
+
+
+# ---------- meaning check (blind to the Lexique's meaning) ----------
+def sentences(n):
+    out = []
+    for c in (INFO.get(str(n), {}).get('contexts') or [])[:3]:
+        he = c['he'][:c['hlStart']] + '⟦' + c['he'][c['hlStart']:c['hlEnd']] + '⟧' + c['he'][c['hlEnd']:]
+        out.append({'ref': c['ref'], 'aramaic': he[max(0, c['hlStart'] - 160): c['hlEnd'] + 180], 'english': re.sub(r'<(?!/?b>)[^>]+>', '', c['enHtml'])[:700]})
+    return out
+
+
+def check_prompt(word, sents, cands):
+    return f"""You decide whether entries of a Talmud dictionary (Frank, "The Practical Talmud Dictionary") explain a given word or expression as it is used in the Gemara. The word is marked ⟦ ⟧ in the Aramaic sentences below (the English is the Koren-Steinsaltz translation, literal part in <b>bold</b>).
+The dictionary may spell it a little differently (vowels, a prefix, a verb form, a longer expression containing it, an expression explained inside another entry). Different spelling is fine if it is the SAME word or expression; it is a DIFFERENT word if its meaning cannot be the meaning of the marked word in these sentences (e.g. a homograph, a root that only looks alike, a longer expression whose meaning does not hold for the marked words alone).
+For each candidate answer "same", "different" or "unclear", and if "same" give the number of the sense that fits the sentences and quote that sense exactly.
+Reply only with JSON: [{{"id": 1, "verdict": "same|different|unclear", "sense": 1, "quote": "..."}}]
+
+Word: {word}
+Sentences: {json.dumps(sents, ensure_ascii=False)}
+Candidates: {json.dumps(cands, ensure_ascii=False)}"""
+
+
+def json_array(text):
+    m = re.search(r'\[.*\]', text or '', re.S)
+    try:
+        return json.loads(m.group(0)) if m else []
+    except Exception:
+        return []
+
+
+def meaning_check(n, word, cands):
+    sents = sentences(n)
+    if not sents:
+        return {c['id']: ('unclear', None, None, 'no Gemara sentence') for c in cands}
+    p = check_prompt(word, sents, cands)
+    a = {x.get('id'): x for x in json_array(fi.ask([{'type': 'text', 'text': p}], 1500, 'frank2-check-1', fi.JUDGE))}
+    b = {x.get('id'): x for x in json_array(fi.ask([{'type': 'text', 'text': p}], 1500, 'frank2-check-2', fi.MODEL))}
+    out = {}
+    for c in cands:
+        x, y = a.get(c['id'], {}), b.get(c['id'], {})
+        vx, vy = x.get('verdict'), y.get('verdict')
+        if vx == vy == 'same':
+            out[c['id']] = ('same', x.get('sense'), x.get('quote'), 'two models')
+        elif vx == vy == 'different':
+            out[c['id']] = ('different', None, None, 'two models')
+        else:
+            out[c['id']] = ('unclear', x.get('sense'), x.get('quote'), f'models: {vx} / {vy}')
+    return out
+
+
+# ---------- main ----------
+def head_of(e):
+    return e['head'] if e.get('agree') else (e.get('judge') or e.get('readE') or e.get('readC') or e.get('readA') or '')
 
 
 def main():
     if not fi.KEY:
         sys.exit('ANTHROPIC_API_KEY missing')
-    by_form, by_cons = {}, {}
-    for e in INDEX:
-        h = e['head'] if e.get('agree') else (e.get('judge') or e.get('readE') or e.get('readC') or e.get('readA') or '')
-        for f in forms(h):
-            if e.get('agree'):
-                by_form.setdefault(f, []).append(e)
-            by_cons.setdefault(cons(f), []).append(e)
-    out, todo_read, todo_entry = {}, {}, {}
+    # 1. every unconfirmed headword read again
+    todo = sorted((e for e in INDEX if not e.get('agree')), key=lambda e: e['page'])
+    fi.log(f'{len(todo)} unconfirmed headwords: read again')
+    with ThreadPoolExecutor(6) as ex:
+        rr = list(ex.map(reread, todo))
+    newly = 0
+    for e, (head, reads) in zip(todo, rr):
+        e['reread'] = reads
+        if head:
+            e['head'], e['agree'], e['settledBy'] = head, True, 'stage 2 re-read (3 identical reads)'
+            newly += 1
+    fi.log(f'{newly} more headwords confirmed')
+    conf = [e for e in INDEX if e.get('agree')]
+
+    # 2. links found by code
+    byF, byS, byB, byC = {}, {}, {}, {}
+    for e in conf:
+        for f in forms(e['head']):
+            byF.setdefault(dag(f), []).append(e)
+            byS.setdefault(snd(f), []).append(e)
+            byB.setdefault(bare(f), []).append(e)
+            byC.setdefault(cons(f), []).append((f, e))
+    gram = {}
+    for e in conf:
+        for tok in re.findall(f'[{HEB}ְ-ׇ]+(?: [{HEB}ְ-ׇ]+)?', e.get('grammar') or ''):
+            for t in {tok, tok.split()[0]}:
+                gram.setdefault(dag(t), []).append(e)
+    links = {}
     for w in LEX:
         t = vf(w['he'].replace('?', '').replace('!', ''))
-        exact = by_form.get(t, [])
-        cands = [] if exact else [e for e in by_cons.get(cons(t), []) if not e.get('agree') or t not in forms(e['head'])]
-        out[w['n']] = {'he': w['he'], 'form': t, 'exact': exact, 'cands': cands}
-        for e in cands:
-            todo_read[(e['page'], e['order'])] = e
-    fi.log(f"{sum(1 for v in out.values() if v['exact'])} words with a confirmed exact entry; {len(todo_read)} entries to read again")
-    with ThreadPoolExecutor(4) as ex:
-        reads = dict(zip(todo_read, ex.map(reread, todo_read.values())))
-    result = {}
-    for n, v in out.items():
-        t = v['form']
-        match = list(v['exact'])
-        differs, unclear = [], []
-        for e in v['cands']:
-            head, r = reads[(e['page'], e['order'])]
-            if head is None:
-                unclear.append({'page': e['page'], 'reads': r})
-            elif t in forms(head):
-                match.append({**e, 'head': head, 'settledBy': 'lexicon re-read (3 identical reads)'})
-            elif cons(t) in {cons(f) for f in forms(head)}:
-                differs.append({'page': e['page'], 'head': head})
-        for e in match:
-            if not e.get('senses') and not e.get('see'):
-                todo_entry[(e['page'], e['order'])] = e
-        result[n] = {'he': v['he'], 'status': 'match' if match else 'differs' if differs else 'unclear' if unclear else 'none',
-                     'entries': match, 'differs': differs, 'unclear': unclear}
-    fi.log(f'{len(todo_entry)} matched entries without senses: reading them in full')
-    with ThreadPoolExecutor(4) as ex:
-        full = dict(zip(todo_entry, ex.map(read_entry, todo_entry.values())))
+        d, c = dag(t), cons(t)
+        L = []
+        if byF.get(d):
+            L = [('exact', e) for e in byF[d]]
+        elif gram.get(d):
+            L = [('form', e) for e in gram[d]]
+        elif byS.get(snd(t)):
+            L = [('sound', e) for e in byS[snd(t)]]
+        else:
+            r = next((x for x in (strip_prefix(t, 1), strip_prefix(t, 2)) if x and byF.get(x)), None)
+            if r:
+                L = [('prefix', e) for e in byF[r]]
+            elif byB.get(bare(t)):
+                L = [('spelling', e) for e in byB[bare(t)]]
+            else:
+                s = f' {c} '
+                L = [('inside', e) for k, lst in byC.items() if s in f' {k} ' and k != c for f, e in lst][:4]
+        uniq, seen = [], set()
+        for kind, e in L:
+            if (e['page'], e['order']) not in seen:
+                seen.add((e['page'], e['order']))
+                uniq.append((kind, e))
+        links[w['n']] = uniq
+
+    # 3. entries read in full twice more (senses, grammar, bold sub-expressions)
+    need = dict(sorted({(e['page'], e['order']): e for L in links.values() for _, e in L}.items()))
+    fi.log(f'{len(need)} entries read in full (two models)')
+
+    def two_reads(e):
+        return read_entry(e, fi.JUDGE, 'opus'), read_entry(e, fi.MODEL, 'sonnet')
+    with ThreadPoolExecutor(6) as ex:
+        full = dict(zip(need, ex.map(two_reads, need.values())))
+    for k, e in need.items():
+        r1, r2 = full[k]
+        prev = {'senses': e.get('senses') or []}
+        e['senses2'] = agreed_senses([r1, r2, prev])
+        e['senses_reads'] = {'A': prev['senses'], 'opus': r1.get('senses'), 'sonnet': r2.get('senses')}
+        e['grammar2'] = [r1.get('grammar'), r2.get('grammar')]
+        e['sub'] = r1.get('sub') or []
+        e['see2'] = r1.get('see') or e.get('see') or []
+    # a verb form counts only if both new reads of the grammar note print it identically
+    for n, L in links.items():
+        t = dag(next(w['he'] for w in LEX if w['n'] == n).replace('?', '').replace('!', ''))
+        links[n] = [(k, e) for k, e in L if k != 'form' or all(t in {dag(x) for x in re.findall(f'[{HEB}ְ-ׇ]+', g or '')} for g in e['grammar2'])]
+    # bold sub-expressions: candidates for Lexique words without a link yet
+    subs = {}
+    for e in need.values():
+        for s in e.get('sub') or []:
+            if s.get('he'):
+                subs.setdefault(cons(s['he']), []).append((e, s))
+    for w in LEX:
+        if not links[w['n']] and subs.get(cons(w['he'].replace('?', '').replace('!', ''))):
+            links[w['n']] = [('inside', e) for e, _ in subs[cons(w['he'].replace('?', '').replace('!', ''))]][:3]
+
+    # 4. meaning check for every link that is not a single exact/form entry
+    result, table, owner = {}, [], []
+
+    def check_word(w):
+        L = links[w['n']]
+        if not L:
+            return w['n'], []
+        sure = len(L) == 1 and L[0][0] in ('exact', 'form')
+        out = []
+        if sure:
+            k, e = L[0]
+            out.append((k, e, 'same', None, None, 'code'))
+            return w['n'], out
+        cands = [{'id': i + 1, 'headword': e['head'], 'page': e['page'], 'grammar': (e.get('grammar2') or [None])[0],
+                  'senses': e.get('senses2') or e.get('senses') or [], 'expressions_inside': e.get('sub') or []} for i, (k, e) in enumerate(L)]
+        v = meaning_check(w['n'], w['he'], cands)
+        for i, (k, e) in enumerate(L):
+            out.append((k, e) + v[i + 1])
+        return w['n'], out
+    with ThreadPoolExecutor(6) as ex:
+        checked = dict(ex.map(check_word, LEX))
+    for w in LEX:
+        rows = checked[w['n']]
+        same = [r for r in rows if r[2] == 'same']
+        status = 'linked' if same else 'unclear' if any(r[2] == 'unclear' for r in rows) else 'none'
+        entries = []
+        for k, e, verdict, sense, quote, how in same:
+            senses = e.get('senses2') if e.get('senses2') is not None else []
+            entries.append({'page': e['page'], 'head': e['head'], 'kind': k, 'sense': sense, 'senses': senses, 'grammar': (e.get('grammar2') or [None])[0],
+                            'see': e.get('see2') or [], 'decidedBy': how})
+            table.append({'n': w['n'], 'lexique': w['he'], 'frank': e['head'], 'page': e['page'], 'kind': k, 'decidedBy': how, 'sense': sense, 'evidence': quote})
+        near = [{'page': e['page'], 'head': e['head'], 'kind': k, 'why': how} for k, e, verdict, sense, quote, how in rows if verdict != 'same']
+        if status == 'unclear':
+            owner.append({'n': w['n'], 'lexique': w['he'], 'candidates': near})
+        result[w['n']] = {'he': w['he'], 'status': status, 'entries': entries, 'near': near}
+
+    # 5. missed entries: SEE references not found, breaks in alphabetical order
+    heads = {cons(f) for e in conf for f in forms(e['head'])}
+    def found(ref):
+        fs = [cons(f) for f in forms(ref)]
+        return any(f in heads or any(f' {f} ' in f' {h} ' for h in heads) for f in fs if f)
+    missing_see = sorted({(e['page'], r.strip()) for e in INDEX for s in (e.get('see') or []) for r in re.split(r'[;,]', s)
+                          if len(cons(r).replace(' ', '')) > 1 and not found(r)})
+    alpha = []
+    seq = sorted(conf, key=lambda e: (e['page'], e['col'], e['y']))
+    for a, b in zip(seq, seq[1:]):
+        key = lambda h: re.sub(r'^ו(?=..)', '', cons(h).replace(' ', ''))   # Frank files וְ- forms under the next letter
+        ca, cb = key(a['head']), key(b['head'])
+        if ca and cb and ca[0] > cb[0] and b['page'] - a['page'] <= 1:
+            alpha.append({'page': b['page'], 'after': a['head'], 'head': b['head']})
+    json.dump({'seeNotFound': [{'page': p, 'see': s} for p, s in missing_see], 'alphabetBreaks': alpha},
+              open(os.path.join(PRIVATE, 'results', 'frank-anomalies.json'), 'w'), ensure_ascii=False, indent=1)
+
+    # the index keeps the new confirmations (re-reads) for later use
+    json.dump({'entries': INDEX}, open(os.path.join(PRIVATE, 'frank', 'index.json'), 'w'), ensure_ascii=False)
+    counts = {}
     for v in result.values():
-        for e in v['entries']:
-            f = full.get((e['page'], e['order']))
-            if f and f.get('senses'):
-                e['senses'], e['grammar'], e['see'], e['sensesFrom'] = f['senses'], f.get('grammar'), f.get('see') or [], 'entry re-read'
-            for k in ('readFind', 'readA', 'readC', 'readD', 'readE', 'judge', 'bare'):
-                e.pop(k, None)
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    c = {}
-    for v in result.values():
-        c[v['status']] = c.get(v['status'], 0) + 1
+        counts[v['status']] = counts.get(v['status'], 0) + 1
+    by_kind = {}
+    for r in table:
+        by_kind[r['kind']] = by_kind.get(r['kind'], 0) + 1
     cost = {s: round(u['in'] / 1e6 * fi.PRICE[u['model']][0] + u['out'] / 1e6 * fi.PRICE[u['model']][1], 2) for s, u in fi.usage.items()}
-    json.dump({'counts': c, 'usage': fi.usage, 'cost': cost, 'costTotal': round(sum(cost.values()), 2), 'words': result},
-              open(OUT, 'w'), ensure_ascii=False, indent=1)
-    fi.log('Lexique words in Frank:', c, f'cost ${sum(cost.values()):.2f}')
+    json.dump({'counts': counts, 'linksByRule': by_kind, 'newlyConfirmed': newly, 'cost': cost, 'costTotal': round(sum(cost.values()), 2),
+               'words': result, 'equivalences': table, 'owner': owner}, open(OUT, 'w'), ensure_ascii=False, indent=1)
+    fi.log('Lexique words in Frank:', counts, 'links by rule:', by_kind, f'SEE not found {len(missing_see)}, alphabet breaks {len(alpha)}', f'cost ${sum(cost.values()):.2f}')
 
 
 if __name__ == '__main__':

@@ -44,6 +44,8 @@ export function wilsonLower(k: number, n: number, z = 1.96): number {
 export const CONFIRM_MIN = Number(process.env.ALIGNER_CONFIRM_MIN || 0.6);
 
 export type Aligner = {
+  /** the English word (Sefaria's bold) the aligner links to the expression in this sentence, or null */
+  rendering: (he: string, start: number, end: number, enHtml: string) => string | null;
   confirm: (he: string, start: number, end: number, enHtml: string, meaning: string, phrase: string | null) => Confirm;
   /** Evidence against a card's meaning, in plain words (empty when the aligner agrees or cannot tell). */
   check: (he: string, start: number, end: number, enHtml: string, meaning: string, phrase: string | null) => string[];
@@ -173,6 +175,25 @@ export function buildAligner(occ: Occurrences, log: (m: string) => void): Aligne
     return r;
   };
 
+  const rendering: Aligner['rendering'] = (he, start, end, enHtml) => {
+    const mine = assoc(he.slice(start, end));
+    if (!mine) return null;
+    const chars = richText(enHtml);
+    const words = content(boldRuns(chars).map((r) => chars.slice(r.start, r.end).map((c) => c.c).join('')).join(' '));
+    // a word of the sentence that belongs more to a neighbouring Aramaic word ("said" for אמר next to מאי) is not it
+    const pw = phraseWords(he, start, end);
+    const T = new Set(pw.target);
+    const own = new Set(pw.words.filter((_, k) => T.has(k)).map((w) => normWord(w)));
+    const others = pw.words.filter((w, k) => !T.has(k) && !own.has(normWord(w))).map((w) => assoc(w));
+    let best: string | null = null;
+    for (const w of words) {
+      const m = mine.get(w) ?? 0;
+      if (m < MIN_SCORE || others.some((o) => (o?.get(w) ?? 0) >= m)) continue;
+      if (!best || m > (mine.get(best) ?? 0)) best = w;
+    }
+    return best;
+  };
+
   const confirm: Aligner['confirm'] = (he, start, end, enHtml, meaning, phrase) => {
     const expr = he.slice(start, end);
     const mine = assoc(expr);
@@ -196,5 +217,5 @@ export function buildAligner(occ: Occurrences, log: (m: string) => void): Aligne
     return { ...base, freq, status: 'confirmed', reasons: [] };
   };
 
-  return { check, confirm, stats };
+  return { check, confirm, rendering, stats };
 }
