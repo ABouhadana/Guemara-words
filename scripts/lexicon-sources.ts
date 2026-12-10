@@ -596,7 +596,10 @@ async function main() {
     const inf = info[n];
     if (inf?.vowels === 'differs' && inf.sefariaForm) warnings.push(`Lexique: ${w.he.replace(/[?!]/g, '')} · Sefaria usually: ${inf.sefariaForm}`);
     for (const e of frank[n]?.entries ?? []) if (e.kind !== 'exact' && e.kind !== 'form' && vowelForm(e.head) !== vowelForm(w.he)) warnings.push(`Frank lists it as ${e.head} (p. ${e.page}), linked by meaning (${e.kind}).`);
-    for (const e of frank[n]?.near ?? []) if (e.why.includes('two models')) warnings.push(`Frank has a different word ${e.head} (p. ${e.page}).`);
+    // a different word only matters when it looks like this one (same letters, other vowels): not every longer
+    // expression that contains it
+    for (const e of frank[n]?.near ?? [])
+      if (e.why.includes('two models') && e.kind !== 'inside' && lettersOf(e.head) === lettersOf(w.he)) warnings.push(`Frank has a different word ${e.head} (p. ${e.page}).`);
     if (!inf?.count) warnings.push('No Gemara passage: commentary or yeshiva term.');
     out[n] = {
       agree,
