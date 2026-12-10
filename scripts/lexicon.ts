@@ -22,6 +22,13 @@ export type LexInfo = {
 };
 
 const DIR = process.env.BAVLI_DIR || '../guemara-private/corpus/bavli';
+// amudim read from the owner's ArtScroll recordings: a place there comes first, so that every source (ArtScroll
+// included) can speak about the SAME passage as the card
+const ART_DIR = process.env.ART_DIR || '../guemara-private/artscroll';
+const ART = new Set<string>();
+for (const t of fs.existsSync(ART_DIR) ? fs.readdirSync(ART_DIR) : [])
+  for (const f of fs.readdirSync(path.join(ART_DIR, t))) if (/^\d+[ab]\.json$/.test(f)) ART.add(`${t.replace(/_/g, ' ')} ${f.slice(0, -5)}`);
+const inArt = (ref: string) => ART.has(ref.split(':')[0]);
 const OUT = path.join('public', 'data', 'lexicon.json');
 const MAX_CONTEXTS = 3;
 const MAX_LEN = 420; // prefer short segments: they fit on a phone
@@ -124,11 +131,12 @@ function main() {
     // contexts: exact vocalization first, short segments first, spread over the tractates (one per tractate in turn)
     // a sentence that reads well on a phone: not too long (Aramaic and English), not a fragment
     const size = (h: Hit) => Math.abs(h.s.he.length + h.s.enHtml.replace(/<[^>]+>/g, '').length / 2 - 220);
-    const pool = [...hits].sort((a, b) => Number(b.same) - Number(a.same) || Number(b.exactCons) - Number(a.exactCons) || Number(a.s.he.length > MAX_LEN) - Number(b.s.he.length > MAX_LEN) || size(a) - size(b));
+    const pool = [...hits].sort((a, b) => Number(b.same) - Number(a.same) || Number(b.exactCons) - Number(a.exactCons) || Number(inArt(b.s.ref)) - Number(inArt(a.s.ref)) || Number(a.s.he.length > MAX_LEN) - Number(b.s.he.length > MAX_LEN) || size(a) - size(b));
     const chosen: typeof hits = [];
     const used = new Set<string>();
     for (const h of pool) {
       if (chosen.length >= MAX_CONTEXTS) break;
+      if (!chosen.length && inArt(h.s.ref)) { used.add(h.s.tractate); chosen.push(h); continue; }
       if (used.has(h.s.tractate)) continue;
       used.add(h.s.tractate);
       chosen.push(h);
