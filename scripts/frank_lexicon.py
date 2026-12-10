@@ -134,6 +134,27 @@ This image shows one bold headword line of the dictionary, enlarged. Copy that b
 Do the letter-by-letter vowel check silently: write nothing but the JSON. Reply only with JSON: {"head": "..."}"""
 
 
+def locate_clean(hires, clean, hcol, ccol, y, guess):
+    """the same headword line in the clean copy, found by matching the image (the linear height mapping of run 1
+    was often off by one or two entries, so the clean read saw the neighbouring headword)."""
+    import numpy as np
+    (x0, x1), (cx0, cx1) = hcol, ccol
+    s = (cx1 - cx0) / max(1, x1 - x0)
+    h = max(10, int(85 * s))
+    a = np.asarray(hires.crop((x0, y - 10, x1, y + 75)).convert('L').resize((cx1 - cx0, h)), dtype=np.float32)
+    a = (a - a.mean()) / (a.std() + 1e-6)
+    c = np.asarray(clean.crop((cx0, 0, cx1, clean.size[1])), dtype=np.float32)
+    g = int(guess)
+    best = (-1.0, g)
+    for yy in range(max(0, g - 400), max(0, min(c.shape[0] - h, g + 400)), 2):
+        b = c[yy:yy + h]
+        b = (b - b.mean()) / (b.std() + 1e-6)
+        sc = float((a * b).mean())
+        if sc > best[0]:
+            best = (sc, yy)
+    return (best[1] if best[0] >= 0.15 else g - 10), h
+
+
 def reread(e):
     """headword line read again, enlarged, blind: two models on the sharp scan, one on the clean copy."""
     try:
@@ -143,8 +164,8 @@ def reread(e):
     x0, x1 = hc[e['col']]
     sharp = enlarge(fi.window(hires, x0 + (x1 - x0) // 3, x1, e['y'] - 10, e['y'] + 75))
     cx0, cx1 = cc[e['col']]
-    cy = tomap(e['y'])
-    soft = enlarge(fi.window(clean, cx0 + (cx1 - cx0) // 3, cx1, cy - 35, cy + 60))
+    cy, ch = locate_clean(hires, clean, (x0, x1), (cx0, cx1), e['y'], tomap(e['y']))
+    soft = enlarge(fi.window(clean, cx0 + (cx1 - cx0) // 3, cx1, cy - 8, cy + ch + 8))
     r = {}
     for name, img, colour, model in (('S1', sharp, True, fi.MODEL), ('S2', sharp, True, fi.JUDGE), ('K', soft, False, fi.JUDGE)):
         # room for the answer even if the model writes its check first (300 tokens cut most answers in run 1)
@@ -267,7 +288,30 @@ def main():
             e['head'], e['agree'], e['settledBy'] = head, True, 'stage 2 re-read (3 identical reads)'
             newly += 1
     fi.log(f'{newly} more headwords confirmed')
-    conf = [e for e in INDEX if e.get('agree')]
+    # entries whose first letter does not fit their page (after up to two prefix letters): mostly Hebrew
+    # equivalents read as headwords (נִזְכַּר, הִצְטָרֵף on an א page). They never link to a word.
+    raw = lambda h: cons(h).replace(' ', '')
+    dom = {}
+    for p in range(1, 268):
+        first = [raw(head_of(e)) for e in INDEX if e['page'] == p and raw(head_of(e))]
+        if first:
+            from collections import Counter
+            dom[p] = {Counter(f[:1] for f in first).most_common(1)[0][0], Counter(re.sub(r'^ו(?=..)', '', f)[:1] for f in first).most_common(1)[0][0]}
+    def fits(e):
+        k = raw(head_of(e))
+        if not k:
+            return True
+        ps = set().union(*(dom.get(e['page'] + d, set()) for d in (-1, 0, 1)))
+        for i in range(3):
+            if k[i:i + 1] in ps:
+                return True
+            if k[i:i + 1] not in 'לקשדמכבואה':
+                break
+        return False
+    for e in INDEX:
+        e['suspect'] = not fits(e)
+    fi.log(f"{sum(e['suspect'] for e in INDEX)} entries do not fit their page (excluded from links)")
+    conf = [e for e in INDEX if e.get('agree') and not e['suspect']]
 
     # 2. links found by code
     byF, byS, byB, byC = {}, {}, {}, {}
@@ -389,7 +433,8 @@ def main():
         ca, cb = key(a['head']), key(b['head'])
         if ca and cb and ca[0] > cb[0] and b['page'] - a['page'] <= 1:
             alpha.append({'page': b['page'], 'after': a['head'], 'head': b['head']})
-    json.dump({'seeNotFound': [{'page': p, 'see': s} for p, s in missing_see], 'alphabetBreaks': alpha},
+    json.dump({'seeNotFound': [{'page': p, 'see': s} for p, s in missing_see], 'alphabetBreaks': alpha,
+               'suspectHeadwords': [{'page': e['page'], 'head': head_of(e)} for e in INDEX if e.get('suspect')]},
               open(os.path.join(PRIVATE, 'results', 'frank-anomalies.json'), 'w'), ensure_ascii=False, indent=1)
 
     # the index keeps the new confirmations (re-reads) for later use
