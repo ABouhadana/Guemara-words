@@ -635,7 +635,7 @@ async function main() {
     for (const e of frank[n]?.near ?? [])
       if (e.why.includes('two models') && e.kind !== 'inside' && lettersOf(e.head) === lettersOf(w.he)) warnings.push(`Frank has a different word ${e.head} (p. ${e.page}).`);
     if (!inf?.count) warnings.push('No Gemara passage: commentary or yeshiva term.');
-    if (noLexSense.has(n)) warnings.push("None of the word's places in the Talmud (sample of 30) has the Lexique's meaning: the Lexique may be wrong.");
+    if (noLexSense.has(n)) warnings.push("No sentence with the Lexique's meaning was found among the 30 places sampled (they may be mostly look-alike words): check the sentence before judging the Lexique.");
     out[n] = {
       agree,
       badges,
