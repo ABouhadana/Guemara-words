@@ -36,6 +36,11 @@ export const C = {
   sandInk: '#7A5A1E',
   sandPale: '#FAF6EE',
   sandLine: '#E2D6BC',
+  // source badges: partial agreement (yellow) and alternate meanings (white, brown border)
+  partSoft: '#FBF1C2',
+  partInk: '#6B5300',
+  altInk: '#5E4513',
+  altLine: '#B89B62',
 };
 
 export function Button({ title, onPress, kind = 'primary', disabled, style }: {
@@ -89,8 +94,59 @@ export function HebrewSentence({ text, start, end, size = 22 }: { text: string; 
   );
 }
 
-/** Anglais de Sefaria : le gras (traduction littérale) est rendu en gras. */
-export function EnglishHtml({ html, style }: { html: string; style?: object }) {
+/** Where the quotes (marks) are in a text: lower case, quotes, spaces and Hebrew vowels ignored. */
+export function findMarks(text: string, marks: string[]): [number, number][] {
+  const norm = (x: string) => {
+    let t = '';
+    const map: number[] = [];
+    let space = true;
+    for (let i = 0; i < x.length; i++) {
+      let c = x[i];
+      if (/[֑-ׇ]/.test(c)) continue; // vowels and cantillation
+      c = c.replace(/[’‘]/, "'").replace(/[“”]/, '"').toLowerCase();
+      if (/\s/.test(c) || c === '[' || c === ']') {
+        if (space) continue;
+        c = ' ';
+        space = true;
+      } else space = false;
+      t += c;
+      map.push(i);
+    }
+    return { t, map };
+  };
+  const T = norm(text);
+  const out: [number, number][] = [];
+  for (const m of marks) {
+    const q = norm(m.replace(/<[^>]+>/g, '')).t.trim().replace(/^["'(]+|["'.,!?)]+$/g, '').trim();
+    if (q.length < 2) continue;
+    const at = T.t.indexOf(q);
+    if (at < 0) continue;
+    out.push([T.map[at], T.map[at + q.length - 1] + 1]);
+  }
+  return out.sort((a, b) => a[0] - b[0]);
+}
+
+/** A text with the given quotes highlighted (Hebrew: pass rtl). */
+export function MarkedText({ text, marks, style, rtl }: { text: string; marks: string[]; style?: object; rtl?: boolean }) {
+  const r = findMarks(text, marks);
+  const parts: { t: string; m: boolean }[] = [];
+  let last = 0;
+  for (const [a, b] of r) {
+    if (a < last) continue;
+    if (a > last) parts.push({ t: text.slice(last, a), m: false });
+    parts.push({ t: text.slice(a, b), m: true });
+    last = b;
+  }
+  if (last < text.length) parts.push({ t: text.slice(last), m: false });
+  return (
+    <Text style={[rtl ? s.he : s.en, style]}>
+      {parts.map((p, i) => (p.m ? <Text key={i} style={s.hl}>{p.t}</Text> : p.t))}
+    </Text>
+  );
+}
+
+/** Anglais de Sefaria : le gras (traduction littérale) est rendu en gras ; `marks` : passages surlignés. */
+export function EnglishHtml({ html, style, marks }: { html: string; style?: object; marks?: string[] }) {
   const parts: { t: string; b: boolean }[] = [];
   const re = /<(b|strong)>(.*?)<\/\1>/g;
   let last = 0;
@@ -102,6 +158,30 @@ export function EnglishHtml({ html, style }: { html: string; style?: object }) {
     last = m.index + m[0].length;
   }
   if (last < html.length) parts.push({ t: clean(html.slice(last)), b: false });
+  if (marks?.length) {
+    // split the parts where a quote starts or ends
+    const full = parts.map((p) => p.t).join('');
+    const ranges = findMarks(full, marks);
+    const pieces: { t: string; b: boolean; m: boolean }[] = [];
+    let pos = 0;
+    for (const p of parts) {
+      const cuts = new Set([0, p.t.length]);
+      for (const [a, b] of ranges) for (const x of [a - pos, b - pos]) if (x > 0 && x < p.t.length) cuts.add(x);
+      const cs = [...cuts].sort((a, b) => a - b);
+      for (let k = 0; k < cs.length - 1; k++) {
+        const at = pos + cs[k];
+        pieces.push({ t: p.t.slice(cs[k], cs[k + 1]), b: p.b, m: ranges.some(([a, b]) => at >= a && at < b) });
+      }
+      pos += p.t.length;
+    }
+    return (
+      <Text style={[s.en, style]}>
+        {pieces.map((p, i) => (
+          <Text key={i} style={[p.b ? { fontWeight: '700' } : null, p.m ? { backgroundColor: C.hl } : null]}>{p.t}</Text>
+        ))}
+      </Text>
+    );
+  }
   return (
     <Text style={[s.en, style]}>
       {parts.map((p, i) => (

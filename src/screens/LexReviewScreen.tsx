@@ -2,9 +2,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { C, EnglishHtml, FrToggle, HebrewSentence, Loading, s } from '../components/ui';
 import {
-  ALL_SOURCES, LEX_BY_N, LexDecision, LexDecisions, LexInfo, LexSession, LexSources, Proposal, SourceName,
-  getLexSession, lexInfo, lexSources, loadDecisions, saveDecision, saveLexSession, sourceState,
+  ALL_SOURCES, LEX_BY_N, LexDecision, LexDecisions, LexEvidence, LexInfo, LexSession, LexSources, PlacesSummary, Proposal, SourceName,
+  badgeSource, badgeTone, getLexSession, lexEvidence, lexInfo, lexSources, loadDecisions, saveDecision, saveLexSession, sourceState,
 } from '../lib/lexicon';
+import { BadgeOpen, BadgePanel, LegendSheet, PlacesSheet, SrcBadge } from './LexPanels';
 import { editorToken } from '../lib/corrections';
 import { shortPhrase } from '../lib/shared';
 
@@ -17,8 +18,10 @@ export default function LexReviewScreen({ onPause }: { onPause: () => void }) {
   const [info, setInfo] = useState<Record<string, LexInfo> | null>(null);
   const [sources, setSources] = useState<Record<string, LexSources>>({});
   const [decisions, setDecisions] = useState<LexDecisions>({});
+  const [evidence, setEvidence] = useState<Record<string, LexEvidence>>({});
 
   useEffect(() => {
+    lexEvidence().then(setEvidence);
     editorToken().then(setToken);
     getLexSession().then(setSess);
     lexInfo().then(setInfo);
@@ -47,6 +50,7 @@ export default function LexReviewScreen({ onPause }: { onPause: () => void }) {
       nextN={sess.ids[sess.idx + 1]}
       info={info[n]}
       src={sources[n]}
+      ev={evidence[n]}
       decision={decisions[n]}
       token={token}
       onSaved={(d) => { setDecisions(d); go(sess.idx + 1); }}
@@ -70,14 +74,6 @@ function Centered({ text, action, onAction }: { text: string; action?: string; o
   );
 }
 
-function SrcBadge({ name, tone }: { name: string; tone: 'agree' | 'other' }) {
-  return (
-    <Text style={{ backgroundColor: tone === 'agree' ? C.goodSoft : C.warnSoft, color: tone === 'agree' ? C.goodInk : C.warnInk, borderRadius: 6, overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 2, fontSize: 12, fontWeight: '700' }}>
-      {tone === 'agree' ? `✓ ${name}` : name}
-    </Text>
-  );
-}
-
 function Radio({ on, color }: { on: boolean; color: string }) {
   return (
     <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: color, alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>
@@ -88,8 +84,8 @@ function Radio({ on, color }: { on: boolean; color: string }) {
 
 const label = { fontSize: 12, textTransform: 'uppercase' as const, letterSpacing: 0.6, color: C.muted };
 
-function WordReview({ n, pos, total, nextN, info, src, decision, token, onSaved, onPrev, onNext, onPause }: {
-  n: number; pos: number; total: number; nextN?: number; info?: LexInfo; src?: LexSources; decision?: LexDecision; token: string;
+function WordReview({ n, pos, total, nextN, info, src, ev, decision, token, onSaved, onPrev, onNext, onPause }: {
+  n: number; pos: number; total: number; nextN?: number; info?: LexInfo; src?: LexSources; ev?: LexEvidence; decision?: LexDecision; token: string;
   onSaved: (d: LexDecisions) => void; onPrev: () => void; onNext: () => void; onPause: () => void;
 }) {
   const w = LEX_BY_N.get(n)!;
@@ -109,6 +105,9 @@ function WordReview({ n, pos, total, nextN, info, src, decision, token, onSaved,
   const [later, setLater] = useState(false);
   const [why, setWhy] = useState(decision?.why ?? '');
   const [panel, setPanel] = useState<number | null>(null); // index in src.other
+  const [badgeOpen, setBadgeOpen] = useState<BadgeOpen | null>(null); // what a source says (tap on a badge)
+  const [legend, setLegend] = useState(false);
+  const [places, setPlaces] = useState<{ summary: PlacesSummary; kind: 'main' | 'alt' } | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -196,6 +195,12 @@ function WordReview({ n, pos, total, nextN, info, src, decision, token, onSaved,
                 <HebrewSentence text={c.he.slice(phrase!.start, phrase!.end)} start={c.hlStart - phrase!.start} end={c.hlEnd - phrase!.start} size={20} />
                 <EnglishHtml html={c.enHtml} style={{ marginTop: 6 }} />
               </View>
+              {!!ev?.places?.main && (
+                <View style={[s.row, { justifyContent: 'space-between', gap: 8, marginTop: 10 }]}>
+                  <Text style={[s.muted, { flex: 1, fontSize: 13, color: C.inkSoft }]}>Same meaning in <Text style={{ fontWeight: '700', color: C.ink }}>{ev.places.main.count} of {ev.places.sampled} places</Text> checked · {ev.places.main.tractates} tractate{ev.places.main.tractates > 1 ? 's' : ''}</Text>
+                  <SmallBtn title="All places ›" onPress={() => setPlaces({ summary: ev.places!.main!, kind: 'main' })} />
+                </View>
+              )}
             </>
           ) : (
             <Pressable onPress={() => setShowCtx(true)} style={[s.ctxBtn, { marginTop: 14 }]}><Text style={s.ctxBtnText}>Show the sentence ▾</Text></Pressable>
@@ -204,11 +209,30 @@ function WordReview({ n, pos, total, nextN, info, src, decision, token, onSaved,
 
         {/* main meaning: choose one */}
         <View style={{ backgroundColor: state === 'agree' ? C.goodSoft : C.accentSoft, borderRadius: 14, padding: 12, gap: 8 }}>
-          <Text style={[label, { color: state === 'agree' ? C.goodInk : C.accent, fontWeight: '700' }]}>{state === 'agree' ? 'Main meaning · all sources agree' : src?.oneFamily && !src.same.length && !src.other.length ? 'Main meaning · one family only' : 'Main meaning · choose one'}</Text>
+          <View style={[s.row, { justifyContent: 'space-between', gap: 8 }]}>
+            <Text style={[label, { flex: 1, color: state === 'agree' ? C.goodInk : C.accent, fontWeight: '700' }]}>{state === 'agree' ? 'Main meaning · all sources agree' : src?.oneFamily && !src.same.length && !src.other.length ? 'Main meaning · one family only' : 'Main meaning · choose one'}</Text>
+            {state !== 'none' && (
+              <Pressable onPress={() => setLegend(true)} accessibilityLabel="What the badge colours mean" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 32, borderWidth: 1, borderColor: C.accent, backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 10, opacity: pressed ? 0.7 : 1 })}>
+                <Text style={{ color: C.accent, fontSize: 13, fontWeight: '700' }}>ⓘ Badges</Text>
+              </Pressable>
+            )}
+          </View>
           <Pressable onPress={() => setPick({ kind: 'proposed' })} style={optionStyle(pick.kind === 'proposed')}>
             <Radio on={pick.kind === 'proposed'} color={tint.on} />
             <View style={{ flex: 1, gap: 5 }}>
-              {!!agree.length && <View style={[s.row, { flexWrap: 'wrap', gap: 4 }]}>{(src?.badges?.length ? src.badges : agree).map((a) => <SrcBadge key={a} name={a} tone="agree" />)}</View>}
+              {!!agree.length && (
+                <View style={[s.row, { flexWrap: 'wrap', gap: 4 }]}>
+                  {(src?.badges?.length ? src.badges : agree).flatMap((a) => {
+                    const tone = badgeTone(a, 'agree');
+                    const open = (source: SourceName | 'Aligner', badge: string, t = tone) => () => setBadgeOpen({ badge, source, tone: t, meaning: w.en });
+                    const name = a.replace(/ ✓✓$/, '');
+                    const out = [<SrcBadge key={a} name={name} tone={tone} onPress={open(badgeSource(a), name)} />];
+                    // the aligner confirms our reading of Sefaria: its own badge
+                    if (a.endsWith('✓✓')) out.push(<SrcBadge key={`${a}-al`} name="Aligner" tone="agree" onPress={open('Aligner', 'Aligner', 'agree')} />);
+                    return out;
+                  })}
+                </View>
+              )}
               <Text style={{ fontSize: 17, fontWeight: '700', color: pick.kind === 'proposed' ? C.ink : C.inkSoft }}>{w.en}</Text>
               {src?.share != null && <Text style={[s.muted, { fontSize: 12 }]}>This meaning in {Math.round(src.share * 100)}% of the places sampled</Text>}
               {fr && <Text style={{ fontSize: 15, color: C.accent, fontStyle: 'italic' }}>{w.fr}</Text>}
@@ -220,7 +244,7 @@ function WordReview({ n, pos, total, nextN, info, src, decision, token, onSaved,
               <Pressable key={i} onPress={() => setPick({ kind: 'same', i })} style={optionStyle(on)}>
                 <Radio on={on} color={C.accent} />
                 <View style={{ flex: 1, gap: 5 }}>
-                  <View style={[s.row, { flexWrap: 'wrap', gap: 4 }]}>{(p.badges?.length ? p.badges : p.sources).map((x) => <SrcBadge key={x} name={x} tone="other" />)}</View>
+                  <View style={[s.row, { flexWrap: 'wrap', gap: 4 }]}>{(p.badges?.length ? p.badges : p.sources).map((x) => <SrcBadge key={x} name={x} tone="differ" onPress={() => setBadgeOpen({ badge: x, source: badgeSource(x), tone: 'differ', meaning: p.text, sameText: p.text })} />)}</View>
                   <Text style={{ fontSize: 17, fontWeight: '700', color: on ? C.ink : C.inkSoft }}>{p.text}</Text>
                   {!!p.srcText && <Text style={[s.muted, { fontSize: 12 }]}>“{p.srcText}”</Text>}
                 </View>
@@ -256,7 +280,7 @@ function WordReview({ n, pos, total, nextN, info, src, decision, token, onSaved,
                   <Radio on={on} color={C.sandInk} />
                   <View style={{ flex: 1, gap: 5 }}>
                     <View style={[s.row, { flexWrap: 'wrap', gap: 6 }]}>
-                      {(p.badges?.length ? p.badges : p.sources).map((x) => <SrcBadge key={x} name={x} tone="other" />)}
+                      {(p.badges?.length ? p.badges : p.sources).map((x) => <SrcBadge key={x} name={x} tone="alt" />)}
                       {!!p.ref && (
                         <Pressable onPress={() => setPanel(i)} hitSlop={6}><Text style={{ color: C.accent, fontSize: 13, fontWeight: '600', textDecorationLine: 'underline' }}>{p.ref}</Text></Pressable>
                       )}
@@ -264,6 +288,11 @@ function WordReview({ n, pos, total, nextN, info, src, decision, token, onSaved,
                     </View>
                     <Text style={{ fontSize: 17, fontWeight: '700', color: on ? C.ink : C.inkSoft }}>{p.text}</Text>
                     {p.share != null && <Text style={[s.muted, { fontSize: 12 }]}>{Math.round(p.share * 100)}% of places</Text>}
+                    {!!ev?.places?.alt[p.text] && (
+                      <Pressable onPress={() => setPlaces({ summary: ev.places!.alt[p.text], kind: 'alt' })} style={({ pressed }) => ({ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center', borderWidth: 1, borderColor: C.sandInk, backgroundColor: '#fff', borderRadius: 8, paddingHorizontal: 10, opacity: pressed ? 0.7 : 1 })}>
+                        <Text style={{ color: C.sandInk, fontSize: 13, fontWeight: '600' }}>{ev.places.alt[p.text].count} place{ev.places.alt[p.text].count > 1 ? 's' : ''} ›</Text>
+                      </Pressable>
+                    )}
                   </View>
                   <Text style={{ alignSelf: 'center', borderRadius: 8, overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 4, fontSize: 12, fontWeight: '700', backgroundColor: on ? C.sandInk : C.sand, color: on ? '#fff' : C.sandInk }}>{on ? '✓ Kept' : '+ Keep'}</Text>
                 </Pressable>
@@ -320,6 +349,10 @@ function WordReview({ n, pos, total, nextN, info, src, decision, token, onSaved,
         </View>
       </Modal>
 
+      {badgeOpen && <BadgePanel open={badgeOpen} ev={ev} word={w.he.replace(/[?!]/g, '')} onClose={() => setBadgeOpen(null)} />}
+      {legend && <LegendSheet onClose={() => setLegend(false)} />}
+      {places && <PlacesSheet n={n} summary={places.summary} kind={places.kind} hereRef={ev?.main.ref} onClose={() => setPlaces(null)} />}
+
       {/* another passage of an alternate meaning */}
       {panel != null && src?.other[panel] && (
         <SourcePanel p={src.other[panel]} kept={kept.has(panel)} onClose={() => setPanel(null)}
@@ -331,7 +364,7 @@ function WordReview({ n, pos, total, nextN, info, src, decision, token, onSaved,
 
 function SmallBtn({ title, onPress }: { title: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={{ borderWidth: 1, borderColor: C.accent, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 3 }}>
+    <Pressable onPress={onPress} style={{ borderWidth: 1, borderColor: C.accent, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 3, minHeight: 32, justifyContent: 'center' }}>
       <Text style={{ color: C.accent, fontSize: 13, fontWeight: '600' }}>{title}</Text>
     </Pressable>
   );
@@ -344,7 +377,7 @@ function SourcePanel({ p, kept, onClose, onKeep }: { p: Proposal; kept: boolean;
       <View style={{ flex: 1, backgroundColor: 'rgba(31,36,48,0.45)', justifyContent: 'flex-end' }}>
         <View style={{ backgroundColor: C.bg, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 16, paddingBottom: 28, gap: 10, maxHeight: '88%' }}>
           <View style={[s.row, { justifyContent: 'space-between' }]}>
-            <View style={[s.row, { gap: 6 }]}>{p.sources.map((x: SourceName) => <SrcBadge key={x} name={x} tone="other" />)}<Text style={{ fontSize: 19, fontWeight: '700', color: C.ink }}>{p.ref}</Text></View>
+            <View style={[s.row, { gap: 6 }]}>{p.sources.map((x: SourceName) => <SrcBadge key={x} name={x} tone="alt" />)}<Text style={{ fontSize: 19, fontWeight: '700', color: C.ink }}>{p.ref}</Text></View>
             <Pressable onPress={onClose} accessibilityLabel="Close" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 22, color: C.muted }}>✕</Text></Pressable>
           </View>
           <ScrollView style={s.card}>

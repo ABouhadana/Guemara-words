@@ -93,6 +93,56 @@ export function lexSources(): Promise<Record<string, LexSources>> {
   }
   return sourcesP;
 }
+// ---------- what each source says at the card's passage (badge panels) and places by meaning ("All places") ----------
+// Built without AI from the last comparison run (scripts/lexicon-evidence.ts, scripts/frank_crops.py).
+export type FrankCrop = { file: string; w: number; h: number; page: string; pw: number; ph: number; box: number[] };
+export type LexPlace = { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: string };
+export type LexPlaces = { sampled: number; groups: { meaning: string; other: boolean; places: LexPlace[] }[] };
+export type PlacesSummary = { group: number; meaning: string; count: number; tractates: number };
+export type LexEvidence = {
+  main: LexPlace; // the passage the sources were judged on
+  agree: Partial<Record<SourceName, string>>; // each agreeing source's own words (its quote)
+  same: Record<string, Partial<Record<SourceName, string>>>; // same passage, another meaning: text → source → quote
+  stz?: { pair: { aramaic: string; hebrew: string | null } | null; explanation: string };
+  art?: { ref: string; meaning: string; quote: string };
+  jas?: { headword: string; senses: { n: number; text: string; cites: string[] }[]; sense: number; citesHere: boolean };
+  frank?: { page: number; head: string; grammar: string | null; senses: { n: number; en: string; he?: string | null }[]; sense: number | null; crop?: FrankCrop }[];
+  aligner?: { words: string[]; status: 'confirmed' | 'disagree' | 'unknown'; n: number; lower: number; reasons: string[] };
+  places?: { sampled: number; main?: PlacesSummary; alt: Record<string, PlacesSummary> };
+  dist?: { meaning: string; n: number; other: boolean }[]; // meanings among the sampled places
+};
+let evidenceP: Promise<Record<string, LexEvidence>> | null = null;
+export function lexEvidence(): Promise<Record<string, LexEvidence>> {
+  if (!evidenceP) {
+    evidenceP = (async () => {
+      const fresh = await fetchJSON<{ words: Record<string, LexEvidence> }>(`${PREPARED_BASE}/lexicon-evidence.json`, 30000);
+      if (fresh?.words) {
+        await setJSON('prep:lexicon-evidence', fresh.words);
+        return fresh.words;
+      }
+      return (await getJSON<Record<string, LexEvidence>>('prep:lexicon-evidence')) ?? {};
+    })();
+  }
+  return evidenceP;
+}
+/** the sampled places of a word, grouped by meaning (loaded when "All places" is opened) */
+export async function lexPlaces(n: number): Promise<LexPlaces | null> {
+  const key = `prep:lexicon-places:${n}`;
+  const fresh = await fetchJSON<LexPlaces>(`${PREPARED_BASE}/lexicon-places/${n}.json`);
+  if (fresh?.groups) {
+    await setJSON(key, fresh);
+    return fresh;
+  }
+  return getJSON<LexPlaces>(key);
+}
+export const preparedUrl = (file: string) => `${PREPARED_BASE}/${file}`;
+
+/** Badge of a source: agrees (literal), partial (from the explanation: "· context"), different, or an alternate meaning. */
+export type BadgeTone = 'agree' | 'partial' | 'differ' | 'alt';
+export const badgeTone = (badge: string, where: 'agree' | 'same' | 'other'): BadgeTone =>
+  where === 'other' ? 'alt' : where === 'same' ? 'differ' : /· context/.test(badge) ? 'partial' : 'agree';
+export const badgeSource = (badge: string) => badge.replace(/ ✓✓$/, '').split(' · ')[0] as SourceName;
+
 /** Sources differ (something to choose), all agree, or not compared yet. */
 export function sourceState(src?: LexSources): 'differ' | 'agree' | 'none' {
   if (!src || !src.checked.length) return 'none';

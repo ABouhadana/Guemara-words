@@ -40,6 +40,11 @@ Dans le navigateur, choisissez Google pour la traduction (DeepL refuse les appel
   et une fiche par mot (sens principal à choisir, sens alternatifs à garder, sens personnel, note, « plus tard »).
   Les décisions sont publiées dans `public/data/lexicon-reviews.json` ; ce que proposent les sources ira dans
   `public/data/lexicon-sources.json`.
+  Badges des sources : ✓ vert = d'accord, ≈ jaune = partiel (« · context »), ✗ orange = autre sens, blanc = sens alternatif ;
+  « ⓘ Badges » ouvre la légende. Toucher un badge montre ce que dit la source à ce passage
+  (`public/data/lexicon-evidence.json`, fait sans IA par `scripts/lexicon-evidence.ts` ; images de Frank par
+  `scripts/frank_crops.py` dans `public/data/crops/`). « All places › » liste les passages de chaque sens, par traité
+  et par daf, avec le contexte complet (`public/data/lexicon-places/<n>.json`, parmi les passages examinés).
 - **Ancienne liste** (`src/data/gemara-mots.json`, 200 mots) : gardée comme archive, encore utilisée par la préparation des pages.
 - **Mots de la page** : proposés par Claude, gardés seulement si l'araméen est bien dans le segment
   et si l'anglais se trouve mot pour mot dans la traduction Sefaria.
