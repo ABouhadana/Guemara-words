@@ -107,8 +107,10 @@ const LITERAL: Record<string, string> = {
 };
 
 export function BadgePanel({ open, ev, word, onClose }: { open: BadgeOpen; ev?: LexEvidence; word: string; onClose: () => void }) {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const [fullPage, setFullPage] = useState<number | null>(null);
+  const [artBig, setArtBig] = useState(false); // ArtScroll picture opened full screen
+  const [artTurn, setArtTurn] = useState(false); // …and turned sideways to fill the screen
   const src = open.source;
   const quote = src === 'Aligner' ? undefined : open.sameText ? ev?.same[open.sameText]?.[src] : ev?.agree[src];
   const t = TONE[open.tone];
@@ -206,8 +208,13 @@ export function BadgePanel({ open, ev, word, onClose }: { open: BadgeOpen; ev?: 
         <Text style={[label, { marginTop: 8 }]}>ArtScroll · {ev.art.ref.split(':')[0]}</Text>
         {!!ev.art.crop && (
           <>
-            <Image source={{ uri: preparedUrl(ev.art.crop.file) }} accessibilityLabel={`ArtScroll, ${ev.art.ref.split(':')[0]}, the passage with the quoted words highlighted`} style={{ width: boxW, height: (boxW * ev.art.crop.h) / ev.art.crop.w, borderWidth: 2, borderColor: '#C77700', borderRadius: 4, backgroundColor: '#fff' }} resizeMode="contain" />
-            <Text style={[s.muted, { fontSize: 13 }]}>Picture of your recording · quoted words in yellow</Text>
+            <Pressable onPress={() => { setArtTurn(false); setArtBig(true); }} accessibilityRole="imagebutton" accessibilityLabel={`ArtScroll, ${ev.art.ref.split(':')[0]}, the passage with the quoted words highlighted. Tap to enlarge`}>
+              <Image source={{ uri: preparedUrl(ev.art.crop.file) }} style={{ width: boxW, height: (boxW * ev.art.crop.h) / ev.art.crop.w, borderWidth: 2, borderColor: '#C77700', borderRadius: 4, backgroundColor: '#fff' }} resizeMode="contain" />
+            </Pressable>
+            <View style={[s.row, { justifyContent: 'space-between' }]}>
+              <Text style={[s.muted, { fontSize: 13, flex: 1 }]}>Picture of your recording · quoted words in yellow</Text>
+              <Pressable onPress={() => { setArtTurn(false); setArtBig(true); }} hitSlop={8}><Text style={[s.link, { fontSize: 14 }]}>Enlarge ›</Text></Pressable>
+            </View>
           </>
         )}
         <MarkedText text={ev.art.quote} marks={marks.length ? marks : [ev.art.quote]} style={{ fontSize: 16, lineHeight: 24 }} />
@@ -282,6 +289,38 @@ export function BadgePanel({ open, ev, word, onClose }: { open: BadgeOpen; ev?: 
           </View>
         </Modal>
       )}
+      {artBig && !!ev?.art?.crop && (() => {
+        const c = ev!.art!.crop!;
+        const SW = width, SH = height - 60; // room for the top bar
+        // straight: fill the width, scroll if taller. Turned: the picture's width runs along the screen's height.
+        let w = SW - 16, h = (w * c.h) / c.w;
+        if (artTurn) { w = SH - 16; h = (w * c.h) / c.w; if (h > SW - 16) { h = SW - 16; w = (h * c.w) / c.h; } }
+        return (
+          <Modal visible transparent animationType="fade" supportedOrientations={['portrait', 'landscape']} onRequestClose={() => setArtBig(false)}>
+            <View style={{ flex: 1, backgroundColor: 'rgba(31,36,48,0.92)', paddingTop: 36 }}>
+              <View style={[s.row, { justifyContent: 'space-between', paddingHorizontal: 12, gap: 8 }]}>
+                <Text style={{ color: "#fff", fontSize: 16, fontWeight: "700", flex: 1 }}>ArtScroll · {ev!.art!.ref.split(':')[0]}</Text>
+                <Pressable onPress={() => setArtTurn((x) => !x)} accessibilityLabel={artTurn ? 'Show straight' : 'Turn sideways to fill the screen'} style={{ height: 44, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ color: '#fff', fontSize: 15, fontWeight: '600' }}>{artTurn ? '↺ Straight' : '↻ Rotate'}</Text>
+                </Pressable>
+                <Pressable onPress={() => setArtBig(false)} accessibilityLabel="Close" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 22, color: '#fff' }}>✕</Text></Pressable>
+              </View>
+              {artTurn ? (
+                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: h, height: w }}>
+                    <Image source={{ uri: preparedUrl(c.file) }} resizeMode="contain" accessibilityLabel="ArtScroll passage, turned sideways"
+                      style={{ position: 'absolute', width: w, height: h, left: (h - w) / 2, top: (w - h) / 2, backgroundColor: '#fff', transform: [{ rotate: '90deg' }] }} />
+                  </View>
+                </View>
+              ) : (
+                <ScrollView maximumZoomScale={4} minimumZoomScale={1} contentContainerStyle={{ padding: 8, alignItems: 'center', justifyContent: 'center', flexGrow: 1 }}>
+                  <Image source={{ uri: preparedUrl(c.file) }} resizeMode="contain" accessibilityLabel="ArtScroll passage, enlarged" style={{ width: w, height: h, backgroundColor: '#fff' }} />
+                </ScrollView>
+              )}
+            </View>
+          </Modal>
+        );
+      })()}
     </Sheet>
   );
 }
