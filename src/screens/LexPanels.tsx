@@ -204,6 +204,12 @@ export function BadgePanel({ open, ev, word, onClose }: { open: BadgeOpen; ev?: 
       <>
         {sentence}
         <Text style={[label, { marginTop: 8 }]}>ArtScroll · {ev.art.ref.split(':')[0]}</Text>
+        {!!ev.art.crop && (
+          <>
+            <Image source={{ uri: preparedUrl(ev.art.crop.file) }} accessibilityLabel={`ArtScroll, ${ev.art.ref.split(':')[0]}, the passage with the quoted words highlighted`} style={{ width: boxW, height: (boxW * ev.art.crop.h) / ev.art.crop.w, borderWidth: 2, borderColor: '#C77700', borderRadius: 4, backgroundColor: '#fff' }} resizeMode="contain" />
+            <Text style={[s.muted, { fontSize: 13 }]}>Picture of your recording · quoted words in yellow</Text>
+          </>
+        )}
         <MarkedText text={ev.art.quote} marks={marks.length ? marks : [ev.art.quote]} style={{ fontSize: 16, lineHeight: 24 }} />
         <Text style={[s.muted, { fontSize: 13, lineHeight: 18 }]}>Read from your recording of this amud. ArtScroll’s rendering of the word: “{ev.art.meaning}”.</Text>
       </>

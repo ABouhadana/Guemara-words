@@ -112,6 +112,8 @@ function main() {
   const cands = readJ<Record<string, Ctx[]>>(path.join(RES, 'lexicon-candidates.json'));
   const cropsFile = path.join('public', 'data', 'crops', 'frank.json');
   const crops = fs.existsSync(cropsFile) ? readJ<Record<string, FrankCrop>>(cropsFile) : {};
+  const artFile = path.join('public', 'data', 'crops', 'artscroll.json'); // pictures of the ArtScroll passage, by card number
+  const artCrops = fs.existsSync(artFile) ? readJ<Record<string, { file: string; w: number; h: number }>>(artFile) : {};
   const answers = compareAnswers();
   log(`comparison answers in the cache: ${[...answers.values()].reduce((s, a) => s + a.length, 0)} for ${answers.size} words`);
 
@@ -152,7 +154,7 @@ function main() {
     // material of each source at the judged passage
     const stz = mat.main_passage.steinsaltz_hebrew;
     if (stz) ev.stz = { pair: stz.pair, explanation: stz.explanation };
-    if (mat.main_passage.artscroll) ev.art = { ref: c0.ref, ...mat.main_passage.artscroll };
+    if (mat.main_passage.artscroll) ev.art = { ref: c0.ref, ...mat.main_passage.artscroll, ...(artCrops[String(w.n)] ? { crop: artCrops[String(w.n)] } : {}) };
     if (mat.jastrow) {
       // its citations, from the Sefaria answer the run used
       type Raw = { headword?: string; parent_lexicon?: string; content?: unknown };

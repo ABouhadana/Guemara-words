@@ -104,7 +104,7 @@ export type LexEvidence = {
   agree: Partial<Record<SourceName, string>>; // each agreeing source's own words (its quote)
   same: Record<string, Partial<Record<SourceName, string>>>; // same passage, another meaning: text → source → quote
   stz?: { pair: { aramaic: string; hebrew: string | null } | null; explanation: string };
-  art?: { ref: string; meaning: string; quote: string };
+  art?: { ref: string; meaning: string; quote: string; crop?: { file: string; w: number; h: number } }; // crop: picture of the passage from the recording (public/data/crops/artscroll.json)
   jas?: { headword: string; senses: { n: number; text: string; cites: string[] }[]; sense: number; citesHere: boolean };
   frank?: { page: number; head: string; grammar: string | null; senses: { n: number; en: string; he?: string | null }[]; sense: number | null; crop?: FrankCrop }[];
   aligner?: { words: string[]; status: 'confirmed' | 'disagree' | 'unknown'; n: number; lower: number; reasons: string[] };
