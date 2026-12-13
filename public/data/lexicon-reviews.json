@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:24:55.305Z",
+ "updated": "2026-12-13T04:24:59.868Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -218,6 +218,11 @@
   "43": {
    "checked": "It is different",
    "date": "2026-12-13T04:24:53.785Z",
+   "status": "confirmed"
+  },
+  "44": {
+   "checked": "Because of; in the name of",
+   "date": "2026-12-13T04:24:58.480Z",
    "status": "confirmed"
   },
   "45": {
