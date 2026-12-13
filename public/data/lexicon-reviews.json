@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:30:20.615Z",
+ "updated": "2026-12-13T04:30:24.342Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -718,6 +718,11 @@
   "172": {
    "checked": "The Rabbis; the Sages",
    "date": "2026-12-13T04:30:19.835Z",
+   "status": "confirmed"
+  },
+  "174": {
+   "checked": "He agrees; concedes",
+   "date": "2026-12-13T04:30:23.423Z",
    "status": "confirmed"
   }
  }
