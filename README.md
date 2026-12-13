@@ -48,6 +48,8 @@ Dans le navigateur, choisissez Google pour la traduction (DeepL refuse les appel
   ○ gris pointillé = source pas encore vérifiée ; « ⓘ Badges » ouvre la légende. Toucher un badge montre ce que dit la source
   (`public/data/lexicon-evidence.json`, `scripts/lexicon-evidence.ts` ; images de Frank par `scripts/frank_crops.py`).
   « All places › » liste les passages de chaque sens (`public/data/lexicon-places/<n>.json`).
+  Images ArtScroll et Frank : « Enlarge › » / « Full page › » ouvrent une visionneuse plein écran (`src/components/ZoomViewer.tsx`) :
+  téléphone à l'horizontale pour une image plus grande, pincer ou double-toucher pour zoomer, glisser pour déplacer, boutons − / +.
 - **Ce que voient les élèves** : un mot Core n'est enseigné qu'une fois revu. Un mot du daf est montré avec « ✓ Reviewed »
   (revu sur ce daf, ou même mot validé ailleurs avec le même sens ici) ou « Not yet reviewed » (sens de Sefaria).
   Mots à plusieurs sens (`src/lib/ask.ts`, `study.ts`) : sens 1 d'abord, chaque autre sens ensuite dans sa propre phrase,
