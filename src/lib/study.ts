@@ -2,7 +2,7 @@
 // sections (Core vocabulary, This daf), which words each test takes, and the results of each section.
 import { addDays, getJSON, setJSON, todayISO } from './storage';
 import type { WordEntry } from './words';
-import type { QuizResult, WordProgress } from './progress';
+import type { PartProgress, QuizResult, WordProgress } from './progress';
 
 // ---------- settings ----------
 export type CoreSettings = {
@@ -138,9 +138,92 @@ export function applyAnswer(p: WordProgress, mode: Mode, v: Verdict, t: { mcq: n
   return q;
 }
 
+// ---------- words with several meanings (Idea D, owner 2026-12-12/13) ----------
+// Meaning 1 first (multiple choice, then typed); each kept other meaning joins once meaning 1 has a correct typed
+// answer, and follows the same steps in its own sentence. The word takes one place in the active set and one
+// question per test. When every meaning is done, the mastery check asks all of them at once (one sentence each);
+// the word is mastered only when it is passed. Check-ups of such a word are a mastery check too.
+export type Ask = { part: number } | { check: true }; // part 0 = meaning 1, part k = the k-th other meaning
+
+const partOf = (p: WordProgress | undefined, text: string): PartProgress => p?.parts?.[text] ?? { stage: 'new', mcqOk: 0, typedOk: 0, typedMiss: 0 };
+
+/** What a word is asked next. */
+export function askFor(p: WordProgress | undefined, alts: string[]): Ask {
+  if (!alts.length) return { part: 0 };
+  if (stageOf(p) === 'mastered') return { check: true };
+  if (!p?.altsOpen) return { part: 0 };
+  const open: { part: number; last: string }[] = [];
+  if (!p.mainDone) open.push({ part: 0, last: p.mainLast ?? '' });
+  alts.forEach((t, i) => {
+    const q = partOf(p, t);
+    if (q.stage !== 'mastered') open.push({ part: i + 1, last: q.last ?? '' });
+  });
+  if (!open.length) return { check: true };
+  // the meaning asked longest ago (a new one first)
+  return { part: open.sort((a, b) => a.last.localeCompare(b.last) || a.part - b.part)[0].part };
+}
+
+/** How a question is asked: multiple choice until that meaning passed that stage; the mastery check is typed. */
+export function modeForAsk(p: WordProgress | undefined, ask: Ask, alts: string[]): Mode {
+  if ('check' in ask) return 'typed';
+  if (ask.part === 0) return modeFor(p);
+  return ['typed', 'mastered'].includes(partOf(p, alts[ask.part - 1]).stage) ? 'typed' : 'mcq';
+}
+
+/** One answer about one meaning of a word that has several. */
+export function applyPart(p: WordProgress, part: number, alts: string[], mode: Mode, v: Verdict, t: { mcq: number; typed: number }, today = todayISO()): WordProgress {
+  if (part === 0) {
+    const q = applyAnswer(p, mode, v, t, today);
+    if (mode === 'typed' && v === 'exact' && alts.length) q.altsOpen = true;
+    if (alts.length && q.stage === 'mastered') {
+      q.stage = 'typed'; // meaning 1 is done; the word waits for the other meanings and the mastery check
+      q.mainDone = true;
+      delete q.check;
+      delete q.nextCheck;
+    }
+    q.mainLast = today;
+    return q;
+  }
+  const text = alts[part - 1];
+  const cur = partOf(p, text);
+  const tmp = applyAnswer({ ...p, stage: cur.stage, mcqOk: cur.mcqOk, typedOk: cur.typedOk, typedMiss: cur.typedMiss, okDay: cur.okDay }, mode, v, t, today);
+  const next: PartProgress = { stage: tmp.stage!, mcqOk: tmp.mcqOk ?? 0, typedOk: tmp.typedOk ?? 0, typedMiss: tmp.typedMiss ?? 0, okDay: tmp.okDay, last: today };
+  return { ...p, parts: { ...(p.parts ?? {}), [text]: next } };
+}
+
+/** The mastery check (or a check-up of such a word): one verdict per meaning, meaning 1 first. */
+export function applyCheck(p: WordProgress, alts: string[], verdicts: Verdict[], today = todayISO()): WordProgress {
+  const q: WordProgress = { ...p, parts: { ...(p.parts ?? {}) } };
+  const wasMastered = stageOf(p) === 'mastered';
+  if (wasMastered) q.checkTry = (q.checkTry ?? 0) + 1;
+  if (verdicts.every((v) => v === 'exact')) {
+    if (wasMastered) q.checkOk = (q.checkOk ?? 0) + 1;
+    q.check = wasMastered ? Math.min((q.check ?? 0) + 1, CHECK_GAPS.length - 1) : 0;
+    q.nextCheck = addDays(today, CHECK_GAPS[q.check]);
+    q.stage = 'mastered';
+    return q;
+  }
+  // a missed meaning goes back to practice (typed); the check comes back when it is done again
+  if (verdicts[0] === 'wrong') {
+    q.mainDone = false;
+    q.typedOk = 0;
+    q.typedMiss = 1;
+  }
+  alts.forEach((txt, i) => {
+    if (verdicts[i + 1] === 'wrong') q.parts![txt] = { ...partOf(p, txt), stage: 'typed', typedOk: 0, typedMiss: 1 };
+  });
+  if (wasMastered) {
+    q.stage = 'typed';
+    delete q.check;
+    delete q.nextCheck;
+  }
+  return q;
+}
+
 /** Text of a word's place in its journey, e.g. "Multiple choice · 2 of 3". */
 export function stageText(p: WordProgress | undefined, t: { mcq: number; typed: number }): string {
   const s = stageOf(p);
+  if (s !== 'mastered' && p?.mainDone) return 'Meaning 1 done · the other meanings, then the mastery check';
   if (s === 'new') return 'New';
   if (s === 'mcq') return `Multiple choice · ${p?.mcqOk ?? 0} of ${t.mcq}`;
   if (s === 'typed') return `Typed · ${p?.typedOk ?? 0} of ${t.typed}`;

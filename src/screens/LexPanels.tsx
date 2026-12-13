@@ -10,7 +10,8 @@ import { TRACTATES } from '../data/tractates';
 
 export const label = { fontSize: 12, textTransform: 'uppercase' as const, letterSpacing: 0.6, color: C.muted };
 
-const TONE: Record<BadgeTone, { bg: string; ink: string; sym: string; border?: string }> = {
+const TONE: Record<BadgeTone, { bg: string; ink: string; sym: string; border?: string; dashed?: boolean }> = {
+  none: { bg: '#fff', ink: '#8A8F99', sym: '○ ', border: '#B9B2A3', dashed: true },
   agree: { bg: C.goodSoft, ink: C.goodInk, sym: '✓ ' },
   partial: { bg: C.partSoft, ink: C.partInk, sym: '≈ ' },
   differ: { bg: C.warnSoft, ink: C.warnInk, sym: '✗ ' },
@@ -21,9 +22,15 @@ const TONE: Record<BadgeTone, { bg: string; ink: string; sym: string; border?: s
 export function SrcBadge({ name, tone, onPress }: { name: string; tone: BadgeTone; onPress?: () => void }) {
   const t = TONE[tone];
   const text = (
+    t.dashed ? (
+      <View style={{ borderRadius: 6, borderWidth: 1, borderStyle: 'dashed', borderColor: t.border, backgroundColor: t.bg, paddingHorizontal: 6, paddingVertical: 1 }}>
+        <Text style={{ color: t.ink, fontSize: 12, fontWeight: '700' }}>{t.sym}{name}</Text>
+      </View>
+    ) : (
     <Text style={{ backgroundColor: t.bg, color: t.ink, borderRadius: 6, overflow: 'hidden', paddingHorizontal: 7, paddingVertical: t.border ? 1 : 2, fontSize: 12, fontWeight: '700', borderWidth: t.border ? 1 : 0, borderColor: t.border }}>
       {t.sym}{name.replace(/ ✓✓$/, '')}
     </Text>
+    )
   );
   if (!onPress) return text;
   return (
@@ -85,6 +92,7 @@ export function LegendSheet({ onClose }: { onClose: () => void }) {
           <View style={{ borderTopWidth: 1, borderTopColor: '#EEEAE0', paddingTop: 12 }}>
             {row(<SrcBadge name="Jastrow" tone="alt" />, 'Alternate meanings', '(sand section): plain white badge, no symbol. It only names the source that gives that other meaning.')}
           </View>
+          {row(<SrcBadge name="Jastrow" tone="none" />, 'Not checked yet.', 'This source has not been compared for this word yet (daf terms until their comparison run; ArtScroll where the amud is not recorded).')}
           {row(<SrcBadge name="Aligner" tone="agree" />, 'Aligner:', 'the statistical aligner confirms our reading of Sefaria by counting over the whole Bavli (it was “Sefaria ✓✓” before).')}
         </View>
         <Text style={[s.muted, { fontSize: 14, lineHeight: 20 }]}>Tap any badge to see what that source says at this passage.</Text>
@@ -474,5 +482,65 @@ function FullContext({ place }: { place: LexPlace }) {
         );
       })}
     </View>
+  );
+}
+
+// ---------- a source not checked yet (grey badge) ----------
+export function NotCheckedSheet({ source, onClose }: { source: string; onClose: () => void }) {
+  return (
+    <Sheet onClose={onClose}>
+      <SheetHead title={source} left={<SrcBadge name={source} tone="none" />} onClose={onClose} />
+      <View style={[s.card, { marginBottom: 0 }]}>
+        <Text style={[s.body, { fontSize: 15, lineHeight: 21 }]}>Not checked yet. This source has not been compared for this word: there is nothing to show for it now. It will be filled in by the next comparison run.</Text>
+      </View>
+      <BigBtn title="Got it" onPress={onClose} />
+    </Sheet>
+  );
+}
+
+// ---------- 📖 Dictionary (learners: Frank | Jastrow) ----------
+export function DictionarySheet({ ev, word, onClose }: { ev: LexEvidence; word: string; onClose: () => void }) {
+  const { width } = useWindowDimensions();
+  const frank = ev.frank?.find((f) => f.crop) ?? ev.frank?.[0];
+  const has = { Frank: !!frank, Jastrow: !!ev.jas };
+  const [tab, setTab] = useState<'Frank' | 'Jastrow'>(has.Frank ? 'Frank' : 'Jastrow');
+  const boxW = Math.min(width - 64, 520);
+  return (
+    <Sheet onClose={onClose} tall>
+      <SheetHead title="Dictionary" sub={word} onClose={onClose} />
+      {has.Frank && has.Jastrow && (
+        <View style={{ flexDirection: 'row', backgroundColor: '#F1EDE4', borderRadius: 10, padding: 3 }}>
+          {(['Frank', 'Jastrow'] as const).map((k) => (
+            <Pressable key={k} onPress={() => setTab(k)} style={{ flex: 1, minHeight: 34, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: tab === k ? '#fff' : 'transparent' }}>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: C.ink }}>{k}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+      <ScrollView contentContainerStyle={{ gap: 10, paddingBottom: 8 }}>
+        {tab === 'Frank' && frank && (
+          <View style={[s.card, { marginBottom: 0, gap: 8 }]}>
+            <Text style={label}>Frank · page {frank.page}</Text>
+            {frank.crop ? (
+              <Image source={{ uri: preparedUrl(frank.crop.file) }} accessibilityLabel={`Frank, entry ${frank.head}`} style={{ width: boxW, height: (boxW * frank.crop.h) / frank.crop.w, borderRadius: 4, backgroundColor: '#EFE8D4' }} resizeMode="contain" />
+            ) : (
+              <View style={{ gap: 4 }}>
+                <Text style={{ fontSize: 20, color: C.ink, textAlign: 'right' }}>{frank.head}</Text>
+                {frank.senses.map((x) => <Text key={x.n} style={s.body}>{x.n}. {x.en}</Text>)}
+              </View>
+            )}
+          </View>
+        )}
+        {tab === 'Jastrow' && ev.jas && (
+          <View style={[s.card, { marginBottom: 0, gap: 6 }]}>
+            <Text style={label}>Jastrow · {ev.jas.headword}</Text>
+            {ev.jas.senses.map((x) => (
+              <Text key={x.n} style={[s.body, { fontSize: 15, lineHeight: 21 }, x.n === ev.jas!.sense && { backgroundColor: C.hl }]}>{x.n}. {x.text}</Text>
+            ))}
+          </View>
+        )}
+      </ScrollView>
+      <BigBtn title="Close" onPress={onClose} />
+    </Sheet>
   );
 }

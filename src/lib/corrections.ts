@@ -4,6 +4,7 @@
 import { getJSON, setJSON } from './storage';
 import { loadSettings } from './settings';
 import type { WordEntry } from './words';
+import { altOf, type AltMeaning } from './meanings';
 
 export const REPO = 'ABouhadana/Guemara-words';
 const FILE = 'public/data/corrections.json';
@@ -13,7 +14,14 @@ const API = `https://api.github.com/repos/${REPO}`;
 
 export type Verdict = 'right' | 'close' | 'wrong';
 export type ReviewEntry = {
-  verdict: Verdict;
+  verdict: Verdict | 'draft'; // draft: not reviewed yet, notes or a doubt saved
+  mainNote?: string; // note on the main meaning, shown under it
+  mainFr?: string;
+  extras?: import('./lexicon').Proposal[]; // other meanings kept (at most 2, each with its sentence)
+  extraNotes?: Record<string, string>;
+  doubt?: boolean; // ⚑ the editor's doubt (never shown to learners)
+  doubtWhy?: string;
+  whyWrong?: string; // private: why the app's meaning was wrong
   meaning?: string; // the expert meaning (wrong: required; close: optional)
   checked: string; // the app's meaning that was reviewed (a later rebuild that changes it needs a new review)
   he: string;
@@ -70,7 +78,9 @@ export function onReviews(f: (r: Reviews) => void): () => void {
 }
 
 /** Does the review still apply to this card (the app's meaning is the one that was reviewed)? */
-export const stillValid = (e: WordEntry, r?: ReviewEntry) => !!r && (r.checked === e.meaningEn || (r.verdict !== 'right' && !!r.meaning));
+export const stillValid = (e: WordEntry, r?: ReviewEntry) => !!r && r.verdict !== 'draft' && (r.checked === e.meaningEn || (r.verdict !== 'right' && !!r.meaning));
+/** A daf term the editor reviewed (and still valid for this card). */
+export const isReviewed = (e: WordEntry, r?: ReviewEntry) => stillValid(e, r);
 
 /**
  * The card as the expert reviewed it. Right: the meaning is confirmed, the doubts are removed. Close: the expert's
@@ -79,21 +89,30 @@ export const stillValid = (e: WordEntry, r?: ReviewEntry) => !!r && (r.checked =
 export function applyReview(e: WordEntry, r?: ReviewEntry): WordEntry {
   if (!r || !stillValid(e, r)) return e;
   const keepWarn = e.warn?.filter((w) => w === 'phrase' || w === 'ctx');
+  const alts = (r.extras ?? []).map(altOf).filter((x): x is AltMeaning => !!x).slice(0, 2);
+  const extra = {
+    status: 'reviewed' as const,
+    ...(alts.length ? { alts } : {}),
+    ...(r.note ? { note: r.note } : {}),
+    ...(r.mainNote ? { mainNote: r.mainNote } : {}),
+  };
   if (r.verdict === 'right' || !r.meaning || r.meaning === e.meaningEn) {
-    return { ...e, warn: keepWarn, altEn: undefined, altFr: undefined, reviewed: r.verdict };
+    return { ...e, ...extra, warn: keepWarn, altEn: undefined, altFr: undefined, reviewed: 'right' };
   }
-  const accepted = r.verdict === 'close' ? [...e.acceptedEn, e.meaningEn] : e.acceptedEn.filter((a) => a !== e.meaningEn);
+  // the editor's meaning is the meaning (no "old meaning still accepted": learners never had another)
   return {
     ...e,
+    ...extra,
     meaningEn: r.meaning,
-    acceptedEn: accepted,
-    meaningFr: '',
-    acceptedFr: r.verdict === 'wrong' ? [] : e.acceptedFr,
+    acceptedEn: [],
+    meaningFr: r.mainFr ?? '',
+    acceptedFr: [],
     warn: keepWarn?.filter((w) => w !== 'ctx'),
     altEn: undefined,
     altFr: undefined,
+    alsoEn: undefined,
     corrected: true,
-    reviewed: r.verdict,
+    reviewed: r.verdict as Verdict,
     sefariaEn: e.meaningEn,
   };
 }
@@ -121,7 +140,7 @@ export async function checkEditor(token: string): Promise<{ ok: boolean; message
  * Saves (or, with null, removes) one review in the repository. The file is read again just before writing, so two
  * devices saving at the same time never erase each other's reviews (on a conflict, it reads and tries again).
  */
-export async function saveReview(token: string, key: string, entry: ReviewEntry | null): Promise<Reviews> {
+export async function saveReview(token: string, key: string, upd: ReviewEntry | null | ((old: ReviewEntry | undefined) => ReviewEntry | null)): Promise<Reviews> {
   for (let attempt = 1; ; attempt++) {
     const get = await fetch(`${API}/contents/${FILE}?ref=main&t=${Date.now()}`, { headers: headers(token) });
     let sha: string | undefined;
@@ -135,10 +154,11 @@ export async function saveReview(token: string, key: string, entry: ReviewEntry 
         file = { updated: '', cards: {} };
       }
     } else if (get.status !== 404) throw new Error(`GitHub ${get.status} while reading the reviews`);
+    const entry = typeof upd === 'function' ? upd(file.cards[key]) : upd;
     if (entry) file.cards[key] = entry;
     else delete file.cards[key];
     file.updated = new Date().toISOString();
-    const what = entry ? `${entry.verdict}${entry.meaning ? `: ${entry.meaning}` : ''}` : 'review removed';
+    const what = entry ? `${entry.verdict === 'draft' ? 'note' : entry.verdict}${entry.meaning ? `: ${entry.meaning}` : ''}` : 'review removed';
     const put = await fetch(`${API}/contents/${FILE}`, {
       method: 'PUT',
       headers: { ...headers(token), 'Content-Type': 'application/json' },

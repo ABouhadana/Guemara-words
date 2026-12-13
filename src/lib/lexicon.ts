@@ -9,6 +9,8 @@ import { normWord } from './hebrew';
 import { REPO } from './corrections';
 import type { WordEntry } from './words';
 import type { Source } from './sefaria';
+import { altOf, type AltMeaning } from './meanings';
+export { altOf, type AltMeaning } from './meanings';
 
 export type LexWord = { n: number; level: number; series: number; theme: string; he: string; en: string; fr: string };
 export const LEXICON: LexWord[] = (LEX as { words: LexWord[] }).words;
@@ -67,6 +69,9 @@ export type Proposal = {
   srcText?: string; // the source's own sentence there, with the meaning (private sources are fetched for the editor only)
   badges?: string[]; // how each source gives it: "Sefaria · context", "Jastrow · cites this page"…
   share?: number; // how often the word has this meaning in the Bavli (0–1), when known
+  note?: string; // the editor's note on this meaning (shown to learners under it)
+  own?: boolean; // a meaning the editor added himself ("Your meaning")
+  fr?: string; // French, made when the meaning is kept
 };
 export type LexSources = {
   agree: SourceName[]; // sources that give the Lexique's meaning
@@ -138,7 +143,7 @@ export async function lexPlaces(n: number): Promise<LexPlaces | null> {
 export const preparedUrl = (file: string) => `${PREPARED_BASE}/${file}`;
 
 /** Badge of a source: agrees (literal), partial (from the explanation: "· context"), different, or an alternate meaning. */
-export type BadgeTone = 'agree' | 'partial' | 'differ' | 'alt';
+export type BadgeTone = 'agree' | 'partial' | 'differ' | 'alt' | 'none'; // none: source not checked yet (grey ○)
 export const badgeTone = (badge: string, where: 'agree' | 'same' | 'other'): BadgeTone =>
   where === 'other' ? 'alt' : where === 'same' ? 'differ' : /· context/.test(badge) ? 'partial' : 'agree';
 export const badgeSource = (badge: string) => badge.replace(/ ✓✓$/, '').split(' · ')[0] as SourceName;
@@ -152,12 +157,18 @@ export function sourceState(src?: LexSources): 'differ' | 'agree' | 'none' {
 
 // ---------- the editor's decisions ----------
 export type LexDecision = {
-  status: 'confirmed' | 'changed' | 'later';
+  status: 'confirmed' | 'changed' | 'later' | 'draft'; // draft: not reviewed yet, notes or a doubt saved
   meaning?: string; // the main meaning chosen (changed: another source's or his own)
   from?: SourceName | 'own'; // where the chosen meaning comes from (changed)
-  extras?: Proposal[]; // alternate meanings kept
-  note?: string; // shown to learners as ⓘ on the card
-  why?: string; // later: why it was held back
+  extras?: Proposal[]; // alternate meanings kept (at most 2, each with its sentence); kept = tested
+  note?: string; // note for the card: shown to learners as ⓘ Note
+  mainNote?: string; // note on the main meaning: shown under it
+  mainFr?: string; // French of a changed main meaning
+  extraNotes?: Record<string, string>; // notes on alternate meanings saved before the card is confirmed (by meaning)
+  doubt?: boolean; // ⚑ the editor's doubt (never shown to learners; not a status)
+  doubtWhy?: string;
+  whyWrong?: string; // private: why the proposed meaning was wrong (to improve the method)
+  why?: string; // (older) later: why it was held back
   checked: string; // the Lexique's English when decided
   date: string;
 };
@@ -190,7 +201,7 @@ const fromB64 = (b: string) => decodeURIComponent(escape(atob(b.replace(/\s/g, '
 const headers = (token: string) => ({ Authorization: `Bearer ${token.trim()}`, Accept: 'application/vnd.github+json' });
 
 /** Saves one decision in the repository (read just before writing, so two devices never erase each other's). */
-export async function saveDecision(token: string, n: number, d: LexDecision | null): Promise<LexDecisions> {
+export async function saveDecision(token: string, n: number, upd: LexDecision | null | ((old: LexDecision | undefined) => LexDecision | null)): Promise<LexDecisions> {
   for (let attempt = 1; ; attempt++) {
     const get = await fetch(`${API}/contents/${FILE}?ref=main&t=${Date.now()}`, { headers: headers(token) });
     let sha: string | undefined;
@@ -204,11 +215,12 @@ export async function saveDecision(token: string, n: number, d: LexDecision | nu
         file = { updated: '', words: {} };
       }
     } else if (get.status !== 404) throw new Error(`GitHub ${get.status} while reading the decisions`);
+    const d = typeof upd === 'function' ? upd(file.words[n]) : upd;
     if (d) file.words[n] = d;
     else delete file.words[n];
     file.updated = new Date().toISOString();
     const w = LEX_BY_N.get(n);
-    const what = d ? (d.status === 'changed' ? `changed: ${d.meaning}` : d.status) : 'removed';
+    const what = d ? (d.status === 'changed' ? `changed: ${d.meaning}` : d.status === 'draft' ? 'note' : d.status) : 'removed';
     const put = await fetch(`${API}/contents/${FILE}`, {
       method: 'PUT',
       headers: { ...headers(token), 'Content-Type': 'application/json' },
@@ -228,21 +240,38 @@ export async function saveDecision(token: string, n: number, d: LexDecision | nu
 export const isDecided = (w: LexWord, d?: LexDecision) => !!d && d.status !== 'later' && d.checked === w.en;
 
 // ---------- the review session of this device (pause / continue) ----------
-export type LexFilters = { levels: number[]; series: number | null; status: string[]; order: 'num' | 'differ' };
-export type LexSession = { ids: number[]; idx: number; filters: LexFilters; started: string };
-export const getLexSession = () => getJSON<LexSession>('lexicon-session');
+export type LexFilters = {
+  levels: number[]; series: number | null; status: string[]; order: 'num' | 'differ';
+  type?: 'all' | 'core' | 'daf'; tractate?: string | null; daf?: string | null;
+};
+/** ids: "lx:N" (Core word) or "dt:<card id>@<ref>" (daf term). */
+export type LexSession = { ids: string[]; idx: number; filters: LexFilters; started: string };
+export const getLexSession = async () => {
+  const x = await getJSON<LexSession & { ids: (string | number)[] }>('lexicon-session');
+  return x ? { ...x, ids: x.ids.map((i) => (typeof i === 'number' ? lexId(i) : i)) } : null; // older lists held N° only
+};
 export const saveLexSession = (s: LexSession | null) => setJSON('lexicon-session', s);
 
 // ---------- core vocabulary cards ----------
 const SOURCE: Source = { heVersion: 'William Davidson Edition - Vocalized Aramaic', enVersion: 'William Davidson Edition - English', enLicense: 'CC-BY-NC' };
 
-/** The card of a lexicon word for the core test: the verified meaning when decided, else the Lexique's. */
+/** The validated meanings of a word (main first), for matching the same word on a daf. */
+export function validatedMeanings(w: LexWord, d?: LexDecision): string[] {
+  if (!isDecided(w, d)) return [];
+  const main = d!.status === 'changed' && d!.meaning ? d!.meaning : w.en;
+  return [main, ...(d!.extras ?? []).map((x) => x.text)];
+}
+
+/**
+ * The card of a lexicon word for the core test. Only words the editor has reviewed are given to learners (owner,
+ * 2026-12-13): null otherwise. The confirmed meaning is the meaning; kept alternate meanings come with their sentence.
+ */
 export function lexEntry(w: LexWord, info: LexInfo | undefined, d?: LexDecision): WordEntry | null {
   const c = info?.contexts[0];
-  if (!c) return null;
-  const changed = d && d.status === 'changed' && d.checked === w.en && !!d.meaning;
+  if (!c || !isDecided(w, d)) return null;
+  const changed = d!.status === 'changed' && !!d!.meaning;
   const meaningEn = changed ? d!.meaning! : w.en;
-  const extras = (d?.extras ?? []).map((x) => x.text);
+  const alts = (d!.extras ?? []).map(altOf).filter((x): x is AltMeaning => !!x).slice(0, 2);
   return {
     id: lexId(w.n),
     kind: 'master',
@@ -254,15 +283,18 @@ export function lexEntry(w: LexWord, info: LexInfo | undefined, d?: LexDecision)
     sentenceEnHtml: c.enHtml,
     sentenceEn: c.enHtml.replace(/<[^>]+>/g, ''),
     meaningEn,
-    meaningFr: changed ? '' : w.fr, // French is made only from the verified English
+    meaningFr: changed ? d!.mainFr ?? '' : w.fr,
     sentenceFr: '',
-    acceptedEn: [...variants(meaningEn), ...(changed ? variants(w.en) : []), ...extras],
-    acceptedFr: changed ? [] : variants(w.fr),
+    acceptedEn: variants(meaningEn),
+    acceptedFr: changed ? (d!.mainFr ? variants(d!.mainFr) : []) : variants(w.fr),
     source: SOURCE,
     v: 4,
-    ...(isDecided(w, d) ? { reviewed: 'right' as const } : {}),
-    ...(extras.length ? { alsoEn: extras[0] } : {}),
-    ...(d?.note ? { note: d.note } : {}),
+    reviewed: 'right' as const,
+    status: 'reviewed',
+    coreN: w.n,
+    ...(alts.length ? { alts } : {}),
+    ...(d!.note ? { note: d!.note } : {}),
+    ...(d!.mainNote ? { mainNote: d!.mainNote } : {}),
   };
 }
 

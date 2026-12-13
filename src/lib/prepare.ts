@@ -7,7 +7,10 @@ import { buildPageEntries, loadPageWords, WordEntry } from './words';
 import { LEXICON, isLexId, lexEntry, lexId, lexInfo, loadDecisions } from './lexicon';
 import { makeOptions, shuffle } from './grading';
 import { preparedMaster, preparedPage } from './prepared';
-import { coreTestIds, dafResults, DafSummary, dafTestIds, ensureCycle, getStudy, modeFor, saveStudy, stageOf } from './study';
+import { askFor, coreTestIds, dafResults, DafSummary, dafTestIds, ensureCycle, getStudy, modeForAsk, saveStudy, stageOf } from './study';
+import { allMeanings, altTexts, partEntry } from './ask';
+import { loadReviews } from './corrections';
+import { dafView, validatedIndex } from './edit';
 
 export const pageRefOf = (p: Profile) => `${p.page.tractate} ${p.page.daf}`;
 
@@ -32,9 +35,9 @@ export function teachingOrder(entries: { id: string; level?: number; sugya?: num
 }
 
 function session(type: QuizType, pageRef: string, entries: WordEntry[], progress: Record<string, WordProgress>, pool: WordEntry[]): QuizSession {
-  if (!entries.length) throw new Error('No words could be prepared. Check the connection and the API keys in Settings.');
-  const modes = Object.fromEntries(entries.map((e) => [e.id, modeFor(progress[e.id])]));
-  const mcq = entries.filter((e) => modes[e.id] === 'mcq');
+  if (!entries.length) throw new Error(type === 'core' ? 'No Core word is ready yet: words are taught once they are reviewed.' : 'No words could be prepared. Check the connection and the API keys in Settings.');
+  const asks = Object.fromEntries(entries.map((e) => [e.id, askFor(progress[e.id], altTexts(e))]));
+  const modes = Object.fromEntries(entries.map((e) => [e.id, modeForAsk(progress[e.id], asks[e.id], altTexts(e))]));
   return {
     type,
     date: todayISO(),
@@ -43,11 +46,20 @@ function session(type: QuizType, pageRef: string, entries: WordEntry[], progress
     entries,
     lesson: entries.filter((e) => stageOf(progress[e.id]) === 'new').map((e) => e.id),
     modes,
-    options: mcq.length ? makeOptions(mcq, [...entries, ...pool]) : {},
+    asks,
+    options: optionsFor(entries, asks, modes, pool),
     answers: [],
     lessonDone: false,
     finished: false,
   };
+}
+
+/** Multiple choices: for the meaning asked; the word's other meanings are never offered as wrong choices. */
+export function optionsFor(entries: WordEntry[], asks: Record<string, import('./study').Ask>, modes: Record<string, 'mcq' | 'typed'>, pool: WordEntry[]): Record<string, string[]> {
+  const mcq = entries.filter((e) => modes[e.id] === 'mcq').map((e) => { const a = asks[e.id]; return 'check' in a ? e : partEntry(e, a.part); });
+  if (!mcq.length) return {};
+  const exclude = Object.fromEntries(entries.map((e) => [e.id, allMeanings(e)]));
+  return makeOptions(mcq, [...entries, ...pool], exclude);
 }
 
 /**
@@ -60,25 +72,29 @@ async function coreQuiz(profile: Profile, pageRef: string, onMsg: (m: string) =>
   const [info, decisions, progress, st] = await Promise.all([lexInfo(), loadDecisions(), getProgress(profile.id), getStudy(profile.id)]);
   // the old 200-word list's cycle is replaced by one of the Lexique
   if (st.cycle && st.cycle.active.some((id) => !isLexId(id))) st.cycle = undefined;
+  // only the words the editor reviewed are taught (owner, 2026-12-13)
   const all = LEXICON.map((w) => lexEntry(w, info[w.n], decisions[w.n])).filter((e): e is WordEntry => !!e);
   const byId = new Map(all.map((e) => [e.id, e]));
   ensureCycle(st, progress, LEXICON.map((w) => lexId(w.n)).filter((id) => byId.has(id)));
   await saveStudy(profile.id, st);
   const entries = coreTestIds(st, progress).map((id) => byId.get(id)).filter((e): e is WordEntry => !!e);
-  if (!entries.length && !all.length) throw new Error('The Lexique could not be loaded. Check the connection and try again.');
+  if (!all.length) throw new Error('No Core word is ready yet: words are taught once they are reviewed.');
   return session('core', pageRef, entries, progress, all);
 }
 
 /** Daf test: new terms in teaching order, terms in progress, and check-ups of mastered terms of this daf. */
 async function dafQuiz(profile: Profile, pageRef: string, onMsg: (m: string) => void): Promise<QuizSession> {
-  const [prep, global, progress, st] = await Promise.all([preparedPage(pageRef), preparedMaster(), getProgress(profile.id), getStudy(profile.id)]);
+  const [prep, global, progress, st, reviews, decisions] = await Promise.all([preparedPage(pageRef), preparedMaster(), getProgress(profile.id), getStudy(profile.id), loadReviews(), loadDecisions()]);
+  // what learners see on a daf term: reviewed here, validated elsewhere, or Sefaria's meaning (not yet reviewed)
+  const validated = validatedIndex(decisions, reviews);
+  const view = (e: WordEntry) => dafView(e, reviews, validated);
   if (!st.dafStart[pageRef]) {
     st.dafStart[pageRef] = todayISO();
     await saveStudy(profile.id, st);
   }
   if (prep) {
     const order = teachingOrder(prep.page, progress, pageRef);
-    const byId = new Map(prep.page.map((e) => [e.id, e]));
+    const byId = new Map(prep.page.map((e) => [e.id, view(e)]));
     const ids = dafTestIds(st, progress, order, prep.page);
     return session('daf', pageRef, ids.map((id) => byId.get(id)).filter((e): e is WordEntry => !!e), progress, [...prep.page, ...Object.values(global)]);
   }
@@ -89,7 +105,7 @@ async function dafQuiz(profile: Profile, pageRef: string, onMsg: (m: string) => 
   const order = teachingOrder(picks, progress, pageRef);
   const ids = dafTestIds(st, progress, order, picks as unknown as WordEntry[]);
   const entries = await buildPageEntries(page, picks.filter((p) => ids.includes(p.id)));
-  return session('daf', pageRef, ids.map((id) => entries.find((e) => e.id === id)).filter((e): e is WordEntry => !!e), progress, Object.values(global));
+  return session('daf', pageRef, ids.map((id) => entries.find((e) => e.id === id)).filter((e): e is WordEntry => !!e).map(view), progress, Object.values(global));
 }
 
 export async function prepareQuiz(profile: Profile, type: QuizType, onMsg: (m: string) => void): Promise<QuizSession> {

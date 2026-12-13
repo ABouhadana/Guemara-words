@@ -36,15 +36,24 @@ Dans le navigateur, choisissez Google pour la traduction (DeepL refuse les appel
 - **Vocabulaire de base : le Lexique 500** (`src/data/lexique-500.json`) remplace l'ancienne liste de 200 mots.
   Hébreu/araméen, anglais et français exactement comme dans le PDF du Lexique. Les phrases du Bavli de chaque mot
   sont préparées une fois, sans IA (`scripts/lexicon.ts` → `public/data/lexicon.json`).
-- **Vérification du Lexique** (mode éditeur) : écran d'accueil (progrès par niveau ou série, filtres, reprise)
-  et une fiche par mot (sens principal à choisir, sens alternatifs à garder, sens personnel, note, « plus tard »).
-  Les décisions sont publiées dans `public/data/lexicon-reviews.json` ; ce que proposent les sources ira dans
-  `public/data/lexicon-sources.json`.
-  Badges des sources : ✓ vert = d'accord, ≈ jaune = partiel (« · context »), ✗ orange = autre sens, blanc = sens alternatif ;
-  « ⓘ Badges » ouvre la légende. Toucher un badge montre ce que dit la source à ce passage
-  (`public/data/lexicon-evidence.json`, fait sans IA par `scripts/lexicon-evidence.ts` ; images de Frank par
-  `scripts/frank_crops.py` dans `public/data/crops/`). « All places › » liste les passages de chaque sens, par traité
-  et par daf, avec le contexte complet (`public/data/lexicon-places/<n>.json`, parmi les passages examinés).
+- **Vérification · Core et mots du daf** (mode éditeur, décisions du 2026-12-13) : recherche (araméen, anglais ou N°),
+  filtres Type (Tout / ★ Core / mots du daf), Traité, Daf, niveau et série (Core), statut (à revoir, sources divergentes,
+  ⚑ doutes, revus, avec note) ; le progrès suit les filtres (dont « confirmé tel que proposé / changé »).
+  **Une seule fiche d'édition** pour tous les mots (`src/screens/EditCard.tsx`, `src/lib/edit.ts`) : rien n'est présélectionné
+  sur une fiche jamais revue ; « Skip › » ou « ✓ Confirm » ; notes (fiche et chaque sens) enregistrées tout de suite sans
+  changer le statut ; « ⚑ Doubt » est un drapeau, pas un statut ; au plus 2 autres sens gardés, chacun avec sa phrase
+  (« + Add another meaning » : suggérée ou choisie par traité / daf) ; « Why was it wrong? » (privé) quand le sens change.
+  Core : `public/data/lexicon-reviews.json` ; mots du daf : `public/data/corrections.json`.
+  Badges des sources : ✓ vert = d'accord, ≈ jaune = partiel (« · context »), ✗ orange = autre sens, blanc = sens alternatif,
+  ○ gris pointillé = source pas encore vérifiée ; « ⓘ Badges » ouvre la légende. Toucher un badge montre ce que dit la source
+  (`public/data/lexicon-evidence.json`, `scripts/lexicon-evidence.ts` ; images de Frank par `scripts/frank_crops.py`).
+  « All places › » liste les passages de chaque sens (`public/data/lexicon-places/<n>.json`).
+- **Ce que voient les élèves** : un mot Core n'est enseigné qu'une fois revu. Un mot du daf est montré avec « ✓ Reviewed »
+  (revu sur ce daf, ou même mot validé ailleurs avec le même sens ici) ou « Not yet reviewed » (sens de Sefaria).
+  Mots à plusieurs sens (`src/lib/ask.ts`, `study.ts`) : sens 1 d'abord, chaque autre sens ensuite dans sa propre phrase,
+  puis un contrôle de maîtrise (une phrase par sens) ; les rappels d'un tel mot sont aussi un contrôle de maîtrise.
+  « I don't know » montre la réponse (compte comme pas encore su). ✎ Edit (éditeur) sur les fiches Learn et Test.
+  Historique d'apprentissage remis à zéro une fois sur chaque appareil le 2026-12-13 (profils et réglages gardés).
 - **Ancienne liste** (`src/data/gemara-mots.json`, 200 mots) : gardée comme archive, encore utilisée par la préparation des pages.
 - **Mots de la page** : proposés par Claude, gardés seulement si l'araméen est bien dans le segment
   et si l'anglais se trouve mot pour mot dans la traduction Sefaria.

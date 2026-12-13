@@ -21,7 +21,7 @@ export default function RulesScreen({ profile }: { profile: Profile }) {
       <Text style={[s.muted, { marginBottom: 10 }]}>The numbers in bold are your current settings; you can change them in each section’s ⚙ Settings.</Text>
 
       <Section title="Two sections">
-        <P><B>Core vocabulary</B>: the 500 key words and expressions of the Gemara (the Lexique), learnt a few at a time in cycles.</P>
+        <P><B>★ Core vocabulary</B>: the 500 key words and expressions of the Gemara, learnt a few at a time in cycles. Only the words the editor has reviewed are taught; the others come as they are verified.</P>
         <P><B>This daf</B>: the key terms of the page you are studying, chosen by the subjects discussed. You stay on a daf until you choose another.</P>
       </Section>
 
@@ -31,7 +31,15 @@ export default function RulesScreen({ profile }: { profile: Profile }) {
         <P>3. <B>Typed answer</B> in English: mastered after <B>{c.typed}</B> (core) / <B>{d.typed}</B> (daf) / <B>{d.typedEssential}</B> (Essential daf terms) correct answers on different days. Only typed answers count toward mastery.</P>
         <P>4. <B>Mastered</B>: it comes back as a check-up after {CHECK_GAPS.join(', then ')} days.</P>
         <P>A correct answer counts at most once a day per word. A <B>wrong</B> answer starts the count of its stage again; two wrong typed answers in a row send the word back to multiple choice. A <B>close</B> answer (a synonym or near meaning) neither advances nor resets the count. A mastered word answered wrong goes back to typed answers.</P>
+        <P><B>I don’t know</B>: shows the answer with its sentence and translation. It counts as not known yet (like a wrong answer: the word comes back sooner), not as a free pass.</P>
         <P>Typed answers are compared with Sefaria’s English (and the accepted answers of the word list); small spelling mistakes are accepted. When the answer is not identical, Claude judges whether it is exact, close or wrong. French answers are accepted too.</P>
+      </Section>
+
+      <Section title="Words with several meanings">
+        <P>When the editor kept other meanings of a word (at most 2 besides the main one), each is taught and tested, always in its own sentence: translated in the lesson, in Aramaic only in tests.</P>
+        <P>The main meaning comes first. Each other meaning joins once the main one has had a correct typed answer, then follows the same steps (multiple choice, then typed), in the same cycle: the word takes one place in the active set and one question per test (“Meaning 2 of 3”).</P>
+        <P>The word’s other meanings are never offered as wrong choices. Typing another meaning of the word counts as close, with an explanation.</P>
+        <P><B>Mastery check</B>: when every meaning is done, one question asks them all at once, one sentence each (“What does it mean in each sentence?”). The word is mastered only when the check is passed; a missed meaning goes back to practice, then the check comes back. Check-ups of such a word are a mastery check too.</P>
       </Section>
 
       <Section title="Core vocabulary: which words each test takes">
@@ -69,7 +77,7 @@ export default function RulesScreen({ profile }: { profile: Profile }) {
         <P><B>Checked at other places</B>: each expression is also looked up at up to 20 other places in the Talmud (from Sefaria’s full export, spread over the tractates). With 4 places or more, a meaning that is not the usual one is reviewed; with 1 to 3 places, the meaning is confirmed if they all agree and reviewed if one differs.</P>
         <P><B>Review</B>: Claude looks at the sentence, the other places, <B>Jastrow’s dictionary</B> and <B>Steinsaltz’s modern Hebrew</B> translation of the section (both on Sefaria), then decides: the meaning is right here (“Also often: …” shows the usual meaning when it is a different sense), or it was an error and is corrected from the sentence, or two meanings are possible (⚠ “2 possible meanings”). “✓ Confirmed by Jastrow’s dictionary” shows when the dictionary supports the meaning kept.</P>
         <P><B>In tests</B>: the meaning here is correct; when there are 2 possible meanings, both are correct; the usual meaning elsewhere counts as close (no change).</P>
-        <P><B>Expert review</B>: the app’s editor checks the cards with experts. A card marked <B>✓ Expert-reviewed</B> has a meaning confirmed by that review; when the review found it wrong, the expert meaning replaces the app’s for everyone (in the cards and in the tests), and Sefaria’s wording is shown beside it. Reviews are published with the app and are not changed by later rebuilds.</P>
+        <P><B>Review</B>: the app’s editor checks every word against the sources. Core words are taught only once reviewed. Daf terms are shown either way, marked <B>✓ Reviewed</B> or <B>Not yet reviewed</B>: a term counts as reviewed when the editor reviewed it on this daf, or when the same word was validated elsewhere (in Core or on another daf) and Sefaria’s meaning here is one of its validated meanings. The reviewed meaning is the meaning, in the cards and in the tests.</P>
         <P><B>French</B> (optional): Google Translate of Sefaria’s English, keeping the bold and the highlight, so the French meaning is the highlighted part of the French sentence. It is a machine translation and can pick the wrong sense.</P>
         <P><B>⚠</B> marks a doubt: the English meaning came from Sefaria’s explanation rather than the bold; it came from the word list rather than Claude’s choice; part of the expression seems translated further away (the meaning may be incomplete); a bold piece also translates a neighbouring word; two meanings are possible; the French meaning was translated outside the sentence; or the short sentence could not be verified.</P>
         <P>Licence: Sefaria texts and the William Davidson English are CC-BY-NC — personal, non-commercial use.</P>

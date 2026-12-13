@@ -82,7 +82,7 @@ export async function gradeTyped(e: WordEntry, answer: string): Promise<{ score:
  * Choix multiples : 3 mauvaises réponses qui ressemblent à la bonne
  * (même sorte de mot, longueur proche), prises parmi les mots du quiz et ceux des pages préparées.
  */
-export function makeOptions(entries: WordEntry[], pool: WordEntry[] = []): Record<string, string[]> {
+export function makeOptions(entries: WordEntry[], pool: WordEntry[] = [], exclude: Record<string, string[]> = {}): Record<string, string[]> {
   const words = (t: string) => t.trim().split(/\s+/).length;
   const all = [...entries, ...pool].filter((x) => x.meaningEn && x.meaningEn.length <= 80);
   const out: Record<string, string[]> = {};
@@ -94,7 +94,7 @@ export function makeOptions(entries: WordEntry[], pool: WordEntry[] = []): Recor
       const n = normFr(x.meaningEn);
       if (!n || seen.has(n) || x.id === e.id) continue;
       // never the word's other meaning (usual elsewhere, or second possible meaning) as a wrong option
-      if ([e.alsoEn, e.altEn].some((o) => o && normFr(o) === n)) continue;
+      if ([e.alsoEn, e.altEn, ...(exclude[e.id] ?? [])].some((o) => o && normFr(o) === n)) continue;
       // trop proche de la bonne réponse (ex. « peut-être » / « peut être ») → ambigu, écarté
       if (levenshtein(n, right) <= Math.max(2, right.length * 0.25)) continue;
       seen.add(n);

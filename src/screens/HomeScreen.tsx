@@ -5,7 +5,7 @@ import {
   getHistory, getProgress, getSession, isMastered, Profile, QuizResult, QuizSession, QuizType, updateProfile, WordProgress,
 } from '../lib/progress';
 import { addDays, todayISO } from '../lib/storage';
-import { LEXICON } from '../lib/lexicon';
+import { LEXICON, isDecided, loadDecisions } from '../lib/lexicon';
 import { dafStatus } from '../lib/prepare';
 import { editorToken } from '../lib/corrections';
 import { BrandFooter, BrandHeader, GOLD, GOLD_INK, NAVY, SERIF } from '../components/brand';
@@ -25,6 +25,7 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
   const [history, setHistory] = useState<QuizResult[]>([]);
   const [daf, setDaf] = useState<DafStatus | null>(null);
   const [editor, setEditor] = useState(false);
+  const [ready, setReady] = useState<number | null>(null); // Core words reviewed (only those are taught)
 
   const refresh = useCallback(async () => {
     setSessions({ daf: await getSession(profile.id, 'daf'), core: await getSession(profile.id, 'core') });
@@ -38,6 +39,7 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
   }, [refresh]);
   useEffect(() => {
     editorToken().then((t) => setEditor(!!t));
+    loadDecisions().then((d) => setReady(LEXICON.filter((w) => isDecided(w, d[w.n])).length)).catch(() => undefined);
   }, []);
 
   const setFr = async (v: boolean) => {
@@ -126,7 +128,8 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
           <Text style={[s.label, { marginTop: 0, color: GOLD_INK, fontWeight: '700' }]}>★ Core vocabulary</Text>
           <Pressable onPress={() => go('coreSettings')} hitSlop={10}><Text style={[s.link, { color: GOLD_INK }]}>⚙ Settings</Text></Pressable>
         </View>
-        <Text style={[s.h2, { marginTop: 0, marginBottom: 2, fontFamily: SERIF, color: NAVY }]}>The {LEXICON.length} key words of the Gemara (Lexique)</Text>
+        <Text style={[s.h2, { marginTop: 0, marginBottom: 2, fontFamily: SERIF, color: NAVY }]}>The {LEXICON.length} key words of the Gemara</Text>
+        <Text style={[s.muted, { fontSize: 13 }]}>{ready == null ? '' : `${ready} reviewed and ready to learn · the others come as they are verified`}</Text>
         {st?.cycle?.started ? (
           <Text style={s.muted}>Cycle {st.cycle.n} · day {Math.min(cycleDay, st.core.cycleDays)} of {st.core.cycleDays} · {active.length} active words</Text>
         ) : st?.cycle ? (
@@ -198,8 +201,7 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
 
       <Button title="How it works (all the rules)" kind="secondary" onPress={() => go('rules')} />
       <Button title="Progress details and dafim studied" kind="secondary" onPress={() => go('progress')} />
-      {editor && <Button title="✓ Verify the Lexique 500 (editor)" onPress={() => go('lexHome')} />}
-      {editor && <Button title="✓ Verify translations (editor)" kind="secondary" onPress={() => go('verify')} />}
+      {editor && <Button title="✓ Verify · Core & daf terms (editor)" onPress={() => go('lexHome')} />}
       <Button title="Settings (API keys, editor mode)" kind="secondary" onPress={() => go('settings')} />
       <Button title="Switch profile" kind="ghost" onPress={() => go('profiles')} />
       <BrandFooter />

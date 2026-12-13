@@ -1,69 +1,147 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { C, Loading, s } from '../components/ui';
 import {
-  LEXICON, LEVEL_NAMES, LexDecisions, LexFilters, LexSession, LexSources, LexWord, SERIES,
-  getLexSession, isDecided, lexSources, loadDecisions, saveLexSession, sourceState,
+  LEXICON, LEVEL_NAMES, LexDecisions, LexFilters, LexInfo, LexSession, LexSources, SERIES,
+  getLexSession, isDecided, lexId, lexInfo, lexSources, lexTerm, loadDecisions, saveLexSession, sourceState,
 } from '../lib/lexicon';
-import { editorToken } from '../lib/corrections';
+import { Reviews, editorToken, loadReviews, stillValid } from '../lib/corrections';
+import { DafTerm, dafCatalog, pageOrder, validatedIndex, viaOf } from '../lib/edit';
+import { normWord, wordRegex } from '../lib/hebrew';
+import { getPage } from '../lib/sefaria';
+import type { WordEntry } from '../lib/words';
 
 const STATUS: [string, string][] = [
-  ['todo', 'To review'], ['differ', 'Sources differ'], ['agree', 'All agree'], ['later', 'Later'], ['done', 'Reviewed'], ['note', 'Has a note'],
+  ['todo', 'To review'], ['differ', 'Sources differ'], ['agree', 'All agree'], ['doubt', '⚑ Doubts'], ['done', 'Reviewed'], ['note', 'Has a note'],
 ];
-const DEFAULT: LexFilters = { levels: [1], series: null, status: ['todo', 'later'], order: 'differ' };
+let lastQuery = ''; // the search is kept when coming back from a word
+const DEFAULT: LexFilters = { levels: [1], series: null, status: ['todo'], order: 'differ', type: 'core', tractate: null, daf: null };
 
-type WordState = 'confirmed' | 'changed' | 'later' | 'todo';
+/** One line of the lists: a Core word or a daf term, with what the editor did. */
+type Item = {
+  id: string; kind: 'core' | 'daf'; he: string; en: string; ref: string; n?: number; level?: number; series?: number; page?: string;
+  reviewed: boolean; changed: boolean; doubt: boolean; note: boolean; src: 'differ' | 'agree' | 'none'; warn: boolean; via?: string | null;
+};
 
-/** Verify home for the Lexique: progress by level or series, a list built from filters, and Continue. */
-export default function LexHomeScreen({ onReview }: { onReview: () => void }) {
+const appWarn = (e: WordEntry) => (e.warn ?? []).some((w) => w !== 'ctx' && w !== 'phrase');
+
+/** Verify home: search any word, progress that follows the filters, a review list built from filters, and Continue. */
+export default function LexHomeScreen({ onReview, onOpen }: { onReview: () => void; onOpen: (id: string) => void }) {
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [decisions, setDecisions] = useState<LexDecisions | null>(null);
+  const [reviews, setReviews] = useState<Reviews>({});
   const [sources, setSources] = useState<Record<string, LexSources>>({});
+  const [info, setInfo] = useState<Record<string, LexInfo>>({});
   const [sess, setSess] = useState<LexSession | null>(null);
   const [tab, setTab] = useState<'level' | 'series'>('level');
   const [f, setF] = useState<LexFilters>(DEFAULT);
-  const [seriesOpen, setSeriesOpen] = useState(false);
+  const [open, setOpen] = useState<'series' | 'tractate' | 'daf' | null>(null);
+  const [q, setQ] = useState(lastQuery);
+  const [catalog, setCatalog] = useState<DafTerm[] | null>(null);
+  const [wantCatalog, setWantCatalog] = useState(false);
+  const [coreOnDaf, setCoreOnDaf] = useState<{ daf: string; ns: Set<number> } | null>(null);
 
   useEffect(() => {
     editorToken().then(setToken);
     loadDecisions(true).then(setDecisions);
+    loadReviews().then(setReviews);
     lexSources().then(setSources);
+    lexInfo().then(setInfo);
     getLexSession().then((x) => {
       setSess(x);
-      if (x?.filters) setF(x.filters);
+      if (x?.filters) setF({ ...DEFAULT, ...x.filters });
     });
   }, []);
 
-  const stateOf = (w: LexWord): WordState => {
-    const d = decisions?.[w.n];
-    if (d?.status === 'later') return 'later';
-    if (isDecided(w, d)) return d!.status as 'confirmed' | 'changed';
-    return 'todo';
-  };
+  // the daf terms are loaded when they are needed (type, a tractate, or a search)
+  const type = f.type ?? 'core';
+  useEffect(() => {
+    if (catalog || !(wantCatalog || type !== 'core' || f.tractate || q.trim())) return;
+    dafCatalog().then(setCatalog);
+  }, [type, f.tractate, q, wantCatalog, catalog]);
+
+  // Core words on the chosen daf (found in Sefaria's text of that daf)
+  useEffect(() => {
+    if (!f.daf || coreOnDaf?.daf === f.daf) return;
+    let live = true;
+    getPage(f.daf).then((p) => {
+      if (!live) return;
+      const texts = p.segments.map((sg) => normWord(sg.he));
+      const ns = new Set(LEXICON.filter((w) => { const re = wordRegex(lexTerm(w), true); return texts.some((t) => re.test(t)); }).map((w) => w.n));
+      setCoreOnDaf({ daf: f.daf!, ns });
+    }).catch(() => live && setCoreOnDaf({ daf: f.daf!, ns: new Set() }));
+    return () => { live = false; };
+  }, [f.daf]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const validated = useMemo(() => (decisions ? validatedIndex(decisions, reviews) : new Map()), [decisions, reviews]);
+
+  const coreItems: Item[] = useMemo(() => {
+    if (!decisions) return [];
+    return LEXICON.map((w) => {
+      const d = decisions[w.n];
+      const reviewed = isDecided(w, d);
+      return {
+        id: lexId(w.n), kind: 'core' as const, he: w.he, en: reviewed && d!.status === 'changed' && d!.meaning ? d!.meaning : w.en, ref: info[w.n]?.contexts[0]?.ref ?? '',
+        n: w.n, level: w.level, series: w.series,
+        reviewed, changed: reviewed && d!.status === 'changed', doubt: !!d?.doubt || d?.status === 'later',
+        note: !!(d?.note || d?.mainNote || d?.extras?.some((x) => x.note)), src: sourceState(sources[w.n]),
+        warn: info[w.n]?.vowels === 'differs' || !!sources[w.n]?.warnings?.length,
+      };
+    });
+  }, [decisions, sources, info]);
+
+  const dafItems: Item[] = useMemo(() => {
+    if (!catalog) return [];
+    return catalog.map(({ key, e, page }) => {
+      const r = reviews[key];
+      const reviewed = stillValid(e, r);
+      const via = reviewed ? null : viaOf(e, validated);
+      return {
+        id: `dt:${key}`, kind: 'daf' as const, he: e.he, en: reviewed && r!.meaning && r!.verdict !== 'right' ? r!.meaning : e.meaningEn, ref: e.ref, page,
+        reviewed, changed: reviewed && r!.verdict !== 'right' && !!r!.meaning && r!.meaning !== e.meaningEn,
+        doubt: !!r?.doubt, note: !!(r?.note || r?.mainNote), src: 'none' as const, warn: appWarn(e), via,
+      };
+    });
+  }, [catalog, reviews, validated]);
+
+  // the words of the current scope (Type, Tractate, Daf, and level / series for Core)
+  const scope = useMemo(() => {
+    const core = type === 'daf' ? [] : coreItems.filter((it) => {
+      if (f.daf) return !!coreOnDaf && coreOnDaf.daf === f.daf && coreOnDaf.ns.has(it.n!);
+      if (f.tractate) return false; // Core words are listed when a daf is chosen
+      return f.series ? it.series === f.series : f.levels.includes(it.level!);
+    });
+    const daf = type === 'core' ? [] : dafItems.filter((it) => (!f.tractate || it.page!.startsWith(`${f.tractate} `)) && (!f.daf || it.page === f.daf));
+    return [...core, ...daf];
+  }, [coreItems, dafItems, type, f, coreOnDaf]);
 
   const list = useMemo(() => {
-    if (!decisions) return [];
-    const words = LEXICON.filter((w) => (f.series ? w.series === f.series : f.levels.includes(w.level))).filter((w) => {
-      const st = stateOf(w);
-      const src = sourceState(sources[w.n]);
-      const d = decisions[w.n];
-      return f.status.some((k) =>
-        k === 'todo' ? st === 'todo'
-          : k === 'differ' ? st === 'todo' && src === 'differ'
-          : k === 'agree' ? st === 'todo' && src === 'agree'
-          : k === 'later' ? st === 'later'
-          : k === 'done' ? st === 'confirmed' || st === 'changed'
-          : k === 'note' ? !!d?.note : false,
-      );
-    });
-    if (f.order === 'differ') {
-      const rank = (w: LexWord) => ({ differ: 0, none: 1, agree: 2 })[sourceState(sources[w.n])];
-      return [...words].sort((a, b) => rank(a) - rank(b) || a.n - b.n).map((w) => w.n);
-    }
-    return words.map((w) => w.n);
-  }, [decisions, sources, f]); // eslint-disable-line react-hooks/exhaustive-deps
+    const isDone = (it: Item) => it.reviewed || !!it.via;
+    const words = scope.filter((it) => f.status.some((k) =>
+      k === 'todo' ? !isDone(it)
+        : k === 'differ' ? !isDone(it) && it.src === 'differ'
+        : k === 'agree' ? !isDone(it) && it.src === 'agree'
+        : k === 'doubt' ? it.doubt || (it.warn && !isDone(it))
+        : k === 'done' ? isDone(it)
+        : k === 'note' ? it.note : false));
+    const rank = (it: Item) => ({ differ: 0, none: 1, agree: 2 })[it.src];
+    const num = (it: Item) => (it.kind === 'core' ? it.n! : 10000);
+    const sorted = [...words].sort((a, b) =>
+      (f.order === 'differ' ? rank(a) - rank(b) : 0) || num(a) - num(b) || pageOrder(a.page ?? '', b.page ?? '') || refN(a.ref) - refN(b.ref));
+    return sorted.map((it) => it.id);
+  }, [scope, f]);
 
-  if (token === undefined || !decisions) return <Loading message="Loading the Lexique…" />;
+  const results = useMemo(() => {
+    const t = q.trim();
+    if (!t) return [];
+    const heQ = normWord(t);
+    const enQ = t.toLowerCase();
+    const num = /^\d+$/.test(t) ? Number(t) : null;
+    const all = [...coreItems, ...dafItems];
+    return all.filter((it) => (num != null ? it.n === num : (heQ && normWord(it.he).includes(heQ)) || it.en.toLowerCase().includes(enQ))).slice(0, 40);
+  }, [q, coreItems, dafItems]);
+
+  if (token === undefined || !decisions) return <Loading message="Loading…" />;
   if (!token) {
     return (
       <View style={s.center}>
@@ -72,31 +150,34 @@ export default function LexHomeScreen({ onReview }: { onReview: () => void }) {
     );
   }
 
-  const count = (ws: LexWord[]) => {
-    const c = { confirmed: 0, changed: 0, later: 0, todo: 0, differ: 0, agree: 0 };
-    for (const w of ws) {
-      const st = stateOf(w);
-      c[st]++;
-      if (st === 'todo') {
-        const src = sourceState(sources[w.n]);
-        if (src === 'differ') c.differ++;
-        if (src === 'agree') c.agree++;
-      }
-    }
-    return c;
+  // ---------- progress of the scope ----------
+  const own = scope.filter((it) => it.reviewed);
+  const via = scope.filter((it) => !it.reviewed && it.via);
+  const doubts = scope.filter((it) => it.doubt);
+  const reviewedDoubts = own.filter((it) => it.doubt).length;
+  const todo = scope.length - own.length - via.length;
+  const changed = own.filter((it) => it.changed).length;
+  const acc = (items: Item[]) => {
+    const r = items.filter((it) => it.reviewed);
+    if (!r.length) return null;
+    const ch = r.filter((it) => it.changed).length;
+    return { same: Math.round((100 * (r.length - ch)) / r.length), changed: Math.round((100 * ch) / r.length), n: r.length };
   };
-  const all = count(LEXICON);
-  const done = all.confirmed + all.changed;
-  const pct = (x: number, t: number) => `${t ? (100 * x) / t : 0}%` as `${number}%`;
-  const extrasKept = Object.values(decisions).reduce((t, d) => t + (d.extras?.length ?? 0), 0);
-  const notes = Object.values(decisions).filter((d) => d.note).length;
-  const compared = Object.values(sources).filter((x) => x.checked.length).length;
+  const accCore = acc(scope.filter((it) => it.kind === 'core'));
+  const accDaf = acc(scope.filter((it) => it.kind === 'daf'));
+  const differ = scope.filter((it) => !it.reviewed && !it.via && it.src === 'differ').length;
+  const agree = scope.filter((it) => !it.reviewed && !it.via && it.src === 'agree').length;
+  const scopeLabel = [
+    type === 'core' ? '★ Core' : type === 'daf' ? 'Daf terms' : 'All words',
+    f.daf ?? f.tractate ?? (type !== 'daf' ? (f.series ? `Série ${String(f.series).padStart(2, '0')}` : f.levels.map((l) => `Niveau ${l}`).join(', ')) : 'every daf'),
+  ].join(' · ');
+  const loadingScope = (type !== 'core' && !catalog) || (!!f.daf && type !== 'daf' && coreOnDaf?.daf !== f.daf);
 
   const rows = tab === 'level'
-    ? [1, 2, 3, 4].map((l) => ({ key: `l${l}`, name: `Niveau ${l}`, sub: LEVEL_NAMES[l], ws: LEXICON.filter((w) => w.level === l) }))
-    : SERIES.map((x) => ({ key: `s${x.series}`, name: `Série ${String(x.series).padStart(2, '0')}`, sub: x.theme, ws: LEXICON.filter((w) => w.series === x.series) }));
+    ? [1, 2, 3, 4].map((l) => ({ key: `l${l}`, name: `Niveau ${l}`, sub: LEVEL_NAMES[l], ws: coreItems.filter((it) => it.level === l) }))
+    : SERIES.map((x) => ({ key: `s${x.series}`, name: `Série ${String(x.series).padStart(2, '0')}`, sub: x.theme, ws: coreItems.filter((it) => it.series === x.series) }));
 
-  const toggle = (arr: string[] | number[], v: string | number) => ((arr as (string | number)[]).includes(v) ? (arr as (string | number)[]).filter((x) => x !== v) : [...arr, v]);
+  const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
   const start = async () => {
     const x: LexSession = { ids: list, idx: 0, filters: f, started: new Date().toISOString() };
     await saveLexSession(x);
@@ -104,115 +185,163 @@ export default function LexHomeScreen({ onReview }: { onReview: () => void }) {
   };
   const where = sess && sess.idx < sess.ids.length ? sess : null;
   const seriesName = (n: number) => { const x = SERIES.find((y) => y.series === n)!; return `Série ${String(n).padStart(2, '0')} · ${x.theme}`; };
-  const filterText = (x: LexFilters) =>
-    [x.series ? seriesName(x.series) : x.levels.map((l) => `Niveau ${l}`).join(', '), STATUS.filter(([k]) => x.status.includes(k)).map(([, l]) => l).join(', '), x.order === 'differ' ? 'sources differ first' : 'by N°'].join(' · ');
+  const filterText = (x: LexFilters) => [
+    x.type === 'daf' ? 'Daf terms' : x.type === 'all' ? 'All words' : '★ Core',
+    x.daf ?? x.tractate ?? (x.series ? seriesName(x.series) : x.levels.map((l) => `Niveau ${l}`).join(', ')),
+    STATUS.filter(([k]) => x.status.includes(k)).map(([, l]) => l).join(', '),
+  ].join(' · ');
+  const pages = catalog ? [...new Set(catalog.map((c) => c.page))].sort(pageOrder) : [];
+  const tractates = [...new Set(pages.map((p) => p.replace(/ \d+[ab]$/, '')))];
+  const dafs = f.tractate ? pages.filter((p) => p.startsWith(`${f.tractate} `)) : [];
+  const nowLabel = (it: Item) => (it.kind === 'core' ? `★ Core · Niveau ${it.level}` : `Daf · ${it.page}`);
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24, gap: 12 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24, gap: 12 }} keyboardShouldPersistTaps="handled">
         <View>
-          <Text style={s.h1}>Verify · Lexique 500</Text>
+          <Text style={s.h1}>Verify · Core & daf terms</Text>
           <Text style={s.muted}>Check each word's meaning against the sources.</Text>
+        </View>
+
+        {/* search: any word, Core or daf term */}
+        <View style={{ gap: 6 }}>
+          <TextInput value={q} onChangeText={(v) => { lastQuery = v; setQ(v); }} placeholder="Search: Aramaic, English or N°" placeholderTextColor={C.muted}
+            onFocus={() => setWantCatalog(true)} style={[s.input, { marginVertical: 0, backgroundColor: '#fff' }]} autoCorrect={false} />
+          {!!q.trim() && (
+            <View style={[s.card, { marginBottom: 0, padding: 0, overflow: 'hidden' }]}>
+              {!catalog && <Text style={[s.muted, { padding: 12, fontSize: 13 }]}>Loading the daf terms too…</Text>}
+              {results.map((it, i) => (
+                <Pressable key={it.id} onPress={() => onOpen(it.id)} style={({ pressed }) => ({ paddingVertical: 10, paddingHorizontal: 12, borderTopWidth: i ? 1 : 0, borderTopColor: C.border, backgroundColor: pressed ? C.accentSoft : '#fff', gap: 2 })}>
+                  <View style={[s.row, { justifyContent: 'space-between', gap: 8 }]}>
+                    <Text style={{ fontSize: 20, color: C.ink, flexShrink: 1 }}>{it.he}</Text>
+                    <StatusTag it={it} />
+                  </View>
+                  <Text style={[s.muted, { fontSize: 13 }]}>{it.kind === 'core' ? `N° ${it.n} · ` : ''}{it.en} · {nowLabel(it)}{it.kind === 'daf' ? ` · ${it.ref}` : ''}</Text>
+                </Pressable>
+              ))}
+              {catalog && !results.length && <Text style={[s.muted, { padding: 12 }]}>No word found.</Text>}
+            </View>
+          )}
         </View>
 
         {where && (
           <Pressable onPress={onReview} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderWidth: 2, borderColor: C.accent, borderRadius: 14, padding: 14 }}>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ fontSize: 12, letterSpacing: 0.6, color: C.accent, fontWeight: '700' }}>CONTINUE WHERE YOU LEFT OFF</Text>
-              <Text style={{ fontSize: 16, fontWeight: '700', color: C.ink }}>Word {where.idx + 1} of {where.ids.length} · N° {where.ids[where.idx]}</Text>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: C.ink }}>Word {where.idx + 1} of {where.ids.length}</Text>
               <Text style={[s.muted, { fontSize: 13 }]}>{filterText(where.filters)}</Text>
             </View>
             <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontSize: 20, fontWeight: '700' }}>→</Text></View>
           </Pressable>
         )}
 
-        {/* progress */}
+        {/* progress of the chosen scope */}
         <View style={[s.card, { marginBottom: 0, gap: 10 }]}>
-          <Text style={[s.label, { marginTop: 0, marginBottom: 0 }]}>Progress</Text>
-          <View style={[s.row, { alignItems: 'baseline', gap: 8 }]}>
-            <Text style={{ fontSize: 30, fontWeight: '700', color: C.ink }}>{done}</Text>
-            <Text style={[s.muted, { fontSize: 16 }]}>of {LEXICON.length} words reviewed · {Math.round((100 * done) / LEXICON.length)}%</Text>
+          <View style={[s.row, { justifyContent: 'space-between', gap: 8 }]}>
+            <Text style={[s.label, { marginTop: 0, marginBottom: 0 }]}>Progress</Text>
+            <Text style={[s.muted, { fontSize: 12, flexShrink: 1, textAlign: 'right' }]}>{scopeLabel}</Text>
           </View>
-          <Bar total={LEXICON.length} a={all.confirmed} b={all.changed} c={all.later} h={12} />
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 6 }}>
-            <Key color={C.good} label="Confirmed" n={all.confirmed} />
-            <Key color={C.accent} label="Meaning changed" n={all.changed} />
-            <Key color={C.mid} label="Later" n={all.later} />
-            <Key color="#ECE7DC" label="To review" n={all.todo} />
-          </View>
-          <Text style={[s.muted, { fontSize: 13 }]}>
-            {compared
-              ? `Of the ${all.todo} to review: ${all.differ} where sources differ · ${all.agree} where all agree`
-              : 'Sources not compared yet.'}
-            {` · ${extrasKept} extra meaning${extrasKept === 1 ? '' : 's'} kept · ${notes} note${notes === 1 ? '' : 's'}`}
-          </Text>
+          {loadingScope ? <Text style={s.muted}>Loading…</Text> : (
+            <>
+              <View style={[s.row, { alignItems: 'baseline', gap: 8 }]}>
+                <Text style={{ fontSize: 30, fontWeight: '700', color: C.ink }}>{own.length + via.length}</Text>
+                <Text style={[s.muted, { fontSize: 16 }]}>of {scope.length} reviewed · {scope.length ? Math.round((100 * (own.length + via.length)) / scope.length) : 0}%</Text>
+              </View>
+              <Bar total={scope.length} parts={[[own.length - changed, C.good], [changed, C.accent], [via.length, '#8FBF9F']]} h={12} />
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 6 }}>
+                <Key color={C.good} label="Confirmed" n={own.length - changed} />
+                <Key color={C.accent} label="Meaning changed" n={changed} />
+                {type !== 'core' && <Key color="#8FBF9F" label="✓ via Core / another daf" n={via.length} />}
+                <Key color="#ECE7DC" label="To review" n={todo} />
+              </View>
+              <Text style={[s.muted, { fontSize: 13 }]}>
+                {`Reviewed ${own.length} · of which ${reviewedDoubts} with doubts · ⚑ ${doubts.length} doubt${doubts.length === 1 ? '' : 's'} in all`}
+                {type !== 'daf' && (differ || agree) ? ` · to review: ${differ} where sources differ, ${agree} where all agree` : ''}
+              </Text>
+              {(accCore || accDaf) && (
+                <Text style={{ fontSize: 13, color: C.inkSoft }}>
+                  {[accCore && `★ Core: confirmed as proposed ${accCore.same}% · changed ${accCore.changed}%`, accDaf && `Daf terms: confirmed as proposed ${accDaf.same}% · changed ${accDaf.changed}%`].filter(Boolean).join('\n')}
+                </Text>
+              )}
+            </>
+          )}
         </View>
 
-        {/* by level / by series */}
-        <View style={[s.card, { marginBottom: 0, paddingTop: 12, gap: 8 }]}>
-          <Segmented value={tab} options={[['level', 'By level'], ['series', 'By series']]} onChange={(v) => setTab(v as 'level' | 'series')} />
-          {rows.map((r) => {
-            const c = count(r.ws);
-            return (
-              <View key={r.key} style={{ gap: 4, paddingVertical: 4 }}>
-                <View style={[s.row, { justifyContent: 'space-between', gap: 8 }]}>
-                  <Text style={{ fontSize: 14, color: C.ink, flexShrink: 1 }}><Text style={{ fontWeight: '700' }}>{r.name}</Text> <Text style={{ color: C.muted }}>{r.sub}</Text></Text>
-                  <Text style={[s.muted, { fontSize: 14 }]}>{c.confirmed + c.changed} / {r.ws.length}</Text>
+        {/* Core: by level / by series */}
+        {type !== 'daf' && !f.tractate && (
+          <View style={[s.card, { marginBottom: 0, paddingTop: 12, gap: 8 }]}>
+            <Segmented value={tab} options={[['level', 'By level'], ['series', 'By series']]} onChange={(v) => setTab(v as 'level' | 'series')} />
+            {rows.map((r) => {
+              const done = r.ws.filter((it) => it.reviewed).length;
+              const ch = r.ws.filter((it) => it.changed).length;
+              const diff = r.ws.filter((it) => !it.reviewed && it.src === 'differ').length;
+              return (
+                <View key={r.key} style={{ gap: 4, paddingVertical: 4 }}>
+                  <View style={[s.row, { justifyContent: 'space-between', gap: 8 }]}>
+                    <Text style={{ fontSize: 14, color: C.ink, flexShrink: 1 }}><Text style={{ fontWeight: '700' }}>{r.name}</Text> <Text style={{ color: C.muted }}>{r.sub}</Text></Text>
+                    <Text style={[s.muted, { fontSize: 14 }]}>{done} / {r.ws.length}</Text>
+                  </View>
+                  <Bar total={r.ws.length} parts={[[done - ch, C.good], [ch, C.accent]]} h={8} />
+                  {diff > 0 && <Text style={{ fontSize: 12, color: C.warnInk }}>{diff} with sources differing</Text>}
                 </View>
-                <Bar total={r.ws.length} a={c.confirmed} b={c.changed} c={c.later} h={8} />
-                {compared > 0 && <Text style={{ fontSize: 12, color: C.warnInk }}>{c.differ} with sources differing</Text>}
-              </View>
-            );
-          })}
-        </View>
+              );
+            })}
+          </View>
+        )}
 
         {/* filters */}
         <View style={[s.card, { marginBottom: 0, gap: 12 }]}>
           <Text style={[s.label, { marginTop: 0, marginBottom: 0 }]}>Build a review list</Text>
-          <View style={{ gap: 6 }}>
-            <Text style={{ fontSize: 14, fontWeight: '600', color: C.ink }}>Level</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-              {[1, 2, 3, 4].map((l) => (
-                <Chip key={l} on={!f.series && f.levels.includes(l)} label={`Niveau ${l}`} onPress={() => setF({ ...f, series: null, levels: toggle(f.levels, l) as number[] })} />
-              ))}
+          <Field title="Type">
+            <Segmented value={type} options={[['all', 'All'], ['core', '★ Core'], ['daf', 'Daf terms']]} onChange={(v) => setF({ ...f, type: v as 'all' | 'core' | 'daf' })} />
+          </Field>
+          <View style={[s.row, { gap: 8, alignItems: 'flex-start' }]}>
+            <View style={{ flex: 1 }}>
+              <Field title="Tractate">
+                <Select label={f.tractate ?? 'All tractates'} open={open === 'tractate'} onToggle={() => { setWantCatalog(true); setOpen(open === 'tractate' ? null : 'tractate'); }}
+                  options={[[null, 'All tractates'], ...tractates.map((t) => [t, t] as [string, string])]} onPick={(v) => { setF({ ...f, tractate: v, daf: null }); setOpen(null); }} loading={!catalog} />
+              </Field>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Field title="Daf">
+                <Select label={f.daf ? f.daf.replace(/^.* /, '') : f.tractate ? 'All dafim' : '—'} open={open === 'daf'} onToggle={() => f.tractate && setOpen(open === 'daf' ? null : 'daf')}
+                  options={[[null, 'All dafim'], ...dafs.map((d) => [d, d.replace(/^.* /, '')] as [string, string])]} onPick={(v) => { setF({ ...f, daf: v }); setOpen(null); }} />
+              </Field>
             </View>
           </View>
-          <View style={{ gap: 6 }}>
-            <Text style={{ fontSize: 14, fontWeight: '600', color: C.ink }}>Series / category</Text>
-            <Pressable onPress={() => setSeriesOpen(!seriesOpen)} style={[s.input, { marginVertical: 0, flexDirection: 'row', justifyContent: 'space-between' }]}>
-              <Text style={{ fontSize: 16, color: C.ink, flexShrink: 1 }}>{f.series ? seriesName(f.series) : 'All series of the chosen levels'}</Text>
-              <Text style={{ color: C.accent }}>{seriesOpen ? '▴' : '▾'}</Text>
-            </Pressable>
-            {seriesOpen && (
-              <View style={{ borderWidth: 1, borderColor: C.border, borderRadius: 10, overflow: 'hidden' }}>
-                {[null, ...SERIES.map((x) => x.series)].map((x) => (
-                  <Pressable key={String(x)} onPress={() => { setF({ ...f, series: x }); setSeriesOpen(false); }}
-                    style={{ paddingVertical: 10, paddingHorizontal: 12, backgroundColor: f.series === x ? C.accentSoft : '#fff', borderTopWidth: x == null ? 0 : 1, borderTopColor: C.border }}>
-                    <Text style={{ fontSize: 15, color: C.ink }}>{x == null ? 'All series of the chosen levels' : seriesName(x)}</Text>
-                  </Pressable>
-                ))}
-              </View>
-            )}
-          </View>
-          <View style={{ gap: 6 }}>
-            <Text style={{ fontSize: 14, fontWeight: '600', color: C.ink }}>Status</Text>
+          {!!f.tractate && !f.daf && type !== 'daf' && <Text style={[s.muted, { fontSize: 12 }]}>Choose a daf to include the Core words found on it.</Text>}
+          {type !== 'daf' && !f.tractate && (
+            <>
+              <Field title="Level (Core)">
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  {[1, 2, 3, 4].map((l) => (
+                    <Chip key={l} on={!f.series && f.levels.includes(l)} label={`Niveau ${l}`} onPress={() => setF({ ...f, series: null, levels: toggle(f.levels, l) })} />
+                  ))}
+                </View>
+              </Field>
+              <Field title="Series (Core)">
+                <Select label={f.series ? seriesName(f.series) : 'All series of the chosen levels'} open={open === 'series'} onToggle={() => setOpen(open === 'series' ? null : 'series')}
+                  options={[[null, 'All series of the chosen levels'], ...SERIES.map((x) => [x.series, seriesName(x.series)] as [number, string])]} onPick={(v) => { setF({ ...f, series: v }); setOpen(null); }} />
+              </Field>
+            </>
+          )}
+          <Field title="Status">
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-              {STATUS.map(([k, l]) => <Chip key={k} on={f.status.includes(k)} label={l} onPress={() => setF({ ...f, status: toggle(f.status, k) as string[] })} />)}
+              {STATUS.filter(([k]) => type !== 'daf' || (k !== 'differ' && k !== 'agree')).map(([k, l]) => <Chip key={k} on={f.status.includes(k)} label={l} onPress={() => setF({ ...f, status: toggle(f.status, k) })} />)}
             </View>
-          </View>
-          <View style={{ gap: 6 }}>
-            <Text style={{ fontSize: 14, fontWeight: '600', color: C.ink }}>Order</Text>
-            <Segmented value={f.order} options={[['num', 'By N°'], ['differ', 'Sources differ first']]} onChange={(v) => setF({ ...f, order: v as 'num' | 'differ' })} />
-          </View>
+          </Field>
+          <Field title="Order">
+            <Segmented value={f.order} options={[['num', 'By N° / daf'], ['differ', 'Sources differ first']]} onChange={(v) => setF({ ...f, order: v as 'num' | 'differ' })} />
+          </Field>
         </View>
       </ScrollView>
 
       <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 18, borderTopWidth: 1, borderTopColor: C.border, backgroundColor: C.bg }}>
-        <Pressable onPress={start} disabled={!list.length}
-          style={({ pressed }) => ({ minHeight: 56, borderRadius: 12, backgroundColor: C.accent, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, opacity: !list.length || pressed ? 0.6 : 1 })}>
+        <Pressable onPress={start} disabled={!list.length || loadingScope}
+          style={({ pressed }) => ({ minHeight: 56, borderRadius: 12, backgroundColor: C.accent, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, opacity: !list.length || loadingScope || pressed ? 0.6 : 1 })}>
           <View>
             <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>{where ? 'Start a new review' : 'Start review'}</Text>
-            <Text style={{ color: '#fff', fontSize: 12, opacity: 0.9 }}>{list.length} card{list.length === 1 ? '' : 's'} · {f.order === 'differ' ? 'sources differ first' : 'by N°'}</Text>
+            <Text style={{ color: '#fff', fontSize: 12, opacity: 0.9 }}>{loadingScope ? 'Loading…' : `${list.length} card${list.length === 1 ? '' : 's'} · ${scopeLabel}`}</Text>
           </View>
           <Text style={{ color: '#fff', fontSize: 22, fontWeight: '700' }}>→</Text>
         </Pressable>
@@ -221,13 +350,53 @@ export default function LexHomeScreen({ onReview }: { onReview: () => void }) {
   );
 }
 
-function Bar({ total, a, b, c, h }: { total: number; a: number; b: number; c: number; h: number }) {
+const refN = (ref: string) => Number(ref.match(/:(\d+)$/)?.[1] ?? 0);
+
+function StatusTag({ it }: { it: Item }) {
+  const t = it.reviewed ? { text: '✓ Reviewed', bg: C.goodSoft, ink: C.goodInk } : it.via ? { text: `✓ via ${it.via}`, bg: C.goodPale, ink: C.goodInk } : { text: 'Not yet', bg: '#F1EDE4', ink: C.muted };
+  return (
+    <View style={[s.row, { gap: 4 }]}>
+      {it.doubt && <Text style={{ fontSize: 12, color: C.warnInk, fontWeight: '700' }}>⚑</Text>}
+      <Text style={{ fontSize: 12, fontWeight: '700', color: t.ink, backgroundColor: t.bg, borderRadius: 6, overflow: 'hidden', paddingHorizontal: 6, paddingVertical: 2 }}>{t.text}</Text>
+    </View>
+  );
+}
+
+function Field({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={{ fontSize: 14, fontWeight: '600', color: C.ink }}>{title}</Text>
+      {children}
+    </View>
+  );
+}
+
+function Select<T>({ label, open, onToggle, options, onPick, loading }: { label: string; open: boolean; onToggle: () => void; options: [T, string][]; onPick: (v: T) => void; loading?: boolean }) {
+  return (
+    <View style={{ gap: 4 }}>
+      <Pressable onPress={onToggle} style={[s.input, { marginVertical: 0, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}>
+        <Text style={{ fontSize: 15, color: C.ink, flexShrink: 1 }} numberOfLines={1}>{label}</Text>
+        <Text style={{ color: C.accent }}>{open ? '▴' : '▾'}</Text>
+      </Pressable>
+      {open && (
+        <ScrollView style={{ maxHeight: 260, borderWidth: 1, borderColor: C.border, borderRadius: 10, backgroundColor: '#fff' }} nestedScrollEnabled>
+          {loading && <Text style={[s.muted, { padding: 10 }]}>Loading…</Text>}
+          {options.map(([v, l], i) => (
+            <Pressable key={String(v)} onPress={() => onPick(v)} style={{ paddingVertical: 10, paddingHorizontal: 12, borderTopWidth: i ? 1 : 0, borderTopColor: C.border }}>
+              <Text style={{ fontSize: 15, color: C.ink }}>{l}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      )}
+    </View>
+  );
+}
+
+function Bar({ total, parts, h }: { total: number; parts: [number, string][]; h: number }) {
   const w = (x: number) => `${total ? (100 * x) / total : 0}%` as `${number}%`;
   return (
     <View style={{ flexDirection: 'row', height: h, borderRadius: 99, overflow: 'hidden', backgroundColor: '#ECE7DC' }}>
-      <View style={{ width: w(a), backgroundColor: C.good }} />
-      <View style={{ width: w(b), backgroundColor: C.accent }} />
-      <View style={{ width: w(c), backgroundColor: C.mid }} />
+      {parts.map(([n, c], i) => <View key={i} style={{ width: w(Math.max(0, n)), backgroundColor: c }} />)}
     </View>
   );
 }

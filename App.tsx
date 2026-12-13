@@ -13,7 +13,6 @@ import ProgressScreen from './src/screens/ProgressScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import SectionSettingsScreen from './src/screens/SectionSettingsScreen';
 import RulesScreen from './src/screens/RulesScreen';
-import VerifyScreen from './src/screens/VerifyScreen';
 import LexHomeScreen from './src/screens/LexHomeScreen';
 import LexReviewScreen from './src/screens/LexReviewScreen';
 import OpeningScreen from './src/screens/OpeningScreen';
@@ -21,6 +20,7 @@ import { archiveDaf, warmUp } from './src/lib/prepare';
 import { pageRefOf } from './src/lib/prepare';
 import { loadCountedTags } from './src/lib/prepared';
 import { loadReviews } from './src/lib/corrections';
+import { resetAllOnce } from './src/lib/progress';
 
 loadCountedTags();
 loadReviews();
@@ -39,9 +39,9 @@ const TITLES: Record<Route, string> = {
   coreSettings: 'Core vocabulary · settings',
   dafSettings: 'This daf · settings',
   rules: 'How it works',
-  verify: 'Verify translations',
+  verify: 'Verify',
   lexHome: '',
-  lexReview: 'Verify · Lexique 500',
+  lexReview: 'Verify',
 };
 
 export default function App() {
@@ -49,7 +49,9 @@ export default function App() {
   const [route, setRoute] = useState<Route>('profiles');
   const [homeKey, setHomeKey] = useState(0);
   const [opening, setOpening] = useState(true);
-  const endOpening = useCallback(() => setOpening(false), []);
+  const [single, setSingle] = useState<string | null>(null); // a word opened from the Verify search
+  // new rules of 2026-12-13: everyone's learning history starts again once (profiles are kept)
+  const endOpening = useCallback(() => { resetAllOnce().finally(() => setOpening(false)); }, []);
 
   const goHome = () => {
     setHomeKey((k) => k + 1); // recharge les statistiques
@@ -79,12 +81,10 @@ export default function App() {
     screen = <SectionSettingsScreen key={route} profile={profile} section={route === 'coreSettings' ? 'core' : 'daf'} onRules={() => setRoute('rules')} />;
   } else if (route === 'rules') {
     screen = <RulesScreen profile={profile} />;
-  } else if (route === 'verify') {
-    screen = <VerifyScreen />;
-  } else if (route === 'lexHome') {
-    screen = <LexHomeScreen key={homeKey} onReview={() => setRoute('lexReview')} />;
+  } else if (route === 'lexHome' || route === 'verify') {
+    screen = <LexHomeScreen key={homeKey} onReview={() => { setSingle(null); setRoute('lexReview'); }} onOpen={(id) => { setSingle(id); setRoute('lexReview'); }} />;
   } else if (route === 'lexReview') {
-    screen = <LexReviewScreen onPause={() => { setHomeKey((k) => k + 1); setRoute('lexHome'); }} />;
+    screen = <LexReviewScreen key={single ?? 'list'} single={single} onPause={() => { setSingle(null); setHomeKey((k) => k + 1); setRoute('lexHome'); }} />;
   }
 
   const showHeader = route !== 'profiles' && route !== 'home' && route !== 'lexReview' && profile;
