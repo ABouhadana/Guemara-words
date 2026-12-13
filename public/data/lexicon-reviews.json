@@ -4,1006 +4,1206 @@
   "1": {
    "checked": "What? Which?",
    "date": "2026-12-13T04:17:51.533Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "2": {
    "checked": "Why?",
    "date": "2026-12-13T04:22:47.103Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "3": {
    "checked": "How?",
    "date": "2026-12-13T04:18:49.420Z",
    "note": "היכי דמי to what it resemble what the case",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "4": {
    "checked": "Where? In what case?",
    "date": "2026-12-13T04:23:08.390Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "5": {
    "checked": "Who?",
    "date": "2026-12-13T04:18:54.727Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "6": {
    "checked": "What is the reason?",
    "date": "2026-12-13T04:23:11.943Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "7": {
    "checked": "How do we know?",
    "date": "2026-12-13T04:23:15.896Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "8": {
    "checked": "What is he saying?",
    "date": "2026-12-13T04:23:19.486Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "9": {
    "checked": "What are the circumstances?",
    "date": "2026-12-13T04:19:02.596Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "10": {
    "checked": "What is different?",
    "date": "2026-12-13T04:23:23.386Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "11": {
    "checked": "What is the difference between them?",
    "date": "2026-12-13T04:23:27.033Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "12": {
    "checked": "For what purpose?",
    "date": "2026-12-13T04:19:08.287Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "13": {
    "checked": "How much? How many?",
    "date": "2026-12-13T04:19:15.589Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "14": {
    "checked": "When?",
    "date": "2026-12-13T04:23:30.979Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "15": {
    "checked": "Which is it?",
    "date": "2026-12-13T04:23:34.836Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "16": {
    "checked": "Is it so? Who?",
    "date": "2026-12-13T04:19:23.659Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "17": {
    "checked": "Is that so?",
    "date": "2026-12-13T04:23:39.369Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "18": {
    "checked": "It is obvious!",
    "date": "2026-12-13T04:19:27.953Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "19": {
    "checked": "But isn't it the case that",
    "date": "2026-12-13T04:19:33.202Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "20": {
    "checked": "But didn't he say?",
    "date": "2026-12-13T04:23:43.092Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "21": {
    "checked": "If so",
    "date": "2026-12-13T04:23:46.900Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "22": {
    "checked": "Does this imply?",
    "date": "2026-12-13T04:19:39.360Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "23": {
    "checked": "A difficulty",
    "date": "2026-12-13T04:19:43.619Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "24": {
    "checked": "Objection; difficulty",
    "date": "2026-12-13T04:19:48.727Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "25": {
    "checked": "The dilemma remains unresolved",
    "date": "2026-12-13T04:23:51.021Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "26": {
    "checked": "He said; says",
    "date": "2026-12-13T04:19:52.981Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "27": {
    "checked": "He said to him",
    "date": "2026-12-13T04:23:54.985Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "28": {
    "checked": "We learned in a mishna",
    "date": "2026-12-13T04:23:59.277Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "29": {
    "checked": "It is taught in a baraita",
    "date": "2026-12-13T04:24:03.341Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "30": {
    "checked": "The Sages taught",
    "date": "2026-12-13T04:24:06.998Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "31": {
    "checked": "It was stated",
    "date": "2026-12-13T04:24:11.175Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "32": {
    "checked": "Tanna; taught",
    "date": "2026-12-13T04:19:57.171Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "33": {
    "checked": "The mishna",
    "date": "2026-12-13T04:24:22.426Z",
    "note": "Our Mishna",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "34": {
    "checked": "Baraita",
    "date": "2026-12-13T04:20:03.754Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "35": {
    "checked": "First clause",
    "date": "2026-12-13T04:20:31.283Z",
    "note": "Beginning of a Mishna or Braisa",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "36": {
    "checked": "Latter clause",
    "date": "2026-12-13T04:24:37.310Z",
    "note": "End of a Mishna or braisa",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "37": {
    "checked": "Verse",
    "date": "2026-12-13T04:24:41.489Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "38": {
    "checked": "As it is written",
    "date": "2026-12-13T04:20:35.901Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "39": {
    "checked": "As it is stated",
    "date": "2026-12-13T04:20:39.862Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "40": {
    "checked": "Rather; but; except",
    "date": "2026-12-13T04:20:44.111Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "41": {
    "checked": "It is not difficult",
    "date": "2026-12-13T04:24:45.551Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "42": {
    "checked": "This is what he is saying",
    "date": "2026-12-13T04:24:49.464Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "43": {
    "checked": "It is different",
    "date": "2026-12-13T04:24:53.785Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "44": {
    "checked": "Because of; in the name of",
    "date": "2026-12-13T04:24:58.480Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "45": {
    "checked": "As; because",
    "date": "2026-12-13T04:20:47.919Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "46": {
    "checked": "Perhaps; lest",
    "date": "2026-12-13T04:25:02.867Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "47": {
    "checked": "Say; emend to read",
    "date": "2026-12-13T04:25:07.780Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "48": {
    "checked": "Come and hear",
    "date": "2026-12-13T04:25:12.635Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "49": {
    "checked": "Infer from it",
    "date": "2026-12-13T04:25:17.755Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "50": {
    "checked": "It teaches us",
    "date": "2026-12-13T04:25:22.182Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "51": {
    "checked": "If; or",
    "date": "2026-12-13T04:25:26.628Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "52": {
    "checked": "Or",
    "date": "2026-12-13T04:20:52.285Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "53": {
    "checked": "Also; too",
    "date": "2026-12-13T04:20:56.291Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "54": {
    "checked": "Even",
    "date": "2026-12-13T04:21:00.099Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "55": {
    "checked": "When; because; as; if",
    "date": "2026-12-13T04:25:31.409Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "56": {
    "checked": "Since; once",
    "date": "2026-12-13T04:21:03.599Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "57": {
    "checked": "Given that; since",
    "date": "2026-12-13T04:21:07.758Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "58": {
    "checked": "Although",
    "date": "2026-12-13T04:21:11.992Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "59": {
    "checked": "Even though",
    "date": "2026-12-13T04:21:15.622Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "60": {
    "checked": "All the more so",
    "date": "2026-12-13T04:25:36.156Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "61": {
    "checked": "In any event",
    "date": "2026-12-13T04:21:19.843Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "62": {
    "checked": "However",
    "date": "2026-12-13T04:21:24.315Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "63": {
    "checked": "Now; given this",
    "date": "2026-12-13T04:21:28.882Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "64": {
    "checked": "Initially",
    "date": "2026-12-13T04:25:39.948Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "65": {
    "checked": "Ultimately",
    "date": "2026-12-13T04:25:43.973Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "66": {
    "checked": "After; following",
    "date": "2026-12-13T04:21:33.037Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "67": {
    "checked": "Before; in the presence of",
    "date": "2026-12-13T04:21:36.667Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "68": {
    "checked": "Therefore",
    "date": "2026-12-13T04:25:48.066Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "69": {
    "checked": "Furthermore; again",
    "date": "2026-12-13T04:21:42.950Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "70": {
    "checked": "Still; yet",
    "date": "2026-12-13T04:25:51.876Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "71": {
    "checked": "On the contrary",
    "date": "2026-12-13T04:25:55.610Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "72": {
    "checked": "Granted; it works out well",
    "date": "2026-12-13T04:25:59.598Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "73": {
    "checked": "Is that to say?",
    "date": "2026-12-13T04:21:46.584Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "74": {
    "checked": "Always; actually",
    "date": "2026-12-13T04:26:04.331Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "75": {
    "checked": "Between; whether",
    "date": "2026-12-13T04:21:50.857Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "76": {
    "checked": "There is",
    "date": "2026-12-13T04:21:54.216Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "77": {
    "checked": "There is not",
    "date": "2026-12-13T04:21:57.782Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "78": {
    "checked": "There is; there are",
    "date": "2026-12-13T04:22:01.750Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "79": {
    "checked": "There is no",
    "date": "2026-12-13T04:26:08.054Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "80": {
    "checked": "Here; in this case",
    "date": "2026-12-13T04:26:11.651Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "81": {
    "checked": "There; in that case",
    "date": "2026-12-13T04:22:05.316Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "82": {
    "checked": "So; in this manner",
    "date": "2026-12-13T04:26:15.842Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "83": {
    "checked": "This one; this",
    "date": "2026-12-13T04:26:19.626Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "84": {
    "checked": "That one; that person",
    "date": "2026-12-13T04:22:09.359Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "85": {
    "checked": "These",
    "date": "2026-12-13T04:26:22.966Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "86": {
    "checked": "Those",
    "date": "2026-12-13T04:22:13.173Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "87": {
    "checked": "I; me",
    "date": "2026-12-13T04:26:26.466Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "88": {
    "checked": "You",
    "date": "2026-12-13T04:26:30.120Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "89": {
    "checked": "He; him",
    "date": "2026-12-13T04:26:33.580Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "90": {
    "checked": "They; them",
    "date": "2026-12-13T04:22:16.892Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "91": {
    "checked": "She; her",
    "date": "2026-12-13T04:22:20.852Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "92": {
    "checked": "To him; for him",
    "date": "2026-12-13T04:22:24.637Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "93": {
    "checked": "To them; for them",
    "date": "2026-12-13T04:22:28.512Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "94": {
    "checked": "His; his own",
    "date": "2026-12-13T04:22:32.380Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "95": {
    "checked": "Hers; her own",
    "date": "2026-12-13T04:22:35.814Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "96": {
    "checked": "Ours",
    "date": "2026-12-13T04:22:39.384Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "97": {
    "checked": "Theirs",
    "date": "2026-12-13T04:22:43.323Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "98": {
    "checked": "One",
    "date": "2026-12-13T04:26:37.000Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "99": {
    "checked": "Two",
    "date": "2026-12-13T04:26:40.344Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "100": {
    "checked": "Three",
    "date": "2026-12-13T04:26:44.054Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "101": {
    "checked": "He went",
    "date": "2026-12-13T04:27:05.498Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "102": {
    "checked": "He came",
    "date": "2026-12-13T04:27:10.491Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "103": {
    "checked": "He saw",
    "date": "2026-12-13T04:27:14.504Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "104": {
    "checked": "He heard; hear",
    "date": "2026-12-13T04:27:18.138Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "105": {
    "checked": "He knew",
    "date": "2026-12-13T04:27:21.650Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "106": {
    "checked": "He thought; held",
    "date": "2026-12-13T04:31:28.876Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "107": {
    "checked": "He asked; sought",
    "date": "2026-12-13T04:27:25.290Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "108": {
    "checked": "He did; worked",
    "date": "2026-12-13T04:27:50.378Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "109": {
    "checked": "He gave",
    "date": "2026-12-13T04:31:32.496Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "110": {
    "checked": "He took; weighed",
    "date": "2026-12-13T04:27:54.444Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "111": {
    "checked": "He eats",
    "date": "2026-12-13T04:31:39.311Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "112": {
    "checked": "He drinks",
    "date": "2026-12-13T04:27:58.282Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "113": {
    "checked": "He sits; resides",
    "date": "2026-12-13T04:31:44.531Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "114": {
    "checked": "He stood up",
    "date": "2026-12-13T04:28:02.083Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "115": {
    "checked": "He went out",
    "date": "2026-12-13T04:28:05.521Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "116": {
    "checked": "He enters",
    "date": "2026-12-13T04:28:10.210Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "117": {
    "checked": "He found",
    "date": "2026-12-13T04:31:48.588Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "118": {
    "checked": "He bought",
    "date": "2026-12-13T04:31:53.111Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "119": {
    "checked": "He sold",
    "date": "2026-12-13T04:28:13.862Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "120": {
    "checked": "He wrote",
    "date": "2026-12-13T04:28:17.756Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "121": {
    "checked": "He reads; calls",
    "date": "2026-12-13T04:28:21.294Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "122": {
    "checked": "He returned; again",
    "date": "2026-12-13T04:28:24.764Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "123": {
    "checked": "He sent",
    "date": "2026-12-13T04:28:28.521Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "124": {
    "checked": "He remained silent",
    "date": "2026-12-13T04:28:32.154Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "125": {
    "checked": "He brings; cites",
    "date": "2026-12-13T04:31:56.809Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "126": {
    "checked": "Forbidden; bound",
    "date": "2026-12-13T04:32:00.736Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "127": {
    "checked": "Permitted; untied",
    "date": "2026-12-13T04:28:35.909Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "128": {
    "checked": "Obligated; liable",
    "date": "2026-12-13T04:28:39.577Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "129": {
    "checked": "Exempt",
    "date": "2026-12-13T04:32:04.615Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "130": {
    "checked": "Valid; fit",
    "date": "2026-12-13T04:28:43.681Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "131": {
    "checked": "Invalid; disqualified",
    "date": "2026-12-13T04:28:47.553Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "132": {
    "checked": "Ritually impure",
    "date": "2026-12-13T04:28:51.837Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "133": {
    "checked": "Ritually pure",
    "date": "2026-12-13T04:28:55.188Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "134": {
    "checked": "Ideally; ab initio",
    "date": "2026-12-13T04:32:08.732Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "135": {
    "checked": "After the fact",
    "date": "2026-12-13T04:28:58.692Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "136": {
    "checked": "By Torah law",
    "date": "2026-12-13T04:32:13.091Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "137": {
    "checked": "By rabbinic law",
    "date": "2026-12-13T04:29:02.729Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "138": {
    "checked": "Doubt; uncertainty",
    "date": "2026-12-13T04:29:06.869Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "139": {
    "checked": "Certainly; definite",
    "date": "2026-12-13T04:32:16.806Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "140": {
    "checked": "Unwitting; inadvertent",
    "date": "2026-12-13T04:29:10.799Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "141": {
    "checked": "Intentional; deliberate",
    "date": "2026-12-13T04:32:21.000Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "142": {
    "checked": "Coercion; unavoidable circumstances",
    "date": "2026-12-13T04:29:16.146Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "143": {
    "checked": "Will; consent",
    "date": "2026-12-13T04:29:20.383Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "144": {
    "checked": "Decree",
    "date": "2026-12-13T04:29:24.758Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "145": {
    "checked": "Ordinance; remedy",
    "date": "2026-12-13T04:29:28.431Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "146": {
    "checked": "Commandment; mitzva",
    "date": "2026-12-13T04:29:32.292Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "147": {
    "checked": "Transgression",
    "date": "2026-12-13T04:32:25.249Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "148": {
    "checked": "Prohibition",
    "date": "2026-12-13T04:29:35.746Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "149": {
    "checked": "Money; monetary law",
    "date": "2026-12-13T04:29:39.495Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "150": {
    "checked": "Halakha; ruling",
    "date": "2026-12-13T04:29:43.314Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "151": {
    "checked": "A contradiction is raised",
    "date": "2026-12-13T04:32:29.720Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "152": {
    "checked": "An objection is raised",
    "date": "2026-12-13T04:32:33.273Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "153": {
    "checked": "He raised an objection to him",
    "date": "2026-12-13T04:32:37.167Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "154": {
    "checked": "He objects to it",
    "date": "2026-12-13T04:32:41.385Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "155": {
    "checked": "A dilemma was raised before them",
    "date": "2026-12-13T04:32:47.356Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "156": {
    "checked": "He asks; wants; requires",
    "date": "2026-12-13T04:29:54.946Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "157": {
    "checked": "This case and that case",
    "date": "2026-12-13T04:32:51.227Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "158": {
    "checked": "What are we dealing with here?",
    "date": "2026-12-13T04:32:55.643Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "159": {
    "checked": "Here it is different",
    "date": "2026-12-13T04:29:58.986Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "160": {
    "checked": "For this reason",
    "date": "2026-12-13T04:32:59.989Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "161": {
    "checked": "And if you wish, say",
    "date": "2026-12-13T04:33:04.241Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "162": {
    "checked": "It is necessary for the case where",
    "date": "2026-12-13T04:30:03.528Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "163": {
    "checked": "It is necessary",
    "date": "2026-12-13T04:33:07.979Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "164": {
    "checked": "Refutation",
    "date": "2026-12-13T04:33:11.596Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "165": {
    "checked": "It stands to reason",
    "date": "2026-12-13T04:33:15.189Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "166": {
    "checked": "It might enter your mind to say",
    "date": "2026-12-13T04:33:19.088Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "167": {
    "checked": "Returning to the matter itself",
    "date": "2026-12-13T04:30:08.438Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "168": {
    "checked": "We learned it",
    "date": "2026-12-13T04:33:23.386Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "169": {
    "checked": "He teaches; recites",
    "date": "2026-12-13T04:30:11.912Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "170": {
    "checked": "We read; study",
    "date": "2026-12-13T04:31:25.038Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "171": {
    "checked": "The Master",
    "date": "2026-12-13T04:30:16.367Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "172": {
    "checked": "The Rabbis; the Sages",
    "date": "2026-12-13T04:30:19.835Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "173": {
    "checked": "They disagree",
    "date": "2026-12-13T04:33:28.466Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "174": {
    "checked": "He agrees; concedes",
    "date": "2026-12-13T04:30:23.423Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "175": {
    "checked": "Everyone; all agree",
    "date": "2026-12-13T04:33:32.870Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "176": {
    "checked": "Initial assumption",
    "date": "2026-12-13T04:33:36.954Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "177": {
    "checked": "Conclusion",
    "date": "2026-12-13T04:30:27.791Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "178": {
    "checked": "Reasoning; logical argument",
    "date": "2026-12-13T04:30:31.671Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "179": {
    "checked": "Proof",
    "date": "2026-12-13T04:33:40.755Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "180": {
    "checked": "Rebuttal",
    "date": "2026-12-13T04:33:44.651Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "181": {
    "checked": "Resolution",
    "date": "2026-12-13T04:30:36.070Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "182": {
    "checked": "Dispute",
    "date": "2026-12-13T04:33:48.881Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "183": {
    "checked": "Reason; taste",
    "date": "2026-12-13T04:30:39.716Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "184": {
    "checked": "Law; judgment",
    "date": "2026-12-13T04:30:43.658Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "185": {
    "checked": "Stringency",
    "date": "2026-12-13T04:30:47.490Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "186": {
    "checked": "Leniency",
    "date": "2026-12-13T04:34:10.175Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "187": {
    "checked": "Practical difference",
    "date": "2026-12-13T04:34:14.744Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "188": {
    "checked": "In accordance with his approach",
    "date": "2026-12-13T04:30:51.194Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "189": {
    "checked": "Specifically; precisely",
    "date": "2026-12-13T04:30:55.247Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "190": {
    "checked": "Not necessarily",
    "date": "2026-12-13T04:34:18.740Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "191": {
    "checked": "Automatically; consequently",
    "date": "2026-12-13T04:30:59.174Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "192": {
    "checked": "In general; merely",
    "date": "2026-12-13T04:31:03.707Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "193": {
    "checked": "Unspecified; anonymous",
    "date": "2026-12-13T04:31:08.073Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "194": {
    "checked": "Explicitly",
    "date": "2026-12-13T04:31:12.893Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "195": {
    "checked": "By inference",
    "date": "2026-12-13T04:31:16.531Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "196": {
    "checked": "Lest you say; you might think",
    "date": "2026-12-13T04:34:22.978Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "197": {
    "checked": "The text is incomplete",
    "date": "2026-12-13T04:34:26.639Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "198": {
    "checked": "The one who says",
    "date": "2026-12-13T04:34:30.625Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "199": {
    "checked": "In accordance with whom?",
    "date": "2026-12-13T04:31:20.554Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   },
   "200": {
    "checked": "They disagree only to this extent",
    "date": "2026-12-13T04:34:34.423Z",
-   "status": "confirmed"
+   "status": "confirmed",
+   "by": "Rav Yeshurun"
   }
  }
 }
