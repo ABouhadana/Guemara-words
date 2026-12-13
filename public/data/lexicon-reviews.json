@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:21:04.432Z",
+ "updated": "2026-12-13T04:21:08.505Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -126,6 +126,11 @@
   "56": {
    "checked": "Since; once",
    "date": "2026-12-13T04:21:03.599Z",
+   "status": "confirmed"
+  },
+  "57": {
+   "checked": "Given that; since",
+   "date": "2026-12-13T04:21:07.758Z",
    "status": "confirmed"
   }
  }
