@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:32:34.032Z",
+ "updated": "2026-12-13T04:32:38.242Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -763,6 +763,11 @@
   "152": {
    "checked": "An objection is raised",
    "date": "2026-12-13T04:32:33.273Z",
+   "status": "confirmed"
+  },
+  "153": {
+   "checked": "He raised an objection to him",
+   "date": "2026-12-13T04:32:37.167Z",
    "status": "confirmed"
   },
   "156": {
