@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:29:03.539Z",
+ "updated": "2026-12-13T04:29:07.673Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -633,6 +633,11 @@
   "137": {
    "checked": "By rabbinic law",
    "date": "2026-12-13T04:29:02.729Z",
+   "status": "confirmed"
+  },
+  "138": {
+   "checked": "Doubt; uncertainty",
+   "date": "2026-12-13T04:29:06.869Z",
    "status": "confirmed"
   }
  }
