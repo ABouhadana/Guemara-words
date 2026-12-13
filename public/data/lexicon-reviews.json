@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:22:47.843Z",
+ "updated": "2026-12-13T04:23:09.083Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -15,6 +15,11 @@
    "checked": "How?",
    "date": "2026-12-13T04:18:49.420Z",
    "note": "היכי דמי to what it resemble what the case",
+   "status": "confirmed"
+  },
+  "4": {
+   "checked": "Where? In what case?",
+   "date": "2026-12-13T04:23:08.390Z",
    "status": "confirmed"
   },
   "5": {
