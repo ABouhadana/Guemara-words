@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:23:47.654Z",
+ "updated": "2026-12-13T04:23:51.773Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -120,6 +120,11 @@
   "24": {
    "checked": "Objection; difficulty",
    "date": "2026-12-13T04:19:48.727Z",
+   "status": "confirmed"
+  },
+  "25": {
+   "checked": "The dilemma remains unresolved",
+   "date": "2026-12-13T04:23:51.021Z",
    "status": "confirmed"
   },
   "26": {
