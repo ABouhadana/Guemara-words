@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:33:33.699Z",
+ "updated": "2026-12-13T04:33:37.853Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -878,6 +878,11 @@
   "175": {
    "checked": "Everyone; all agree",
    "date": "2026-12-13T04:33:32.870Z",
+   "status": "confirmed"
+  },
+  "176": {
+   "checked": "Initial assumption",
+   "date": "2026-12-13T04:33:36.954Z",
    "status": "confirmed"
   },
   "177": {
