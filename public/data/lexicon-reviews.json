@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:31:17.344Z",
+ "updated": "2026-12-13T04:31:21.312Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -788,6 +788,11 @@
   "195": {
    "checked": "By inference",
    "date": "2026-12-13T04:31:16.531Z",
+   "status": "confirmed"
+  },
+  "199": {
+   "checked": "In accordance with whom?",
+   "date": "2026-12-13T04:31:20.554Z",
    "status": "confirmed"
   }
  }
