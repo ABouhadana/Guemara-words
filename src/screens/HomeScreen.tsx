@@ -8,12 +8,13 @@ import { addDays, todayISO } from '../lib/storage';
 import { LEXICON } from '../lib/lexicon';
 import { dafStatus } from '../lib/prepare';
 import { editorToken } from '../lib/corrections';
+import { BrandFooter, BrandHeader, GOLD, GOLD_INK, NAVY, SERIF } from '../components/brand';
 import { CORE_DEFAULT, nextTest, READY_SHARE, stageCounts, stageOf, Study, testsDue } from '../lib/study';
 
 export type Go = 'pagePicker' | 'reader' | 'quiz' | 'quizCore' | 'progress' | 'settings' | 'profiles' | 'coreSettings' | 'dafSettings' | 'rules' | 'verify' | 'lexHome';
 
-const DAF = '#1E4E8C';
-const CORE = '#B7791F';
+const DAF = NAVY;
+const CORE = GOLD;
 const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 type DafStatus = Awaited<ReturnType<typeof dafStatus>>;
@@ -65,7 +66,8 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad}>
-      <Text style={s.h1}>Hello {profile.name}</Text>
+      <BrandHeader />
+      <Text style={[s.h1, { fontFamily: SERIF, color: NAVY, fontSize: 22 }]}>Hello {profile.name}</Text>
 
       {(['daf', 'core'] as QuizType[]).map((t) => {
         const x = sessions[t];
@@ -83,12 +85,12 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
       <Week history={history} st={st} />
 
       {/* ---------- This daf ---------- */}
-      <Card>
+      <Card style={{ borderTopWidth: 4, borderTopColor: NAVY }}>
         <View style={[s.row, { justifyContent: 'space-between' }]}>
-          <Text style={[s.label, { marginTop: 0 }]}>This daf</Text>
-          <Pressable onPress={() => go('dafSettings')} hitSlop={10}><Text style={s.link}>⚙ Settings</Text></Pressable>
+          <Text style={[s.label, { marginTop: 0, color: NAVY, fontWeight: '700' }]}>This daf</Text>
+          <Pressable onPress={() => go('dafSettings')} hitSlop={10}><Text style={[s.link, { color: GOLD_INK }]}>⚙ Settings</Text></Pressable>
         </View>
-        <Text style={[s.h2, { marginTop: 0, marginBottom: 2 }]}>{pageRef}</Text>
+        <Text style={[s.h2, { marginTop: 0, marginBottom: 2, fontFamily: SERIF, color: NAVY, fontSize: 22 }]}>{pageRef}</Text>
         {st && (
           <Text style={s.muted}>
             {st.daf.perTest} terms per test, every {st.daf.every === 1 ? 'day' : `${st.daf.every} days`}, plus {st.daf.checkups} check-up{st.daf.checkups === 1 ? '' : 's'}.
@@ -119,12 +121,12 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
       </Card>
 
       {/* ---------- Core vocabulary ---------- */}
-      <Card>
+      <Card style={{ borderTopWidth: 4, borderTopColor: GOLD }}>
         <View style={[s.row, { justifyContent: 'space-between' }]}>
-          <Text style={[s.label, { marginTop: 0 }]}>Core vocabulary</Text>
-          <Pressable onPress={() => go('coreSettings')} hitSlop={10}><Text style={s.link}>⚙ Settings</Text></Pressable>
+          <Text style={[s.label, { marginTop: 0, color: GOLD_INK, fontWeight: '700' }]}>★ Core vocabulary</Text>
+          <Pressable onPress={() => go('coreSettings')} hitSlop={10}><Text style={[s.link, { color: GOLD_INK }]}>⚙ Settings</Text></Pressable>
         </View>
-        <Text style={[s.h2, { marginTop: 0, marginBottom: 2 }]}>The {LEXICON.length} key words of the Gemara (Lexique)</Text>
+        <Text style={[s.h2, { marginTop: 0, marginBottom: 2, fontFamily: SERIF, color: NAVY }]}>The {LEXICON.length} key words of the Gemara (Lexique)</Text>
         {st?.cycle?.started ? (
           <Text style={s.muted}>Cycle {st.cycle.n} · day {Math.min(cycleDay, st.core.cycleDays)} of {st.core.cycleDays} · {active.length} active words</Text>
         ) : st?.cycle ? (
@@ -177,7 +179,7 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
             Last cycle: {lastCycle.mastered.length} of {lastCycle.words.length} mastered, {lastCycle.words.length - lastCycle.mastered.length} carried over.
           </Text>
         )}
-        <Button title={label('core', nextTest(history, 'core', st?.core.every ?? 1))} onPress={() => go('quizCore')} style={{ marginTop: 10, backgroundColor: CORE }} />
+        <Button title={label('core', nextTest(history, 'core', st?.core.every ?? 1))} onPress={() => go('quizCore')} style={{ marginTop: 10, backgroundColor: CORE }} textColor={NAVY} />
       </Card>
 
       <Card>
@@ -200,6 +202,7 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
       {editor && <Button title="✓ Verify translations (editor)" kind="secondary" onPress={() => go('verify')} />}
       <Button title="Settings (API keys, editor mode)" kind="secondary" onPress={() => go('settings')} />
       <Button title="Switch profile" kind="ghost" onPress={() => go('profiles')} />
+      <BrandFooter />
     </ScrollView>
   );
 }
@@ -241,7 +244,7 @@ function Week({ history, st }: { history: QuizResult[]; st: Study | null }) {
   return (
     <Card>
       <View style={[s.row, { justifyContent: 'space-between' }]}>
-        <Text style={[s.h2, { marginVertical: 0 }]}>Last 6 days</Text>
+        <Text style={[s.h2, { marginVertical: 0, fontFamily: SERIF, color: NAVY, fontSize: 17 }]}>Last 6 days</Text>
         {owed > 0 && <Text style={s.muted}>{full}/{owed} days complete</Text>}
       </View>
       <View style={[s.row, { justifyContent: 'space-between', marginTop: 10 }]}>
@@ -278,7 +281,7 @@ const st_ = { legend: { fontSize: 12, color: C.muted } };
 // Each word is in exactly one stage: the four numbers add up to the total.
 const SEG = [
   { k: 'mastered', label: 'mastered', color: '#2F855A' },
-  { k: 'typed', label: 'at the typed stage', color: '#1E4E8C' },
+  { k: 'typed', label: 'at the typed stage', color: NAVY },
   { k: 'mcq', label: 'at the multiple-choice stage', color: '#E0A33A' },
   { k: 'unseen', label: 'not started', color: '#DAD4C6' },
 ] as const;

@@ -14,9 +14,9 @@ export const C = {
   card: '#FFFFFF',
   ink: '#1F2430',
   muted: '#6B6F7B',
-  accent: '#1E4E8C',
-  accentSoft: '#E3ECF8',
-  gold: '#B7791F',
+  accent: '#1B2A4E',
+  accentSoft: '#E6E9F1',
+  gold: '#B8862B',
   good: '#2F855A',
   mid: '#C77D12',
   bad: '#C53030',
@@ -43,8 +43,8 @@ export const C = {
   altLine: '#B89B62',
 };
 
-export function Button({ title, onPress, kind = 'primary', disabled, style }: {
-  title: string; onPress: () => void; kind?: 'primary' | 'secondary' | 'ghost'; disabled?: boolean; style?: ViewStyle;
+export function Button({ title, onPress, kind = 'primary', disabled, style, textColor }: {
+  title: string; onPress: () => void; kind?: 'primary' | 'secondary' | 'ghost'; disabled?: boolean; style?: ViewStyle; textColor?: string;
 }) {
   return (
     <Pressable
@@ -58,7 +58,7 @@ export function Button({ title, onPress, kind = 'primary', disabled, style }: {
         style,
       ]}
     >
-      <Text style={[s.btnText, kind !== 'primary' && { color: C.accent }]}>{title}</Text>
+      <Text style={[s.btnText, kind !== 'primary' && { color: C.accent }, !!textColor && { color: textColor }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -619,9 +619,9 @@ export const s = StyleSheet.create({
   body: { color: C.ink, fontSize: 16, lineHeight: 23 },
   card: { backgroundColor: C.card, borderRadius: 14, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: C.border },
   btn: { backgroundColor: C.accent, paddingVertical: 14, paddingHorizontal: 18, borderRadius: 12, alignItems: 'center', marginVertical: 6 },
-  btnSecondary: { backgroundColor: C.accentSoft },
+  btnSecondary: { backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: C.accent, paddingVertical: 12.5, paddingHorizontal: 8 },
   btnGhost: { backgroundColor: 'transparent' },
-  btnText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  btnText: { color: '#fff', fontSize: 16, fontWeight: '600', textAlign: 'center' },
   he: { writingDirection: 'rtl', textAlign: 'right', color: C.ink },
   hl: { backgroundColor: C.hl, fontWeight: '700' },
   en: { color: C.ink, fontSize: 15, lineHeight: 22 },

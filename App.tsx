@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -16,6 +16,7 @@ import RulesScreen from './src/screens/RulesScreen';
 import VerifyScreen from './src/screens/VerifyScreen';
 import LexHomeScreen from './src/screens/LexHomeScreen';
 import LexReviewScreen from './src/screens/LexReviewScreen';
+import OpeningScreen from './src/screens/OpeningScreen';
 import { archiveDaf, warmUp } from './src/lib/prepare';
 import { pageRefOf } from './src/lib/prepare';
 import { loadCountedTags } from './src/lib/prepared';
@@ -47,6 +48,8 @@ export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [route, setRoute] = useState<Route>('profiles');
   const [homeKey, setHomeKey] = useState(0);
+  const [opening, setOpening] = useState(true);
+  const endOpening = useCallback(() => setOpening(false), []);
 
   const goHome = () => {
     setHomeKey((k) => k + 1); // recharge les statistiques
@@ -54,7 +57,9 @@ export default function App() {
   };
 
   let screen: React.ReactNode = null;
-  if (route === 'profiles' || !profile) {
+  if (opening) {
+    screen = <OpeningScreen onDone={endOpening} />;
+  } else if (route === 'profiles' || !profile) {
     screen = <ProfilesScreen onSelect={(p) => { setProfile(p); goHome(); warmUp(p); }} />;
   } else if (route === 'home') {
     screen = <HomeScreen key={homeKey} profile={profile} onProfile={setProfile} go={(r) => setRoute(r === 'profiles' ? 'profiles' : r)} />;

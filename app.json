@@ -13,9 +13,16 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.personal.gemaravocab"
     },
-    "web": {},
+    "web": {
+      "favicon": "./assets/brand/favicon.png",
+      "name": "Guemara",
+      "shortName": "Guemara",
+      "themeColor": "#1B2A4E",
+      "backgroundColor": "#FFFFFF"
+    },
     "plugins": [
       "expo-secure-store"
-    ]
+    ],
+    "icon": "./assets/brand/icon.png"
   }
 }
