@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:29:36.522Z",
+ "updated": "2026-12-13T04:29:40.420Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -673,6 +673,11 @@
   "148": {
    "checked": "Prohibition",
    "date": "2026-12-13T04:29:35.746Z",
+   "status": "confirmed"
+  },
+  "149": {
+   "checked": "Money; monetary law",
+   "date": "2026-12-13T04:29:39.495Z",
    "status": "confirmed"
   }
  }
