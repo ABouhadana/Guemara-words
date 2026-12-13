@@ -59,7 +59,7 @@ export type WordEntry = {
   note?: string; // the editor's note for the card, shown as ⓘ Note next to the word
   mainNote?: string; // the editor's note on the main meaning, shown under it
   alts?: import('./meanings').AltMeaning[]; // other meanings kept by the editor (each tested in its own sentence)
-  status?: 'reviewed' | 'unreviewed'; // daf terms: shown to learners as ✓ Reviewed / Not yet reviewed
+  mark?: 'reviewed' | 'unreviewed'; // daf terms: shown to learners as ✓ Reviewed / Not yet reviewed
   via?: string; // validated elsewhere: "Core N° 105" or "Beitzah 14a"
   coreN?: number; // the Core word (Lexique N°) this card is, or matches on the daf
 };

@@ -191,9 +191,9 @@ export function dafView(e: WordEntry, reviews: Reviews, validated: Validated): W
   for (const v of validated.get(normWord(e.he)) ?? []) {
     if (v.via === here) continue;
     const m = v.meanings.find((x) => sameMeaning(x, e.meaningEn));
-    if (m) return { ...e, meaningEn: m, sefariaEn: e.meaningEn, status: 'reviewed', via: v.via, ...(v.coreN ? { coreN: v.coreN } : {}) };
+    if (m) return { ...e, meaningEn: m, sefariaEn: e.meaningEn, mark: 'reviewed', via: v.via, ...(v.coreN ? { coreN: v.coreN } : {}) };
   }
-  return { ...e, status: 'unreviewed' };
+  return { ...e, mark: 'unreviewed' };
 }
 
 /** For the review lists: a daf term validated elsewhere (step 2) needs no review. */

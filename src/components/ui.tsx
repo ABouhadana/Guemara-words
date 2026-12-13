@@ -398,7 +398,7 @@ export function WordCard({ e, showWord = true, frDefault = false, onEdit, dictio
   const [fr, setFr] = useState(frDefault);
   const [noteOpen, setNoteOpen] = useState(false);
   const [altOpen, setAltOpen] = useState<number | null>(null);
-  const reviewed = e.status === 'reviewed' || !!e.reviewed;
+  const reviewed = e.mark === 'reviewed' || !!e.reviewed;
   const warns = reviewed ? [] : (e.warn ?? []).filter((k) => (fr || k !== 'ctx') && k !== 'two');
   return (
     <Card>

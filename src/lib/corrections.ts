@@ -91,7 +91,7 @@ export function applyReview(e: WordEntry, r?: ReviewEntry): WordEntry {
   const keepWarn = e.warn?.filter((w) => w === 'phrase' || w === 'ctx');
   const alts = (r.extras ?? []).map(altOf).filter((x): x is AltMeaning => !!x).slice(0, 2);
   const extra = {
-    status: 'reviewed' as const,
+    mark: 'reviewed' as const,
     ...(alts.length ? { alts } : {}),
     ...(r.note ? { note: r.note } : {}),
     ...(r.mainNote ? { mainNote: r.mainNote } : {}),

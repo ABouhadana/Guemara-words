@@ -290,7 +290,7 @@ export function lexEntry(w: LexWord, info: LexInfo | undefined, d?: LexDecision)
     source: SOURCE,
     v: 4,
     reviewed: 'right' as const,
-    status: 'reviewed',
+    mark: 'reviewed',
     coreN: w.n,
     ...(alts.length ? { alts } : {}),
     ...(d!.note ? { note: d!.note } : {}),
