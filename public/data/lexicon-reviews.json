@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:30:17.141Z",
+ "updated": "2026-12-13T04:30:20.615Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -713,6 +713,11 @@
   "171": {
    "checked": "The Master",
    "date": "2026-12-13T04:30:16.367Z",
+   "status": "confirmed"
+  },
+  "172": {
+   "checked": "The Rabbis; the Sages",
+   "date": "2026-12-13T04:30:19.835Z",
    "status": "confirmed"
   }
  }
