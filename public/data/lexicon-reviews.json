@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:24:00.057Z",
+ "updated": "2026-12-13T04:24:04.102Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -140,6 +140,11 @@
   "28": {
    "checked": "We learned in a mishna",
    "date": "2026-12-13T04:23:59.277Z",
+   "status": "confirmed"
+  },
+  "29": {
+   "checked": "It is taught in a baraita",
+   "date": "2026-12-13T04:24:03.341Z",
    "status": "confirmed"
   },
   "32": {
