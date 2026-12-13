@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:29:40.420Z",
+ "updated": "2026-12-13T04:29:44.115Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -678,6 +678,11 @@
   "149": {
    "checked": "Money; monetary law",
    "date": "2026-12-13T04:29:39.495Z",
+   "status": "confirmed"
+  },
+  "150": {
+   "checked": "Halakha; ruling",
+   "date": "2026-12-13T04:29:43.314Z",
    "status": "confirmed"
   }
  }
