@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:19:33.903Z",
+ "updated": "2026-12-13T04:19:40.066Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -50,6 +50,11 @@
   "19": {
    "checked": "But isn't it the case that",
    "date": "2026-12-13T04:19:33.202Z",
+   "status": "confirmed"
+  },
+  "22": {
+   "checked": "Does this imply?",
+   "date": "2026-12-13T04:19:39.360Z",
    "status": "confirmed"
   }
  }
