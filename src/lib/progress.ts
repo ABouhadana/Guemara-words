@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 // Profils, progrès par mot (répétition espacée) et historique des quiz.
 import { getJSON, setJSON, todayISO } from './storage';
 import { DEFAULT_PAGE } from '../data/tractates';
@@ -72,6 +73,21 @@ export async function createProfile(name: string): Promise<Profile> {
 export async function updateProfile(p: Profile): Promise<void> {
   const list = await listProfiles();
   await setJSON('profiles', list.map((x) => (x.id === p.id ? p : x)));
+}
+
+/** Erase a profile's progress, history, quiz sessions and study plan (the profile itself stays). */
+export async function resetProfileData(pid: string): Promise<void> {
+  const keys = (await AsyncStorage.getAllKeys()).filter(
+    (k) => k === `progress:${pid}` || k === `history:${pid}` || k === `study:${pid}` || k.startsWith(`quiz:${pid}:`),
+  );
+  await AsyncStorage.multiRemove(keys);
+}
+
+/** Delete a profile and everything saved for it on this device. */
+export async function deleteProfile(pid: string): Promise<void> {
+  await resetProfileData(pid);
+  const list = await listProfiles();
+  await setJSON('profiles', list.filter((x) => x.id !== pid));
 }
 
 // ---------- progrès ----------
