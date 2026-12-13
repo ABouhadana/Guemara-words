@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:31:57.595Z",
+ "updated": "2026-12-13T04:32:01.566Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -628,6 +628,11 @@
   "125": {
    "checked": "He brings; cites",
    "date": "2026-12-13T04:31:56.809Z",
+   "status": "confirmed"
+  },
+  "126": {
+   "checked": "Forbidden; bound",
+   "date": "2026-12-13T04:32:00.736Z",
    "status": "confirmed"
   },
   "127": {
