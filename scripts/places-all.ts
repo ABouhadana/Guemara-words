@@ -110,15 +110,9 @@ For each place, give the number of the meaning the marked words have there, judg
 Reply only with JSON: [{"id": 1, "m": 2}, ...]
 
 ${JSON.stringify(items)}`;
-  const t = await ask(prompt, 1200);
-  const m = t.match(/\[[\s\S]*\]/);
-  let arr: { id: number; m: number }[] = [];
-  try {
-    arr = m ? (JSON.parse(m[0]) as { id: number; m: number }[]) : [];
-  } catch {
-    arr = [];
-  }
-  const by = new Map(arr.map((x) => [x.id, x.m]));
+  const t = await ask(prompt, 3000);
+  // read item by item (a reply cut short still gives the items before the cut)
+  const by = new Map([...t.matchAll(/"id"\s*:\s*(\d+)\s*,\s*"m"\s*:\s*(\d+)/g)].map((x) => [Number(x[1]), Number(x[2])]));
   return batch.map((_, i) => {
     const v = by.get(i + 1);
     return v && v >= 1 && v <= other ? v - 1 : null; // index into meanings; meanings.length = "another"
@@ -166,7 +160,8 @@ async function main() {
     }
     places += todo.length;
     if (!SAMPLE) fs.writeFileSync(file, JSON.stringify({ he: w.he, meanings: [...meanings, 'another meaning or another word'], total: all.length, refs }));
-    log(`N° ${w.n} ${w.he}: ${all.length} places, ${todo.length} sorted now, ${refs.length} with a meaning · $${spent().toFixed(2)}`);
+    const got = todo.filter((p) => res.get(p.ref) != null).length;
+    log(`N° ${w.n} ${w.he}: ${all.length} places, ${todo.length} sorted now (${got} answered), ${refs.length} with a meaning · $${spent().toFixed(2)}`);
   }
   log(`places sorted ${places} · cost $${spent().toFixed(2)} · per 1,000 places $${places ? ((1000 * spent()) / places).toFixed(2) : '–'}`);
   fs.writeFileSync(path.join(OUT, `_cost-${ONLY.replace(/[^0-9-]/g, '_')}${SAMPLE ? '-sample' : ''}.json`), JSON.stringify({ updated: new Date().toISOString(), places, cost: stepCost() }));
