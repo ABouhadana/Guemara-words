@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:29:29.160Z",
+ "updated": "2026-12-13T04:29:33.043Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -663,6 +663,11 @@
   "145": {
    "checked": "Ordinance; remedy",
    "date": "2026-12-13T04:29:28.431Z",
+   "status": "confirmed"
+  },
+  "146": {
+   "checked": "Commandment; mitzva",
+   "date": "2026-12-13T04:29:32.292Z",
    "status": "confirmed"
   }
  }
