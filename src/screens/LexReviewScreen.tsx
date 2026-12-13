@@ -6,7 +6,7 @@ import {
   loadDecisions, saveLexSession,
 } from '../lib/lexicon';
 import { Reviews, editorToken, loadReviews } from '../lib/corrections';
-import { Target, pageOfRef, validatedIndex } from '../lib/edit';
+import { Target, pageOfRef, targetId, validatedIndex } from '../lib/edit';
 import { preparedPage } from '../lib/prepared';
 import { reviewKey } from '../lib/corrections';
 import { EditCard, Saved } from './EditCard';
@@ -58,6 +58,10 @@ export default function LexReviewScreen({ single, onPause }: { single?: string |
     return <Centered text={`Done: you went through all ${sess.ids.length} words of this list.`} action="Back to the Verify home" onAction={async () => { await saveLexSession(null); onPause(); }} />;
   }
   if (target === undefined) return <Loading message="Loading the card…" />;
+  // the card shown must be the card of the list position: just after ‹ › the previous card is still loaded for one
+  // moment, and the card must not open with it (its meaning and choices were then those of the previous word)
+  const shownId = target === null ? null : targetId(target);
+  if (target !== null && shownId !== id) return <Loading message="Loading the card…" />;
 
   const go = async (idx: number) => {
     if (single || !sess) return onPause();
@@ -100,7 +104,7 @@ export default function LexReviewScreen({ single, onPause }: { single?: string |
 
   return (
     <EditCard
-      key={id!}
+      key={shownId!}
       target={target}
       token={token}
       decisions={decisions}
