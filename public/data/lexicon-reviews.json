@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:28:40.489Z",
+ "updated": "2026-12-13T04:28:44.393Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -603,6 +603,11 @@
   "128": {
    "checked": "Obligated; liable",
    "date": "2026-12-13T04:28:39.577Z",
+   "status": "confirmed"
+  },
+  "130": {
+   "checked": "Valid; fit",
+   "date": "2026-12-13T04:28:43.681Z",
    "status": "confirmed"
   }
  }
