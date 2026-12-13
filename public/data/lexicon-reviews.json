@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:30:40.629Z",
+ "updated": "2026-12-13T04:30:44.606Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -743,6 +743,11 @@
   "183": {
    "checked": "Reason; taste",
    "date": "2026-12-13T04:30:39.716Z",
+   "status": "confirmed"
+  },
+  "184": {
+   "checked": "Law; judgment",
+   "date": "2026-12-13T04:30:43.658Z",
    "status": "confirmed"
   }
  }
