@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:24:38.184Z",
+ "updated": "2026-12-13T04:24:42.425Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -183,6 +183,11 @@
    "checked": "Latter clause",
    "date": "2026-12-13T04:24:37.310Z",
    "note": "End of a Mishna or braisa",
+   "status": "confirmed"
+  },
+  "37": {
+   "checked": "Verse",
+   "date": "2026-12-13T04:24:41.489Z",
    "status": "confirmed"
   },
   "38": {
