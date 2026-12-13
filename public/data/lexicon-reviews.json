@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:19:57.905Z",
+ "updated": "2026-12-13T04:20:04.499Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -75,6 +75,11 @@
   "32": {
    "checked": "Tanna; taught",
    "date": "2026-12-13T04:19:57.171Z",
+   "status": "confirmed"
+  },
+  "34": {
+   "checked": "Baraita",
+   "date": "2026-12-13T04:20:03.754Z",
    "status": "confirmed"
   }
  }
