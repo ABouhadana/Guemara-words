@@ -144,7 +144,7 @@ async function main() {
       if (m) all.push({ ref: sg.ref, he: sg.he, hlStart: m.start, hlEnd: m.end, enHtml: sg.enHtml });
     }
     const todo = all.filter((p) => !known.has(p.ref)).slice(0, SAMPLE || Infinity);
-    if (process.env.COUNT === '1') { places += todo.length; continue; }
+    if (process.env.COUNT === '1') { places += todo.length; console.log('COUNT', w.n, todo.length); continue; }
     const res = new Map<string, number | null>();
     const jobs: Promise<void>[] = [];
     for (let i = 0; i < todo.length; i += BATCH) {
