@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:30:04.340Z",
+ "updated": "2026-12-13T04:30:09.240Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -698,6 +698,11 @@
   "162": {
    "checked": "It is necessary for the case where",
    "date": "2026-12-13T04:30:03.528Z",
+   "status": "confirmed"
+  },
+  "167": {
+   "checked": "Returning to the matter itself",
+   "date": "2026-12-13T04:30:08.438Z",
    "status": "confirmed"
   }
  }
