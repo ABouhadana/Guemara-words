@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:32:17.738Z",
+ "updated": "2026-12-13T04:32:22.043Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -703,6 +703,11 @@
   "140": {
    "checked": "Unwitting; inadvertent",
    "date": "2026-12-13T04:29:10.799Z",
+   "status": "confirmed"
+  },
+  "141": {
+   "checked": "Intentional; deliberate",
+   "date": "2026-12-13T04:32:21.000Z",
    "status": "confirmed"
   },
   "142": {
