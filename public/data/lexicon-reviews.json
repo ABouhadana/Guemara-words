@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:24:04.102Z",
+ "updated": "2026-12-13T04:24:07.739Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -145,6 +145,11 @@
   "29": {
    "checked": "It is taught in a baraita",
    "date": "2026-12-13T04:24:03.341Z",
+   "status": "confirmed"
+  },
+  "30": {
+   "checked": "The Sages taught",
+   "date": "2026-12-13T04:24:06.998Z",
    "status": "confirmed"
   },
   "32": {
