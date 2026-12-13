@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:21:37.621Z",
+ "updated": "2026-12-13T04:21:43.670Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -166,6 +166,11 @@
   "67": {
    "checked": "Before; in the presence of",
    "date": "2026-12-13T04:21:36.667Z",
+   "status": "confirmed"
+  },
+  "69": {
+   "checked": "Furthermore; again",
+   "date": "2026-12-13T04:21:42.950Z",
    "status": "confirmed"
   }
  }
