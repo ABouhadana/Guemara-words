@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:21:58.700Z",
+ "updated": "2026-12-13T04:22:02.538Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -191,6 +191,11 @@
   "77": {
    "checked": "There is not",
    "date": "2026-12-13T04:21:57.782Z",
+   "status": "confirmed"
+  },
+  "78": {
+   "checked": "There is; there are",
+   "date": "2026-12-13T04:22:01.750Z",
    "status": "confirmed"
   }
  }
