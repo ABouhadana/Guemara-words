@@ -237,7 +237,39 @@ Reply only with JSON: {"verdict": "yes" | "partly" | "no", "why": "one short sen
   log('summary', summary, `cost $${spent().toFixed(2)}`);
 }
 
-(STAGE === 'context' ? contextStage() : jastrowStage()).catch((e) => {
+// ---------- Steinsaltz HE "· context" badges whose explanation contains the word: explains it, or only repeats it? ----------
+async function repeatStage() {
+  const only = new Set((process.env.LEX_WORDS || '').split(',').map((x) => x.trim()).filter(Boolean));
+  const ev = (EVIDENCE as unknown as { words: Record<string, { main: { he: string; hlStart: number; hlEnd: number; enHtml: string }; agree: Record<string, string> }> }).words;
+  const lex = new Map((LEX as { words: Word[] }).words.map((w) => [String(w.n), w]));
+  const results: { n: string; verdict: string; why: string }[] = [];
+  await Promise.all([...only].map(async (n) => {
+    const e = ev[n];
+    const w = lex.get(n);
+    const quote = e?.agree?.['Steinsaltz HE'];
+    if (!e || !w || !quote) return;
+    const prompt = `In this Talmud sentence the expression ${w.he} is marked ⟦ ⟧; a vocabulary list says it means "${w.en}":
+${markOccurrence(e.main.he, e.main.hlStart, e.main.hlEnd)}
+English (Koren-Steinsaltz, literal part in bold): ${e.main.enHtml.replace(/<(?!\/?b>)[^>]+>/g, '').slice(0, 600)}
+
+Steinsaltz's modern Hebrew explanation of this passage says: "${quote}"
+Does this explanation EXPLAIN what the marked word means (by other words, a gloss, a paraphrase that shows its sense), or does it only REPEAT the word (the same word, maybe with a prefix or another form) without saying what it means?
+Reply only with JSON: {"verdict": "explains" | "repeats", "why": "one short sentence"}`;
+    try {
+      const t = await ask(prompt, 300, 'repeat-check', STRONG);
+      const m = t.match(/\{[\s\S]*\}/);
+      const j = m ? (JSON.parse(m[0]) as { verdict: string; why: string }) : { verdict: 'unclear', why: t.slice(0, 120) };
+      results.push({ n, verdict: j.verdict, why: j.why });
+    } catch (err) {
+      log(`N° ${n}: ${(err as Error).message}`);
+    }
+  }));
+  const repeats = results.filter((r) => r.verdict === 'repeats').map((r) => r.n);
+  fs.writeFileSync(path.join(RES, 'context-repeat.json'), JSON.stringify({ updated: new Date().toISOString(), cost: stepCost(), checked: results.length, repeats, results }, null, 1));
+  log(`checked ${results.length} · only repeat the word: ${repeats.length} · cost $${spent().toFixed(2)}`);
+}
+
+(STAGE === 'context' ? contextStage() : STAGE === 'repeat' ? repeatStage() : jastrowStage()).catch((e) => {
   console.error(e);
   process.exit(1);
 });
