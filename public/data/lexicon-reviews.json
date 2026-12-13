@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:28:55.930Z",
+ "updated": "2026-12-13T04:28:59.496Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -623,6 +623,11 @@
   "133": {
    "checked": "Ritually pure",
    "date": "2026-12-13T04:28:55.188Z",
+   "status": "confirmed"
+  },
+  "135": {
+   "checked": "After the fact",
+   "date": "2026-12-13T04:28:58.692Z",
    "status": "confirmed"
   }
  }
