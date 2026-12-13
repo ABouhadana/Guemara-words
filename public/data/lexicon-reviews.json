@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:33:45.445Z",
+ "updated": "2026-12-13T04:33:49.743Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -908,6 +908,11 @@
   "181": {
    "checked": "Resolution",
    "date": "2026-12-13T04:30:36.070Z",
+   "status": "confirmed"
+  },
+  "182": {
+   "checked": "Dispute",
+   "date": "2026-12-13T04:33:48.881Z",
    "status": "confirmed"
   },
   "183": {
