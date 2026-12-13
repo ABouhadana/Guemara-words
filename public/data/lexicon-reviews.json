@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:33:49.743Z",
+ "updated": "2026-12-13T04:34:11.134Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -928,6 +928,11 @@
   "185": {
    "checked": "Stringency",
    "date": "2026-12-13T04:30:47.490Z",
+   "status": "confirmed"
+  },
+  "186": {
+   "checked": "Leniency",
+   "date": "2026-12-13T04:34:10.175Z",
    "status": "confirmed"
   },
   "188": {
