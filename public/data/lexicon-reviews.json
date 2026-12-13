@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:23:24.252Z",
+ "updated": "2026-12-13T04:23:27.927Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -50,6 +50,11 @@
   "10": {
    "checked": "What is different?",
    "date": "2026-12-13T04:23:23.386Z",
+   "status": "confirmed"
+  },
+  "11": {
+   "checked": "What is the difference between them?",
+   "date": "2026-12-13T04:23:27.033Z",
    "status": "confirmed"
   },
   "12": {
