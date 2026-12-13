@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:24:12.101Z",
+ "updated": "2026-12-13T04:24:23.325Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -160,6 +160,12 @@
   "32": {
    "checked": "Tanna; taught",
    "date": "2026-12-13T04:19:57.171Z",
+   "status": "confirmed"
+  },
+  "33": {
+   "checked": "The mishna",
+   "date": "2026-12-13T04:24:22.426Z",
+   "note": "Our Mishna",
    "status": "confirmed"
   },
   "34": {
