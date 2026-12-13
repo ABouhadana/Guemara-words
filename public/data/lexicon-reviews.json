@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:30:48.442Z",
+ "updated": "2026-12-13T04:30:52.116Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -753,6 +753,11 @@
   "185": {
    "checked": "Stringency",
    "date": "2026-12-13T04:30:47.490Z",
+   "status": "confirmed"
+  },
+  "188": {
+   "checked": "In accordance with his approach",
+   "date": "2026-12-13T04:30:51.194Z",
    "status": "confirmed"
   }
  }
