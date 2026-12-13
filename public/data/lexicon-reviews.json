@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:27:11.291Z",
+ "updated": "2026-12-13T04:27:15.345Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -513,6 +513,11 @@
   "102": {
    "checked": "He came",
    "date": "2026-12-13T04:27:10.491Z",
+   "status": "confirmed"
+  },
+  "103": {
+   "checked": "He saw",
+   "date": "2026-12-13T04:27:14.504Z",
    "status": "confirmed"
   }
  }
