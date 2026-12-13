@@ -15,7 +15,6 @@ export type Settings = {
   deeplKey: string;
   googleKey: string;
   githubToken?: string; // editor mode: a GitHub token with write access to the repository (expert reviews)
-  reviewerName?: string; // editor mode: who reviews on this device (saved with each review and in its commit message)
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -49,9 +48,12 @@ export function translatorReady(s: Settings): boolean {
   return s.translator === 'deepl' ? !!s.deeplKey.trim() : !!s.googleKey.trim();
 }
 
-/** The reviewer name of this device. Every review must carry one, so saving without it stops with this message. */
+/** The profile in use on this device: its name is the reviewer's name, saved with each review and in its commit. */
+let activeProfileName: string | null = null;
+export const setActiveProfileName = (name: string | null | undefined) => {
+  activeProfileName = name?.trim() || null;
+};
 export async function reviewerName(): Promise<string> {
-  const name = (await loadSettings()).reviewerName?.trim();
-  if (!name) throw new Error('Enter your reviewer name in Settings → Editor mode before reviewing.');
-  return name;
+  if (!activeProfileName) throw new Error('Choose your profile before reviewing: its name is saved with each review.');
+  return activeProfileName;
 }

@@ -72,8 +72,7 @@ export default function SettingsScreen() {
           To create it: github.com → Settings → Developer settings → Fine-grained tokens → Generate new token; Repository access: only {REPO};
           Permissions: Contents → Read and write. Keep it in your password manager. If a device is lost, delete the token on GitHub.
         </Text>
-        <TextInput style={s.input} placeholder="Reviewer name (e.g. Rav Yeshurun)" value={st.reviewerName ?? ''} onChangeText={(v) => set({ reviewerName: v })} autoCorrect={false} />
-        <Text style={[s.muted, { marginTop: 4 }]}>Saved with each review and in its GitHub commit, so you can see who reviewed what. Required to review.</Text>
+        <Text style={[s.muted, { marginTop: 6 }]}>Each review is saved with the name of the profile in use, so you can see who reviewed what.</Text>
         <TextInput style={s.input} placeholder="GitHub token (github_pat_…)" value={st.githubToken ?? ''} onChangeText={(v) => { set({ githubToken: v }); setEditorMsg(null); }} autoCapitalize="none" autoCorrect={false} secureTextEntry />
         <View style={[s.row, { gap: 8 }]}>
           <Button

@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { C, s } from './src/components/ui';
 import type { Profile } from './src/lib/progress';
+import { setActiveProfileName } from './src/lib/settings';
 import ProfilesScreen from './src/screens/ProfilesScreen';
 import HomeScreen, { Go } from './src/screens/HomeScreen';
 import PagePickerScreen from './src/screens/PagePickerScreen';
@@ -46,6 +47,7 @@ const TITLES: Record<Route, string> = {
 
 export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
+  setActiveProfileName(profile?.name); // reviews are saved under this profile's name
   const [route, setRoute] = useState<Route>('profiles');
   const [homeKey, setHomeKey] = useState(0);
   const [opening, setOpening] = useState(true);
