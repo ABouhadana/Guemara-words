@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:23:55.784Z",
+ "updated": "2026-12-13T04:24:00.057Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -135,6 +135,11 @@
   "27": {
    "checked": "He said to him",
    "date": "2026-12-13T04:23:54.985Z",
+   "status": "confirmed"
+  },
+  "28": {
+   "checked": "We learned in a mishna",
+   "date": "2026-12-13T04:23:59.277Z",
    "status": "confirmed"
   },
   "32": {
