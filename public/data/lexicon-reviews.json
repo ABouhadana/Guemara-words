@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:23:35.643Z",
+ "updated": "2026-12-13T04:23:40.140Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -80,6 +80,11 @@
   "16": {
    "checked": "Is it so? Who?",
    "date": "2026-12-13T04:19:23.659Z",
+   "status": "confirmed"
+  },
+  "17": {
+   "checked": "Is that so?",
+   "date": "2026-12-13T04:23:39.369Z",
    "status": "confirmed"
   },
   "18": {
