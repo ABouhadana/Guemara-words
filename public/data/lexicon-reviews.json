@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:30:24.342Z",
+ "updated": "2026-12-13T04:30:28.592Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -723,6 +723,11 @@
   "174": {
    "checked": "He agrees; concedes",
    "date": "2026-12-13T04:30:23.423Z",
+   "status": "confirmed"
+  },
+  "177": {
+   "checked": "Conclusion",
+   "date": "2026-12-13T04:30:27.791Z",
    "status": "confirmed"
   }
  }
