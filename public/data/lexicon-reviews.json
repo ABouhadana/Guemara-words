@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:23:51.773Z",
+ "updated": "2026-12-13T04:23:55.784Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -130,6 +130,11 @@
   "26": {
    "checked": "He said; says",
    "date": "2026-12-13T04:19:52.981Z",
+   "status": "confirmed"
+  },
+  "27": {
+   "checked": "He said to him",
+   "date": "2026-12-13T04:23:54.985Z",
    "status": "confirmed"
   },
   "32": {
