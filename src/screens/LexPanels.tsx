@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { C, EnglishHtml, HebrewSentence, MarkedText, s } from '../components/ui';
 import { BadgeTone, LexEvidence, LexPlace, LexPlaces, PlacesSummary, SourceName, lexPlaces, preparedUrl } from '../lib/lexicon';
-import { getPage } from '../lib/sefaria';
+import { getPage, getSegment } from '../lib/sefaria';
 import { shortPhrase } from '../lib/shared';
 import { TRACTATES } from '../data/tractates';
 
@@ -340,12 +340,35 @@ const splitRef = (ref: string) => {
   return m ? { tractate: m[1], daf: m[2], seg: m[3] ? Number(m[3]) : null } : { tractate: ref, daf: '', seg: null };
 };
 
+/** In the full lists a place holds only its reference: its sentence is loaded from Sefaria when it is opened. */
+const segText = new Map<string, { he: string; enHtml: string } | null>();
+function useForce() {
+  const [, set] = useState(0);
+  return () => set((x) => x + 1);
+}
+let forcePlaces: (() => void) | null = null;
+function withText(p: LexPlace): LexPlace {
+  if (p.he != null) return p;
+  const got = segText.get(p.ref);
+  if (got) return { ...p, ...got };
+  if (got === undefined) {
+    segText.set(p.ref, null);
+    getSegment(p.ref).then((x) => { segText.set(p.ref, { he: x.he, enHtml: x.enHtml }); forcePlaces?.(); }).catch(() => segText.delete(p.ref));
+  }
+  return p;
+}
+
 export function PlacesSheet({ n, summary, kind, hereRef, onClose }: { n: number; summary: PlacesSummary; kind: 'main' | 'alt'; hereRef?: string; onClose: () => void }) {
   const [data, setData] = useState<LexPlaces | null | undefined>(undefined);
   const here = hereRef ? splitRef(hereRef).tractate : '';
   const [ex, setEx] = useState<string | null>(null);
   const [at, setAt] = useState<number | null>(null); // index in the flat list
   const [ctx, setCtx] = useState(false);
+  const force = useForce();
+  useEffect(() => {
+    forcePlaces = force;
+    return () => { forcePlaces = null; };
+  });
 
   useEffect(() => {
     lexPlaces(n).then(setData);
@@ -380,11 +403,11 @@ export function PlacesSheet({ n, summary, kind, hereRef, onClose }: { n: number;
 
   const tone = kind === 'main' ? { bg: C.accentSoft, ink: C.accent } : { bg: C.sand, ink: C.sandInk };
   const title = `${kind === 'main' ? 'Same meaning' : 'Alternate meaning'} · ${places.length} places`;
-  const sub = data ? `${tractates.length} tractate${tractates.length > 1 ? 's' : ''} · among the ${data.sampled} places checked` : '';
+  const sub = data ? `${tractates.length} tractate${tractates.length > 1 ? 's' : ''} · ${data.every ? 'every place in the Bavli, sorted by meaning' : `among the ${data.sampled} places checked`}` : '';
   const pill = <Text style={{ backgroundColor: tone.bg, color: tone.ink, borderRadius: 10, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 8, fontSize: 15, fontWeight: '700' }}>{summary.meaning}</Text>;
 
   if (at != null && places[at]) {
-    const p = places[at];
+    const p = withText(places[at]);
     const go = (d: number) => { setAt((at + d + places.length) % places.length); setCtx(false); setEx(splitRef(places[(at + d + places.length) % places.length].ref).tractate); };
     return (
       <Sheet onClose={onClose} tall>
@@ -397,12 +420,14 @@ export function PlacesSheet({ n, summary, kind, hereRef, onClose }: { n: number;
         {pill}
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 10 }}>
           <View style={[s.card, { marginBottom: 0 }]}>
-            <Text style={label}>Sentence · {p.ref}</Text>
-            <View style={[s.phraseBox, { marginTop: 4 }]}>
-              <HebrewSentence text={p.he} start={p.hlStart} end={p.hlEnd} size={20} />
-              <EnglishHtml html={p.enHtml} style={{ marginTop: 6 }} />
-            </View>
-            {ctx && <FullContext place={p} />}
+            <Text style={label}>{p.ref}</Text>
+            {p.he == null ? <ActivityIndicator color={C.accent} style={{ marginVertical: 16 }} /> : (
+              <View style={[s.phraseBox, { marginTop: 4 }]}>
+                <HebrewSentence text={p.he} start={p.hlStart} end={p.hlEnd} size={20} />
+                <EnglishHtml html={p.enHtml ?? ''} style={{ marginTop: 6 }} />
+              </View>
+            )}
+            {ctx && p.he != null && <FullContext place={p} />}
             <Pressable onPress={() => setCtx(!ctx)} style={[s.ctxBtn, { marginTop: 12, minHeight: 44, justifyContent: 'center' }]}><Text style={s.ctxBtnText}>{ctx ? 'Hide full context ▴' : 'Show full context ▾'}</Text></Pressable>
           </View>
         </ScrollView>
@@ -476,8 +501,8 @@ function FullContext({ place }: { place: LexPlace }) {
         const mine = i === k;
         return (
           <View key={i} style={{ backgroundColor: mine ? '#FFF8DE' : '#fff', borderWidth: 1, borderColor: mine ? '#E8C45A' : C.border, borderRadius: 10, padding: 10, gap: 4 }}>
-            {mine ? <HebrewSentence text={place.he} start={place.hlStart} end={place.hlEnd} size={18} /> : <Text style={[s.he, { fontSize: 18, lineHeight: 28, color: C.inkSoft }]}>{segs[i].he}</Text>}
-            <EnglishHtml html={mine ? place.enHtml : segs[i].enHtml} style={{ fontSize: 14, lineHeight: 20, color: mine ? C.ink : C.inkSoft }} />
+            {mine ? <HebrewSentence text={place.he ?? segs[i].he} start={place.hlStart} end={place.hlEnd} size={18} /> : <Text style={[s.he, { fontSize: 18, lineHeight: 28, color: C.inkSoft }]}>{segs[i].he}</Text>}
+            <EnglishHtml html={mine ? place.enHtml ?? segs[i].enHtml : segs[i].enHtml} style={{ fontSize: 14, lineHeight: 20, color: mine ? C.ink : C.inkSoft }} />
           </View>
         );
       })}

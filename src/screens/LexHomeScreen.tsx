@@ -3,12 +3,11 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { C, Loading, s } from '../components/ui';
 import {
   LEXICON, LEVEL_NAMES, LexDecisions, LexFilters, LexInfo, LexSession, LexSources, SERIES,
-  getLexSession, isDecided, lexId, lexInfo, lexSources, lexTerm, loadDecisions, saveLexSession, sourceState,
+  coreOnDaf, getLexSession, isDecided, lexId, lexInfo, lexSources, loadDecisions, saveLexSession, sourceState,
 } from '../lib/lexicon';
 import { Reviews, editorToken, loadReviews, stillValid } from '../lib/corrections';
 import { DafTerm, dafCatalog, pageOrder, validatedIndex, viaOf } from '../lib/edit';
-import { normWord, wordRegex } from '../lib/hebrew';
-import { getPage } from '../lib/sefaria';
+import { normWord } from '../lib/hebrew';
 import type { WordEntry } from '../lib/words';
 
 const STATUS: [string, string][] = [
@@ -39,7 +38,6 @@ export default function LexHomeScreen({ onReview, onOpen }: { onReview: () => vo
   const [q, setQ] = useState(lastQuery);
   const [catalog, setCatalog] = useState<DafTerm[] | null>(null);
   const [wantCatalog, setWantCatalog] = useState(false);
-  const [coreOnDaf, setCoreOnDaf] = useState<{ daf: string; ns: Set<number> } | null>(null);
 
   useEffect(() => {
     editorToken().then(setToken);
@@ -60,18 +58,16 @@ export default function LexHomeScreen({ onReview, onOpen }: { onReview: () => vo
     dafCatalog().then(setCatalog);
   }, [type, f.tractate, q, wantCatalog, catalog]);
 
-  // Core words on the chosen daf (found in Sefaria's text of that daf)
+  // Core words of the chosen tractate or daf (index made from the saved Bavli)
+  const [onDaf, setOnDaf] = useState<Record<string, number[]> | null>(null);
   useEffect(() => {
-    if (!f.daf || coreOnDaf?.daf === f.daf) return;
-    let live = true;
-    getPage(f.daf).then((p) => {
-      if (!live) return;
-      const texts = p.segments.map((sg) => normWord(sg.he));
-      const ns = new Set(LEXICON.filter((w) => { const re = wordRegex(lexTerm(w), true); return texts.some((t) => re.test(t)); }).map((w) => w.n));
-      setCoreOnDaf({ daf: f.daf!, ns });
-    }).catch(() => live && setCoreOnDaf({ daf: f.daf!, ns: new Set() }));
-    return () => { live = false; };
-  }, [f.daf]); // eslint-disable-line react-hooks/exhaustive-deps
+    if ((f.tractate || f.daf) && !onDaf) coreOnDaf().then(setOnDaf).catch(() => setOnDaf({}));
+  }, [f.tractate, f.daf, onDaf]);
+  const coreHere = useMemo(() => {
+    if (!onDaf || !f.tractate) return null;
+    const pages = f.daf ? [f.daf] : Object.keys(onDaf).filter((p) => p.startsWith(`${f.tractate} `));
+    return new Set(pages.flatMap((p) => onDaf[p] ?? []));
+  }, [onDaf, f.tractate, f.daf]);
 
   const validated = useMemo(() => (decisions ? validatedIndex(decisions, reviews) : new Map()), [decisions, reviews]);
 
@@ -107,13 +103,12 @@ export default function LexHomeScreen({ onReview, onOpen }: { onReview: () => vo
   // the words of the current scope (Type, Tractate, Daf, and level / series for Core)
   const scope = useMemo(() => {
     const core = type === 'daf' ? [] : coreItems.filter((it) => {
-      if (f.daf) return !!coreOnDaf && coreOnDaf.daf === f.daf && coreOnDaf.ns.has(it.n!);
-      if (f.tractate) return false; // Core words are listed when a daf is chosen
+      if (f.tractate) return !!coreHere && coreHere.has(it.n!); // the Core words found in that tractate / on that daf
       return f.series ? it.series === f.series : f.levels.includes(it.level!);
     });
     const daf = type === 'core' ? [] : dafItems.filter((it) => (!f.tractate || it.page!.startsWith(`${f.tractate} `)) && (!f.daf || it.page === f.daf));
     return [...core, ...daf];
-  }, [coreItems, dafItems, type, f, coreOnDaf]);
+  }, [coreItems, dafItems, type, f, coreHere]);
 
   const list = useMemo(() => {
     const isDone = (it: Item) => it.reviewed || !!it.via;
@@ -171,7 +166,7 @@ export default function LexHomeScreen({ onReview, onOpen }: { onReview: () => vo
     type === 'core' ? '★ Core' : type === 'daf' ? 'Daf terms' : 'All words',
     f.daf ?? f.tractate ?? (type !== 'daf' ? (f.series ? `Série ${String(f.series).padStart(2, '0')}` : f.levels.map((l) => `Niveau ${l}`).join(', ')) : 'every daf'),
   ].join(' · ');
-  const loadingScope = (type !== 'core' && !catalog) || (!!f.daf && type !== 'daf' && coreOnDaf?.daf !== f.daf);
+  const loadingScope = (type !== 'core' && !catalog) || (!!f.tractate && type !== 'daf' && !coreHere);
 
   const rows = tab === 'level'
     ? [1, 2, 3, 4].map((l) => ({ key: `l${l}`, name: `Niveau ${l}`, sub: LEVEL_NAMES[l], ws: coreItems.filter((it) => it.level === l) }))
@@ -309,7 +304,6 @@ export default function LexHomeScreen({ onReview, onOpen }: { onReview: () => vo
               </Field>
             </View>
           </View>
-          {!!f.tractate && !f.daf && type !== 'daf' && <Text style={[s.muted, { fontSize: 12 }]}>Choose a daf to include the Core words found on it.</Text>}
           {type !== 'daf' && !f.tractate && (
             <>
               <Field title="Level (Core)">

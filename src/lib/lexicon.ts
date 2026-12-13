@@ -101,11 +101,12 @@ export function lexSources(): Promise<Record<string, LexSources>> {
 // ---------- what each source says at the card's passage (badge panels) and places by meaning ("All places") ----------
 // Built without AI from the last comparison run (scripts/lexicon-evidence.ts, scripts/frank_crops.py).
 export type FrankCrop = { file: string; w: number; h: number; page: string; pw: number; ph: number; box: number[] };
-export type LexPlace = { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: string };
-export type LexPlaces = { sampled: number; groups: { meaning: string; other: boolean; places: LexPlace[] }[] };
+export type FullPlace = { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: string };
+export type LexPlace = { ref: string; he?: string; hlStart: number; hlEnd: number; enHtml?: string }; // he/enHtml absent in full lists: loaded when opened
+export type LexPlaces = { sampled: number; groups: { meaning: string; other: boolean; places: LexPlace[] }[]; every?: boolean }; // every: every place in the Bavli was sorted
 export type PlacesSummary = { group: number; meaning: string; count: number; tractates: number };
 export type LexEvidence = {
-  main: LexPlace; // the passage the sources were judged on
+  main: FullPlace; // the passage the sources were judged on
   agree: Partial<Record<SourceName, string>>; // each agreeing source's own words (its quote)
   same: Record<string, Partial<Record<SourceName, string>>>; // same passage, another meaning: text → source → quote
   stz?: { pair: { aramaic: string; hebrew: string | null } | null; explanation: string };
@@ -141,6 +142,22 @@ export async function lexPlaces(n: number): Promise<LexPlaces | null> {
   return getJSON<LexPlaces>(key);
 }
 export const preparedUrl = (file: string) => `${PREPARED_BASE}/${file}`;
+
+/** Core words found on each amud of the Bavli (scripts/core-on-daf.ts): { "Beitzah 14a": [N°, …] }. */
+let onDafP: Promise<Record<string, number[]>> | null = null;
+export function coreOnDaf(): Promise<Record<string, number[]>> {
+  if (!onDafP) {
+    onDafP = (async () => {
+      const fresh = await fetchJSON<Record<string, number[]>>(`${PREPARED_BASE}/core-on-daf.json`);
+      if (fresh) {
+        await setJSON('prep:core-on-daf', fresh);
+        return fresh;
+      }
+      return (await getJSON<Record<string, number[]>>('prep:core-on-daf')) ?? {};
+    })();
+  }
+  return onDafP;
+}
 
 /** Badge of a source: agrees (literal), partial (from the explanation: "· context"), different, or an alternate meaning. */
 export type BadgeTone = 'agree' | 'partial' | 'differ' | 'alt' | 'none'; // none: source not checked yet (grey ○)

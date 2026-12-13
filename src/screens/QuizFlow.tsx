@@ -210,16 +210,24 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
       ? applyCheck(p, alts, verdicts)
       : alts.length ? applyPart(p, ask.part, alts, mode, verdicts[0], t(e)) : applyAnswer(p, mode, verdicts[0], t(e)));
     let all = await recordWith(profile.id, e, sess.pageRef, a.verdict, update);
+    // a Core word met on the daf: the answer always counts for the Core word too (owner, 2026-12-13); a word not
+    // started yet begins its Core journey here and joins the current Core cycle at once, to reinforce it
     if (type === 'daf' && e.coreN != null && !('check' in ask)) {
-      const core = all[lexId(e.coreN)];
+      const [decisions, info] = await Promise.all([loadDecisions(), lexInfo()]);
+      const core = lexEntry(LEX_BY_N.get(e.coreN)!, info[e.coreN], decisions[e.coreN]);
       if (core) {
-        const keys = Object.keys(core.parts ?? {});
-        const part = normFr(core.meaningEn ?? '') === normFr(e.meaningEn) ? 0 : keys.indexOf(e.meaningEn) + 1;
-        if (part > 0 || normFr(core.meaningEn ?? '') === normFr(e.meaningEn)) {
-          const coreEntry = { ...e, id: lexId(e.coreN), kind: 'master' as const, meaningEn: core.meaningEn ?? e.meaningEn, meaningFr: core.meaningFr };
-          all = await recordWith(profile.id, coreEntry, sess.pageRef, a.verdict, (p) => (keys.length
-            ? applyPart(p, part, keys, mode, verdicts[0], { mcq: st.core.mcq, typed: st.core.typed })
-            : applyAnswer(p, mode, verdicts[0], { mcq: st.core.mcq, typed: st.core.typed })));
+        const coreAlts = altTexts(core);
+        const part = normFr(core.meaningEn) === normFr(e.meaningEn) ? 0 : coreAlts.findIndex((x) => normFr(x) === normFr(e.meaningEn)) + 1;
+        if (part > 0 || normFr(core.meaningEn) === normFr(e.meaningEn)) {
+          const tc = { mcq: st.core.mcq, typed: st.core.typed };
+          all = await recordWith(profile.id, core, sess.pageRef, a.verdict, (p) => (coreAlts.length
+            ? applyPart(p, part, coreAlts, mode, verdicts[0], tc)
+            : applyAnswer(p, mode, verdicts[0], tc)));
+          const fresh = await getStudy(profile.id);
+          if (fresh.cycle && !fresh.cycle.active.includes(core.id) && stageOf(all[core.id]) !== 'mastered') {
+            fresh.cycle = { ...fresh.cycle, active: [...fresh.cycle.active, core.id] };
+            await saveStudy(profile.id, fresh);
+          }
         }
       }
     }

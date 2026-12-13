@@ -498,7 +498,7 @@ function AddMeaningSheet({ n, term, mainText, onClose, onKeep }: {
   }, [tractate, daf, term]);
 
   const t = TRACTATES.find((x) => x.sefaria === tractate);
-  const suggested = (sorted?.groups ?? []).filter((g) => g.meaning !== mainText).flatMap((g) => g.places.slice(0, 6).map((p) => ({ g: g.meaning, p })));
+  const suggested = (sorted?.groups ?? []).filter((g) => g.meaning !== mainText && !g.other).flatMap((g) => g.places.filter((p): p is Sent => !!p.he && p.enHtml != null).slice(0, 6).map((p) => ({ g: g.meaning, p })));
   const ok = !!text.trim() && !!sent;
 
   const SentRow = ({ x, sub }: { x: Sent; sub?: string }) => {
