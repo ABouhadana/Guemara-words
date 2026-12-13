@@ -20,6 +20,7 @@ export type EditRecord = {
   reviewed: boolean; // Confirm was pressed (and still applies)
   outdated: boolean; // reviewed before the proposed meaning changed
   date?: string;
+  by?: string; // reviewer name
   proposed: string; // the meaning first proposed (Lexique's or Sefaria's)
   chosen?: string; // the main meaning confirmed
   from?: SourceName | 'own';
@@ -43,6 +44,7 @@ export function readRecord(t: Target, decisions: LexDecisions, reviews: Reviews)
       reviewed,
       outdated: !!d && (d.status === 'confirmed' || d.status === 'changed') && d.checked !== w.en,
       date: reviewed ? d!.date : undefined,
+      by: reviewed ? d!.by : undefined,
       proposed: w.en,
       chosen: reviewed ? (d!.status === 'changed' && d!.meaning ? d!.meaning : w.en) : undefined,
       from: reviewed ? d!.from : undefined,
@@ -59,6 +61,7 @@ export function readRecord(t: Target, decisions: LexDecisions, reviews: Reviews)
     reviewed,
     outdated: !!r && r.verdict !== 'draft' && !reviewed,
     date: reviewed ? r!.date : undefined,
+    by: reviewed ? r!.by : undefined,
     proposed: t.e.meaningEn,
     chosen: reviewed ? (r!.meaning && r!.verdict !== 'right' ? r!.meaning : t.e.meaningEn) : undefined,
     from: reviewed && r!.meaning && r!.verdict !== 'right' ? 'own' : undefined,

@@ -7,6 +7,7 @@ import { getJSON, setJSON } from './storage';
 import { PREPARED_BASE, variants } from './shared';
 import { normWord } from './hebrew';
 import { REPO } from './corrections';
+import { reviewerName } from './settings';
 import type { WordEntry } from './words';
 import type { Source } from './sefaria';
 import { altOf, type AltMeaning } from './meanings';
@@ -188,6 +189,7 @@ export type LexDecision = {
   why?: string; // (older) later: why it was held back
   checked: string; // the Lexique's English when decided
   date: string;
+  by?: string; // reviewer name of the device that saved it (none before Dec 13, 2026)
 };
 export type LexDecisions = Record<string, LexDecision>; // key: word number
 
@@ -232,7 +234,9 @@ export async function saveDecision(token: string, n: number, upd: LexDecision | 
         file = { updated: '', words: {} };
       }
     } else if (get.status !== 404) throw new Error(`GitHub ${get.status} while reading the decisions`);
-    const d = typeof upd === 'function' ? upd(file.words[n]) : upd;
+    const by = await reviewerName();
+    const d0 = typeof upd === 'function' ? upd(file.words[n]) : upd;
+    const d = d0 && by ? { ...d0, by } : d0;
     if (d) file.words[n] = d;
     else delete file.words[n];
     file.updated = new Date().toISOString();
@@ -241,7 +245,7 @@ export async function saveDecision(token: string, n: number, upd: LexDecision | 
     const put = await fetch(`${API}/contents/${FILE}`, {
       method: 'PUT',
       headers: { ...headers(token), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: `Lexique N° ${n} · ${w?.he ?? ''} · ${what}`, content: toB64(JSON.stringify(file, null, 1)), sha, branch: 'main' }),
+      body: JSON.stringify({ message: `Lexique N° ${n} · ${w?.he ?? ''} · ${what}${by ? ` by ${by}` : ''}`, content: toB64(JSON.stringify(file, null, 1)), sha, branch: 'main' }),
     });
     if (put.ok) {
       decisions = file.words;

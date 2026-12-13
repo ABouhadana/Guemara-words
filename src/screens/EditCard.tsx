@@ -132,7 +132,7 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
   const customs = kept.filter((p) => !others.some((o) => o.text === p.text));
 
   const reviewBadge = rec.reviewed
-    ? { text: `✓ Reviewed · ${rec.date?.slice(0, 10)}`, bg: C.goodSoft, ink: C.goodInk }
+    ? { text: `✓ Reviewed${rec.by ? ` by ${rec.by}` : ''} · ${rec.date?.slice(0, 10)}`, bg: C.goodSoft, ink: C.goodInk }
     : via ? { text: `✓ via ${via} · no review needed`, bg: C.goodPale, ink: C.goodInk }
     : rec.outdated ? { text: core ? 'Reviewed before the Lexique changed · review again' : 'Reviewed before the app’s meaning changed · review again', bg: C.warnSoft, ink: C.warnInk }
     : { text: 'Not reviewed yet', bg: '#F1EDE4', ink: C.muted };

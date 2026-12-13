@@ -15,6 +15,7 @@ export type Settings = {
   deeplKey: string;
   googleKey: string;
   githubToken?: string; // editor mode: a GitHub token with write access to the repository (expert reviews)
+  reviewerName?: string; // editor mode: who reviews on this device (saved with each review and in its commit message)
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -46,4 +47,11 @@ export async function saveSettings(s: Settings): Promise<void> {
 
 export function translatorReady(s: Settings): boolean {
   return s.translator === 'deepl' ? !!s.deeplKey.trim() : !!s.googleKey.trim();
+}
+
+/** The reviewer name of this device. Every review must carry one, so saving without it stops with this message. */
+export async function reviewerName(): Promise<string> {
+  const name = (await loadSettings()).reviewerName?.trim();
+  if (!name) throw new Error('Enter your reviewer name in Settings → Editor mode before reviewing.');
+  return name;
 }

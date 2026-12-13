@@ -2,7 +2,7 @@
 // authoritative for every user. They live in the repository (public/data/corrections.json): everyone reads them,
 // only the editor (a GitHub token with write access to the repository, entered on each of his devices) writes them.
 import { getJSON, setJSON } from './storage';
-import { loadSettings } from './settings';
+import { loadSettings, reviewerName } from './settings';
 import type { WordEntry } from './words';
 import { altOf, type AltMeaning } from './meanings';
 
@@ -27,6 +27,7 @@ export type ReviewEntry = {
   he: string;
   ref: string;
   date: string;
+  by?: string; // reviewer name of the device that saved it
   note?: string; // shown on the card
   causes?: string[]; // why the app got it wrong (for improving the method; not shown to users)
   why?: string; // the editor's explanation of the mistake (not shown to users)
@@ -154,7 +155,9 @@ export async function saveReview(token: string, key: string, upd: ReviewEntry | 
         file = { updated: '', cards: {} };
       }
     } else if (get.status !== 404) throw new Error(`GitHub ${get.status} while reading the reviews`);
-    const entry = typeof upd === 'function' ? upd(file.cards[key]) : upd;
+    const by = await reviewerName();
+    const entry0 = typeof upd === 'function' ? upd(file.cards[key]) : upd;
+    const entry = entry0 && by ? { ...entry0, by } : entry0;
     if (entry) file.cards[key] = entry;
     else delete file.cards[key];
     file.updated = new Date().toISOString();
@@ -162,7 +165,7 @@ export async function saveReview(token: string, key: string, upd: ReviewEntry | 
     const put = await fetch(`${API}/contents/${FILE}`, {
       method: 'PUT',
       headers: { ...headers(token), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: `Expert review ${key.split('@')[1] ?? ''} · ${entry?.he ?? ''} · ${what}`, content: toB64(JSON.stringify(file, null, 1)), sha, branch: 'main' }),
+      body: JSON.stringify({ message: `Expert review ${key.split('@')[1] ?? ''} · ${entry?.he ?? ''} · ${what}${by ? ` by ${by}` : ''}`, content: toB64(JSON.stringify(file, null, 1)), sha, branch: 'main' }),
     });
     if (put.ok) {
       publish(file.cards);
