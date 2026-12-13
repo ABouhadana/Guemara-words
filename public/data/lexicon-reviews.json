@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:24:07.739Z",
+ "updated": "2026-12-13T04:24:12.101Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -150,6 +150,11 @@
   "30": {
    "checked": "The Sages taught",
    "date": "2026-12-13T04:24:06.998Z",
+   "status": "confirmed"
+  },
+  "31": {
+   "checked": "It was stated",
+   "date": "2026-12-13T04:24:11.175Z",
    "status": "confirmed"
   },
   "32": {
