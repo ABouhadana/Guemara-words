@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:29:21.348Z",
+ "updated": "2026-12-13T04:29:25.512Z",
  "words": {
   "1": {
    "checked": "What? Which?",
@@ -653,6 +653,11 @@
   "143": {
    "checked": "Will; consent",
    "date": "2026-12-13T04:29:20.383Z",
+   "status": "confirmed"
+  },
+  "144": {
+   "checked": "Decree",
+   "date": "2026-12-13T04:29:24.758Z",
    "status": "confirmed"
   }
  }
