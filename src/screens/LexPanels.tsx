@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { C, EnglishHtml, HebrewSentence, MarkedText, s } from '../components/ui';
+import { ZoomViewer } from '../components/ZoomViewer';
 import { BadgeTone, LexEvidence, LexPlace, LexPlaces, PlacesSummary, SourceName, lexPlaces, preparedUrl } from '../lib/lexicon';
 import { getPage, getSegment } from '../lib/sefaria';
 import { shortPhrase } from '../lib/shared';
@@ -115,10 +116,10 @@ const LITERAL: Record<string, string> = {
 };
 
 export function BadgePanel({ open, ev, word, onClose }: { open: BadgeOpen; ev?: LexEvidence; word: string; onClose: () => void }) {
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   const [fullPage, setFullPage] = useState<number | null>(null);
-  const [artBig, setArtBig] = useState(false); // ArtScroll picture opened full screen
-  const [artTurn, setArtTurn] = useState(false); // …and turned sideways to fill the screen
+  const [artBig, setArtBig] = useState(false); // ArtScroll picture opened full screen (zoom viewer)
+  const [frankBig, setFrankBig] = useState<number | null>(null); // Frank picture opened full screen
   const src = open.source;
   const quote = src === 'Aligner' ? undefined : open.sameText ? ev?.same[open.sameText]?.[src] : ev?.agree[src];
   const t = TONE[open.tone];
@@ -196,13 +197,20 @@ export function BadgePanel({ open, ev, word, onClose }: { open: BadgeOpen; ev?: 
           <View key={i} style={{ gap: 6 }}>
             <Text style={label}>Frank · picture of your scan</Text>
             {f.crop ? (
-              <Image source={{ uri: preparedUrl(f.crop.file) }} accessibilityLabel={`Frank page ${f.page}, entry ${f.head}`} style={{ width: boxW, height: (boxW * f.crop.h) / f.crop.w, borderWidth: 2, borderColor: '#C77700', borderRadius: 4, backgroundColor: '#EFE8D4' }} resizeMode="contain" />
+              <Pressable onPress={() => setFrankBig(i)} accessibilityRole="imagebutton" accessibilityLabel={`Frank page ${f.page}, entry ${f.head}. Tap to enlarge`}>
+                <Image source={{ uri: preparedUrl(f.crop.file) }} style={{ width: boxW, height: (boxW * f.crop.h) / f.crop.w, borderWidth: 2, borderColor: '#C77700', borderRadius: 4, backgroundColor: '#EFE8D4' }} resizeMode="contain" />
+              </Pressable>
             ) : (
               f.senses.map((x) => <Text key={x.n} style={s.body}>{x.n}. {x.en}</Text>)
             )}
             <View style={[s.row, { justifyContent: 'space-between' }]}>
               <Text style={[s.muted, { fontSize: 13 }]}>Page {f.page}{f.sense ? ` · sense ${f.sense}` : ''}</Text>
-              {!!f.crop && <Pressable onPress={() => setFullPage(i)} hitSlop={8}><Text style={[s.link, { fontSize: 14 }]}>Full page ›</Text></Pressable>}
+              {!!f.crop && (
+                <View style={[s.row, { gap: 16 }]}>
+                  <Pressable onPress={() => setFrankBig(i)} hitSlop={8}><Text style={[s.link, { fontSize: 14 }]}>Enlarge ›</Text></Pressable>
+                  <Pressable onPress={() => setFullPage(i)} hitSlop={8}><Text style={[s.link, { fontSize: 14 }]}>Full page ›</Text></Pressable>
+                </View>
+              )}
             </View>
           </View>
         ))}
@@ -216,12 +224,12 @@ export function BadgePanel({ open, ev, word, onClose }: { open: BadgeOpen; ev?: 
         <Text style={[label, { marginTop: 8 }]}>ArtScroll · {ev.art.ref.split(':')[0]}</Text>
         {!!ev.art.crop && (
           <>
-            <Pressable onPress={() => { setArtTurn(false); setArtBig(true); }} accessibilityRole="imagebutton" accessibilityLabel={`ArtScroll, ${ev.art.ref.split(':')[0]}, the passage with the quoted words highlighted. Tap to enlarge`}>
+            <Pressable onPress={() => setArtBig(true)} accessibilityRole="imagebutton" accessibilityLabel={`ArtScroll, ${ev.art.ref.split(':')[0]}, the passage with the quoted words highlighted. Tap to enlarge`}>
               <Image source={{ uri: preparedUrl(ev.art.crop.file) }} style={{ width: boxW, height: (boxW * ev.art.crop.h) / ev.art.crop.w, borderWidth: 2, borderColor: '#C77700', borderRadius: 4, backgroundColor: '#fff' }} resizeMode="contain" />
             </Pressable>
             <View style={[s.row, { justifyContent: 'space-between' }]}>
               <Text style={[s.muted, { fontSize: 13, flex: 1 }]}>Picture of your recording · quoted words in yellow</Text>
-              <Pressable onPress={() => { setArtTurn(false); setArtBig(true); }} hitSlop={8}><Text style={[s.link, { fontSize: 14 }]}>Enlarge ›</Text></Pressable>
+              <Pressable onPress={() => setArtBig(true)} hitSlop={8}><Text style={[s.link, { fontSize: 14 }]}>Enlarge ›</Text></Pressable>
             </View>
           </>
         )}
@@ -275,60 +283,20 @@ export function BadgePanel({ open, ev, word, onClose }: { open: BadgeOpen; ev?: 
       <ScrollView style={{ flexGrow: 0, flexShrink: 1, minHeight: 0 }} contentContainerStyle={{ gap: 8, paddingBottom: 4 }}>{body}</ScrollView>
       <BigBtn title="Back" onPress={onClose} />
       {!!fp && (
-        <Modal visible transparent animationType="fade" onRequestClose={() => setFullPage(null)}>
-          <View style={{ flex: 1, backgroundColor: 'rgba(31,36,48,0.85)', paddingTop: 40 }}>
-            <View style={[s.row, { justifyContent: 'space-between', paddingHorizontal: 16 }]}>
-              <Text style={{ color: '#fff', fontSize: 17, fontWeight: '700' }}>Frank · page {ev?.frank?.[fullPage!].page}</Text>
-              <Pressable onPress={() => setFullPage(null)} accessibilityLabel="Close" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 22, color: '#fff' }}>✕</Text></Pressable>
-            </View>
-            <ScrollView contentContainerStyle={{ padding: 12, alignItems: 'center' }}>
-              {(() => {
-                const W = Math.min(width, 700) - 24;
-                const H = (W * fp.ph) / fp.pw;
-                const [x0, y0, x1, y1] = fp.box;
-                return (
-                  <View style={{ width: W, height: H }}>
-                    <Image source={{ uri: preparedUrl(fp.page) }} style={{ width: W, height: H, backgroundColor: '#fff' }} resizeMode="contain" accessibilityLabel="Frank, whole page" />
-                    <View pointerEvents="none" style={{ position: 'absolute', left: x0 * W, top: y0 * H, width: (x1 - x0) * W, height: (y1 - y0) * H, borderWidth: 3, borderColor: '#C77700', backgroundColor: 'rgba(252,231,168,0.25)' }} />
-                  </View>
-                );
-              })()}
-            </ScrollView>
-          </View>
-        </Modal>
+        <ZoomViewer title={`Frank · page ${ev?.frank?.[fullPage!].page}`} uri={preparedUrl(fp.page)} imgW={fp.pw} imgH={fp.ph} label="Frank, whole page" onClose={() => setFullPage(null)}>
+          {(W, H) => {
+            const [x0, y0, x1, y1] = fp.box;
+            return <View pointerEvents="none" style={{ position: 'absolute', left: x0 * W, top: y0 * H, width: (x1 - x0) * W, height: (y1 - y0) * H, borderWidth: 3, borderColor: '#C77700', backgroundColor: 'rgba(252,231,168,0.25)' }} />;
+          }}
+        </ZoomViewer>
       )}
-      {artBig && !!ev?.art?.crop && (() => {
-        const c = ev!.art!.crop!;
-        const SW = width, SH = height - 60; // room for the top bar
-        // straight: fill the width, scroll if taller. Turned: the picture's width runs along the screen's height.
-        let w = SW - 16, h = (w * c.h) / c.w;
-        if (artTurn) { w = SH - 16; h = (w * c.h) / c.w; if (h > SW - 16) { h = SW - 16; w = (h * c.w) / c.h; } }
-        return (
-          <Modal visible transparent animationType="fade" supportedOrientations={['portrait', 'landscape']} onRequestClose={() => setArtBig(false)}>
-            <View style={{ flex: 1, backgroundColor: 'rgba(31,36,48,0.92)', paddingTop: 36 }}>
-              <View style={[s.row, { justifyContent: 'space-between', paddingHorizontal: 12, gap: 8 }]}>
-                <Text style={{ color: "#fff", fontSize: 16, fontWeight: "700", flex: 1 }}>ArtScroll · {ev!.art!.ref.split(':')[0]}</Text>
-                <Pressable onPress={() => setArtTurn((x) => !x)} accessibilityLabel={artTurn ? 'Show straight' : 'Turn sideways to fill the screen'} style={{ height: 44, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ color: '#fff', fontSize: 15, fontWeight: '600' }}>{artTurn ? '↺ Straight' : '↻ Rotate'}</Text>
-                </Pressable>
-                <Pressable onPress={() => setArtBig(false)} accessibilityLabel="Close" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 22, color: '#fff' }}>✕</Text></Pressable>
-              </View>
-              {artTurn ? (
-                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-                  <View style={{ width: h, height: w }}>
-                    <Image source={{ uri: preparedUrl(c.file) }} resizeMode="contain" accessibilityLabel="ArtScroll passage, turned sideways"
-                      style={{ position: 'absolute', width: w, height: h, left: (h - w) / 2, top: (w - h) / 2, backgroundColor: '#fff', transform: [{ rotate: '90deg' }] }} />
-                  </View>
-                </View>
-              ) : (
-                <ScrollView maximumZoomScale={4} minimumZoomScale={1} contentContainerStyle={{ padding: 8, alignItems: 'center', justifyContent: 'center', flexGrow: 1 }}>
-                  <Image source={{ uri: preparedUrl(c.file) }} resizeMode="contain" accessibilityLabel="ArtScroll passage, enlarged" style={{ width: w, height: h, backgroundColor: '#fff' }} />
-                </ScrollView>
-              )}
-            </View>
-          </Modal>
-        );
+      {frankBig != null && !!ev?.frank?.[frankBig]?.crop && (() => {
+        const f = ev!.frank![frankBig]; const c = f.crop!;
+        return <ZoomViewer title={`Frank · page ${f.page}`} uri={preparedUrl(c.file)} imgW={c.w} imgH={c.h} label={`Frank page ${f.page}, entry ${f.head}, enlarged`} onClose={() => setFrankBig(null)} />;
       })()}
+      {artBig && !!ev?.art?.crop && (
+        <ZoomViewer title={`ArtScroll · ${ev.art.ref.split(':')[0]}`} uri={preparedUrl(ev.art.crop.file)} imgW={ev.art.crop.w} imgH={ev.art.crop.h} label="ArtScroll passage, enlarged" onClose={() => setArtBig(false)} />
+      )}
     </Sheet>
   );
 }
