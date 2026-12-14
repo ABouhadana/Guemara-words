@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:56:23.199Z",
+ "updated": "2026-12-14T23:56:35.667Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -620,10 +620,29 @@
    "by": "R Yechiel Jessurun"
   },
   "53": {
-   "checked": "Also; too",
-   "date": "2026-12-13T04:20:56.291Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "indeed",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE"
+     ],
+     "ref": "Meilah 6a:8",
+     "he": "הָכִי נָמֵי קָתָנֵי: קוֹדֶם שֶׁיֵּרָאֶה לִזְרִיקָה, וּלְאַחַר שֶׁיֵּרָאֶה לִזְרִיקָה.",
+     "hlStart": 6,
+     "hlEnd": 11,
+     "enHtml": "The Gemara answers that this is <b>indeed</b> what Rabbi Shimon meant, as he actually <b>taught: Before</b> it was <b>fit for sprinkling,</b> the offering is still subject to the prohibition of misuse, <b>but after</b> it was <b>fit for sprinkling,</b> it is no longer subject to the prohibition of misuse.",
+     "share": 0.1
+    }
+   ],
+   "checked": "Also; too",
+   "date": "2026-12-14T23:56:35.232Z",
+   "by": "R Yechiel Jessurun"
   },
   "54": {
    "checked": "Even",
