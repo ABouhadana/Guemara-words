@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:05:51.492Z",
+ "updated": "2026-12-14T23:06:36.131Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -51,8 +51,7 @@
     }
    ],
    "note": "היכי דמי to what it resemble what the case",
-   "doubt": true,
-   "doubtWhy": "Verifier le 1 eme sens",
+   "doubt": false,
    "checked": "How?",
    "date": "2026-12-14T23:05:49.883Z",
    "by": "Rav yeshurun"
