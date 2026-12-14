@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:43:25.055Z",
+ "updated": "2026-12-14T23:44:08.014Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -279,10 +279,48 @@
    "by": "Rav Yeshurun"
   },
   "22": {
-   "checked": "Does this imply?",
-   "date": "2026-12-13T04:19:39.360Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "that is to say that",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Sanhedrin 56a:12",
+     "he": "וְאִיבָּעֵית אֵימָא: אָמַר קְרָא ״וַיִּקֹּב... וַיְקַלֵּל״, לְמֵימְרָא דְּנוֹקֵב קְלָלָה הוּא.",
+     "hlStart": 60,
+     "hlEnd": 70,
+     "enHtml": "The Gemara presents an alternative proof that <i>nokev</i> is referring to cursing: <b>And if you wish, say</b> instead that <b>the verse states: “And</b> the son of the Israelite woman <b>blasphemed [<i>vayyikkov</i>]</b> the name <b>and cursed”</b> (Leviticus 24:11). <b>That is to say that</b> the meaning of <b><i>nokev</i> is</b> to <b>curse.</b>",
+     "share": 0.07
+    },
+    {
+     "text": "what is there to relate?",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE",
+      "ArtScroll · context"
+     ],
+     "ref": "Berakhot 24a:22",
+     "he": "אִי הָכִי מַאי לְמֵימְרָא? מַהוּ דְתֵימָא תִּיבְעֵי הַנָּחָה כְּסֵפֶר תּוֹרָה — קָא מַשְׁמַע לַן.",
+     "hlStart": 15,
+     "hlEnd": 25,
+     "enHtml": "The Gemara asks: <b>If so, what</b> is the purpose <b>to relate</b> that incident? The Gemara replies: <b>Lest you say</b> that phylacteries <b>would require placement</b> atop a surface, <b>as</b> is the custom with <b>a Torah scroll.</b> Therefore, <b>it teaches us</b> that this is unnecessary.",
+     "share": 0.27
+    }
+   ],
+   "checked": "Does this imply?",
+   "date": "2026-12-14T23:44:07.481Z",
+   "by": "R Yechiel Jessurun"
   },
   "23": {
    "checked": "A difficulty",
