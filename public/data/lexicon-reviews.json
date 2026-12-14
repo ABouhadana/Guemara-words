@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:47:48.859Z",
+ "updated": "2026-12-14T23:48:33.596Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -378,8 +378,9 @@
   },
   "32": {
    "status": "confirmed",
+   "note": "Need a source for the second meaning",
    "checked": "Tanna; taught",
-   "date": "2026-12-14T23:47:48.329Z",
+   "date": "2026-12-14T23:48:33.032Z",
    "by": "R Yechiel Jessurun"
   },
   "33": {
