@@ -17,7 +17,7 @@ import zlib from 'node:zlib';
 import LEX from '../src/data/lexique-500.json';
 import { normWord, stripHtml } from '../src/lib/hebrew';
 import { boldRuns, markOccurrence, richText, shortPhrase } from '../src/lib/shared';
-import type { FrankCrop, LexEvidence, LexPlace, LexPlaces, LexSources, SourceName } from '../src/lib/lexicon';
+import type { ArtCrop, FrankCrop, LexEvidence, LexPlace, LexPlaces, LexSources, SourceName } from '../src/lib/lexicon';
 import { buildAligner } from './aligner';
 import type { Occurrences, OccSeg } from './corpus';
 import { cacheGet, PRIVATE } from './v4';
@@ -112,8 +112,14 @@ function main() {
   const cands = readJ<Record<string, Ctx[]>>(path.join(RES, 'lexicon-candidates.json'));
   const cropsFile = path.join('public', 'data', 'crops', 'frank.json');
   const crops = fs.existsSync(cropsFile) ? readJ<Record<string, FrankCrop>>(cropsFile) : {};
+  // each "SEE:" button carries its target's picture (one level: the target's own references are left out)
+  for (const c of Object.values(crops))
+    c.see = (c.see ?? []).map((x) => {
+      const t = x.key ? crops[x.key] : undefined;
+      return t ? { ...x, crop: { file: t.file, w: t.w, h: t.h, pages: t.pages } } : x;
+    });
   const artFile = path.join('public', 'data', 'crops', 'artscroll.json'); // pictures of the ArtScroll passage, by card number
-  const artCrops = fs.existsSync(artFile) ? readJ<Record<string, { file: string; w: number; h: number }>>(artFile) : {};
+  const artCrops = fs.existsSync(artFile) ? readJ<Record<string, ArtCrop>>(artFile) : {};
   const answers = compareAnswers();
   log(`comparison answers in the cache: ${[...answers.values()].reduce((s, a) => s + a.length, 0)} for ${answers.size} words`);
 

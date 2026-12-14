@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { C, EnglishHtml, HebrewSentence, MarkedText, s } from '../components/ui';
-import { ZoomViewer } from '../components/ZoomViewer';
+import { ArtPicture, FrankPicture } from '../components/Pictures';
 import { BadgeTone, LexEvidence, LexPlace, LexPlaces, PlacesSummary, SourceName, lexPlaces, preparedUrl } from '../lib/lexicon';
 import { getPage, getSegment } from '../lib/sefaria';
 import { shortPhrase } from '../lib/shared';
@@ -117,9 +117,6 @@ const LITERAL: Record<string, string> = {
 
 export function BadgePanel({ open, ev, word, onClose }: { open: BadgeOpen; ev?: LexEvidence; word: string; onClose: () => void }) {
   const { width } = useWindowDimensions();
-  const [fullPage, setFullPage] = useState<number | null>(null);
-  const [artBig, setArtBig] = useState(false); // ArtScroll picture opened full screen (zoom viewer)
-  const [frankBig, setFrankBig] = useState<number | null>(null); // Frank picture opened full screen
   const src = open.source;
   const quote = src === 'Aligner' ? undefined : open.sameText ? ev?.same[open.sameText]?.[src] : ev?.agree[src];
   const t = TONE[open.tone];
@@ -197,21 +194,13 @@ export function BadgePanel({ open, ev, word, onClose }: { open: BadgeOpen; ev?: 
           <View key={i} style={{ gap: 6 }}>
             <Text style={label}>Frank · picture of your scan</Text>
             {f.crop ? (
-              <Pressable onPress={() => setFrankBig(i)} accessibilityRole="imagebutton" accessibilityLabel={`Frank page ${f.page}, entry ${f.head}. Tap to enlarge`}>
-                <Image source={{ uri: preparedUrl(f.crop.file) }} style={{ width: boxW, height: (boxW * f.crop.h) / f.crop.w, borderWidth: 2, borderColor: '#C77700', borderRadius: 4, backgroundColor: '#EFE8D4' }} resizeMode="contain" />
-              </Pressable>
+              <FrankPicture crop={f.crop} page={f.page} head={f.head} boxW={boxW} sense={f.sense} />
             ) : (
-              f.senses.map((x) => <Text key={x.n} style={s.body}>{x.n}. {x.en}</Text>)
+              <>
+                {f.senses.map((x) => <Text key={x.n} style={s.body}>{x.n}. {x.en}</Text>)}
+                <Text style={[s.muted, { fontSize: 13 }]}>Page {f.page}{f.sense ? ` · sense ${f.sense}` : ''}</Text>
+              </>
             )}
-            <View style={[s.row, { justifyContent: 'space-between' }]}>
-              <Text style={[s.muted, { fontSize: 13 }]}>Page {f.page}{f.sense ? ` · sense ${f.sense}` : ''}</Text>
-              {!!f.crop && (
-                <View style={[s.row, { gap: 16 }]}>
-                  <Pressable onPress={() => setFrankBig(i)} hitSlop={8}><Text style={[s.link, { fontSize: 14 }]}>Enlarge ›</Text></Pressable>
-                  <Pressable onPress={() => setFullPage(i)} hitSlop={8}><Text style={[s.link, { fontSize: 14 }]}>Full page ›</Text></Pressable>
-                </View>
-              )}
-            </View>
           </View>
         ))}
         {sentence}
@@ -222,17 +211,7 @@ export function BadgePanel({ open, ev, word, onClose }: { open: BadgeOpen; ev?: 
       <>
         {sentence}
         <Text style={[label, { marginTop: 8 }]}>ArtScroll · {ev.art.ref.split(':')[0]}</Text>
-        {!!ev.art.crop && (
-          <>
-            <Pressable onPress={() => setArtBig(true)} accessibilityRole="imagebutton" accessibilityLabel={`ArtScroll, ${ev.art.ref.split(':')[0]}, the passage with the quoted words highlighted. Tap to enlarge`}>
-              <Image source={{ uri: preparedUrl(ev.art.crop.file) }} style={{ width: boxW, height: (boxW * ev.art.crop.h) / ev.art.crop.w, borderWidth: 2, borderColor: '#C77700', borderRadius: 4, backgroundColor: '#fff' }} resizeMode="contain" />
-            </Pressable>
-            <View style={[s.row, { justifyContent: 'space-between' }]}>
-              <Text style={[s.muted, { fontSize: 13, flex: 1 }]}>Picture of your recording · quoted words in yellow</Text>
-              <Pressable onPress={() => setArtBig(true)} hitSlop={8}><Text style={[s.link, { fontSize: 14 }]}>Enlarge ›</Text></Pressable>
-            </View>
-          </>
-        )}
+        {!!ev.art.crop && <ArtPicture crop={ev.art.crop} where={ev.art.ref.split(':')[0]} boxW={boxW} />}
         <MarkedText text={ev.art.quote} marks={marks.length ? marks : [ev.art.quote]} style={{ fontSize: 16, lineHeight: 24 }} />
         <Text style={[s.muted, { fontSize: 13, lineHeight: 18 }]}>Read from your recording of this amud. ArtScroll’s rendering of the word: “{ev.art.meaning}”.</Text>
       </>
@@ -274,7 +253,6 @@ export function BadgePanel({ open, ev, word, onClose }: { open: BadgeOpen; ev?: 
     );
   } else body = sentence;
 
-  const fp = fullPage != null ? ev?.frank?.[fullPage]?.crop : null;
   return (
     <Sheet onClose={onClose}>
       <SheetHead title={m?.ref.split(':')[0] ?? ''} left={<SrcBadge name={open.badge} tone={open.tone} />} onClose={onClose} />
@@ -282,21 +260,6 @@ export function BadgePanel({ open, ev, word, onClose }: { open: BadgeOpen; ev?: 
       {!!quote && <Text style={[s.muted, { fontSize: 13, flexShrink: 0 }]}>{src}’s words: “{quote.replace(/<[^>]+>/g, '')}”</Text>}
       <ScrollView style={{ flexGrow: 0, flexShrink: 1, minHeight: 0 }} contentContainerStyle={{ gap: 8, paddingBottom: 4 }}>{body}</ScrollView>
       <BigBtn title="Back" onPress={onClose} />
-      {!!fp && (
-        <ZoomViewer title={`Frank · page ${ev?.frank?.[fullPage!].page}`} uri={preparedUrl(fp.page)} imgW={fp.pw} imgH={fp.ph} label="Frank, whole page" onClose={() => setFullPage(null)}>
-          {(W, H) => {
-            const [x0, y0, x1, y1] = fp.box;
-            return <View pointerEvents="none" style={{ position: 'absolute', left: x0 * W, top: y0 * H, width: (x1 - x0) * W, height: (y1 - y0) * H, borderWidth: 3, borderColor: '#C77700', backgroundColor: 'rgba(252,231,168,0.25)' }} />;
-          }}
-        </ZoomViewer>
-      )}
-      {frankBig != null && !!ev?.frank?.[frankBig]?.crop && (() => {
-        const f = ev!.frank![frankBig]; const c = f.crop!;
-        return <ZoomViewer title={`Frank · page ${f.page}`} uri={preparedUrl(c.file)} imgW={c.w} imgH={c.h} label={`Frank page ${f.page}, entry ${f.head}, enlarged`} onClose={() => setFrankBig(null)} />;
-      })()}
-      {artBig && !!ev?.art?.crop && (
-        <ZoomViewer title={`ArtScroll · ${ev.art.ref.split(':')[0]}`} uri={preparedUrl(ev.art.crop.file)} imgW={ev.art.crop.w} imgH={ev.art.crop.h} label="ArtScroll passage, enlarged" onClose={() => setArtBig(false)} />
-      )}
     </Sheet>
   );
 }
@@ -515,7 +478,7 @@ export function DictionarySheet({ ev, word, onClose }: { ev: LexEvidence; word: 
           <View style={[s.card, { marginBottom: 0, gap: 8 }]}>
             <Text style={label}>Frank · page {frank.page}</Text>
             {frank.crop ? (
-              <Image source={{ uri: preparedUrl(frank.crop.file) }} accessibilityLabel={`Frank, entry ${frank.head}`} style={{ width: boxW, height: (boxW * frank.crop.h) / frank.crop.w, borderRadius: 4, backgroundColor: '#EFE8D4' }} resizeMode="contain" />
+              <FrankPicture crop={frank.crop} page={frank.page} head={frank.head} boxW={boxW} sense={frank.sense} />
             ) : (
               <View style={{ gap: 4 }}>
                 <Text style={{ fontSize: 20, color: C.ink, textAlign: 'right' }}>{frank.head}</Text>

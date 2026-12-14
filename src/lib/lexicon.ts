@@ -101,7 +101,15 @@ export function lexSources(): Promise<Record<string, LexSources>> {
 }
 // ---------- what each source says at the card's passage (badge panels) and places by meaning ("All places") ----------
 // Built without AI from the last comparison run (scripts/lexicon-evidence.ts, scripts/frank_crops.py).
-export type FrankCrop = { file: string; w: number; h: number; page: string; pw: number; ph: number; box: number[] };
+// A picture page (whole page of the scan or of the recording) and where the entry / the quoted words are on it.
+export type PicPage = { file: string; w: number; h: number; boxes?: number[][] }; // boxes: [x0, y0, x1, y1], 0-1 of the page
+export type PicCrop = { file: string; w: number; h: number; pages: PicPage[] };
+// Frank: the whole entry, from its headword to the next one (several columns or pages joined into one picture).
+// see: its "SEE:" references (key null when no headword matched; crop: the target's own picture, one level only).
+// redirect: an entry with no meaning of its own whose target was joined below it.
+export type FrankCrop = PicCrop & { see: { label: string; key: string | null; crop?: PicCrop }[]; redirect?: { label: string; key: string; y: number } };
+// ArtScroll: the section the word is in (joined across two screens when it runs over); marks: [page, x, y, w, h], 0-1.
+export type ArtCrop = PicCrop & { marks: number[][] };
 export type FullPlace = { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: string };
 export type LexPlace = { ref: string; he?: string; hlStart: number; hlEnd: number; enHtml?: string }; // he/enHtml absent in full lists: loaded when opened
 export type LexPlaces = { sampled: number; groups: { meaning: string; other: boolean; places: LexPlace[] }[]; every?: boolean }; // every: every place in the Bavli was sorted
@@ -111,7 +119,7 @@ export type LexEvidence = {
   agree: Partial<Record<SourceName, string>>; // each agreeing source's own words (its quote)
   same: Record<string, Partial<Record<SourceName, string>>>; // same passage, another meaning: text → source → quote
   stz?: { pair: { aramaic: string; hebrew: string | null } | null; explanation: string };
-  art?: { ref: string; meaning: string; quote: string; crop?: { file: string; w: number; h: number } }; // crop: picture of the passage from the recording (public/data/crops/artscroll.json)
+  art?: { ref: string; meaning: string; quote: string; crop?: ArtCrop }; // crop: picture of the section from the recording (public/data/crops/artscroll.json)
   jas?: { headword: string; senses: { n: number; text: string; cites: string[] }[]; sense: number; citesHere: boolean };
   frank?: { page: number; head: string; grammar: string | null; senses: { n: number; en: string; he?: string | null }[]; sense: number | null; crop?: FrankCrop }[];
   aligner?: { words: string[]; status: 'confirmed' | 'disagree' | 'unknown'; n: number; lower: number; reasons: string[] };
