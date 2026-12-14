@@ -1,11 +1,12 @@
 {
- "updated": "2026-12-13T04:34:35.145Z",
+ "updated": "2026-12-14T23:00:26.483Z",
  "words": {
   "1": {
    "checked": "What? Which?",
    "date": "2026-12-13T04:17:51.533Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "by": "Rav yeshurun",
+   "doubt": true
   },
   "2": {
    "checked": "Why?",
