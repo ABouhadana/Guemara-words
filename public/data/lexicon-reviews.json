@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:48:35.499Z",
+ "updated": "2026-12-14T23:50:21.736Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -222,7 +222,8 @@
    "status": "confirmed",
    "checked": "It is obvious!",
    "date": "2026-12-14T23:46:28.129Z",
-   "by": "R Yechiel Jessurun"
+   "by": "R Yechiel Jessurun",
+   "note": "Need a context for the second meaning"
   },
   "19": {
    "status": "confirmed",
