@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:58:30.199Z",
+ "updated": "2026-12-14T23:58:37.732Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -769,10 +769,29 @@
    "by": "R Yechiel Jessurun"
   },
   "62": {
-   "checked": "However",
-   "date": "2026-12-13T04:21:24.315Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "nonetheless, at any rate",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Eruvin 49a:21",
+     "he": "הֵיכָא דְּעֵירַב, מִיהוּ לִקְנֵי!",
+     "hlStart": 18,
+     "hlEnd": 24,
+     "enHtml": "The Gemara asks: If so, according to Shmuel’s opinion, in a case <b>where he established an <i>eiruv</i></b> with money, <b>it should nonetheless acquire,</b> i.e., be valid. According to his opinion, there is no fundamental reason to invalidate the acquisition of rights in the residence through the payment of money, yet there is no indication that this position is valid.",
+     "share": 0.3
+    }
+   ],
+   "checked": "However",
+   "date": "2026-12-14T23:58:37.419Z",
+   "by": "R Yechiel Jessurun"
   },
   "63": {
    "checked": "Now; given this",
