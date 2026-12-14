@@ -295,6 +295,17 @@ Entries: ${JSON.stringify(cands)}`;
   return null;
 }
 
+// ArtScroll places found by eye when the automatic match missed them (results/artscroll-manual.json, written after
+// scripts/artscroll-check.py listed them): { "N": { ref, meaning, quote, agrees, note? } }
+const MANUAL_ART: Record<string, { ref: string; meaning: string; quote: string }> = (() => {
+  const f = path.join(PRIVATE, 'results', 'artscroll-manual.json');
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+})();
+function manualArt(n: number, ref: string): { meaning: string; quote: string } | null {
+  const m = MANUAL_ART[String(n)];
+  return m && m.ref === ref ? { meaning: m.meaning, quote: m.quote } : null;
+}
+
 // ---------- 2c. ArtScroll at every recorded place ----------
 type ArtAnswer = { key: string; found: boolean; meaning?: string | null; quote?: string | null; literal?: boolean };
 async function artscrollStep(items: { key: string; c: Ctx; term: string }[], byAmud: Map<string, OccSeg[]>): Promise<Map<string, ArtAnswer>> {
@@ -486,7 +497,7 @@ async function main() {
         aramaic: phrase(cs[i]),
         sefaria_english: cs[i].enHtml.replace(/<(?!\/?b>)[^>]+>/g, '').slice(0, 1200),
         steinsaltz_hebrew: s ? { pair: s.pair, explanation: s.explanation.slice(0, 700) } : null,
-        artscroll: a?.found ? { meaning: a.meaning, quote: a.quote } : null,
+        artscroll: a?.found ? { meaning: a.meaning, quote: a.quote } : manualArt(w.n, cs[i].ref),
         ...(cs[i].meaning ? { how_often: `${Math.round((cs[i].share ?? 0) * 100)}% of places` } : {}),
       };
     };
