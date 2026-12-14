@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:56:04.512Z",
+ "updated": "2026-12-14T23:56:12.443Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -536,10 +536,29 @@
    "by": "Rav Yeshurun"
   },
   "45": {
-   "checked": "As; because",
-   "date": "2026-12-13T04:20:47.919Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "that this",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE"
+     ],
+     "ref": "Niddah 70b:14",
+     "he": "מַאי קָא מַשְׁמַע לַן, דְּהָא בְּלָא הָא לָא סַגִּי.",
+     "hlStart": 23,
+     "hlEnd": 29,
+     "enHtml": "The Gemara asks: Since the path to wealth is through prayer, <b>what is</b> Rabbi Yehoshua <b>teaching us</b> when he says that one should increase his time spent involved in merchandise and conduct his business faithfully? Once again, the Gemara answers: Rabbi Yehoshua is teaching <b>that this,</b> prayer, <b>without that,</b> being involved in honest business, <b>does not suffice.</b>",
+     "share": 0.07
+    }
+   ],
+   "checked": "As; because",
+   "date": "2026-12-14T23:56:12.119Z",
+   "by": "R Yechiel Jessurun"
   },
   "46": {
    "checked": "Perhaps; lest",
