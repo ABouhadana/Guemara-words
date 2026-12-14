@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:41:54.638Z",
+ "updated": "2026-12-14T23:42:15.737Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -184,10 +184,31 @@
    "by": "Rav Yeshurun"
   },
   "16": {
-   "checked": "Is it so? Who?",
-   "date": "2026-12-13T04:19:23.659Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "one who, he who",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context",
+      "Jastrow"
+     ],
+     "ref": "Pesachim 66a:13",
+     "he": "אָמַר מָר: לְמָחָר מִי שֶׁפִּסְחוֹ טָלֶה — תּוֹחֵב לוֹ בְּצַמְרוֹ, גְּדִי — תּוֹחֵב לוֹ בֵּין קַרְנָיו.",
+     "hlStart": 19,
+     "hlEnd": 22,
+     "enHtml": "<b>The Master said</b> further in the <i>baraita</i>: <b>The next day, one whose Paschal offering was a lamb stuck</b> the knife <b>in its wool,</b> and one whose Paschal offering was a <b>goat stuck it between its horns</b> so as to avoid carrying the knife on Shabbat.",
+     "share": 0.3
+    }
+   ],
+   "checked": "Is it so? Who?",
+   "date": "2026-12-14T23:42:15.473Z",
+   "by": "R Yechiel Jessurun"
   },
   "17": {
    "checked": "Is that so?",
