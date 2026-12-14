@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:55:04.278Z",
+ "updated": "2026-12-14T23:55:14.284Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -437,10 +437,29 @@
    "by": "Rav Yeshurun"
   },
   "38": {
-   "checked": "As it is written",
-   "date": "2026-12-13T04:20:35.901Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "that which is written",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Menachot 29b:8",
+     "he": "אֲמַר לֵיהּ: אֲנָא הָכִי קָא קַשְׁיָא לִי, מַאי שְׁנָא דִּכְתִיב ״בְּיָהּ״ וְלָא כְּתִיב ״יָהּ״?",
+     "hlStart": 55,
+     "hlEnd": 64,
+     "enHtml": "Rabbi Yehuda Nesia <b>said to</b> Rabbi Ami: I was not asking about the literal meaning of the verse; <b>this is</b> what poses <b>a difficulty for me: What is different</b> about that <b>which is written:</b> “For <b>in the Lord [<i>beYah</i>],” and it is not written:</b> For <b>the Lord [<i>Yah</i>]?</b>",
+     "share": 0.1
+    }
+   ],
+   "checked": "As it is written",
+   "date": "2026-12-14T23:55:08.553Z",
+   "by": "R Yechiel Jessurun"
   },
   "39": {
    "checked": "As it is stated",
