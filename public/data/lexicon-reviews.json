@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:58:01.433Z",
+ "updated": "2026-12-14T23:58:08.888Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -686,10 +686,29 @@
    "by": "R Yechiel Jessurun"
   },
   "58": {
-   "checked": "Although",
-   "date": "2026-12-13T04:21:11.992Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "even if",
+     "sources": [
+      "Sefaria",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Sefaria",
+      "ArtScroll"
+     ],
+     "ref": "Beitzah 19b:15",
+     "he": "לָא צְרִיכָא, דְּאַף עַל גַּב דְּפָרֵישׁ.",
+     "hlStart": 17,
+     "hlEnd": 29,
+     "enHtml": "The Gemara answers: <b>No,</b> it is <b>necessary</b> to state this <i>halakha</i> in order to teach <b>that even if one specified</b> at the time of his vow that he is consecrating the animal as a thanks-offering on condition that it may be used as a Festival peace-offering as well, he nevertheless does not fulfill his obligation with it.",
+     "share": 0.23
+    }
+   ],
+   "checked": "Although",
+   "date": "2026-12-14T23:58:08.576Z",
+   "by": "R Yechiel Jessurun"
   },
   "59": {
    "checked": "Even though",
