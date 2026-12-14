@@ -2,14 +2,16 @@
 // Works the same on the web version and in the app: turn the phone sideways for a bigger picture (the screen may
 // rotate while the viewer is open), pinch to zoom, drag to move, double-tap to zoom in / back out, + and − buttons.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Image, Modal, PanResponder, Platform, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Image, Modal, PanResponder, Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+
+export type ViewerAction = { label: string; onPress: () => void };
 
 const MAX = 6; // largest zoom
 const TAP_ZOOM = 2.5; // zoom of a double-tap
 
 type Pt = { x: number; y: number };
 
-export function ZoomViewer({ title, uri, imgW, imgH, onClose, children, label }: {
+export function ZoomViewer({ title, uri, imgW, imgH, onClose, children, label, actions }: {
   title: string;
   uri: string;
   imgW: number;
@@ -18,11 +20,14 @@ export function ZoomViewer({ title, uri, imgW, imgH, onClose, children, label }:
   /** drawn over the picture in its own coordinates (0–1 of the width/height), zoomed with it */
   children?: (w: number, h: number) => React.ReactNode;
   label?: string;
+  /** buttons under the picture ("Whole page ›", "See also: X ›") */
+  actions?: ViewerAction[];
 }) {
   const { width, height } = useWindowDimensions();
   const BAR = 52;
+  const FOOT = actions?.length ? 54 : 0;
   const areaW = width;
-  const areaH = height - BAR;
+  const areaH = height - BAR - FOOT;
   // the picture at zoom 1: as large as it fits
   const fit = Math.min((areaW - 16) / imgW, (areaH - 16) / imgH);
   const baseW = imgW * fit;
@@ -172,10 +177,102 @@ export function ZoomViewer({ title, uri, imgW, imgH, onClose, children, label }:
             {children?.(baseW, baseH)}
           </Animated.View>
         </View>
+        {!!actions?.length && <ActionBar actions={actions} />}
         {!zoomed && (
-          <Text pointerEvents="none" style={{ position: 'absolute', bottom: 18, left: 0, right: 0, textAlign: 'center', color: '#D9DCE3', fontSize: 13 }}>
+          <Text pointerEvents="none" style={{ position: 'absolute', bottom: 18 + FOOT, left: 0, right: 0, textAlign: 'center', color: '#D9DCE3', fontSize: 13 }}>
             {landscape ? 'Pinch or double-tap to zoom · drag to move' : 'Turn your phone sideways for a bigger picture · pinch or double-tap to zoom'}
           </Text>
+        )}
+      </View>
+    </Modal>
+  );
+}
+
+function ActionBar({ actions }: { actions: ViewerAction[] }) {
+  return (
+    <ScrollView horizontal style={{ flexGrow: 0, height: 54 }} contentContainerStyle={{ alignItems: 'center', paddingHorizontal: 10, gap: 8, minWidth: '100%', justifyContent: 'center' }}>
+      {actions.map((a, i) => (
+        <Pressable key={i} onPress={a.onPress} accessibilityRole="button" style={{ height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: '#2C3340', borderWidth: 1, borderColor: '#5A6273', alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ color: '#fff', fontSize: 15, fontWeight: '600' }}>{a.label}</Text>
+        </Pressable>
+      ))}
+    </ScrollView>
+  );
+}
+
+export type ViewerPage = { uri: string; w: number; h: number; boxes?: number[][] }; // boxes: [x0, y0, x1, y1], 0-1
+
+/** The whole page(s), one under the other, as wide as the screen; scroll from top to bottom. + / − make them wider
+ * (then they also scroll sideways). Boxes: where the entry or the quoted words are (yellow). */
+export function PageViewer({ title, pages, onClose, actions, boxStyle = 'mark' }: {
+  title: string;
+  pages: ViewerPage[];
+  onClose: () => void;
+  actions?: ViewerAction[];
+  boxStyle?: 'mark' | 'frame';
+}) {
+  const { width, height } = useWindowDimensions();
+  const [zoom, setZoom] = useState(1);
+  const scroller = useRef<any>(null);
+  const landscape = width > height;
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    let SO: any = null;
+    try { SO = require('expo-screen-orientation'); } catch { return; }
+    SO.unlockAsync?.().catch(() => {});
+    return () => { SO.lockAsync?.(SO.OrientationLock.PORTRAIT_UP).catch(() => {}); };
+  }, []);
+  const W = Math.round((width - 8) * zoom);
+  const heights = pages.map((p) => Math.round((W * p.h) / p.w));
+  // open where the first box is
+  const firstY = (() => {
+    let y = 0;
+    for (let i = 0; i < pages.length; i++) {
+      const b = pages[i].boxes?.[0];
+      if (b) return y + b[1] * heights[i];
+      y += heights[i] + 10;
+    }
+    return 0;
+  })();
+  useEffect(() => {
+    const t = setTimeout(() => scroller.current?.scrollTo({ y: Math.max(0, firstY - (height - 110) / 3), animated: false }), 60);
+    return () => clearTimeout(t);
+  }, [W, height]); // eslint-disable-line react-hooks/exhaustive-deps
+  const btn = { height: 40, minWidth: 40, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: '#fff', alignItems: 'center' as const, justifyContent: 'center' as const };
+  const stack = (
+    <View style={{ width: W, gap: 10, paddingVertical: 4 }}>
+      {pages.map((p, i) => (
+        <View key={i} style={{ width: W, height: heights[i], backgroundColor: '#fff' }}>
+          <Image source={{ uri: p.uri }} resizeMode="contain" accessibilityLabel={`${title}, page ${i + 1} of ${pages.length}`} style={{ width: W, height: heights[i] }} />
+          {(p.boxes ?? []).map((b, j) => (
+            <View key={j} pointerEvents="none" style={boxStyle === 'mark'
+              ? { position: 'absolute', left: b[0] * W, top: b[1] * heights[i], width: (b[2] - b[0]) * W, height: (b[3] - b[1]) * heights[i], backgroundColor: 'rgba(255,205,40,0.35)', borderRadius: 2 }
+              : { position: 'absolute', left: b[0] * W - 4, top: b[1] * heights[i] - 4, width: (b[2] - b[0]) * W + 8, height: (b[3] - b[1]) * heights[i] + 8, borderWidth: 3, borderColor: '#E0A800', backgroundColor: 'rgba(255,214,80,0.12)', borderRadius: 4 }} />
+          ))}
+          {pages.length > 1 && (
+            <Text style={{ position: 'absolute', right: 6, top: 6, backgroundColor: 'rgba(20,24,31,0.7)', color: '#fff', fontSize: 12, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: 'hidden' }}>{i + 1}/{pages.length}</Text>
+          )}
+        </View>
+      ))}
+    </View>
+  );
+  return (
+    <Modal visible transparent animationType="fade" supportedOrientations={['portrait', 'landscape', 'landscape-left', 'landscape-right']} onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: '#14181F' }}>
+        <View style={{ height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, gap: 8 }}>
+          <Text numberOfLines={1} style={{ color: '#fff', fontSize: 16, fontWeight: '700', flex: 1 }}>{title}</Text>
+          <Pressable onPress={() => setZoom((z) => Math.max(1, z / 1.5))} accessibilityLabel="Narrower" style={[btn, { opacity: zoom > 1 ? 1 : 0.4 }]}><Text style={{ color: '#fff', fontSize: 20 }}>−</Text></Pressable>
+          <Pressable onPress={() => setZoom((z) => Math.min(3.4, z * 1.5))} accessibilityLabel="Wider" style={btn}><Text style={{ color: '#fff', fontSize: 20 }}>+</Text></Pressable>
+          <Pressable onPress={onClose} accessibilityLabel="Close" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 22, color: '#fff' }}>✕</Text></Pressable>
+        </View>
+        <ScrollView ref={scroller} style={{ flex: 1 }} contentContainerStyle={{ alignItems: zoom > 1 ? 'flex-start' : 'center', paddingBottom: 30 }}>
+          {zoom > 1 ? <ScrollView horizontal contentContainerStyle={{ paddingHorizontal: 4 }}>{stack}</ScrollView> : stack}
+        </ScrollView>
+        {!!actions?.length && <ActionBar actions={actions} />}
+        {!landscape && zoom === 1 && (
+          <View pointerEvents="none" style={{ position: 'absolute', bottom: 12 + (actions?.length ? 54 : 0), left: 0, right: 0, alignItems: 'center' }}>
+            <Text style={{ color: '#fff', fontSize: 13, backgroundColor: 'rgba(20,24,31,0.85)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, overflow: 'hidden' }}>Turn your phone sideways for bigger letters · + to zoom</Text>
+          </View>
         )}
       </View>
     </Modal>

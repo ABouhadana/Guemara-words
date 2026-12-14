@@ -1,112 +1,7524 @@
 {
-"1": {
-"file": "crops/artscroll/1.jpg",
-"w": 2048,
-"h": 217
+"90": {
+"file": "crops/artscroll/90.jpg",
+"w": 1600,
+"h": 216,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-10b-2.jpg",
+"w": 1400,
+"h": 1568
+}
+],
+"marks": [
+[
+0,
+0.5957,
+0.6495,
+0.4043,
+0.0183
+],
+[
+0,
+0.063,
+0.6718,
+0.0859,
+0.0183
+]
+]
 },
-"2": {
-"file": "crops/artscroll/2.jpg",
-"w": 2048,
-"h": 217
+"101": {
+"file": "crops/artscroll/101.jpg",
+"w": 1600,
+"h": 216,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-10b-2.jpg",
+"w": 1400,
+"h": 1568
+}
+],
+"marks": [
+[
+0,
+0.3203,
+0.6713,
+0.3481,
+0.0179
+]
+]
 },
-"3": {
-"file": "crops/artscroll/3.jpg",
-"w": 2048,
-"h": 181
+"234": {
+"file": "crops/artscroll/234.jpg",
+"w": 1600,
+"h": 395,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-10b-2.jpg",
+"w": 1400,
+"h": 1568
+}
+],
+"marks": [
+[
+0,
+0.1685,
+0.1491,
+0.3364,
+0.0179
+]
+]
 },
-"4": {
-"file": "crops/artscroll/4.jpg",
-"w": 2048,
-"h": 217
+"444": {
+"file": "crops/artscroll/444.jpg",
+"w": 1600,
+"h": 340,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-10b-2.jpg",
+"w": 1400,
+"h": 1568
+}
+],
+"marks": [
+[
+0,
+0.1841,
+0.8583,
+0.3945,
+0.0205
+]
+]
 },
-"5": {
-"file": "crops/artscroll/5.jpg",
-"w": 2048,
-"h": 217
+"479": {
+"file": "crops/artscroll/479.jpg",
+"w": 1600,
+"h": 366,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-10b-1.jpg",
+"w": 1400,
+"h": 1559
 },
-"6": {
-"file": "crops/artscroll/6.jpg",
-"w": 2048,
-"h": 217
-},
-"7": {
-"file": "crops/artscroll/7.jpg",
-"w": 2048,
-"h": 265
+{
+"file": "crops/artscroll/pages/Beitzah-10b-2.jpg",
+"w": 1400,
+"h": 1568
+}
+],
+"marks": [
+[
+0,
+0.2607,
+0.9386,
+0.4844,
+0.018
+]
+]
 },
 "9": {
 "file": "crops/artscroll/9.jpg",
-"w": 2048,
-"h": 175
+"w": 1600,
+"h": 524,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-11a-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1484,
+0.231,
+0.335,
+0.0159
+]
+]
 },
-"10": {
-"file": "crops/artscroll/10.jpg",
-"w": 2048,
-"h": 217
+"32": {
+"file": "crops/artscroll/32.jpg",
+"w": 1600,
+"h": 206,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-11a-2.jpg",
+"w": 1400,
+"h": 1545
 },
-"11": {
-"file": "crops/artscroll/11.jpg",
-"w": 2048,
-"h": 175
+{
+"file": "crops/artscroll/pages/Beitzah-11a-3.jpg",
+"w": 1400,
+"h": 1564
+}
+],
+"marks": [
+[
+0,
+0.1147,
+0.9478,
+0.2427,
+0.0186
+]
+]
+},
+"341": {
+"file": "crops/artscroll/341.jpg",
+"w": 1600,
+"h": 330,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-11a-3.jpg",
+"w": 1400,
+"h": 1564
+}
+],
+"marks": [
+[
+0,
+0.1772,
+0.4458,
+0.667,
+0.0179
+]
+]
+},
+"494": {
+"file": "crops/artscroll/494.jpg",
+"w": 1600,
+"h": 243,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-11a-4.jpg",
+"w": 1400,
+"h": 1561
+}
+],
+"marks": [
+[
+0,
+0.2012,
+0.724,
+0.4219,
+0.018
+]
+]
+},
+"173": {
+"file": "crops/artscroll/173.jpg",
+"w": 1600,
+"h": 212,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-12a-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.874,
+0.7699,
+0.126,
+0.0181
+],
+[
+0,
+0.0625,
+0.7912,
+0.6777,
+0.0186
+]
+]
+},
+"487": {
+"file": "crops/artscroll/487.jpg",
+"w": 1600,
+"h": 441,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-12a-1.jpg",
+"w": 1400,
+"h": 1559
+},
+{
+"file": "crops/artscroll/pages/Beitzah-12a-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+1,
+0.2637,
+0.1823,
+0.2056,
+0.0004
+],
+[
+1,
+0.6182,
+0.1823,
+0.3237,
+0.0004
+],
+[
+1,
+0.0835,
+0.1885,
+0.8594,
+0.0119
+]
+]
+},
+"493": {
+"file": "crops/artscroll/493.jpg",
+"w": 1600,
+"h": 251,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-12a-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.2554,
+0.6274,
+0.6021,
+0.0186
+]
+]
+},
+"284": {
+"file": "crops/artscroll/284.jpg",
+"w": 1600,
+"h": 527,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-13a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.2217,
+0.175,
+0.6089,
+0.0206
+]
+]
+},
+"352": {
+"file": "crops/artscroll/352.jpg",
+"w": 1600,
+"h": 320,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-13a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.3862,
+0.6105,
+0.2632,
+0.0158
+]
+]
+},
+"445": {
+"file": "crops/artscroll/445.jpg",
+"w": 1600,
+"h": 320,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-13a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.4272,
+0.5886,
+0.5728,
+0.0184
+],
+[
+0,
+0.0625,
+0.6105,
+0.2275,
+0.018
+]
+]
+},
+"446": {
+"file": "crops/artscroll/446.jpg",
+"w": 1600,
+"h": 443,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-13a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.7046,
+0.1058,
+0.2412,
+0.0208
+]
+]
+},
+"98": {
+"file": "crops/artscroll/98.jpg",
+"w": 1600,
+"h": 291,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-14a-1.jpg",
+"w": 1400,
+"h": 1571
+}
+],
+"marks": [
+[
+0,
+0.1479,
+0.6601,
+0.1899,
+0.0157
+]
+]
+},
+"125": {
+"file": "crops/artscroll/125.jpg",
+"w": 1600,
+"h": 445,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-15b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.3652,
+0.4969,
+0.416,
+0.0186
+],
+[
+0,
+0.2314,
+0.4973,
+0.1113,
+0.0159
+]
+]
+},
+"223": {
+"file": "crops/artscroll/223.jpg",
+"w": 1600,
+"h": 264,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-15b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.6064,
+0.9702,
+0.3936,
+0.018
+],
+[
+0,
+0.062,
+0.989,
+0.167,
+0.0206
+]
+]
+},
+"260": {
+"file": "crops/artscroll/260.jpg",
+"w": 1600,
+"h": 142,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-15b-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.3208,
+0.7478,
+0.4326,
+0.0181
+]
+]
+},
+"317": {
+"file": "crops/artscroll/317.jpg",
+"w": 1600,
+"h": 282,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-15b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1626,
+0.3164,
+0.8003,
+0.0177
+]
+]
+},
+"339": {
+"file": "crops/artscroll/339.jpg",
+"w": 1600,
+"h": 563,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-16a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.2671,
+0.3868,
+0.4077,
+0.0193
+]
+]
+},
+"155": {
+"file": "crops/artscroll/155.jpg",
+"w": 1600,
+"h": 215,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-17a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1646,
+0.6004,
+0.3223,
+0.0212
+],
+[
+0,
+0.5088,
+0.6022,
+0.3159,
+0.0159
+]
+]
+},
+"96": {
+"file": "crops/artscroll/96.jpg",
+"w": 1600,
+"h": 174,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-17b-3.jpg",
+"w": 1400,
+"h": 1566
+}
+],
+"marks": [
+[
+0,
+0.4126,
+0.3544,
+0.4067,
+0.0157
+]
+]
+},
+"43": {
+"file": "crops/artscroll/43.jpg",
+"w": 1600,
+"h": 357,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-18a-3.jpg",
+"w": 1400,
+"h": 1564
+}
+],
+"marks": [
+[
+0,
+0.1528,
+0.1499,
+0.1646,
+0.0157
+]
+]
+},
+"384": {
+"file": "crops/artscroll/384.jpg",
+"w": 1600,
+"h": 211,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-18a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.8828,
+0.1632,
+0.1172,
+0.0154
+],
+[
+0,
+0.062,
+0.182,
+0.2793,
+0.0206
+]
+]
+},
+"449": {
+"file": "crops/artscroll/449.jpg",
+"w": 1600,
+"h": 334,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-18a-2.jpg",
+"w": 1400,
+"h": 1549
+}
+],
+"marks": [
+[
+0,
+0.708,
+0.5887,
+0.292,
+0.0128
+],
+[
+0,
+0.0615,
+0.6068,
+0.1348,
+0.0194
+]
+]
+},
+"450": {
+"file": "crops/artscroll/450.jpg",
+"w": 1600,
+"h": 290,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-18a-2.jpg",
+"w": 1400,
+"h": 1549
+}
+],
+"marks": [
+[
+0,
+0.6978,
+0.7718,
+0.3022,
+0.0243
+],
+[
+0,
+0.0625,
+0.797,
+0.1689,
+0.0185
+]
+]
+},
+"224": {
+"file": "crops/artscroll/224.jpg",
+"w": 1600,
+"h": 250,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-18b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.8032,
+0.2487,
+0.1968,
+0.0181
+],
+[
+0,
+0.0625,
+0.2708,
+0.3599,
+0.0186
+]
+]
+},
+"33": {
+"file": "crops/artscroll/33.jpg",
+"w": 1600,
+"h": 442,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-18b-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1411,
+0.5372,
+0.5278,
+0.0181
+]
+]
+},
+"106": {
+"file": "crops/artscroll/106.jpg",
+"w": 1600,
+"h": 597,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-19a-1.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.7236,
+0.7319,
+0.2764,
+0.0168
+],
+[
+0,
+0.0625,
+0.754,
+0.1191,
+0.0173
+]
+]
+},
+"427": {
+"file": "crops/artscroll/427.jpg",
+"w": 1600,
+"h": 495,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-19a-3.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.7026,
+0.3215,
+0.2974,
+0.0167
+]
+]
+},
+"430": {
+"file": "crops/artscroll/430.jpg",
+"w": 1600,
+"h": 495,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-19a-3.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.3462,
+0.3443,
+0.5664,
+0.018
+]
+]
+},
+"175": {
+"file": "crops/artscroll/175.jpg",
+"w": 1600,
+"h": 446,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-19b-2.jpg",
+"w": 1400,
+"h": 1547
+}
+],
+"marks": [
+[
+0,
+0.062,
+0.5652,
+0.3013,
+0.0186
+]
+]
+},
+"263": {
+"file": "crops/artscroll/263.jpg",
+"w": 1600,
+"h": 291,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-20b-1.jpg",
+"w": 1400,
+"h": 1571
+}
+],
+"marks": [
+[
+0,
+0.7178,
+0.4217,
+0.2822,
+0.0157
+],
+[
+0,
+0.0625,
+0.4439,
+0.2007,
+0.0183
+]
+]
+},
+"307": {
+"file": "crops/artscroll/307.jpg",
+"w": 1600,
+"h": 479,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-21a-2.jpg",
+"w": 1400,
+"h": 1564
+},
+{
+"file": "crops/artscroll/pages/Beitzah-21a-3.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+1,
+0.2803,
+0.0307,
+0.4253,
+0.018
+]
+]
+},
+"435": {
+"file": "crops/artscroll/435.jpg",
+"w": 1600,
+"h": 437,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-21a-2.jpg",
+"w": 1400,
+"h": 1564
+}
+],
+"marks": [
+[
+0,
+0.5142,
+0.1792,
+0.2739,
+0.0201
+]
+]
+},
+"97": {
+"file": "crops/artscroll/97.jpg",
+"w": 1600,
+"h": 174,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-21b-2.jpg",
+"w": 1400,
+"h": 1553
+}
+],
+"marks": [
+[
+0,
+0.249,
+0.6523,
+0.4551,
+0.0167
+]
+]
+},
+"214": {
+"file": "crops/artscroll/214.jpg",
+"w": 1600,
+"h": 220,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-21b-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.2056,
+0.7704,
+0.5928,
+0.0181
+]
+]
+},
+"153": {
+"file": "crops/artscroll/153.jpg",
+"w": 1600,
+"h": 212,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-22a-4.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.1426,
+0.6083,
+0.3076,
+0.018
+]
+]
+},
+"280": {
+"file": "crops/artscroll/280.jpg",
+"w": 1600,
+"h": 280,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-22a-4.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.1958,
+0.7285,
+0.6841,
+0.018
+]
+]
+},
+"62": {
+"file": "crops/artscroll/62.jpg",
+"w": 1600,
+"h": 523,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-23a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1299,
+0.7062,
+0.6035,
+0.0181
+]
+]
+},
+"230": {
+"file": "crops/artscroll/230.jpg",
+"w": 1600,
+"h": 212,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-23a-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.5854,
+0.7211,
+0.3789,
+0.018
+]
+]
+},
+"286": {
+"file": "crops/artscroll/286.jpg",
+"w": 1600,
+"h": 413,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-23a-2.jpg",
+"w": 1400,
+"h": 1559
+},
+{
+"file": "crops/artscroll/pages/Beitzah-23a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.3486,
+0.8618,
+0.4917,
+0.018
+]
+]
+},
+"45": {
+"file": "crops/artscroll/45.jpg",
+"w": 1600,
+"h": 137,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-23b-1.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1943,
+0.5575,
+0.231,
+0.0159
+]
+]
+},
+"99": {
+"file": "crops/artscroll/99.jpg",
+"w": 1600,
+"h": 294,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-23b-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.2861,
+0.3829,
+0.4126,
+0.0158
+]
+]
+},
+"213": {
+"file": "crops/artscroll/213.jpg",
+"w": 1600,
+"h": 294,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-23b-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.7002,
+0.3833,
+0.2998,
+0.0184
+],
+[
+0,
+0.062,
+0.4022,
+0.2637,
+0.0206
+]
+]
 },
 "12": {
 "file": "crops/artscroll/12.jpg",
-"w": 2048,
-"h": 175
+"w": 1600,
+"h": 137,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-24b-1.jpg",
+"w": 1400,
+"h": 1556
+}
+],
+"marks": [
+[
+0,
+0.1699,
+0.9569,
+0.167,
+0.0158
+]
+]
 },
-"13": {
-"file": "crops/artscroll/13.jpg",
-"w": 2048,
-"h": 269
+"361": {
+"file": "crops/artscroll/361.jpg",
+"w": 1600,
+"h": 602,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-25a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1328,
+0.4726,
+0.4102,
+0.0181
+]
+]
+},
+"472": {
+"file": "crops/artscroll/472.jpg",
+"w": 1600,
+"h": 250,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-25a-1.jpg",
+"w": 1400,
+"h": 1568
+}
+],
+"marks": [
+[
+0,
+0.5693,
+0.6805,
+0.4307,
+0.0183
+],
+[
+0,
+0.063,
+0.7027,
+0.1899,
+0.0183
+]
+]
+},
+"231": {
+"file": "crops/artscroll/231.jpg",
+"w": 1600,
+"h": 212,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-26b-3.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.8525,
+0.3276,
+0.1475,
+0.0158
+],
+[
+0,
+0.062,
+0.3487,
+0.4033,
+0.0184
+]
+]
+},
+"239": {
+"file": "crops/artscroll/239.jpg",
+"w": 1600,
+"h": 255,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-26b-2.jpg",
+"w": 1400,
+"h": 1567
+}
+],
+"marks": [
+[
+0,
+0.6543,
+0.1945,
+0.3457,
+0.0183
+],
+[
+0,
+0.063,
+0.2167,
+0.1343,
+0.0183
+]
+]
+},
+"366": {
+"file": "crops/artscroll/366.jpg",
+"w": 1600,
+"h": 172,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-26b-2.jpg",
+"w": 1400,
+"h": 1567
+},
+{
+"file": "crops/artscroll/pages/Beitzah-26b-3.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+1,
+0.4873,
+0.0206,
+0.5127,
+0.018
+],
+[
+1,
+0.062,
+0.0417,
+0.3071,
+0.0184
+]
+]
+},
+"86": {
+"file": "crops/artscroll/86.jpg",
+"w": 1600,
+"h": 324,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-28a-2.jpg",
+"w": 1400,
+"h": 1559
+},
+{
+"file": "crops/artscroll/pages/Beitzah-28a-3.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+1,
+0.6494,
+0.0781,
+0.3506,
+0.0158
+],
+[
+1,
+0.0625,
+0.1,
+0.2573,
+0.018
+]
+]
+},
+"342": {
+"file": "crops/artscroll/342.jpg",
+"w": 1600,
+"h": 255,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-28a-4.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.1357,
+0.3202,
+0.6494,
+0.0184
+]
+]
+},
+"325": {
+"file": "crops/artscroll/325.jpg",
+"w": 1600,
+"h": 205,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-29b-3.jpg",
+"w": 1400,
+"h": 1546
+}
+],
+"marks": [
+[
+0,
+0.5361,
+0.0252,
+0.0542,
+0.0049
+],
+[
+0,
+0.519,
+0.0442,
+0.481,
+0.0186
+],
+[
+0,
+0.0625,
+0.0615,
+0.144,
+0.0239
+]
+]
+},
+"495": {
+"file": "crops/artscroll/495.jpg",
+"w": 1600,
+"h": 205,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-29b-1.jpg",
+"w": 1400,
+"h": 1546
+}
+],
+"marks": [
+[
+0,
+0.5576,
+0.0225,
+0.064,
+0.0088
+],
+[
+0,
+0.3613,
+0.0442,
+0.5864,
+0.0181
+]
+]
+},
+"221": {
+"file": "crops/artscroll/221.jpg",
+"w": 1600,
+"h": 332,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-2a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.7798,
+0.5969,
+0.2202,
+0.0184
+],
+[
+0,
+0.062,
+0.6193,
+0.4346,
+0.0184
+]
+]
+},
+"304": {
+"file": "crops/artscroll/304.jpg",
+"w": 1600,
+"h": 216,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-30a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.4697,
+0.1605,
+0.5303,
+0.0241
+]
+]
+},
+"305": {
+"file": "crops/artscroll/305.jpg",
+"w": 1600,
+"h": 216,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-30a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.4697,
+0.1605,
+0.5303,
+0.0241
+]
+]
 },
 "14": {
 "file": "crops/artscroll/14.jpg",
-"w": 2048,
-"h": 267
+"w": 1600,
+"h": 252,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-30b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.8945,
+0.1827,
+0.1055,
+0.0186
+],
+[
+0,
+0.0625,
+0.2049,
+0.4595,
+0.0186
+]
+]
 },
-"15": {
-"file": "crops/artscroll/15.jpg",
-"w": 2048,
-"h": 261
+"203": {
+"file": "crops/artscroll/203.jpg",
+"w": 1600,
+"h": 252,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-30b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1313,
+0.1823,
+0.1963,
+0.0159
+]
+]
 },
-"16": {
-"file": "crops/artscroll/16.jpg",
-"w": 2048,
-"h": 267
+"471": {
+"file": "crops/artscroll/471.jpg",
+"w": 1600,
+"h": 573,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-30b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.2041,
+0.5881,
+0.6455,
+0.0181
+]
+]
 },
-"17": {
-"file": "crops/artscroll/17.jpg",
-"w": 2048,
-"h": 217
+"10": {
+"file": "crops/artscroll/10.jpg",
+"w": 1600,
+"h": 142,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-32a-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.2173,
+0.3889,
+0.3999,
+0.0186
+]
+]
 },
-"19": {
-"file": "crops/artscroll/19.jpg",
-"w": 2048,
-"h": 217
+"6": {
+"file": "crops/artscroll/6.jpg",
+"w": 1600,
+"h": 174,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-33b-3.jpg",
+"w": 1400,
+"h": 1569
+}
+],
+"marks": [
+[
+0,
+0.1631,
+0.7948,
+0.3447,
+0.0183
+]
+]
 },
-"18": {
-"file": "crops/artscroll/18.jpg",
-"w": 2048,
-"h": 217
+"197": {
+"file": "crops/artscroll/197.jpg",
+"w": 1600,
+"h": 405,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-33b-1.jpg",
+"w": 1400,
+"h": 1567
+}
+],
+"marks": [
+[
+0,
+0.2471,
+0.6348,
+0.7529,
+0.0179
+],
+[
+0,
+0.062,
+0.6562,
+0.0537,
+0.0157
+]
+]
 },
-"20": {
-"file": "crops/artscroll/20.jpg",
-"w": 2048,
-"h": 305
+"428": {
+"file": "crops/artscroll/428.jpg",
+"w": 1600,
+"h": 291,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-33b-1.jpg",
+"w": 1400,
+"h": 1567
+}
+],
+"marks": [
+[
+0,
+0.7314,
+0.4171,
+0.2686,
+0.0157
+],
+[
+0,
+0.062,
+0.4372,
+0.5151,
+0.0201
+]
+]
 },
-"21": {
-"file": "crops/artscroll/21.jpg",
-"w": 2048,
-"h": 217
+"133": {
+"file": "crops/artscroll/133.jpg",
+"w": 1600,
+"h": 176,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-35a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.3345,
+0.6132,
+0.6309,
+0.018
+]
+]
 },
-"23": {
-"file": "crops/artscroll/23.jpg",
-"w": 2048,
-"h": 217
+"232": {
+"file": "crops/artscroll/232.jpg",
+"w": 1600,
+"h": 490,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-35b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.5376,
+0.4772,
+0.4072,
+0.0184
+]
+]
+},
+"287": {
+"file": "crops/artscroll/287.jpg",
+"w": 1600,
+"h": 326,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-35a-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.6709,
+0.1535,
+0.3291,
+0.0127
+],
+[
+0,
+0.0625,
+0.1737,
+0.2158,
+0.0184
+]
+]
+},
+"302": {
+"file": "crops/artscroll/302.jpg",
+"w": 1600,
+"h": 608,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-35b-3.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.8569,
+0.739,
+0.1431,
+0.018
+],
+[
+0,
+0.063,
+0.761,
+0.3872,
+0.0184
+]
+]
 },
 "25": {
 "file": "crops/artscroll/25.jpg",
-"w": 2048,
-"h": 175
+"w": 1600,
+"h": 205,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-36a-2.jpg",
+"w": 1400,
+"h": 1561
+}
+],
+"marks": [
+[
+0,
+0.1162,
+0.6055,
+0.1616,
+0.0158
+]
+]
+},
+"165": {
+"file": "crops/artscroll/165.jpg",
+"w": 1600,
+"h": 290,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-36a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.2036,
+0.4434,
+0.3921,
+0.0181
+]
+]
+},
+"364": {
+"file": "crops/artscroll/364.jpg",
+"w": 1600,
+"h": 215,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-36a-5.jpg",
+"w": 1400,
+"h": 1568
+},
+{
+"file": "crops/artscroll/pages/Beitzah-36a-6.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+1,
+0.062,
+0.0066,
+0.4028,
+0.0208
+]
+]
+},
+"162": {
+"file": "crops/artscroll/162.jpg",
+"w": 1600,
+"h": 243,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-36b-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.2822,
+0.331,
+0.7178,
+0.0181
+],
+[
+0,
+0.062,
+0.3522,
+0.0659,
+0.0186
+]
+]
+},
+"163": {
+"file": "crops/artscroll/163.jpg",
+"w": 1600,
+"h": 243,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-36b-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.3145,
+0.331,
+0.2964,
+0.0168
+]
+]
+},
+"400": {
+"file": "crops/artscroll/400.jpg",
+"w": 1600,
+"h": 243,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-37a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.7695,
+0.7899,
+0.2305,
+0.0184
+],
+[
+0,
+0.0625,
+0.8149,
+0.0918,
+0.014
+]
+]
+},
+"308": {
+"file": "crops/artscroll/308.jpg",
+"w": 1600,
+"h": 253,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-37b-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.5098,
+0.2066,
+0.4673,
+0.0181
+]
+]
+},
+"309": {
+"file": "crops/artscroll/309.jpg",
+"w": 1600,
+"h": 253,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-37b-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.2026,
+0.2487,
+0.3071,
+0.0208
+]
+]
+},
+"375": {
+"file": "crops/artscroll/375.jpg",
+"w": 1600,
+"h": 291,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-37b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.062,
+0.6202,
+0.4985,
+0.0184
+]
+]
+},
+"470": {
+"file": "crops/artscroll/470.jpg",
+"w": 1600,
+"h": 291,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-37b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.7065,
+0.4854,
+0.2935,
+0.0181
+],
+[
+0,
+0.0625,
+0.508,
+0.0762,
+0.0173
+]
+]
+},
+"16": {
+"file": "crops/artscroll/16.jpg",
+"w": 1600,
+"h": 359,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-38b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.5947,
+0.5606,
+0.4053,
+0.0186
+],
+[
+0,
+0.0625,
+0.5827,
+0.2607,
+0.0181
+]
+]
+},
+"148": {
+"file": "crops/artscroll/148.jpg",
+"w": 1600,
+"h": 359,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-38b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.7568,
+0.5606,
+0.2432,
+0.0181
+],
+[
+0,
+0.0625,
+0.5832,
+0.0889,
+0.0177
+]
+]
+},
+"149": {
+"file": "crops/artscroll/149.jpg",
+"w": 1600,
+"h": 359,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-38b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1528,
+0.5827,
+0.4062,
+0.0181
+]
+]
+},
+"443": {
+"file": "crops/artscroll/443.jpg",
+"w": 1600,
+"h": 173,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-39a-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.396,
+0.6947,
+0.5083,
+0.0208
+]
+]
+},
+"1": {
+"file": "crops/artscroll/1.jpg",
+"w": 1600,
+"h": 330,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-3b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.0625,
+0.4265,
+0.3345,
+0.0181
+]
+]
+},
+"26": {
+"file": "crops/artscroll/26.jpg",
+"w": 1600,
+"h": 330,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-3b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.2861,
+0.3832,
+0.3354,
+0.0181
+]
+]
+},
+"40": {
+"file": "crops/artscroll/40.jpg",
+"w": 1600,
+"h": 451,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-3b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.124,
+0.1956,
+0.5405,
+0.0186
+]
+]
+},
+"51": {
+"file": "crops/artscroll/51.jpg",
+"w": 1600,
+"h": 451,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-3b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.2051,
+0.1956,
+0.4595,
+0.0186
+]
+]
+},
+"78": {
+"file": "crops/artscroll/78.jpg",
+"w": 1600,
+"h": 330,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-3b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.062,
+0.4265,
+0.335,
+0.0186
+]
+]
+},
+"290": {
+"file": "crops/artscroll/290.jpg",
+"w": 1600,
+"h": 463,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-3b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.437,
+0.7181,
+0.3999,
+0.0204
+]
+]
+},
+"161": {
+"file": "crops/artscroll/161.jpg",
+"w": 1600,
+"h": 243,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-40a-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.1826,
+0.8737,
+0.2188,
+0.018
+]
+]
+},
+"20": {
+"file": "crops/artscroll/20.jpg",
+"w": 1600,
+"h": 360,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-4b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.9399,
+0.0882,
+0.042,
+0.0154
+],
+[
+0,
+0.0625,
+0.1079,
+0.1924,
+0.0211
+],
+[
+0,
+0.2754,
+0.1101,
+0.2065,
+0.0154
+]
+]
+},
+"222": {
+"file": "crops/artscroll/222.jpg",
+"w": 1600,
+"h": 558,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-4b-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.7236,
+0.2066,
+0.1035,
+0.0155
+],
+[
+0,
+0.0527,
+0.2296,
+0.5776,
+0.0186
+]
+]
+},
+"100": {
+"file": "crops/artscroll/100.jpg",
+"w": 1600,
+"h": 182,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-5b-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.8228,
+0.7801,
+0.1772,
+0.0159
+]
+]
+},
+"183": {
+"file": "crops/artscroll/183.jpg",
+"w": 1600,
+"h": 360,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-5b-1.jpg",
+"w": 1400,
+"h": 1560
+}
+],
+"marks": [
+[
+0,
+0.3042,
+0.2095,
+0.6079,
+0.018
+]
+]
+},
+"318": {
+"file": "crops/artscroll/318.jpg",
+"w": 1600,
+"h": 395,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-5b-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1646,
+0.3518,
+0.3931,
+0.0181
+]
+]
+},
+"403": {
+"file": "crops/artscroll/403.jpg",
+"w": 1600,
+"h": 395,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-5b-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.7769,
+0.3518,
+0.2231,
+0.0181
+],
+[
+0,
+0.0625,
+0.373,
+0.3755,
+0.0186
+]
+]
+},
+"29": {
+"file": "crops/artscroll/29.jpg",
+"w": 1600,
+"h": 213,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-6b-1.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1924,
+0.4823,
+0.4165,
+0.0181
+]
+]
+},
+"199": {
+"file": "crops/artscroll/199.jpg",
+"w": 1600,
+"h": 327,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-6b-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.2388,
+0.1215,
+0.5957,
+0.018
+]
+]
+},
+"200": {
+"file": "crops/artscroll/200.jpg",
+"w": 1600,
+"h": 373,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-6b-2.jpg",
+"w": 1400,
+"h": 1559
+},
+{
+"file": "crops/artscroll/pages/Beitzah-6b-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+1,
+0.7012,
+0.0668,
+0.2988,
+0.0181
+],
+[
+1,
+0.063,
+0.0898,
+0.4458,
+0.0186
+]
+]
+},
+"132": {
+"file": "crops/artscroll/132.jpg",
+"w": 1600,
+"h": 416,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-7a-2.jpg",
+"w": 1400,
+"h": 1553
+}
+],
+"marks": [
+[
+0,
+0.5503,
+0.7782,
+0.0938,
+0.0128
+]
+]
+},
+"167": {
+"file": "crops/artscroll/167.jpg",
+"w": 1600,
+"h": 256,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-7a-2.jpg",
+"w": 1400,
+"h": 1553
+}
+],
+"marks": [
+[
+0,
+0.1182,
+0.5154,
+0.3008,
+0.0158
+]
+]
+},
+"399": {
+"file": "crops/artscroll/399.jpg",
+"w": 1600,
+"h": 215,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-7a-1.jpg",
+"w": 1400,
+"h": 1561
+}
+],
+"marks": [
+[
+0,
+0.75,
+0.0876,
+0.25,
+0.0184
+],
+[
+0,
+0.0625,
+0.109,
+0.2207,
+0.018
+]
+]
+},
+"483": {
+"file": "crops/artscroll/483.jpg",
+"w": 1600,
+"h": 416,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-7a-2.jpg",
+"w": 1400,
+"h": 1553
+}
+],
+"marks": [
+[
+0,
+0.104,
+0.7975,
+0.4941,
+0.018
+]
+]
+},
+"108": {
+"file": "crops/artscroll/108.jpg",
+"w": 1600,
+"h": 174,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-7b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.542,
+0.0232,
+0.0542,
+0.0061
+],
+[
+0,
+0.9541,
+0.0447,
+0.0459,
+0.0149
+],
+[
+0,
+0.063,
+0.0649,
+0.7793,
+0.0184
+]
+]
+},
+"120": {
+"file": "crops/artscroll/120.jpg",
+"w": 1600,
+"h": 552,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-7b-2.jpg",
+"w": 1400,
+"h": 1570
+}
+],
+"marks": [
+[
+0,
+0.7329,
+0.6986,
+0.2671,
+0.0157
+],
+[
+0,
+0.062,
+0.7204,
+0.1909,
+0.0179
+]
+]
+},
+"195": {
+"file": "crops/artscroll/195.jpg",
+"w": 1600,
+"h": 293,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-7b-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.957,
+0.2482,
+0.043,
+0.0155
+],
+[
+0,
+0.063,
+0.2704,
+0.5527,
+0.0186
+]
+]
+},
+"208": {
+"file": "crops/artscroll/208.jpg",
+"w": 1600,
+"h": 327,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-7b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.189,
+0.4632,
+0.5464,
+0.018
+]
+]
+},
+"138": {
+"file": "crops/artscroll/138.jpg",
+"w": 1600,
+"h": 213,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-8a-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.8379,
+0.5649,
+0.1621,
+0.018
+],
+[
+0,
+0.0625,
+0.5868,
+0.2754,
+0.0167
+]
+]
+},
+"139": {
+"file": "crops/artscroll/139.jpg",
+"w": 1600,
+"h": 213,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-8a-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.5391,
+0.5868,
+0.4609,
+0.018
+],
+[
+0,
+0.0625,
+0.6079,
+0.0547,
+0.0184
+]
+]
+},
+"144": {
+"file": "crops/artscroll/144.jpg",
+"w": 1600,
+"h": 251,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-8b-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.5825,
+0.4434,
+0.353,
+0.0181
+]
+]
+},
+"196": {
+"file": "crops/artscroll/196.jpg",
+"w": 1600,
+"h": 282,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-8b-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.5283,
+0.6137,
+0.1797,
+0.0181
+]
+]
+},
+"370": {
+"file": "crops/artscroll/370.jpg",
+"w": 1600,
+"h": 282,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-8b-2.jpg",
+"w": 1400,
+"h": 1554
+}
+],
+"marks": [
+[
+0,
+0.5312,
+0.2055,
+0.4688,
+0.0185
+],
+[
+0,
+0.0625,
+0.2279,
+0.2148,
+0.018
+]
+]
+},
+"371": {
+"file": "crops/artscroll/371.jpg",
+"w": 1600,
+"h": 282,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-8b-2.jpg",
+"w": 1400,
+"h": 1554
+}
+],
+"marks": [
+[
+0,
+0.5312,
+0.2055,
+0.4688,
+0.0185
+],
+[
+0,
+0.0625,
+0.2279,
+0.2148,
+0.018
+]
+]
+},
+"372": {
+"file": "crops/artscroll/372.jpg",
+"w": 1600,
+"h": 282,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-8b-2.jpg",
+"w": 1400,
+"h": 1554
+}
+],
+"marks": [
+[
+0,
+0.1743,
+0.249,
+0.6616,
+0.018
+]
+]
+},
+"174": {
+"file": "crops/artscroll/174.jpg",
+"w": 1600,
+"h": 251,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-9a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.5444,
+0.425,
+0.4556,
+0.0189
+],
+[
+0,
+0.0625,
+0.4474,
+0.2817,
+0.0184
+]
+]
+},
+"482": {
+"file": "crops/artscroll/482.jpg",
+"w": 1600,
+"h": 376,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-9a-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1489,
+0.6863,
+0.4263,
+0.0181
+]
+]
+},
+"4": {
+"file": "crops/artscroll/4.jpg",
+"w": 1600,
+"h": 217,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-9b-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.0625,
+0.2292,
+0.4336,
+0.0186
+]
+]
+},
+"345": {
+"file": "crops/artscroll/345.jpg",
+"w": 1600,
+"h": 605,
+"pages": [
+{
+"file": "crops/artscroll/pages/Beitzah-9b-1.jpg",
+"w": 1400,
+"h": 1559
+},
+{
+"file": "crops/artscroll/pages/Beitzah-9b-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.5122,
+0.8939,
+0.4878,
+0.018
+]
+]
+},
+"107": {
+"file": "crops/artscroll/107.jpg",
+"w": 1600,
+"h": 752,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-10a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.834,
+0.6132,
+0.166,
+0.0171
+],
+[
+0,
+0.0625,
+0.6342,
+0.4248,
+0.0184
+]
+]
+},
+"220": {
+"file": "crops/artscroll/220.jpg",
+"w": 1600,
+"h": 560,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-10a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.5425,
+0.7991,
+0.4575,
+0.0184
+],
+[
+0,
+0.0625,
+0.8167,
+0.4473,
+0.0241
+]
+]
+},
+"241": {
+"file": "crops/artscroll/241.jpg",
+"w": 1600,
+"h": 213,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-10a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.5801,
+0.8177,
+0.4199,
+0.0181
+]
+]
+},
+"424": {
+"file": "crops/artscroll/424.jpg",
+"w": 1600,
+"h": 793,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-10a-5.jpg",
+"w": 1400,
+"h": 1558
+}
+],
+"marks": [
+[
+0,
+0.6694,
+0.3418,
+0.3306,
+0.0184
+],
+[
+0,
+0.0625,
+0.362,
+0.3535,
+0.0202
+]
+]
+},
+"457": {
+"file": "crops/artscroll/457.jpg",
+"w": 1600,
+"h": 410,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-10a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1685,
+0.3841,
+0.4854,
+0.0181
+]
+]
+},
+"39": {
+"file": "crops/artscroll/39.jpg",
+"w": 1600,
+"h": 408,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-10b-7.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.8472,
+0.2978,
+0.1528,
+0.0181
+],
+[
+0,
+0.062,
+0.3199,
+0.2793,
+0.0155
+]
+]
+},
+"72": {
+"file": "crops/artscroll/72.jpg",
+"w": 1600,
+"h": 252,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-10b-3.jpg",
+"w": 1400,
+"h": 1566
+}
+],
+"marks": [
+[
+0,
+0.2607,
+0.7879,
+0.583,
+0.0179
+]
+]
+},
+"346": {
+"file": "crops/artscroll/346.jpg",
+"w": 1600,
+"h": 542,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-10b-2.jpg",
+"w": 1400,
+"h": 1550
+}
+],
+"marks": [
+[
+0,
+0.9072,
+0.2267,
+0.0928,
+0.0128
+],
+[
+0,
+0.062,
+0.2501,
+0.1963,
+0.0141
+]
+]
+},
+"383": {
+"file": "crops/artscroll/383.jpg",
+"w": 1600,
+"h": 252,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-10b-5.jpg",
+"w": 1400,
+"h": 1547
+}
+],
+"marks": [
+[
+0,
+0.7544,
+0.5294,
+0.2456,
+0.0181
+]
+]
+},
+"492": {
+"file": "crops/artscroll/492.jpg",
+"w": 1600,
+"h": 273,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-10b-6.jpg",
+"w": 1400,
+"h": 1559
+},
+{
+"file": "crops/artscroll/pages/Berakhot-10b-7.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+1,
+0.7163,
+0.0872,
+0.2529,
+0.0181
+]
+]
+},
+"80": {
+"file": "crops/artscroll/80.jpg",
+"w": 1600,
+"h": 288,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-11a-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.8315,
+0.8044,
+0.1685,
+0.0175
+],
+[
+0,
+0.062,
+0.8254,
+0.1782,
+0.0175
+]
+]
+},
+"81": {
+"file": "crops/artscroll/81.jpg",
+"w": 1600,
+"h": 288,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-11a-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.2568,
+0.7825,
+0.3774,
+0.0184
+]
+]
+},
+"121": {
+"file": "crops/artscroll/121.jpg",
+"w": 1600,
+"h": 470,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-11a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.3105,
+0.3053,
+0.5322,
+0.0181
+]
+]
+},
+"146": {
+"file": "crops/artscroll/146.jpg",
+"w": 1600,
+"h": 288,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-11a-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.6377,
+0.7825,
+0.3623,
+0.018
+],
+[
+0,
+0.0625,
+0.8048,
+0.0742,
+0.0175
+]
+]
+},
+"179": {
+"file": "crops/artscroll/179.jpg",
+"w": 1600,
+"h": 735,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-11a-4.jpg",
+"w": 1400,
+"h": 1562
+}
+],
+"marks": [
+[
+0,
+0.062,
+0.7072,
+0.2534,
+0.0184
+]
+]
+},
+"191": {
+"file": "crops/artscroll/191.jpg",
+"w": 1600,
+"h": 470,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-11a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.8457,
+0.2841,
+0.1543,
+0.0159
+],
+[
+0,
+0.0625,
+0.3058,
+0.2085,
+0.0181
+]
+]
+},
+"53": {
+"file": "crops/artscroll/53.jpg",
+"w": 1600,
+"h": 176,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-11b-2.jpg",
+"w": 1400,
+"h": 1561
+}
+],
+"marks": [
+[
+0,
+0.5898,
+0.6436,
+0.4102,
+0.018
+],
+[
+0,
+0.0625,
+0.6637,
+0.1772,
+0.0201
+]
+]
+},
+"68": {
+"file": "crops/artscroll/68.jpg",
+"w": 1600,
+"h": 243,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-11b-3.jpg",
+"w": 1400,
+"h": 1554
+}
+],
+"marks": [
+[
+0,
+0.2407,
+0.4448,
+0.6279,
+0.018
+]
+]
+},
+"312": {
+"file": "crops/artscroll/312.jpg",
+"w": 1600,
+"h": 176,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-11b-2.jpg",
+"w": 1400,
+"h": 1561
+}
+],
+"marks": [
+[
+0,
+0.4512,
+0.6655,
+0.4341,
+0.018
+]
+]
+},
+"434": {
+"file": "crops/artscroll/434.jpg",
+"w": 1600,
+"h": 455,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-11b-3.jpg",
+"w": 1400,
+"h": 1554
+}
+],
+"marks": [
+[
+0,
+0.5713,
+0.7145,
+0.2944,
+0.0207
+]
+]
+},
+"7": {
+"file": "crops/artscroll/7.jpg",
+"w": 1600,
+"h": 369,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-12b-3.jpg",
+"w": 1400,
+"h": 1566
+}
+],
+"marks": [
+[
+0,
+0.6812,
+0.8856,
+0.3188,
+0.0183
+],
+[
+0,
+0.0625,
+0.9066,
+0.0991,
+0.0179
+]
+]
+},
+"55": {
+"file": "crops/artscroll/55.jpg",
+"w": 1600,
+"h": 213,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-12b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.3979,
+0.0868,
+0.2495,
+0.018
+]
+]
+},
+"147": {
+"file": "crops/artscroll/147.jpg",
+"w": 1600,
+"h": 255,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-12b-3.jpg",
+"w": 1400,
+"h": 1566
+}
+],
+"marks": [
+[
+0,
+0.8491,
+0.6779,
+0.1284,
+0.0179
+]
+]
+},
+"264": {
+"file": "crops/artscroll/264.jpg",
+"w": 1600,
+"h": 176,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-12b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.3892,
+0.8851,
+0.4702,
+0.018
+]
+]
+},
+"38": {
+"file": "crops/artscroll/38.jpg",
+"w": 1600,
+"h": 213,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-13a-5.jpg",
+"w": 1400,
+"h": 1553
+}
+],
+"marks": [
+[
+0,
+0.2202,
+0.7993,
+0.6997,
+0.018
+]
+]
+},
+"44": {
+"file": "crops/artscroll/44.jpg",
+"w": 1600,
+"h": 213,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-13a-5.jpg",
+"w": 1400,
+"h": 1553
+}
+],
+"marks": [
+[
+0,
+0.2202,
+0.7993,
+0.2529,
+0.0176
+]
+]
+},
+"64": {
+"file": "crops/artscroll/64.jpg",
+"w": 1600,
+"h": 332,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-13a-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.3208,
+0.7261,
+0.313,
+0.0181
+]
+]
+},
+"104": {
+"file": "crops/artscroll/104.jpg",
+"w": 1600,
+"h": 213,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-13a-5.jpg",
+"w": 1400,
+"h": 1553
+}
+],
+"marks": [
+[
+0,
+0.2202,
+0.7993,
+0.2529,
+0.0176
+]
+]
+},
+"169": {
+"file": "crops/artscroll/169.jpg",
+"w": 1600,
+"h": 215,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-13a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.9126,
+0.3754,
+0.0874,
+0.0154
+],
+[
+0,
+0.0625,
+0.3982,
+0.2578,
+0.0184
+]
+]
+},
+"172": {
+"file": "crops/artscroll/172.jpg",
+"w": 1600,
+"h": 159,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-13a-4.jpg",
+"w": 1400,
+"h": 1546
+}
+],
+"marks": [
+[
+0,
+0.3218,
+0.9624,
+0.3896,
+0.0159
+]
+]
+},
+"201": {
+"file": "crops/artscroll/201.jpg",
+"w": 1600,
+"h": 212,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-13a-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1636,
+0.3412,
+0.4858,
+0.0181
+]
+]
+},
+"35": {
+"file": "crops/artscroll/35.jpg",
+"w": 1600,
+"h": 212,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-14b-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.5762,
+0.2907,
+0.4238,
+0.0186
+],
+[
+0,
+0.063,
+0.3133,
+0.3315,
+0.0186
+]
+]
+},
+"36": {
+"file": "crops/artscroll/36.jpg",
+"w": 1600,
+"h": 212,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-14b-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.4946,
+0.3128,
+0.5054,
+0.0181
+],
+[
+0,
+0.0625,
+0.3341,
+0.0933,
+0.0159
+]
+]
+},
+"52": {
+"file": "crops/artscroll/52.jpg",
+"w": 1600,
+"h": 174,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-14b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.29,
+0.1632,
+0.2896,
+0.0184
+]
+]
+},
+"128": {
+"file": "crops/artscroll/128.jpg",
+"w": 1600,
+"h": 212,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-14b-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.5679,
+0.3128,
+0.4321,
+0.0181
+],
+[
+0,
+0.0625,
+0.3341,
+0.0933,
+0.0159
+]
+]
+},
+"129": {
+"file": "crops/artscroll/129.jpg",
+"w": 1600,
+"h": 212,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-14b-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.126,
+0.3128,
+0.269,
+0.0181
+]
+]
+},
+"209": {
+"file": "crops/artscroll/209.jpg",
+"w": 1600,
+"h": 363,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-14b-5.jpg",
+"w": 1400,
+"h": 1562
+}
+],
+"marks": [
+[
+0,
+0.1597,
+0.4521,
+0.4277,
+0.0184
+]
+]
+},
+"432": {
+"file": "crops/artscroll/432.jpg",
+"w": 1600,
+"h": 323,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-14b-5.jpg",
+"w": 1400,
+"h": 1562
+}
+],
+"marks": [
+[
+0,
+0.6304,
+0.8932,
+0.3389,
+0.0158
+]
+]
+},
+"5": {
+"file": "crops/artscroll/5.jpg",
+"w": 1600,
+"h": 295,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-15a-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.4697,
+0.8611,
+0.5303,
+0.0181
+]
+]
+},
+"28": {
+"file": "crops/artscroll/28.jpg",
+"w": 1600,
+"h": 209,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-15a-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1421,
+0.9341,
+0.2573,
+0.0159
+]
+]
+},
+"433": {
+"file": "crops/artscroll/433.jpg",
+"w": 1600,
+"h": 293,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-15a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.9155,
+0.2469,
+0.0845,
+0.018
+],
+[
+0,
+0.0625,
+0.2689,
+0.2822,
+0.0184
+]
+]
+},
+"462": {
+"file": "crops/artscroll/462.jpg",
+"w": 1600,
+"h": 209,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-15a-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.6309,
+0.9558,
+0.1196,
+0.0177
+]
+]
+},
+"464": {
+"file": "crops/artscroll/464.jpg",
+"w": 1600,
+"h": 209,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-15a-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.4575,
+0.9558,
+0.1724,
+0.0177
+]
+]
+},
+"465": {
+"file": "crops/artscroll/465.jpg",
+"w": 1600,
+"h": 295,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-15a-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.6089,
+0.8173,
+0.3643,
+0.0146
+]
+]
+},
+"73": {
+"file": "crops/artscroll/73.jpg",
+"w": 1600,
+"h": 367,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-15b-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.3867,
+0.1827,
+0.6133,
+0.0186
+],
+[
+0,
+0.062,
+0.2053,
+0.2207,
+0.0155
+]
+]
+},
+"134": {
+"file": "crops/artscroll/134.jpg",
+"w": 1600,
+"h": 295,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-15a-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.813,
+0.8836,
+0.187,
+0.0186
+],
+[
+0,
+0.062,
+0.9027,
+0.1216,
+0.0208
+]
+]
+},
+"145": {
+"file": "crops/artscroll/145.jpg",
+"w": 1600,
+"h": 552,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-15b-3.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.2852,
+0.4175,
+0.2896,
+0.018
+]
+]
+},
+"166": {
+"file": "crops/artscroll/166.jpg",
+"w": 1600,
+"h": 479,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-15b-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.4839,
+0.4137,
+0.3887,
+0.0181
+]
+]
+},
+"229": {
+"file": "crops/artscroll/229.jpg",
+"w": 1600,
+"h": 327,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-15b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.3154,
+0.1851,
+0.4878,
+0.018
+]
+]
+},
+"238": {
+"file": "crops/artscroll/238.jpg",
+"w": 1600,
+"h": 253,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-15b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.1235,
+0.4904,
+0.335,
+0.018
+]
+]
+},
+"265": {
+"file": "crops/artscroll/265.jpg",
+"w": 1600,
+"h": 291,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-15a-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.5283,
+0.3947,
+0.3135,
+0.0186
+]
+]
+},
+"301": {
+"file": "crops/artscroll/301.jpg",
+"w": 1600,
+"h": 437,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-15a-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.2188,
+0.6867,
+0.5776,
+0.0186
+]
+]
+},
+"310": {
+"file": "crops/artscroll/310.jpg",
+"w": 1600,
+"h": 327,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-15b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.1978,
+0.164,
+0.3179,
+0.0184
+]
+]
+},
+"272": {
+"file": "crops/artscroll/272.jpg",
+"w": 1600,
+"h": 645,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-16a-3.jpg",
+"w": 1400,
+"h": 1545
+},
+{
+"file": "crops/artscroll/pages/Berakhot-16a-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+1,
+0.749,
+0.1385,
+0.1445,
+0.0133
+],
+[
+1,
+0.0522,
+0.1566,
+0.062,
+0.0195
+]
+]
+},
+"276": {
+"file": "crops/artscroll/276.jpg",
+"w": 1600,
+"h": 212,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-16a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.231,
+0.8526,
+0.3975,
+0.0206
+],
+[
+0,
+0.6499,
+0.8544,
+0.3501,
+0.018
+],
+[
+0,
+0.0625,
+0.875,
+0.0547,
+0.0158
+]
+]
+},
+"314": {
+"file": "crops/artscroll/314.jpg",
+"w": 1600,
+"h": 645,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-16a-3.jpg",
+"w": 1400,
+"h": 1545
+},
+{
+"file": "crops/artscroll/pages/Berakhot-16a-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+1,
+0.6313,
+0.0925,
+0.2622,
+0.0142
+],
+[
+1,
+0.0596,
+0.1128,
+0.4893,
+0.0186
+]
+]
+},
+"374": {
+"file": "crops/artscroll/374.jpg",
+"w": 1600,
+"h": 574,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-16a-2.jpg",
+"w": 1400,
+"h": 1568
+}
+],
+"marks": [
+[
+0,
+0.5107,
+0.6582,
+0.4893,
+0.0179
+],
+[
+0,
+0.0625,
+0.6809,
+0.0576,
+0.0157
+]
+]
+},
+"491": {
+"file": "crops/artscroll/491.jpg",
+"w": 1600,
+"h": 212,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-16a-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.437,
+0.8102,
+0.4561,
+0.0159
+]
+]
+},
+"30": {
+"file": "crops/artscroll/30.jpg",
+"w": 1600,
+"h": 216,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-16b-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1465,
+0.1827,
+0.459,
+0.0208
+],
+[
+0,
+0.6318,
+0.1876,
+0.1826,
+0.0155
+]
+]
+},
+"54": {
+"file": "crops/artscroll/54.jpg",
+"w": 1600,
+"h": 176,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-17a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.3848,
+0.2482,
+0.2368,
+0.0261
+]
+]
+},
+"426": {
+"file": "crops/artscroll/426.jpg",
+"w": 1600,
+"h": 479,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-17a-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.6274,
+0.131,
+0.3501,
+0.0186
+]
+]
+},
+"228": {
+"file": "crops/artscroll/228.jpg",
+"w": 1600,
+"h": 252,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-17b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.9434,
+0.6737,
+0.0566,
+0.0154
+],
+[
+0,
+0.0625,
+0.6947,
+0.2695,
+0.0184
+]
+]
+},
+"268": {
+"file": "crops/artscroll/268.jpg",
+"w": 1600,
+"h": 916,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-17b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.8237,
+0.6628,
+0.1763,
+0.0173
+],
+[
+0,
+0.0625,
+0.6841,
+0.0615,
+0.0186
+]
+]
+},
+"323": {
+"file": "crops/artscroll/323.jpg",
+"w": 1600,
+"h": 497,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-17b-3.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.1084,
+0.7509,
+0.6689,
+0.0184
+]
+]
+},
+"11": {
+"file": "crops/artscroll/11.jpg",
+"w": 1600,
+"h": 321,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-18a-2.jpg",
+"w": 1400,
+"h": 1548
+},
+{
+"file": "crops/artscroll/pages/Berakhot-18a-3.jpg",
+"w": 1400,
+"h": 1569
+}
+],
+"marks": [
+[
+0,
+0.1602,
+0.8976,
+0.2646,
+0.0159
+]
+]
+},
+"111": {
+"file": "crops/artscroll/111.jpg",
+"w": 1600,
+"h": 1195,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-18b-3.jpg",
+"w": 1400,
+"h": 1555
+},
+{
+"file": "crops/artscroll/pages/Berakhot-18b-4.jpg",
+"w": 1400,
+"h": 1566
+}
+],
+"marks": [
+[
+0,
+0.3228,
+0.9833,
+0.4531,
+0.018
+]
+]
+},
+"252": {
+"file": "crops/artscroll/252.jpg",
+"w": 1600,
+"h": 223,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-18b-3.jpg",
+"w": 1400,
+"h": 1555
+}
+],
+"marks": [
+[
+0,
+0.2632,
+0.4242,
+0.3462,
+0.018
+]
+]
+},
+"410": {
+"file": "crops/artscroll/410.jpg",
+"w": 1600,
+"h": 432,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-18b-4.jpg",
+"w": 1400,
+"h": 1566
+}
+],
+"marks": [
+[
+0,
+0.6035,
+0.9633,
+0.2476,
+0.0183
+]
+]
+},
+"34": {
+"file": "crops/artscroll/34.jpg",
+"w": 1600,
+"h": 212,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-19a-3.jpg",
+"w": 1400,
+"h": 1546
+}
+],
+"marks": [
+[
+0,
+0.6143,
+0.8842,
+0.3857,
+0.0181
+],
+[
+0,
+0.062,
+0.9054,
+0.0718,
+0.0159
+]
+]
+},
+"115": {
+"file": "crops/artscroll/115.jpg",
+"w": 1600,
+"h": 552,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-19a-2.jpg",
+"w": 1400,
+"h": 1556
+}
+],
+"marks": [
+[
+0,
+0.8159,
+0.5554,
+0.1841,
+0.0167
+],
+[
+0,
+0.0625,
+0.5764,
+0.105,
+0.0185
+]
+]
+},
+"117": {
+"file": "crops/artscroll/117.jpg",
+"w": 1600,
+"h": 552,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-19a-2.jpg",
+"w": 1400,
+"h": 1556
+}
+],
+"marks": [
+[
+0,
+0.1919,
+0.5764,
+0.3008,
+0.0158
+]
+]
+},
+"289": {
+"file": "crops/artscroll/289.jpg",
+"w": 1600,
+"h": 294,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-19a-3.jpg",
+"w": 1400,
+"h": 1546
+},
+{
+"file": "crops/artscroll/pages/Berakhot-19a-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+1,
+0.0801,
+0.0646,
+0.2271,
+0.0195
+]
+]
+},
+"298": {
+"file": "crops/artscroll/298.jpg",
+"w": 1600,
+"h": 329,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-19a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.2422,
+0.7583,
+0.3628,
+0.0158
+]
+]
+},
+"48": {
+"file": "crops/artscroll/48.jpg",
+"w": 1600,
+"h": 495,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-19b-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.146,
+0.2744,
+0.1968,
+0.018
+]
+]
+},
+"463": {
+"file": "crops/artscroll/463.jpg",
+"w": 1600,
+"h": 255,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-19b-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.6406,
+0.8654,
+0.2021,
+0.0132
+]
+]
+},
+"76": {
+"file": "crops/artscroll/76.jpg",
+"w": 1600,
+"h": 282,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-20b-1.jpg",
+"w": 1400,
+"h": 1565
+}
+],
+"marks": [
+[
+0,
+0.9131,
+0.3062,
+0.0869,
+0.017
+],
+[
+0,
+0.062,
+0.3285,
+0.4258,
+0.0183
+]
+]
+},
+"255": {
+"file": "crops/artscroll/255.jpg",
+"w": 1600,
+"h": 216,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-20b-6.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.2402,
+0.3398,
+0.2163,
+0.0159
+]
+]
+},
+"136": {
+"file": "crops/artscroll/136.jpg",
+"w": 1600,
+"h": 215,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-21a-3.jpg",
+"w": 1400,
+"h": 1571
+}
+],
+"marks": [
+[
+0,
+0.062,
+0.5849,
+0.3613,
+0.0178
+]
+]
+},
+"219": {
+"file": "crops/artscroll/219.jpg",
+"w": 1600,
+"h": 255,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-21a-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.8027,
+0.2305,
+0.1973,
+0.0181
+],
+[
+0,
+0.062,
+0.2518,
+0.3838,
+0.0186
+]
+]
+},
+"313": {
+"file": "crops/artscroll/313.jpg",
+"w": 1600,
+"h": 255,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-21a-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.8027,
+0.2305,
+0.1973,
+0.0181
+],
+[
+0,
+0.062,
+0.2518,
+0.3838,
+0.0186
+]
+]
+},
+"496": {
+"file": "crops/artscroll/496.jpg",
+"w": 1600,
+"h": 279,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-21a-3.jpg",
+"w": 1400,
+"h": 1571
+},
+{
+"file": "crops/artscroll/pages/Berakhot-21a-4.jpg",
+"w": 1400,
+"h": 1548
+}
+],
+"marks": [
+[
+0,
+0.8945,
+0.9634,
+0.1055,
+0.017
+],
+[
+0,
+0.0625,
+0.9843,
+0.2603,
+0.0187
+]
+]
+},
+"102": {
+"file": "crops/artscroll/102.jpg",
+"w": 1600,
+"h": 174,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-22a-6.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.2031,
+0.7049,
+0.3945,
+0.0159
+]
+]
+},
+"198": {
+"file": "crops/artscroll/198.jpg",
+"w": 1600,
+"h": 323,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-22a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.2432,
+0.3681,
+0.6362,
+0.0181
+]
+]
+},
+"447": {
+"file": "crops/artscroll/447.jpg",
+"w": 1600,
+"h": 174,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-22a-5.jpg",
+"w": 1400,
+"h": 1552
+}
+],
+"marks": [
+[
+0,
+0.9229,
+0.9075,
+0.0771,
+0.0181
+],
+[
+0,
+0.5776,
+0.9264,
+0.0234,
+0.015
+],
+[
+0,
+0.062,
+0.9286,
+0.418,
+0.0185
+]
+]
+},
+"488": {
+"file": "crops/artscroll/488.jpg",
+"w": 1600,
+"h": 215,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-23a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.4341,
+0.0877,
+0.2617,
+0.0158
+]
+]
+},
+"23": {
+"file": "crops/artscroll/23.jpg",
+"w": 1600,
+"h": 248,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-23b-2.jpg",
+"w": 1400,
+"h": 1545
+},
+{
+"file": "crops/artscroll/pages/Berakhot-23b-3.jpg",
+"w": 1400,
+"h": 1570
+}
+],
+"marks": [
+[
+1,
+0.2012,
+0.0205,
+0.4932,
+0.0183
+]
+]
+},
+"61": {
+"file": "crops/artscroll/61.jpg",
+"w": 1600,
+"h": 248,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-23b-2.jpg",
+"w": 1400,
+"h": 1545
+},
+{
+"file": "crops/artscroll/pages/Berakhot-23b-3.jpg",
+"w": 1400,
+"h": 1570
+}
+],
+"marks": [
+[
+1,
+0.2007,
+0.02,
+0.3364,
+0.0183
+]
+]
+},
+"63": {
+"file": "crops/artscroll/63.jpg",
+"w": 1600,
+"h": 248,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-23b-2.jpg",
+"w": 1400,
+"h": 1545
+},
+{
+"file": "crops/artscroll/pages/Berakhot-23b-3.jpg",
+"w": 1400,
+"h": 1570
+}
+],
+"marks": [
+[
+1,
+0.6279,
+0.0422,
+0.3721,
+0.0178
+],
+[
+1,
+0.062,
+0.064,
+0.2153,
+0.0152
+]
+]
+},
+"164": {
+"file": "crops/artscroll/164.jpg",
+"w": 1600,
+"h": 220,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-23b-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.9253,
+0.3111,
+0.0747,
+0.0159
+],
+[
+0,
+0.0625,
+0.3332,
+0.1797,
+0.0181
+]
+]
+},
+"354": {
+"file": "crops/artscroll/354.jpg",
+"w": 1600,
+"h": 248,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-23b-2.jpg",
+"w": 1400,
+"h": 1545
+},
+{
+"file": "crops/artscroll/pages/Berakhot-23b-3.jpg",
+"w": 1400,
+"h": 1570
+}
+],
+"marks": [
+[
+1,
+0.062,
+0.064,
+0.4751,
+0.0178
+]
+]
+},
+"497": {
+"file": "crops/artscroll/497.jpg",
+"w": 1600,
+"h": 561,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-23b-1.jpg",
+"w": 1400,
+"h": 1559
+},
+{
+"file": "crops/artscroll/pages/Berakhot-23b-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+1,
+0.2705,
+0.0429,
+0.2383,
+0.0181
+]
+]
+},
+"21": {
+"file": "crops/artscroll/21.jpg",
+"w": 1600,
+"h": 173,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-24a-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1343,
+0.4544,
+0.5386,
+0.0186
+]
+]
+},
+"50": {
+"file": "crops/artscroll/50.jpg",
+"w": 1600,
+"h": 282,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-24a-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.2822,
+0.5757,
+0.7178,
+0.0181
+]
+]
+},
+"71": {
+"file": "crops/artscroll/71.jpg",
+"w": 1600,
+"h": 289,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-24a-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.9375,
+0.1083,
+0.0625,
+0.0153
+],
+[
+0,
+0.063,
+0.1302,
+0.0786,
+0.0184
+]
+]
+},
+"82": {
+"file": "crops/artscroll/82.jpg",
+"w": 1600,
+"h": 173,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-24a-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1343,
+0.4544,
+0.5391,
+0.0181
+]
+]
+},
+"152": {
+"file": "crops/artscroll/152.jpg",
+"w": 1600,
+"h": 297,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-24a-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1304,
+0.0987,
+0.3721,
+0.0181
+]
+]
+},
+"204": {
+"file": "crops/artscroll/204.jpg",
+"w": 1600,
+"h": 289,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-24a-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.3208,
+0.1078,
+0.542,
+0.018
+]
+]
+},
+"315": {
+"file": "crops/artscroll/315.jpg",
+"w": 1600,
+"h": 330,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-24a-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.896,
+0.3119,
+0.104,
+0.0159
+],
+[
+0,
+0.0625,
+0.3332,
+0.6851,
+0.0186
+]
+]
+},
+"319": {
+"file": "crops/artscroll/319.jpg",
+"w": 1600,
+"h": 289,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-24a-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.2119,
+0.0859,
+0.4453,
+0.018
+]
+]
+},
+"18": {
+"file": "crops/artscroll/18.jpg",
+"w": 1600,
+"h": 136,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-25a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1318,
+0.8845,
+0.4541,
+0.0181
+]
+]
+},
+"94": {
+"file": "crops/artscroll/94.jpg",
+"w": 1600,
+"h": 315,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-25a-2.jpg",
+"w": 1400,
+"h": 1551
+},
+{
+"file": "crops/artscroll/pages/Berakhot-25a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+1,
+0.3237,
+0.085,
+0.5957,
+0.0208
+]
+]
+},
+"103": {
+"file": "crops/artscroll/103.jpg",
+"w": 1600,
+"h": 213,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-25a-5.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.1211,
+0.9461,
+0.3721,
+0.018
+]
+]
+},
+"126": {
+"file": "crops/artscroll/126.jpg",
+"w": 1600,
+"h": 755,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-25a-7.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.2437,
+0.4035,
+0.3379,
+0.0184
+]
+]
+},
+"271": {
+"file": "crops/artscroll/271.jpg",
+"w": 1600,
+"h": 252,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-25a-5.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.4741,
+0.239,
+0.2598,
+0.018
+]
+]
+},
+"481": {
+"file": "crops/artscroll/481.jpg",
+"w": 1600,
+"h": 376,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-25a-7.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.1694,
+0.0605,
+0.603,
+0.0184
+]
+]
+},
+"13": {
+"file": "crops/artscroll/13.jpg",
+"w": 1600,
+"h": 220,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-25b-4.jpg",
+"w": 1400,
+"h": 1568
+}
+],
+"marks": [
+[
+0,
+0.5635,
+0.5427,
+0.4365,
+0.0166
+],
+[
+0,
+0.0625,
+0.5658,
+0.2095,
+0.0179
+]
+]
+},
+"65": {
+"file": "crops/artscroll/65.jpg",
+"w": 1600,
+"h": 252,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-25b-4.jpg",
+"w": 1400,
+"h": 1568
+}
+],
+"marks": [
+[
+0,
+0.062,
+0.6874,
+0.5898,
+0.0179
+]
+]
+},
+"182": {
+"file": "crops/artscroll/182.jpg",
+"w": 1600,
+"h": 252,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-25b-4.jpg",
+"w": 1400,
+"h": 1568
+}
+],
+"marks": [
+[
+0,
+0.457,
+0.6656,
+0.543,
+0.0179
+]
+]
+},
+"193": {
+"file": "crops/artscroll/193.jpg",
+"w": 1600,
+"h": 176,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-25b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.4961,
+0.3228,
+0.5039,
+0.0189
+],
+[
+0,
+0.063,
+0.3452,
+0.1602,
+0.0184
+]
+]
+},
+"336": {
+"file": "crops/artscroll/336.jpg",
+"w": 1600,
+"h": 555,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-25b-6.jpg",
+"w": 1400,
+"h": 1561
+},
+{
+"file": "crops/artscroll/pages/Berakhot-25b-7.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.4009,
+0.9177,
+0.3433,
+0.0166
+]
+]
+},
+"49": {
+"file": "crops/artscroll/49.jpg",
+"w": 1600,
+"h": 217,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-26a-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.2856,
+0.9743,
+0.2529,
+0.0159
+]
+]
+},
+"58": {
+"file": "crops/artscroll/58.jpg",
+"w": 1600,
+"h": 176,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-26a-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.8262,
+0.6327,
+0.1738,
+0.0181
+],
+[
+0,
+0.0625,
+0.6553,
+0.2144,
+0.0177
+]
+]
+},
+"151": {
+"file": "crops/artscroll/151.jpg",
+"w": 1600,
+"h": 332,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-26a-4.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.1367,
+0.3465,
+0.4517,
+0.018
+]
+]
+},
+"158": {
+"file": "crops/artscroll/158.jpg",
+"w": 1600,
+"h": 213,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-26a-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.7666,
+0.8088,
+0.1968,
+0.0155
+],
+[
+0,
+0.0527,
+0.831,
+0.1558,
+0.0181
+]
+]
+},
+"194": {
+"file": "crops/artscroll/194.jpg",
+"w": 1600,
+"h": 375,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-26a-3.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.2759,
+0.6526,
+0.4385,
+0.018
+]
+]
+},
+"226": {
+"file": "crops/artscroll/226.jpg",
+"w": 1600,
+"h": 217,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-26a-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.2856,
+0.9743,
+0.2529,
+0.0159
+]
+]
+},
+"431": {
+"file": "crops/artscroll/431.jpg",
+"w": 1600,
+"h": 602,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-26a-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.4365,
+0.0863,
+0.3345,
+0.0181
+]
+]
+},
+"499": {
+"file": "crops/artscroll/499.jpg",
+"w": 1600,
+"h": 416,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-26b-1.jpg",
+"w": 1400,
+"h": 1546
+}
+],
+"marks": [
+[
+0,
+0.3237,
+0.3643,
+0.5728,
+0.0181
+]
+]
+},
+"74": {
+"file": "crops/artscroll/74.jpg",
+"w": 1600,
+"h": 218,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-27a-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.3403,
+0.5434,
+0.2295,
+0.0181
+]
+]
+},
+"116": {
+"file": "crops/artscroll/116.jpg",
+"w": 1600,
+"h": 405,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-27a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.2583,
+0.7386,
+0.5576,
+0.018
+]
+]
+},
+"402": {
+"file": "crops/artscroll/402.jpg",
+"w": 1600,
+"h": 460,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-27a-1.jpg",
+"w": 1400,
+"h": 1559
+},
+{
+"file": "crops/artscroll/pages/Berakhot-27a-2.jpg",
+"w": 1400,
+"h": 1548
+}
+],
+"marks": [
+[
+0,
+0.3896,
+0.9079,
+0.2646,
+0.0132
+]
+]
+},
+"412": {
+"file": "crops/artscroll/412.jpg",
+"w": 1600,
+"h": 460,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-27a-1.jpg",
+"w": 1400,
+"h": 1559
+},
+{
+"file": "crops/artscroll/pages/Berakhot-27a-2.jpg",
+"w": 1400,
+"h": 1548
+}
+],
+"marks": [
+[
+0,
+0.5332,
+0.9031,
+0.4355,
+0.0206
+]
+]
+},
+"17": {
+"file": "crops/artscroll/17.jpg",
+"w": 1600,
+"h": 213,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-27b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.1152,
+0.7053,
+0.8164,
+0.0184
+]
+]
+},
+"19": {
+"file": "crops/artscroll/19.jpg",
+"w": 1600,
+"h": 213,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-27b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.3555,
+0.7276,
+0.5137,
+0.018
+]
+]
+},
+"27": {
+"file": "crops/artscroll/27.jpg",
+"w": 1600,
+"h": 791,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-27b-3.jpg",
+"w": 1400,
+"h": 1545
+},
+{
+"file": "crops/artscroll/pages/Berakhot-27b-4.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.4854,
+0.8695,
+0.1191,
+0.0133
+]
+]
+},
+"468": {
+"file": "crops/artscroll/468.jpg",
+"w": 1600,
+"h": 330,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-27b-4.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.2983,
+0.5886,
+0.5361,
+0.0206
+]
+]
+},
+"469": {
+"file": "crops/artscroll/469.jpg",
+"w": 1600,
+"h": 791,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-27b-3.jpg",
+"w": 1400,
+"h": 1545
+},
+{
+"file": "crops/artscroll/pages/Berakhot-27b-4.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.9468,
+0.8239,
+0.0532,
+0.0128
+],
+[
+0,
+0.062,
+0.8469,
+0.3315,
+0.0128
+]
+]
+},
+"258": {
+"file": "crops/artscroll/258.jpg",
+"w": 1600,
+"h": 449,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-28a-2.jpg",
+"w": 1400,
+"h": 1549
+}
+],
+"marks": [
+[
+0,
+0.8857,
+0.647,
+0.1143,
+0.0177
+],
+[
+0,
+0.063,
+0.669,
+0.438,
+0.0181
+]
+]
+},
+"275": {
+"file": "crops/artscroll/275.jpg",
+"w": 1600,
+"h": 1054,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-28a-1.jpg",
+"w": 1400,
+"h": 1559
+},
+{
+"file": "crops/artscroll/pages/Berakhot-28a-2.jpg",
+"w": 1400,
+"h": 1549
+}
+],
+"marks": [
+[
+0,
+0.8276,
+0.8763,
+0.1724,
+0.0145
+],
+[
+0,
+0.0615,
+0.8996,
+0.2939,
+0.014
+]
+]
+},
+"85": {
+"file": "crops/artscroll/85.jpg",
+"w": 1600,
+"h": 170,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-28b-3.jpg",
+"w": 1400,
+"h": 1570
+},
+{
+"file": "crops/artscroll/pages/Berakhot-28b-4.jpg",
+"w": 1400,
+"h": 1563
+}
+],
+"marks": [
+[
+1,
+0.2495,
+0.0306,
+0.4365,
+0.0179
+]
+]
+},
+"2": {
+"file": "crops/artscroll/2.jpg",
+"w": 1600,
+"h": 137,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-29a-2.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.2441,
+0.1858,
+0.4121,
+0.0181
+]
+]
+},
+"41": {
+"file": "crops/artscroll/41.jpg",
+"w": 1600,
+"h": 174,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-29a-6.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1484,
+0.0611,
+0.1719,
+0.0181
+]
+]
+},
+"56": {
+"file": "crops/artscroll/56.jpg",
+"w": 1600,
+"h": 216,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-29a-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.0625,
+0.1633,
+0.6265,
+0.0181
+]
+]
+},
+"57": {
+"file": "crops/artscroll/57.jpg",
+"w": 1600,
+"h": 216,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-29a-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.0625,
+0.1633,
+0.6265,
+0.0181
+]
+]
+},
+"89": {
+"file": "crops/artscroll/89.jpg",
+"w": 1600,
+"h": 174,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-29a-1.jpg",
+"w": 1400,
+"h": 1570
+}
+],
+"marks": [
+[
+0,
+0.585,
+0.284,
+0.415,
+0.0179
+]
+]
+},
+"154": {
+"file": "crops/artscroll/154.jpg",
+"w": 1600,
+"h": 249,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-29a-4.jpg",
+"w": 1400,
+"h": 1560
+}
+],
+"marks": [
+[
+0,
+0.228,
+0.4575,
+0.2788,
+0.018
+]
+]
+},
+"212": {
+"file": "crops/artscroll/212.jpg",
+"w": 1600,
+"h": 137,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-29a-1.jpg",
+"w": 1400,
+"h": 1570
+}
+],
+"marks": [
+[
+0,
+0.4604,
+0.3815,
+0.4136,
+0.0179
+]
+]
+},
+"459": {
+"file": "crops/artscroll/459.jpg",
+"w": 1600,
+"h": 376,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-29a-1.jpg",
+"w": 1400,
+"h": 1570
+}
+],
+"marks": [
+[
+0,
+0.1143,
+0.7997,
+0.4561,
+0.0131
+]
+]
+},
+"66": {
+"file": "crops/artscroll/66.jpg",
+"w": 1600,
+"h": 205,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-29b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.5361,
+0.0228,
+0.0542,
+0.0061
+],
+[
+0,
+0.2803,
+0.0439,
+0.1982,
+0.0009
+],
+[
+0,
+0.6113,
+0.0439,
+0.1768,
+0.0009
+],
+[
+0,
+0.2798,
+0.05,
+0.7202,
+0.0123
+],
+[
+0,
+0.0625,
+0.0627,
+0.1587,
+0.0206
+]
+]
+},
+"69": {
+"file": "crops/artscroll/69.jpg",
+"w": 1600,
+"h": 291,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-2a-1.jpg",
+"w": 1400,
+"h": 1563
+}
+],
+"marks": [
+[
+0,
+0.7441,
+0.7568,
+0.2559,
+0.0192
+],
+[
+0,
+0.1899,
+0.7791,
+0.1694,
+0.0179
+],
+[
+0,
+0.063,
+0.78,
+0.1045,
+0.0179
+]
+]
+},
+"320": {
+"file": "crops/artscroll/320.jpg",
+"w": 1600,
+"h": 291,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-2a-1.jpg",
+"w": 1400,
+"h": 1563
+}
+],
+"marks": [
+[
+0,
+0.1812,
+0.713,
+0.3716,
+0.0179
+]
+]
+},
+"251": {
+"file": "crops/artscroll/251.jpg",
+"w": 1600,
+"h": 213,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-2b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.8931,
+0.0658,
+0.1069,
+0.0158
+],
+[
+0,
+0.0625,
+0.0868,
+0.4966,
+0.0184
+]
+]
+},
+"365": {
+"file": "crops/artscroll/365.jpg",
+"w": 1600,
+"h": 498,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-2b-2.jpg",
+"w": 1400,
+"h": 1549
+}
+],
+"marks": [
+[
+0,
+0.3159,
+0.3919,
+0.1455,
+0.0137
+]
+]
+},
+"3": {
+"file": "crops/artscroll/3.jpg",
+"w": 1600,
+"h": 176,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-30a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.083,
+0.0658,
+0.1787,
+0.0184
+]
+]
+},
+"75": {
+"file": "crops/artscroll/75.jpg",
+"w": 1600,
+"h": 243,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-30a-2.jpg",
+"w": 1400,
+"h": 1567
+}
+],
+"marks": [
+[
+0,
+0.0625,
+0.2155,
+0.5425,
+0.0179
+]
+]
+},
+"114": {
+"file": "crops/artscroll/114.jpg",
+"w": 1600,
+"h": 438,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-30a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.0825,
+0.6912,
+0.4414,
+0.0184
+]
+]
+},
+"150": {
+"file": "crops/artscroll/150.jpg",
+"w": 1600,
+"h": 243,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-30a-2.jpg",
+"w": 1400,
+"h": 1567
+}
+],
+"marks": [
+[
+0,
+0.2314,
+0.1946,
+0.46,
+0.0179
+]
+]
+},
+"486": {
+"file": "crops/artscroll/486.jpg",
+"w": 1600,
+"h": 270,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-30a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1787,
+0.9004,
+0.3237,
+0.0181
+]
+]
+},
+"500": {
+"file": "crops/artscroll/500.jpg",
+"w": 1600,
+"h": 243,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-30a-2.jpg",
+"w": 1400,
+"h": 1567
+}
+],
+"marks": [
+[
+0,
+0.2314,
+0.1946,
+0.46,
+0.0179
+]
+]
+},
+"31": {
+"file": "crops/artscroll/31.jpg",
+"w": 1600,
+"h": 215,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-30b-2.jpg",
+"w": 1400,
+"h": 1552
+}
+],
+"marks": [
+[
+0,
+0.4663,
+0.3007,
+0.3853,
+0.0181
+]
+]
+},
+"46": {
+"file": "crops/artscroll/46.jpg",
+"w": 1600,
+"h": 174,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-30b-4.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.5098,
+0.5342,
+0.2432,
+0.0184
+]
+]
+},
+"113": {
+"file": "crops/artscroll/113.jpg",
+"w": 1600,
+"h": 215,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-30b-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.1406,
+0.3597,
+0.2778,
+0.0181
+]
+]
+},
+"217": {
+"file": "crops/artscroll/217.jpg",
+"w": 1600,
+"h": 137,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-30b-4.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.1699,
+0.3566,
+0.353,
+0.0206
+]
+]
+},
+"401": {
+"file": "crops/artscroll/401.jpg",
+"w": 1600,
+"h": 214,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-30b-2.jpg",
+"w": 1400,
+"h": 1552
+}
+],
+"marks": [
+[
+0,
+0.3599,
+0.808,
+0.4521,
+0.0181
+]
+]
+},
+"187": {
+"file": "crops/artscroll/187.jpg",
+"w": 1600,
+"h": 371,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-3a-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.6172,
+0.6728,
+0.3281,
+0.018
+]
+]
+},
+"79": {
+"file": "crops/artscroll/79.jpg",
+"w": 1600,
+"h": 137,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-3b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.7124,
+0.3596,
+0.2104,
+0.018
+]
+]
+},
+"321": {
+"file": "crops/artscroll/321.jpg",
+"w": 1600,
+"h": 252,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-3b-4.jpg",
+"w": 1400,
+"h": 1552
+}
+],
+"marks": [
+[
+0,
+0.2397,
+0.6645,
+0.623,
+0.0181
+]
+]
+},
+"233": {
+"file": "crops/artscroll/233.jpg",
+"w": 1600,
+"h": 459,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-4a-3.jpg",
+"w": 1400,
+"h": 1546
+}
+],
+"marks": [
+[
+0,
+0.1357,
+0.5374,
+0.4478,
+0.0181
+]
+]
+},
+"142": {
+"file": "crops/artscroll/142.jpg",
+"w": 1600,
+"h": 212,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-4b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.9004,
+0.6548,
+0.0996,
+0.0158
+],
+[
+0,
+0.0625,
+0.6759,
+0.2349,
+0.018
+]
+]
+},
+"178": {
+"file": "crops/artscroll/178.jpg",
+"w": 1600,
+"h": 213,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-4b-2.jpg",
+"w": 1400,
+"h": 1546
+}
+],
+"marks": [
+[
+0,
+0.7056,
+0.3369,
+0.2944,
+0.0181
+],
+[
+0,
+0.0625,
+0.3581,
+0.1704,
+0.0186
+]
+]
+},
+"218": {
+"file": "crops/artscroll/218.jpg",
+"w": 1600,
+"h": 602,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-5a-4.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.3506,
+0.4128,
+0.3755,
+0.0181
+]
+]
+},
+"242": {
+"file": "crops/artscroll/242.jpg",
+"w": 1600,
+"h": 360,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-5a-2.jpg",
+"w": 1400,
+"h": 1549
+}
+],
+"marks": [
+[
+0,
+0.8057,
+0.1086,
+0.1943,
+0.0154
+],
+[
+0,
+0.0625,
+0.1306,
+0.1929,
+0.0185
+]
+]
+},
+"429": {
+"file": "crops/artscroll/429.jpg",
+"w": 1600,
+"h": 409,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-5a-3.jpg",
+"w": 1400,
+"h": 1570
+}
+],
+"marks": [
+[
+0,
+0.7949,
+0.7988,
+0.2051,
+0.0183
+],
+[
+0,
+0.061,
+0.821,
+0.1128,
+0.0179
+]
+]
+},
+"47": {
+"file": "crops/artscroll/47.jpg",
+"w": 1600,
+"h": 213,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-5b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.1846,
+0.8518,
+0.2144,
+0.018
+]
+]
+},
+"93": {
+"file": "crops/artscroll/93.jpg",
+"w": 1600,
+"h": 752,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-5b-3.jpg",
+"w": 1400,
+"h": 1550
+}
+],
+"marks": [
+[
+0,
+0.9702,
+0.6678,
+0.0298,
+0.015
+],
+[
+0,
+0.0625,
+0.6877,
+0.2842,
+0.0207
+],
+[
+0,
+0.3677,
+0.6895,
+0.1777,
+0.0181
+]
+]
+},
+"109": {
+"file": "crops/artscroll/109.jpg",
+"w": 1600,
+"h": 830,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-5b-2.jpg",
+"w": 1400,
+"h": 1545
+},
+{
+"file": "crops/artscroll/pages/Berakhot-5b-3.jpg",
+"w": 1400,
+"h": 1550
+}
+],
+"marks": [
+[
+1,
+0.9058,
+0.3533,
+0.0942,
+0.0168
+],
+[
+1,
+0.063,
+0.3749,
+0.1528,
+0.0181
+]
+]
+},
+"227": {
+"file": "crops/artscroll/227.jpg",
+"w": 1600,
+"h": 752,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-5b-3.jpg",
+"w": 1400,
+"h": 1550
+}
+],
+"marks": [
+[
+0,
+0.3677,
+0.6895,
+0.2524,
+0.0181
+]
+]
+},
+"296": {
+"file": "crops/artscroll/296.jpg",
+"w": 1600,
+"h": 360,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-5b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.7148,
+0.3956,
+0.2852,
+0.018
+],
+[
+0,
+0.0615,
+0.4145,
+0.334,
+0.0206
+]
+]
+},
+"303": {
+"file": "crops/artscroll/303.jpg",
+"w": 1600,
+"h": 213,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-5b-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.1846,
+0.8518,
+0.2144,
+0.018
+]
+]
+},
+"184": {
+"file": "crops/artscroll/184.jpg",
+"w": 1600,
+"h": 215,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-6a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.5371,
+0.1265,
+0.439,
+0.0248
+]
+]
+},
+"192": {
+"file": "crops/artscroll/192.jpg",
+"w": 1600,
+"h": 215,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-6a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.6919,
+0.1301,
+0.2842,
+0.0186
+]
+]
+},
+"385": {
+"file": "crops/artscroll/385.jpg",
+"w": 1600,
+"h": 402,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-6b-3.jpg",
+"w": 1400,
+"h": 1554
+},
+{
+"file": "crops/artscroll/pages/Berakhot-6b-4.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+1,
+0.4136,
+0.1395,
+0.5864,
+0.018
+]
+]
+},
+"389": {
+"file": "crops/artscroll/389.jpg",
+"w": 1600,
+"h": 334,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-6b-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.6602,
+0.8487,
+0.1909,
+0.0181
+]
+]
+},
+"77": {
+"file": "crops/artscroll/77.jpg",
+"w": 1600,
+"h": 212,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-7a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.562,
+0.0832,
+0.438,
+0.0186
+],
+[
+0,
+0.062,
+0.1044,
+0.1172,
+0.0159
+]
+]
+},
+"105": {
+"file": "crops/artscroll/105.jpg",
+"w": 1600,
+"h": 758,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-7a-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.356,
+0.186,
+0.4888,
+0.018
+]
+]
+},
+"110": {
+"file": "crops/artscroll/110.jpg",
+"w": 1600,
+"h": 449,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-7a-3.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.7407,
+0.2265,
+0.2593,
+0.0186
+],
+[
+0,
+0.062,
+0.2491,
+0.3682,
+0.0177
+]
+]
+},
+"306": {
+"file": "crops/artscroll/306.jpg",
+"w": 1600,
+"h": 137,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-7a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.3491,
+0.9105,
+0.4453,
+0.018
+]
+]
+},
+"473": {
+"file": "crops/artscroll/473.jpg",
+"w": 1600,
+"h": 758,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-7a-2.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.356,
+0.186,
+0.4888,
+0.018
+]
+]
+},
+"92": {
+"file": "crops/artscroll/92.jpg",
+"w": 1600,
+"h": 215,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-7b-2.jpg",
+"w": 1400,
+"h": 1558
+}
+],
+"marks": [
+[
+0,
+0.2676,
+0.6994,
+0.3745,
+0.018
+]
+]
+},
+"160": {
+"file": "crops/artscroll/160.jpg",
+"w": 1600,
+"h": 409,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-7b-2.jpg",
+"w": 1400,
+"h": 1558
+}
+],
+"marks": [
+[
+0,
+0.082,
+0.9294,
+0.4814,
+0.018
+]
+]
+},
+"393": {
+"file": "crops/artscroll/393.jpg",
+"w": 1600,
+"h": 409,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-7b-2.jpg",
+"w": 1400,
+"h": 1558
+}
+],
+"marks": [
+[
+0,
+0.3691,
+0.7986,
+0.4629,
+0.018
+]
+]
+},
+"143": {
+"file": "crops/artscroll/143.jpg",
+"w": 1600,
+"h": 174,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-8a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.2168,
+0.2039,
+0.3418,
+0.0206
+]
+]
+},
+"156": {
+"file": "crops/artscroll/156.jpg",
+"w": 1600,
+"h": 173,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-8a-5.jpg",
+"w": 1400,
+"h": 1545
+}
+],
+"marks": [
+[
+0,
+0.0527,
+0.3836,
+0.1318,
+0.0186
+]
+]
+},
+"84": {
+"file": "crops/artscroll/84.jpg",
+"w": 1600,
+"h": 612,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-8b-1.jpg",
+"w": 1400,
+"h": 1567
+}
+],
+"marks": [
+[
+0,
+0.1162,
+0.406,
+0.229,
+0.0157
+]
+]
+},
+"168": {
+"file": "crops/artscroll/168.jpg",
+"w": 1600,
+"h": 612,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-8b-1.jpg",
+"w": 1400,
+"h": 1567
+}
+],
+"marks": [
+[
+0,
+0.4229,
+0.4065,
+0.3735,
+0.0179
+]
+]
+},
+"176": {
+"file": "crops/artscroll/176.jpg",
+"w": 1600,
+"h": 285,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-9a-3.jpg",
+"w": 1400,
+"h": 1554
+},
+{
+"file": "crops/artscroll/pages/Berakhot-9a-4.jpg",
+"w": 1400,
+"h": 1568
+}
+],
+"marks": [
+[
+1,
+0.8916,
+0.031,
+0.1084,
+0.0157
+],
+[
+1,
+0.0625,
+0.0523,
+0.3799,
+0.0183
+]
+]
+},
+"211": {
+"file": "crops/artscroll/211.jpg",
+"w": 1600,
+"h": 449,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-9a-3.jpg",
+"w": 1400,
+"h": 1554
+}
+],
+"marks": [
+[
+0,
+0.7607,
+0.6601,
+0.2393,
+0.0158
+],
+[
+0,
+0.0625,
+0.6825,
+0.4121,
+0.0185
+]
+]
+},
+"244": {
+"file": "crops/artscroll/244.jpg",
+"w": 1600,
+"h": 290,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-9a-3.jpg",
+"w": 1400,
+"h": 1554
+}
+],
+"marks": [
+[
+0,
+0.2871,
+0.518,
+0.0688,
+0.0013
+],
+[
+0,
+0.3696,
+0.518,
+0.1372,
+0.0013
+],
+[
+0,
+0.5264,
+0.518,
+0.2197,
+0.0013
+],
+[
+0,
+0.8477,
+0.518,
+0.1523,
+0.0013
+],
+[
+0,
+0.2871,
+0.5242,
+0.7129,
+0.0119
+]
+]
+},
+"253": {
+"file": "crops/artscroll/253.jpg",
+"w": 1600,
+"h": 213,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-9a-1.jpg",
+"w": 1400,
+"h": 1559
+}
+],
+"marks": [
+[
+0,
+0.1313,
+0.1079,
+0.4116,
+0.018
+]
+]
+},
+"15": {
+"file": "crops/artscroll/15.jpg",
+"w": 1600,
+"h": 251,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-9b-4.jpg",
+"w": 1400,
+"h": 1563
+}
+],
+"marks": [
+[
+0,
+0.5483,
+0.2686,
+0.4517,
+0.0184
+],
+[
+0,
+0.0625,
+0.2905,
+0.1338,
+0.0157
+]
+]
+},
+"490": {
+"file": "crops/artscroll/490.jpg",
+"w": 1600,
+"h": 290,
+"pages": [
+{
+"file": "crops/artscroll/pages/Berakhot-9b-4.jpg",
+"w": 1400,
+"h": 1563
+}
+],
+"marks": [
+[
+0,
+0.457,
+0.5284,
+0.543,
+0.0179
+],
+[
+0,
+0.062,
+0.5494,
+0.1226,
+0.0179
+]
+]
 }
 }
