@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:42:24.361Z",
+ "updated": "2026-12-14T23:42:35.209Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -209,7 +209,8 @@
    "checked": "Is it so? Who?",
    "date": "2026-12-14T23:42:15.473Z",
    "by": "R Yechiel Jessurun",
-   "doubt": true
+   "doubt": true,
+   "doubtWhy": "Deuxième sens à valider"
   },
   "17": {
    "checked": "Is that so?",
