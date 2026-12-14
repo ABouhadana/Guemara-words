@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:56:12.443Z",
+ "updated": "2026-12-14T23:56:23.199Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -597,10 +597,27 @@
    "by": "Rav Yeshurun"
   },
   "52": {
-   "checked": "Or",
-   "date": "2026-12-13T04:20:52.285Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "either (either ... or)",
+     "sources": [
+      "Sefaria"
+     ],
+     "badges": [
+      "Sefaria"
+     ],
+     "ref": "Kiddushin 21a:21",
+     "he": "עֶבֶד עִבְרִי הַנִּמְכָּר לְנׇכְרִי בְּהֶדְיָא כְּתִיב בֵּיהּ: ״אוֹ דֹדוֹ אוֹ בֶן דֹּדוֹ יִגְאָלֶנּוּ״!",
+     "hlStart": 64,
+     "hlEnd": 67,
+     "enHtml": "The Gemara asks: It is <b>explicitly written with regard to a Hebrew slave sold to a gentile: “Either his uncle or his uncle’s son may redeem him”</b> (Leviticus 25:49). If so, it is unnecessary to derive the option of redemption by a relative from an inclusive expression in a different verse.",
+     "share": 0.07
+    }
+   ],
+   "checked": "Or",
+   "date": "2026-12-14T23:56:22.758Z",
+   "by": "R Yechiel Jessurun"
   },
   "53": {
    "checked": "Also; too",
