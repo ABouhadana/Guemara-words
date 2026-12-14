@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:43:08.097Z",
+ "updated": "2026-12-14T23:43:25.055Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -225,10 +225,46 @@
    "by": "R Yechiel Jessurun"
   },
   "19": {
-   "checked": "But isn't it the case that",
-   "date": "2026-12-13T04:19:33.202Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "and that",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Yevamot 44b:10",
+     "he": "וּמִדְּרֵישָׁא הָא כִּדְאִיתָא וְהָא כִּדְאִיתָא, סֵיפָא נָמֵי הָא כִּדְאִיתָא וְהָא כִּדְאִיתָא.",
+     "hlStart": 31,
+     "hlEnd": 36,
+     "enHtml": "<b>And since</b> in <b>the first clause</b> of the <i>baraita</i> it is apparent that, although two cases are juxtaposed, <b>this</b> case is <b>as it is and that</b> case is <b>as it is,</b> in <b>the latter clause as well</b> one should assume that <b>this</b> case is <b>as it is and that</b> case is <b>as it is.</b>",
+     "share": 0.1
+    },
+    {
+     "text": "and behold, here",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Sanhedrin 55b:11",
+     "he": "וְהָא הָכָא קָלוֹן אִיכָּא, תַּקָּלָה לֵיכָּא, וְקָתָנֵי: נִסְקֶלֶת עַל יָדוֹ.",
+     "hlStart": 0,
+     "hlEnd": 5,
+     "enHtml": "The Gemara infers: <b>And here,</b> in a case where he engages in intercourse with an animal, <b>there is shame,</b> but <b>there is no calamity, and</b> yet the mishna <b>teaches</b> that the animal <b>is stoned on</b> the basis of intercourse with <b>him,</b> indicating that shame is sufficient for the animal to be killed.",
+     "share": 0.07
+    }
+   ],
+   "checked": "But isn't it the case that",
+   "date": "2026-12-14T23:43:24.667Z",
+   "by": "R Yechiel Jessurun"
   },
   "20": {
    "checked": "But didn't he say?",
