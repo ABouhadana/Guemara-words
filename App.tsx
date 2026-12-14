@@ -14,6 +14,8 @@ import ProgressScreen from './src/screens/ProgressScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import SectionSettingsScreen from './src/screens/SectionSettingsScreen';
 import RulesScreen from './src/screens/RulesScreen';
+import MethodScreen from './src/screens/MethodScreen';
+import TutorialScreen from './src/screens/TutorialScreen';
 import LexHomeScreen from './src/screens/LexHomeScreen';
 import LexReviewScreen from './src/screens/LexReviewScreen';
 import OpeningScreen from './src/screens/OpeningScreen';
@@ -26,7 +28,7 @@ import { resetAllOnce } from './src/lib/progress';
 loadCountedTags();
 loadReviews();
 
-type Route = 'profiles' | 'home' | 'lexReview' | Exclude<Go, 'profiles'>;
+type Route = 'profiles' | 'home' | 'lexReview' | 'method' | 'tutorial' | Exclude<Go, 'profiles'>;
 
 const TITLES: Record<Route, string> = {
   profiles: '',
@@ -43,6 +45,8 @@ const TITLES: Record<Route, string> = {
   verify: 'Verify',
   lexHome: '',
   lexReview: 'Verify',
+  method: 'How meanings are checked',
+  tutorial: 'Reviewer tutorial',
 };
 
 export default function App() {
@@ -84,7 +88,12 @@ export default function App() {
   } else if (route === 'rules') {
     screen = <RulesScreen profile={profile} />;
   } else if (route === 'lexHome' || route === 'verify') {
-    screen = <LexHomeScreen key={homeKey} onReview={() => { setSingle(null); setRoute('lexReview'); }} onOpen={(id) => { setSingle(id); setRoute('lexReview'); }} />;
+    screen = <LexHomeScreen key={homeKey} onReview={() => { setSingle(null); setRoute('lexReview'); }} onOpen={(id) => { setSingle(id); setRoute('lexReview'); }}
+      onMethod={() => setRoute('method')} onTutorial={() => setRoute('tutorial')} />;
+  } else if (route === 'method') {
+    screen = <MethodScreen />;
+  } else if (route === 'tutorial') {
+    screen = <TutorialScreen onDone={() => setRoute('lexHome')} onMethod={() => setRoute('method')} />;
   } else if (route === 'lexReview') {
     screen = <LexReviewScreen key={single ?? 'list'} single={single} onPause={() => { setSingle(null); setHomeKey((k) => k + 1); setRoute('lexHome'); }} />;
   }
@@ -97,8 +106,8 @@ export default function App() {
         <StatusBar style="dark" />
         {showHeader && (
           <View style={[s.header, { borderBottomWidth: 1, borderBottomColor: C.border }]}>
-            <Pressable onPress={goHome} hitSlop={12} style={{ padding: 8 }}>
-              <Text style={{ color: C.accent, fontSize: 17 }}>‹ Home</Text>
+            <Pressable onPress={route === 'method' || route === 'tutorial' ? () => setRoute('lexHome') : goHome} hitSlop={12} style={{ padding: 8 }}>
+              <Text style={{ color: C.accent, fontSize: 17 }}>{route === 'method' || route === 'tutorial' ? '‹ Verify' : '‹ Home'}</Text>
             </Pressable>
             <Text style={{ flex: 1, textAlign: 'center', fontWeight: '600', fontSize: 16, color: C.ink, marginRight: 70 }}>
               {route === 'quiz' ? `This daf · ${pageRefOf(profile)}` : TITLES[route]}

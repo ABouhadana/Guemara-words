@@ -1,0 +1,104 @@
+// Reviewer tutorial: one feature per step, with a real screenshot of the app (feature outlined in red).
+// Screenshots: public/data/tutorial/*.jpg (made with the test browser from the real app).
+import React, { useState } from 'react';
+import { Image, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { C, s } from '../components/ui';
+import { preparedUrl } from '../lib/lexicon';
+
+type Step = { img: string; title: string; text: string[] };
+const STEPS: Step[] = [
+  { img: '01-home', title: 'Welcome', text: [
+    'As a reviewer, you check the meaning of each word against the sources, then confirm it.',
+    'Core words are taught to learners only once confirmed. Daf terms are shown either way, marked ✓ Reviewed or Not yet reviewed.',
+    'This tutorial shows each feature in turn. Use Next ›.'] },
+  { img: '02-search', title: 'Search any word', text: [
+    'Type Aramaic (with or without vowels), English, or a Core number.',
+    'Tap a result to open its card. Your review list is not lost.'] },
+  { img: '03-progress', title: 'Progress', text: [
+    'How many words are reviewed in what you selected below.',
+    '“Confirmed as proposed / changed” shows how often the proposed meaning was right. ⚑ counts your doubts.'] },
+  { img: '04-filters', title: 'Build a review list', text: [
+    'Type: ★ Core words, daf terms, or both. Tractate and Daf: only the words of that tractate or daf (Core words included).',
+    'Status: To review, Sources differ, ⚑ Doubts, Reviewed, Has a note. Then Start review.',
+    'Tip: start with “Sources differ”, where your judgement matters most.'] },
+  { img: '05-card', title: 'The card', text: [
+    'On top: ★ Core with its level and number, or the daf of a daf term.',
+    'Below it: Not reviewed yet, or ✓ Reviewed with the date.'] },
+  { img: '06-sentence', title: 'The sentence', text: [
+    'The word highlighted in its sentence, with the English translation.',
+    'Another › shows another sentence. All places › lists every place of the word in the Bavli, sorted by meaning.'] },
+  { img: '07-meanings', title: 'Main meaning and badges', text: [
+    'Each meaning shows which sources support it.',
+    'Green ✓ agrees · yellow ≈ only in the explanation · orange ✗ another meaning in this sentence · grey ○ not checked yet.'] },
+  { img: '08-badge-panel', title: 'Tap a badge', text: [
+    'You see exactly what that source says, with its own words highlighted.',
+    'Dictionaries show the whole entry and the matching sense.'] },
+  { img: '09-legend', title: 'ⓘ Badges', text: [
+    'The legend of the colours, any time.',
+    'For the full method: “How meanings are checked” on the Verify home.'] },
+  { img: '10-own-why', title: 'Choose, or type your own', text: [
+    'Tap the right meaning. Nothing is chosen for you on a new card.',
+    'If none fits, type your own. When the meaning changes, “Why was it wrong?” (private) helps improve the app.'] },
+  { img: '11-other', title: 'Other meanings', text: [
+    'Meanings the word has elsewhere in the Bavli. Tap the reference to see that sentence.',
+    'Keep up to 2. A kept meaning is taught and tested, in its own sentence.'] },
+  { img: '12-add-meaning', title: '+ Add another meaning', text: [
+    'Type the meaning, then choose its sentence: a suggested place, or any daf where the word appears.',
+    'A sentence is required, so learners always see the meaning in context.'] },
+  { img: '13-notes', title: 'Notes', text: [
+    '✎ Note under a meaning: shown to learners under that meaning.',
+    'Note for the card: learners see it as ⓘ Note. Notes save on their own (✓ Saved).'] },
+  { img: '14-doubt', title: '⚑ Doubt', text: [
+    'Something bothers you? Turn on ⚑ Doubt, with an optional reason.',
+    'It is only a flag for you: find the word again with the “⚑ Doubts” filter. Learners never see it.'] },
+  { img: '15-confirm', title: 'Skip or Confirm', text: [
+    '✓ Confirm reviews the card with everything on it, then moves to the next word.',
+    'Skip › moves on without deciding. ❚❚ Pause and ‹ › at the top.'] },
+  { img: '16-all-places', title: 'All places', text: [
+    'Every place of the word in the Bavli, by meaning, then by tractate and daf.',
+    'Tap a daf to read that sentence, and “Show full context” for the sentences around it.'] },
+  { img: '17-learn-edit', title: '✎ Edit while learning', text: [
+    'On every Learn and Test card, ✎ Edit opens the same card.',
+    'After Confirm you come back to the same question.'] },
+  { img: '18-daf-term', title: 'Daf terms', text: [
+    'The same card for words of a daf. Their meaning comes from Sefaria’s translation of the sentence.',
+    'Grey ○ badges: the other sources are not compared yet. “✓ via Core N°…” means the word is already validated elsewhere.'] },
+];
+
+export default function TutorialScreen({ onDone, onMethod }: { onDone: () => void; onMethod: () => void }) {
+  const [i, setI] = useState(0);
+  const { width, height } = useWindowDimensions();
+  const st = STEPS[i];
+  const imgW = Math.min(width - 48, 380);
+  const imgH = Math.min(imgW * (900 / 420), height * 0.52);
+  const last = i === STEPS.length - 1;
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 10, alignItems: 'stretch' }}>
+        <Text style={[s.muted, { fontSize: 13 }]}>Step {i + 1} of {STEPS.length}</Text>
+        <View style={{ flexDirection: 'row', gap: 3 }}>
+          {STEPS.map((_, k) => <View key={k} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: k <= i ? C.accent : '#E2DCCF' }} />)}
+        </View>
+        <Text style={s.h1}>{st.title}</Text>
+        {st.text.map((t, k) => <Text key={k} style={[s.body, { fontSize: 16, lineHeight: 23 }]}>{t}</Text>)}
+        <View style={{ alignItems: 'center', marginTop: 6 }}>
+          <Image source={{ uri: preparedUrl(`tutorial/${st.img}.jpg`) }} accessibilityLabel={`Screenshot: ${st.title}`}
+            style={{ width: imgW, height: imgH, borderRadius: 14, borderWidth: 1, borderColor: C.border, backgroundColor: '#fff' }} resizeMode="contain" />
+        </View>
+        {last && (
+          <Pressable onPress={onMethod} style={{ alignSelf: 'center', marginTop: 4, minHeight: 36, justifyContent: 'center' }}>
+            <Text style={{ color: C.accent, fontSize: 15, fontWeight: '700' }}>Read “How meanings are checked” ›</Text>
+          </Pressable>
+        )}
+      </ScrollView>
+      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 18, borderTopWidth: 1, borderTopColor: C.border }}>
+        <Pressable onPress={() => setI(Math.max(0, i - 1))} disabled={i === 0} style={{ flex: 1, minHeight: 52, borderRadius: 12, backgroundColor: C.accentSoft, alignItems: 'center', justifyContent: 'center', opacity: i === 0 ? 0.4 : 1 }}>
+          <Text style={{ color: C.accent, fontSize: 16, fontWeight: '600' }}>‹ Back</Text>
+        </Pressable>
+        <Pressable onPress={() => (last ? onDone() : setI(i + 1))} style={{ flex: 2, minHeight: 52, borderRadius: 12, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>{last ? 'Start reviewing' : 'Next ›'}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}

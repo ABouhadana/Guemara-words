@@ -25,7 +25,7 @@ type Item = {
 const appWarn = (e: WordEntry) => (e.warn ?? []).some((w) => w !== 'ctx' && w !== 'phrase');
 
 /** Verify home: search any word, progress that follows the filters, a review list built from filters, and Continue. */
-export default function LexHomeScreen({ onReview, onOpen }: { onReview: () => void; onOpen: (id: string) => void }) {
+export default function LexHomeScreen({ onReview, onOpen, onMethod, onTutorial }: { onReview: () => void; onOpen: (id: string) => void; onMethod: () => void; onTutorial: () => void }) {
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [decisions, setDecisions] = useState<LexDecisions | null>(null);
   const [reviews, setReviews] = useState<Reviews>({});
@@ -196,6 +196,14 @@ export default function LexHomeScreen({ onReview, onOpen }: { onReview: () => vo
         <View>
           <Text style={s.h1}>Verify · Core & daf terms</Text>
           <Text style={s.muted}>Check each word's meaning against the sources.</Text>
+          <View style={[s.row, { gap: 8, marginTop: 8, flexWrap: 'wrap' }]}>
+            <Pressable onPress={onTutorial} style={({ pressed }) => ({ minHeight: 34, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 999, backgroundColor: C.accent, opacity: pressed ? 0.7 : 1 })}>
+              <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>▶ Tutorial</Text>
+            </Pressable>
+            <Pressable onPress={onMethod} style={({ pressed }) => ({ minHeight: 34, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: C.accent, backgroundColor: '#fff', opacity: pressed ? 0.7 : 1 })}>
+              <Text style={{ color: C.accent, fontSize: 14, fontWeight: '700' }}>How meanings are checked</Text>
+            </Pressable>
+          </View>
         </View>
 
         {/* search: any word, Core or daf term */}
