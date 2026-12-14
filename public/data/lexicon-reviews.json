@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:40:53.084Z",
+ "updated": "2026-12-14T23:41:14.143Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -104,8 +104,27 @@
   },
   "12": {
    "status": "confirmed",
+   "extras": [
+    {
+     "text": "to that which he requires",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Menachot 90a:12",
+     "he": "וְכִי נֶעֱקָר מַאי הָוֵי? גַּבְרָא לְמַאי דִּצְרִיךְ קָא מְכַוֵּין.",
+     "hlStart": 35,
+     "hlEnd": 41,
+     "enHtml": "The Gemara questions this explanation of Rabbi Yosei’s opinion: <b>But</b> even <b>if</b> the overflow <b>was</b> previously inside the vessel and then <b>displaced, what of it? A person intends</b> to consecrate only <b>that which he requires,</b> and so even if the overflow had been inside the vessel it would not have been consecrated.",
+     "share": 0.07
+    }
+   ],
    "checked": "For what purpose?",
-   "date": "2026-12-14T23:40:52.750Z",
+   "date": "2026-12-14T23:41:13.844Z",
    "by": "R Yechiel Jessurun"
   },
   "13": {
