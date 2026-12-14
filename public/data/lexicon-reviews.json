@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:58:08.888Z",
+ "updated": "2026-12-14T23:58:23.151Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -711,10 +711,29 @@
    "by": "R Yechiel Jessurun"
   },
   "59": {
+   "status": "changed",
+   "meaning": "even if",
+   "from": "Sefaria",
+   "extras": [
+    {
+     "text": "nevertheless",
+     "sources": [
+      "Sefaria"
+     ],
+     "badges": [
+      "Sefaria"
+     ],
+     "ref": "Sanhedrin 98a:20",
+     "he": "אָמְרוּ לוֹ: וְאַף עַל פִּי כֵן. אָמַר לָהֶם: אִם כָּךְ, יֵהָפְכוּ מֵי מְעָרַת פַּמְיָיס לְדָם. וְנֶהֶפְכוּ לְדָם.",
+     "hlStart": 15,
+     "hlEnd": 27,
+     "enHtml": "<b>They said to him: And nevertheless,</b> provide us with a sign. Rabbi Yosei ben Kisma <b>said to them: If it is</b> as I say, <b>the water of the Cave of Pamyas will be transformed into blood.</b> The Gemara relates: <b>And</b> it <b>was transformed into blood.</b>",
+     "share": 0.07
+    }
+   ],
    "checked": "Even though",
-   "date": "2026-12-13T04:21:15.622Z",
-   "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "date": "2026-12-14T23:58:22.849Z",
+   "by": "R Yechiel Jessurun"
   },
   "60": {
    "checked": "All the more so",
