@@ -1,7 +1,7 @@
 // Reviewer tutorial: one feature per step, with a real screenshot of the app (feature outlined in red).
 // Screenshots: public/data/tutorial/*.jpg (made with the test browser from the real app).
-import React, { useState } from 'react';
-import { Image, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Image, Linking, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { C, s } from '../components/ui';
 import { preparedUrl } from '../lib/lexicon';
 import { ZoomViewer } from '../components/ZoomViewer';
@@ -66,6 +66,26 @@ const STEPS: Step[] = [
     'Grey ○ badges: the other sources are not compared yet. “✓ via Core N°…” means the word is already validated elsewhere.'] },
 ];
 
+// The same tutorial as an animated film with music. Played in the app from the MP4 when it is in
+// public/data/tutorial/; until then the button opens the film's page on Claude.
+const VIDEO_FILE = 'tutorial/reviewer-tutorial.mp4';
+const FILM_PAGE = 'https://claude.ai/artifact/PfXgTiemPEbTwdfSbkv1Au';
+
+function VideoPlayer({ onClose }: { onClose: () => void }) {
+  return (
+    <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: '#000', zIndex: 20, justifyContent: 'center' }}>
+      {React.createElement('video', {
+        src: preparedUrl(VIDEO_FILE), controls: true, autoPlay: true, playsInline: true,
+        style: { width: '100%', height: '100%', objectFit: 'contain', backgroundColor: '#000' },
+      })}
+      <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close the video"
+        style={{ position: 'absolute', top: 12, right: 12, minHeight: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.9)', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 16, fontWeight: '700', color: '#1F2430' }}>✕ Close</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 export default function TutorialScreen({ onDone, onMethod }: { onDone: () => void; onMethod: () => void }) {
   const [i, setI] = useState(0);
   const [big, setBig] = useState(false); // screenshot opened full screen
@@ -80,10 +100,25 @@ export default function TutorialScreen({ onDone, onMethod }: { onDone: () => voi
   const imgW = Math.max(120, Math.min((areaH * 420) / 900, (width - PAD * 3) * 0.62));
   const imgH = (imgW * 900) / 420;
   const narrow = width < 600;
+  const [hasVideo, setHasVideo] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    fetch(preparedUrl(VIDEO_FILE), { method: 'HEAD' })
+      .then((r) => setHasVideo(r.ok && (r.headers.get('content-type') || '').startsWith('video')))
+      .catch(() => {});
+  }, []);
+  const watch = () => (hasVideo ? setPlaying(true) : Linking.openURL(FILM_PAGE));
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={{ paddingHorizontal: PAD, paddingTop: 10, gap: 6 }}>
-        <Text style={[s.muted, { fontSize: 13 }]}>Step {i + 1} of {STEPS.length}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={[s.muted, { fontSize: 13 }]}>Step {i + 1} of {STEPS.length}</Text>
+          <Pressable onPress={watch} accessibilityRole="button" accessibilityLabel="Watch the tutorial as a video"
+            style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: C.accent, justifyContent: 'center' }}>
+            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>▶ Watch the video</Text>
+          </Pressable>
+        </View>
         <View style={{ flexDirection: 'row', gap: 3 }}>
           {STEPS.map((_, k) => <View key={k} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: k <= i ? C.accent : '#E2DCCF' }} />)}
         </View>
@@ -104,6 +139,7 @@ export default function TutorialScreen({ onDone, onMethod }: { onDone: () => voi
           <Text style={[s.muted, { fontSize: 12, marginTop: 4 }]}>Tap to enlarge</Text>
         </Pressable>
       </View>
+      {playing && <VideoPlayer onClose={() => setPlaying(false)} />}
       {big && <ZoomViewer title={st.title} uri={preparedUrl(`tutorial/${st.img}.jpg`)} imgW={420} imgH={900} label={`Screenshot: ${st.title}`} onClose={() => setBig(false)} />}
       <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 18, borderTopWidth: 1, borderTopColor: C.border }}>
         <Pressable onPress={() => setI(Math.max(0, i - 1))} disabled={i === 0} style={{ flex: 1, minHeight: 52, borderRadius: 12, backgroundColor: C.accentSoft, alignItems: 'center', justifyContent: 'center', opacity: i === 0 ? 0.4 : 1 }}>
