@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:05:49.840Z",
+ "updated": "2026-12-14T23:05:51.492Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -15,13 +15,47 @@
    "by": "Rav Yeshurun"
   },
   "3": {
-   "checked": "How?",
-   "date": "2026-12-13T04:18:49.420Z",
-   "note": "היכי דמי to what it resemble what the case",
    "status": "confirmed",
-   "by": "Rav yeshurun",
+   "extras": [
+    {
+     "text": "so that, in order that",
+     "sources": [
+      "ArtScroll",
+      "Steinsaltz HE",
+      "Jastrow"
+     ],
+     "badges": [
+      "ArtScroll",
+      "Steinsaltz HE · context",
+      "Jastrow"
+     ],
+     "ref": "Berakhot 13b:12",
+     "he": "הַהוּא בְּדִבְרֵי תוֹרָה כְּתִיב. וְהָכִי קָאָמַר רַחֲמָנָא: אַגְמִירוּ בְּנַיְיכוּ תּוֹרָה, כִּי הֵיכִי דְּלִיגְרְסוּ בְּהוּ.",
+     "hlStart": 98,
+     "hlEnd": 104,
+     "enHtml": "Rabbi Yoshiya responded: <b>That</b> verse refers to <b>Torah study</b> in general, not to the recitation of <i>Shema</i> in particular. <b>And the Torah says the following: Teach your children Torah, that they will be well-versed in them.</b>",
+     "share": 0.13,
+     "srcText": "so that they learn to be able to speak of them",
+     "fr": "afin que, pour que"
+    },
+    {
+     "text": "whats the case",
+     "sources": [],
+     "own": true,
+     "ref": "Bava Batra 45b:9",
+     "he": "הֵיכִי דָמֵי? אִי דְּאִיכָּא עֵדִים, לִיחְזֵי עֵדִים מַאי קָאָמְרִי!",
+     "hlStart": 0,
+     "hlEnd": 6,
+     "enHtml": "Rava continues with an analysis of this <i>baraita</i>: <b>What are the circumstances</b> of the case discussed in this <i>baraita</i>? <b>If</b> it is a case <b>where there are witnesses</b> who saw the transfer of the item, <b>let us see what the witnesses say</b> about the fee, as they presumably heard the details of the arrangement.",
+     "fr": "Quel est le cas ?"
+    }
+   ],
+   "note": "היכי דמי to what it resemble what the case",
    "doubt": true,
-   "doubtWhy": "Verifier le 1 eme sens"
+   "doubtWhy": "Verifier le 1 eme sens",
+   "checked": "How?",
+   "date": "2026-12-14T23:05:49.883Z",
+   "by": "Rav yeshurun"
   },
   "4": {
    "checked": "Where? In what case?",
