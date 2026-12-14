@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:50:21.736Z",
+ "updated": "2026-12-14T23:54:56.558Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -398,11 +398,30 @@
    "by": "Rav Yeshurun"
   },
   "35": {
-   "checked": "First clause",
-   "date": "2026-12-13T04:20:31.283Z",
-   "note": "Beginning of a Mishna or Braisa",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "at the beginning of a list",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Yevamot 28b:11",
+     "he": "וְרַב יְהוּדָה מְתַרְגֵּם מֵחֲמוֹתוֹ וְאֵילָךְ, אֲבָל שִׁיתָּא בָּבֵי דְרֵישָׁא — לָא.",
+     "hlStart": 72,
+     "hlEnd": 79,
+     "enHtml": "<b>But Rav Yehuda interprets</b> these principles as applying only to those cases found in the list <b>from</b> the <b>mother-in-law of</b> the <i>yavam</i> <b>and onward, but not to the six cases at the beginning,</b> which include his daughter, and his wife’s daughter, and their descendants.",
+     "share": 0.07
+    }
+   ],
+   "note": "Can’t keep the head",
+   "checked": "First clause",
+   "date": "2026-12-14T23:54:54.391Z",
+   "by": "R Yechiel Jessurun"
   },
   "36": {
    "checked": "Latter clause",
