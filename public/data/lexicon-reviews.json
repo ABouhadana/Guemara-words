@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:55:45.775Z",
+ "updated": "2026-12-14T23:56:04.512Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -485,10 +485,31 @@
    "by": "R Yechiel Jessurun"
   },
   "40": {
-   "checked": "Rather; but; except",
-   "date": "2026-12-13T04:20:44.111Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "only (after a negative)",
+     "sources": [
+      "Sefaria",
+      "Frank",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria",
+      "Frank",
+      "Jastrow"
+     ],
+     "ref": "Avodah Zarah 43a:13",
+     "he": "אָמַר אַבָּיֵי: לֹא אָסְרָה תּוֹרָה אֶלָּא שַׁמָּשִׁין שֶׁאֶפְשָׁר לַעֲשׂוֹת כְּמוֹתָן,",
+     "hlStart": 36,
+     "hlEnd": 42,
+     "enHtml": "In answering, <b>Abaye said: The Torah prohibited only</b> the figures of those <b>attendants that</b> one can <b>possibly reproduce</b> something that is truly <b>in their likeness.</b> Since it is impossible to reproduce the sun and the moon, the prohibition does not apply to these entities.",
+     "share": 0.2
+    }
+   ],
+   "checked": "Rather; but; except",
+   "date": "2026-12-14T23:56:04.131Z",
+   "by": "R Yechiel Jessurun"
   },
   "41": {
    "checked": "It is not difficult",
