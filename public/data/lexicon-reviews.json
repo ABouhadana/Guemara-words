@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:41:14.143Z",
+ "updated": "2026-12-14T23:41:54.638Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -128,10 +128,48 @@
    "by": "R Yechiel Jessurun"
   },
   "13": {
-   "checked": "How much? How many?",
-   "date": "2026-12-13T04:19:15.589Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "until where, how far",
+     "sources": [
+      "Sefaria",
+      "ArtScroll",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "ArtScroll · context",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Beitzah 7a:20",
+     "he": "וְעַד כַּמָּה? אָמַר רַב גַּמָּדָא מִשְּׁמֵיהּ דְּרַב: כֹּל הֵיכָא",
+     "hlStart": 6,
+     "hlEnd": 13,
+     "enHtml": "The Gemara asks: <b>Until where</b> exactly is it considered to have a male with it; How near must a rooster be for this principle to come into effect? <b>Rav Gamda said in the name of Rav:</b> The male must be <b>any place</b>",
+     "share": 0.23
+    },
+    {
+     "text": "several",
+     "sources": [
+      "Sefaria",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria",
+      "Jastrow"
+     ],
+     "ref": "Rosh Hashanah 7b:11",
+     "he": "רַב נַחְמָן בַּר יִצְחָק אָמַר: אַרְבָּעָה חֳדָשִׁים וּבָהֶן כַּמָּה רָאשֵׁי שָׁנִים.",
+     "hlStart": 61,
+     "hlEnd": 68,
+     "enHtml": "<b>Rav Naḥman bar Yitzḥak said</b> an alternative answer: The mishna is to be understood as follows: There are <b>four months in which there are several New Years,</b> since in Nisan, according to Rabbi Meir, there are two New Years: For kings on the first and for Festivals on the fifteenth.",
+     "share": 0.2
+    }
+   ],
+   "checked": "How much? How many?",
+   "date": "2026-12-14T23:41:54.166Z",
+   "by": "R Yechiel Jessurun"
   },
   "14": {
    "checked": "When?",
