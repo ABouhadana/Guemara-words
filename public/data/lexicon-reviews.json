@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:55:14.284Z",
+ "updated": "2026-12-14T23:55:45.775Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -462,10 +462,27 @@
    "by": "R Yechiel Jessurun"
   },
   "39": {
-   "checked": "As it is stated",
-   "date": "2026-12-13T04:20:39.862Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "that it is stated",
+     "sources": [
+      "Sefaria"
+     ],
+     "badges": [
+      "Sefaria · context"
+     ],
+     "ref": "Zevachim 24b:4",
+     "he": "אָמַר רַבָּה בַּר בַּר חָנָה אָמַר רַבִּי יוֹחָנָן: כׇּל מָקוֹם שֶׁנֶּאֱמַר אֶצְבַּע וּכְהוּנָּה – אֵינָהּ אֶלָּא יָמִין.",
+     "hlStart": 64,
+     "hlEnd": 75,
+     "enHtml": "§ <b>Rabba bar bar Ḥana says</b> that <b>Rabbi Yoḥanan says:</b> In <b>every instance</b> in the Torah <b>that it is stated</b> that an action is performed with <b>a finger and</b> by members of the <b>priesthood,</b> it may be performed <b>only</b> with the <b>right</b> hand.",
+     "share": 0.07
+    }
+   ],
+   "checked": "As it is stated",
+   "date": "2026-12-14T23:55:45.454Z",
+   "by": "R Yechiel Jessurun"
   },
   "40": {
    "checked": "Rather; but; except",
