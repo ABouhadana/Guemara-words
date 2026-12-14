@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:58:23.151Z",
+ "updated": "2026-12-14T23:58:30.199Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -742,10 +742,31 @@
    "by": "Rav Yeshurun"
   },
   "61": {
-   "checked": "In any event",
-   "date": "2026-12-13T04:21:19.843Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "in all circumstances, in any manner",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Frank"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE · context",
+      "Frank"
+     ],
+     "ref": "Meilah 18b:9",
+     "he": "תַּלְמוּד לוֹמַר: ״תִּמְעֹל מַעַל״ – מִכׇּל מָקוֹם.",
+     "hlStart": 37,
+     "hlEnd": 50,
+     "enHtml": "<b>The verse states:</b> “If anyone <b>commits a misuse.”</b> This general and inclusive clause teaches that one is liable for misusing one <i>peruta</i> worth of consecrated property <b>in any case,</b> i.e., even if he gave it to another and one of them ate while the other derived benefit, and even if it took some time on that day to use the value of one <i>peruta</i>.",
+     "share": 0.5
+    }
+   ],
+   "checked": "In any event",
+   "date": "2026-12-14T23:58:29.850Z",
+   "by": "R Yechiel Jessurun"
   },
   "62": {
    "checked": "However",
