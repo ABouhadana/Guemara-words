@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { C, s } from '../components/ui';
 import { preparedUrl } from '../lib/lexicon';
+import { ZoomViewer } from '../components/ZoomViewer';
 
 type Step = { img: string; title: string; text: string[] };
 const STEPS: Step[] = [
@@ -67,30 +68,43 @@ const STEPS: Step[] = [
 
 export default function TutorialScreen({ onDone, onMethod }: { onDone: () => void; onMethod: () => void }) {
   const [i, setI] = useState(0);
+  const [big, setBig] = useState(false); // screenshot opened full screen
   const { width, height } = useWindowDimensions();
   const st = STEPS[i];
-  const imgW = Math.min(width - 48, 380);
-  const imgH = Math.min(imgW * (900 / 420), height * 0.52);
   const last = i === STEPS.length - 1;
+  // Split screen: the explanation on the left, the screenshot on the right, as large as the screen allows.
+  // Picture height = the whole area between the progress bar and the buttons; its width follows (420 x 900 shots),
+  // but leaves the text at least 38% of the width.
+  const PAD = 12;
+  const areaH = Math.max(240, height - 140); // minus the progress line and the bottom buttons
+  const imgW = Math.max(120, Math.min((areaH * 420) / 900, (width - PAD * 3) * 0.62));
+  const imgH = (imgW * 900) / 420;
+  const narrow = width < 600;
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 10, alignItems: 'stretch' }}>
+      <View style={{ paddingHorizontal: PAD, paddingTop: 10, gap: 6 }}>
         <Text style={[s.muted, { fontSize: 13 }]}>Step {i + 1} of {STEPS.length}</Text>
         <View style={{ flexDirection: 'row', gap: 3 }}>
           {STEPS.map((_, k) => <View key={k} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: k <= i ? C.accent : '#E2DCCF' }} />)}
         </View>
-        <Text style={s.h1}>{st.title}</Text>
-        {st.text.map((t, k) => <Text key={k} style={[s.body, { fontSize: 16, lineHeight: 23 }]}>{t}</Text>)}
-        <View style={{ alignItems: 'center', marginTop: 6 }}>
-          <Image source={{ uri: preparedUrl(`tutorial/${st.img}.jpg`) }} accessibilityLabel={`Screenshot: ${st.title}`}
-            style={{ width: imgW, height: imgH, borderRadius: 14, borderWidth: 1, borderColor: C.border, backgroundColor: '#fff' }} resizeMode="contain" />
-        </View>
-        {last && (
-          <Pressable onPress={onMethod} style={{ alignSelf: 'center', marginTop: 4, minHeight: 36, justifyContent: 'center' }}>
-            <Text style={{ color: C.accent, fontSize: 15, fontWeight: '700' }}>Read “How meanings are checked” ›</Text>
-          </Pressable>
-        )}
-      </ScrollView>
+      </View>
+      <View style={{ flex: 1, flexDirection: 'row', gap: PAD, padding: PAD }}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 10, paddingBottom: 8 }}>
+          <Text style={[s.h1, narrow && { fontSize: 21, lineHeight: 26 }]}>{st.title}</Text>
+          {st.text.map((t, k) => <Text key={k} style={[s.body, { fontSize: narrow ? 15 : 17, lineHeight: narrow ? 21 : 25 }]}>{t}</Text>)}
+          {last && (
+            <Pressable onPress={onMethod} style={{ marginTop: 4, minHeight: 36, justifyContent: 'center' }}>
+              <Text style={{ color: C.accent, fontSize: 15, fontWeight: '700' }}>Read “How meanings are checked” ›</Text>
+            </Pressable>
+          )}
+        </ScrollView>
+        <Pressable onPress={() => setBig(true)} accessibilityRole="imagebutton" accessibilityLabel={`Screenshot: ${st.title}. Tap to enlarge`} style={{ width: imgW, alignItems: 'center' }}>
+          <Image source={{ uri: preparedUrl(`tutorial/${st.img}.jpg`) }}
+            style={{ width: imgW, height: Math.min(imgH, areaH), borderRadius: 12, borderWidth: 1, borderColor: C.border, backgroundColor: '#fff' }} resizeMode="contain" />
+          <Text style={[s.muted, { fontSize: 12, marginTop: 4 }]}>Tap to enlarge</Text>
+        </Pressable>
+      </View>
+      {big && <ZoomViewer title={st.title} uri={preparedUrl(`tutorial/${st.img}.jpg`)} imgW={420} imgH={900} label={`Screenshot: ${st.title}`} onClose={() => setBig(false)} />}
       <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 18, borderTopWidth: 1, borderTopColor: C.border }}>
         <Pressable onPress={() => setI(Math.max(0, i - 1))} disabled={i === 0} style={{ flex: 1, minHeight: 52, borderRadius: 12, backgroundColor: C.accentSoft, alignItems: 'center', justifyContent: 'center', opacity: i === 0 ? 0.4 : 1 }}>
           <Text style={{ color: C.accent, fontSize: 16, fontWeight: '600' }}>‹ Back</Text>
