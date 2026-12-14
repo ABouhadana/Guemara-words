@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:56:35.667Z",
+ "updated": "2026-12-14T23:56:52.164Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -645,10 +645,27 @@
    "by": "R Yechiel Jessurun"
   },
   "54": {
-   "checked": "Even",
-   "date": "2026-12-13T04:21:00.099Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "even if",
+     "sources": [
+      "Sefaria"
+     ],
+     "badges": [
+      "Sefaria"
+     ],
+     "ref": "Eruvin 18a:11",
+     "he": "אֲפִילּוּ תֵּימָא רַבִּי יְהוּדָה בֶּן בָּבָא, מַאי בֵּירָאוֹת — בֵּירָאוֹת דְּעָלְמָא.",
+     "hlStart": 0,
+     "hlEnd": 9,
+     "enHtml": "The Gemara also rejects this line of reasoning: <b>Even if you say</b> that the mishna is in accordance with <b>Rabbi Yehuda ben Bava,</b> to <b>what</b> is the mishna referring when it says <b>wells?</b> It is referring to <b>wells in general,</b> but the <i>tanna</i> means to include only public wells.",
+     "share": 0.17
+    }
+   ],
+   "checked": "Even",
+   "date": "2026-12-14T23:56:51.727Z",
+   "by": "R Yechiel Jessurun"
   },
   "55": {
    "checked": "When; because; as; if",
