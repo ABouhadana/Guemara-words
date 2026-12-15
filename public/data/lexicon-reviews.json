@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:42:10.022Z",
+ "updated": "2026-12-15T00:42:26.649Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2807,6 +2807,31 @@
    ],
    "checked": "If; if only",
    "date": "2026-12-15T00:42:09.780Z",
+   "by": "R Jessurun"
+  },
+  "225": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "in between (spatially), intervening",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Bava Batra 103b:3",
+     "he": "בָּעֵי רַב פָּפָּא: מוּפְסָק עָפָר בֵּינְתַיִם, מַהוּ? תֵּיקוּ. בָּעֵי רַב אָשֵׁי: עָפָר מִלְּמַטָּה וְצוּנְמָא לְמַעְלָה; עָפָר מִלְּמַעְלָה וְצוּנְמָא מִלְּמַטָּה – מַהוּ? תֵּיקוּ.",
+     "hlStart": 35,
+     "hlEnd": 46,
+     "enHtml": "<b>Rav Pappa raises a dilemma:</b> If <b>earth intervenes between</b> the rock and the border of the field, so that the rock does not actually touch the border, <b>what is</b> the <i>halakha</i>? The Gemara states: This dilemma as well <b>shall stand</b> unresolved. <b>Rav Ashi raises</b> another <b>dilemma:</b> If there was a layer of <b>earth below and rock above, or earth above and rock below, what is</b> the <i>halakha</i>? The Gemara states: This dilemma as well <b>shall stand</b> unresolved.",
+     "share": 0.53
+    }
+   ],
+   "checked": "Meanwhile",
+   "date": "2026-12-15T00:42:26.379Z",
    "by": "R Jessurun"
   }
  }
