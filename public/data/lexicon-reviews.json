@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:40:11.169Z",
+ "updated": "2026-12-15T01:40:14.738Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -5112,6 +5112,12 @@
    "status": "confirmed",
    "checked": "Betrothal",
    "date": "2026-12-15T01:36:28.122Z",
+   "by": "R Jessurun"
+  },
+  "452": {
+   "status": "confirmed",
+   "checked": "Marriage",
+   "date": "2026-12-15T01:40:14.479Z",
    "by": "R Jessurun"
   },
   "453": {
