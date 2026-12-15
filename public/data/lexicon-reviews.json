@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:19:04.968Z",
+ "updated": "2026-12-15T00:19:26.993Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -385,11 +385,13 @@
    "by": "R Yechiel Jessurun"
   },
   "33": {
-   "checked": "The mishna",
-   "date": "2026-12-13T04:24:22.426Z",
+   "status": "changed",
+   "meaning": "Our Mishna",
+   "from": "own",
    "note": "Our Mishna",
-   "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "checked": "The mishna",
+   "date": "2026-12-15T00:19:26.774Z",
+   "by": "R Yechiel Jessurun"
   },
   "34": {
    "checked": "Baraita",
