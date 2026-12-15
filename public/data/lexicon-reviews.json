@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:50:13.797Z",
+ "updated": "2026-12-15T00:50:18.921Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3840,6 +3840,30 @@
    "status": "confirmed",
    "checked": "But; however",
    "date": "2026-12-15T00:50:13.537Z",
+   "by": "R Jessurun"
+  },
+  "321": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "what? (then: is it not)",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Shevuot 21a:13",
+     "he": "זוֹ הִיא – לְמַעוֹטֵי מַאי? לָאו לְמַעוֹטֵי ״אָכַלְתִּי״ וְ״לֹא אָכַלְתִּי״ – דְּלָא לָקֵי?",
+     "hlStart": 22,
+     "hlEnd": 32,
+     "enHtml": "Rabbi Yirmeya asks: When the mishna says: <b>This is</b> the oath on an utterance, it is <b>to exclude what? Is it not to exclude</b> the case of one who takes an oath relating to the past, saying: <b>I ate, or: I did not eat,</b> thereby indicating <b>that he is not flogged?</b>"
+    }
+   ],
+   "checked": "Is it not the case that?",
+   "date": "2026-12-15T00:50:18.677Z",
    "by": "R Jessurun"
   }
  }
