@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:35:26.558Z",
+ "updated": "2026-12-15T00:35:35.030Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2138,10 +2138,27 @@
      "hlEnd": 5,
      "enHtml": "<b>And</b> this <b>Sage,</b> Rabbi Shimon Shezuri, <b>holds</b> that perhaps <b>he is running due to his work</b> that he has not finished on time, and not necessarily because he knows that the purification of his vessel requires sunset. He believes that he may use the vessel immediately upon immersion; therefore, the Sages decreed that one should never immerse vessels during twilight.",
      "share": 0.23
+    },
+    {
+     "text": "Mar, title in a name",
+     "sources": [
+      "Sefaria",
+      "Frank"
+     ],
+     "badges": [
+      "Sefaria",
+      "Frank"
+     ],
+     "ref": "Zevachim 49b:7",
+     "he": "אֲמַר לֵיהּ מָר זוּטְרָא בְּרֵיהּ דְּרַב מָרִי לְרָבִינָא: וְנַיקְּשֵׁיה לְעוֹלָה, וְלָא נַיקְּשֵׁיה לְחַטָּאת!",
+     "hlStart": 12,
+     "hlEnd": 15,
+     "enHtml": "<b>Mar Zutra, son of Rav Mari, said to Ravina: But let</b> the verse <b>juxtapose</b> the guilt offering of a leper only <b>to a burnt offering and not juxtapose it to a sin offering.</b> The juxtaposition to a sin offering appears superfluous.",
+     "share": 0.23
     }
    ],
    "checked": "The Master",
-   "date": "2026-12-15T00:35:26.369Z",
+   "date": "2026-12-15T00:35:34.848Z",
    "by": "R Jessurun"
   },
   "172": {
