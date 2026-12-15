@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T20:36:21.360Z",
+ "updated": "2026-12-15T20:40:00.311Z",
  "words": {
   "1": {
    "status": "changed",
@@ -4846,9 +4846,47 @@
   },
   "398": {
    "status": "confirmed",
+   "extras": [
+    {
+     "text": "an acquired person, one's property",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Yevamot 66a:12",
+     "he": "אָמַר רָבִינָא: קִנְיָן אוֹכֵל קָאָמַר, קִנְיָן אוֹכֵל — מַאֲכִיל, שֶׁאֵינוֹ אוֹכֵל — אֵינוֹ מַאֲכִיל.",
+     "hlStart": 16,
+     "hlEnd": 23,
+     "enHtml": "<b>Ravina said</b> that the above principle <b>is referring</b> to the case of <b>an acquisition who partakes</b> of <i>teruma</i>. If the <b>acquisition</b> of a priest <b>partakes</b> of <i>teruma</i>, he <b>enables</b> others <b>to partake,</b> whereas an acquisition <b>who does not partake,</b> e.g., his forbidden wife, <b>cannot enable</b> others <b>to partake.</b>",
+     "share": 0.2,
+     "fr": "Personne acquise, bien (possession) de quelqu'un"
+    },
+    {
+     "text": "property, especially livestock",
+     "sources": [
+      "Jastrow"
+     ],
+     "badges": [
+      "Jastrow"
+     ],
+     "srcText": "property, esp. cattle",
+     "ref": "Sotah 34b:13",
+     "he": "וְחֶבְרוֹן טְרָשִׁים הֲוַי? וְהָא כְּתִיב: ״וַיְהִי מִקֵּץ אַרְבָּעִים שָׁנָה וַיֹּאמֶר אַבְשָׁלוֹם אֶל הַמֶּלֶךְ אֵלְכָה נָּא וְגוֹ׳״, וְאָמַר רַב אַוְיָא וְאִיתֵּימָא רַבָּה בַּר בַּר חָנָן: שֶׁהָלַךְ לְהָבִיא כְּבָשִׂים מֵחֶבְרוֹן. וְתַנְיָא, אֵילִים מִמּוֹאָב, כְּבָשִׂים מֵחֶבְרוֹן! מִינַּהּ, אַיְּידֵי דִּקְלִישָׁא אַרְעָא, עָבְדָה רִעְיָא וְשַׁמִּן קִנְיָינָא.",
+     "hlStart": 356,
+     "hlEnd": 366,
+     "enHtml": "The Gemara asks: <b>But is</b> the land in <b>Hebron</b> in fact <b>stony? But isn’t it written: “And it came to pass at the end of forty years, that Absalom said to the king: I pray, let me go</b> and pay my vow, which I have vowed to the Lord, in Hebron” (II Samuel 15:7)? <b>And Rav Avya says, and some say</b> that it was <b>Rabba bar bar Ḥanan:</b> This means <b>that</b> Absalom <b>went to bring sheep</b> specifically <b>from Hebron. And it is taught</b> in a <i>baraita</i> (<i>Tosefta</i>, <i>Menaḥot</i> 9:3): One must bring the choicest animals to the Temple as offerings. <b>Rams</b> are brought <b>from Moab,</b> and <b>sheep</b> are brought <b>from Hebron.</b> This indicates that Hebron has rich land where fat and healthy sheep are raised. The Gemara answers: <b>From this</b> very source it can be proven that Hebron is not suitable for agriculture. <b>Since the earth</b> there <b>is thin, it produces</b> only grass for <b>grazing and fattens the livestock.</b>",
+     "form": "קִנְיָינָא",
+     "isNew": true,
+     "fr": "Biens, surtout le bétail"
+    }
+   ],
    "checked": "Acquisition; act of acquisition",
-   "date": "2026-12-15T01:34:53.756Z",
-   "by": "R Jessurun"
+   "date": "2026-12-15T20:39:59.919Z",
+   "by": "R Yechiel Jessurun"
   },
   "399": {
    "status": "confirmed",
