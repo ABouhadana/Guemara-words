@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:34:51.154Z",
+ "updated": "2026-12-15T01:34:54.059Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4728,6 +4728,12 @@
    "status": "confirmed",
    "checked": "Guarantor; mixed",
    "date": "2026-12-15T01:34:50.870Z",
+   "by": "R Jessurun"
+  },
+  "398": {
+   "status": "confirmed",
+   "checked": "Acquisition; act of acquisition",
+   "date": "2026-12-15T01:34:53.756Z",
    "by": "R Jessurun"
   }
  }
