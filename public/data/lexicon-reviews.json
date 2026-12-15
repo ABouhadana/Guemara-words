@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T20:26:58.900Z",
+ "updated": "2026-12-15T20:35:53.884Z",
  "words": {
   "1": {
    "status": "changed",
@@ -2853,9 +2853,28 @@
   },
   "219": {
    "status": "confirmed",
+   "extras": [
+    {
+     "text": "select person of scrupulous piety",
+     "sources": [
+      "Jastrow"
+     ],
+     "badges": [
+      "Jastrow"
+     ],
+     "srcText": "select, esp. one devoted to a particularly scrupulous life",
+     "ref": "Taanit 10b:2",
+     "he": "תָּנוּ רַבָּנַן: אַל יֹאמַר אָדָם תַּלְמִיד אֲנִי, אֵינִי רָאוּי לִהְיוֹת יָחִיד, אֶלָּא: כׇּל תַּלְמִידֵי חֲכָמִים יְחִידִים. אֵיזֶהוּ יָחִיד וְאֵיזֶהוּ תַּלְמִיד? יָחִיד — כֹּל שֶׁרָאוּי לְמַנּוֹתוֹ פַּרְנָס עַל הַצִּבּוּר, תַּלְמִיד — כׇּל שֶׁשּׁוֹאֲלִין אוֹתוֹ דָּבָר הֲלָכָה בְּתַלְמוּדוֹ וְאוֹמֵר, וַאֲפִילּוּ בְּמַסֶּכְתָּא דְכַלָּה.",
+     "hlStart": 74,
+     "hlEnd": 80,
+     "enHtml": "<b>The Sages taught</b> in a <i>baraita</i>: <b>A person should not say: I am</b> only <b>a student,</b> and consequently <b>I am unworthy to be</b> considered <b>an individual</b> who fasts, as stated in the mishna. <b>Rather,</b> with regard to the fasts of individuals, <b>all Torah scholars are individuals.</b> The <i>baraita</i> elaborates: <b>Who is an individual and who is a student? An individual</b> is <b>anyone who is</b> learned in Torah <b>and worthy to be appointed leader</b> and teacher <b>over the community. A student</b> is <b>any</b> Torah scholar <b>who is asked a matter of <i>halakha</i> in his studies and he says</b> the correct answer, <b>and</b> this is the case <b>even</b> if he is familiar only <b>with</b> the <b>tractate of</b> the <b><i>kalla</i></b> month, i.e., the tractate the community studied that year.",
+     "isNew": true,
+     "fr": "Personne choisie d'une piété scrupuleuse"
+    }
+   ],
    "checked": "Individual; lone opinion",
-   "date": "2026-12-15T00:41:54.569Z",
-   "by": "R Jessurun"
+   "date": "2026-12-15T20:35:53.406Z",
+   "by": "R Yechiel Jessurun"
   },
   "220": {
    "status": "confirmed",
