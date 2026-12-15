@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:51:31.311Z",
+ "updated": "2026-12-15T00:51:39.024Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3961,6 +3961,31 @@
    "status": "confirmed",
    "checked": "Available for inference",
    "date": "2026-12-15T00:51:30.962Z",
+   "by": "R Jessurun"
+  },
+  "334": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "taught publicly",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Niddah 36a:17",
+     "he": "רַב אָשֵׁי אָמַר: הִלְכְתָא כְּוָותֵיהּ דְּרַב, בֵּין לְקוּלָּא בֵּין לְחוּמְרָא. דָּרֵישׁ מָרִימָר: הִלְכְתָא כְּוָותֵיהּ דְּרַב, בֵּין לְקוּלָּא בֵּין לְחוּמְרָא. וְהִלְכְתָא כְּוָותֵיהּ דְּרַב, בֵּין לְקוּלָּא בֵּין לְחוּמְרָא.",
+     "hlStart": 82,
+     "hlEnd": 90,
+     "enHtml": "<b>Rav Ashi said: The <i>halakha</i></b> is <b>in accordance with</b> the opinion <b>of Rav, whether as a leniency or as a stringency.</b> Likewise, <b>Mareimar taught: The <i>halakha</i></b> is <b>in accordance with</b> the opinion <b>of Rav, whether as a leniency or as a stringency.</b> The Gemara concludes: <b>And the <i>halakha</i></b> is <b>in accordance with</b> the opinion <b>of Rav, whether as a leniency or as a stringency.</b>",
+     "share": 0.13
+    }
+   ],
+   "checked": "He expounds",
+   "date": "2026-12-15T00:51:38.723Z",
    "by": "R Jessurun"
   }
  }
