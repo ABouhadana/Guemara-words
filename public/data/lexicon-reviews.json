@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:29:14.070Z",
+ "updated": "2026-12-15T00:29:20.223Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1669,8 +1669,27 @@
   },
   "132": {
    "status": "confirmed",
+   "extras": [
+    {
+     "text": "non-kosher, forbidden to eat",
+     "sources": [
+      "Sefaria",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria",
+      "Jastrow"
+     ],
+     "ref": "Bekhorot 7a:6",
+     "he": "וְאִי זֶה זֶה הַבָּא בְּסִימָן אֶחָד? זֶה טָמֵא הַנּוֹלָד מִן הַטָּהוֹר, וְעִבּוּרוֹ מִן הַטָּהוֹר.",
+     "hlStart": 42,
+     "hlEnd": 47,
+     "enHtml": "<b>And which</b> animal <b>is this that comes with one characteristic</b> of its mother? <b>This is a non-kosher</b> animal <b>that is born from a kosher</b> female animal <b>and its impregnation</b> came <b>from a kosher</b> male animal.",
+     "share": 0.07
+    }
+   ],
    "checked": "Ritually impure",
-   "date": "2026-12-15T00:29:00.515Z",
+   "date": "2026-12-15T00:29:19.992Z",
    "by": "R Yechiel Jessurun"
   },
   "133": {
