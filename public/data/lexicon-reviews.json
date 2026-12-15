@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:36:41.526Z",
+ "updated": "2026-12-15T01:36:44.802Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4932,6 +4932,12 @@
    "status": "confirmed",
    "checked": "Israelite",
    "date": "2026-12-15T01:36:41.121Z",
+   "by": "R Jessurun"
+  },
+  "462": {
+   "status": "confirmed",
+   "checked": "Minor; small",
+   "date": "2026-12-15T01:36:44.455Z",
    "by": "R Jessurun"
   }
  }
