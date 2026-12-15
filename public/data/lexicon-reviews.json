@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:41:19.097Z",
+ "updated": "2026-12-15T00:41:39.804Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2692,6 +2692,44 @@
    ],
    "checked": "We learn; derive",
    "date": "2026-12-15T00:41:18.824Z",
+   "by": "R Jessurun"
+  },
+  "207": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "seclusion",
+     "sources": [
+      "Sefaria"
+     ],
+     "badges": [
+      "Sefaria"
+     ],
+     "ref": "Sotah 2b:19",
+     "he": "מַאי טַעְמָא דְּרַבִּי יוֹסֵי בְּרַבִּי יְהוּדָה? אָמַר קְרָא ״בָּהּ״ — בָּהּ וְלֹא בִּסְתִירָה.",
+     "hlStart": 87,
+     "hlEnd": 95,
+     "enHtml": "The Gemara explains: <b>What is the reasoning of Rabbi Yosei, son of Rabbi Yehuda? The verse states: “<i>Bah</i>,”</b> from which he infers that one witness suffices to testify <b>with regard to it,</b> i.e., the defilement, <b>but not with regard to seclusion,</b> as above.",
+     "share": 0.44
+    },
+    {
+     "text": "dismantling",
+     "sources": [
+      "Sefaria"
+     ],
+     "badges": [
+      "Sefaria · context"
+     ],
+     "ref": "Beitzah 10a:9",
+     "he": "אָמַר רַבִּי יוֹחָנָן: מוּחְלֶפֶת הַשִּׁיטָה. (אִי נָמֵי:) עַד כָּאן לָא קָאָמְרִי בֵּית הִלֵּל הָכָא, אֶלָּא מִשּׁוּם דְּאֵין בִּנְיָן בְּכֵלִים וְאֵין סְתִירָה בְּכֵלִים. אֲבָל הָתָם — לָא.",
+     "hlStart": 153,
+     "hlEnd": 161,
+     "enHtml": "It is with regard to this contradiction that <b>Rabbi Yoḥanan said: The</b> attribution of <b>the opinions is reversed.</b> The Gemara comments: <b>Alternatively,</b> one can suggest a different answer without reversing the opinions: <b>Beit Hillel say</b> their lenient opinion <b>only here,</b> in the case of the shutters, <b>because</b> they maintain <b>that there is no</b> prohibition against <b>building with regard to vessels and there is no</b> prohibition against <b>dismantling with regard to vessels,</b> which means that no Torah prohibition is violated in removing the shutters. <b>However, there,</b> in the case of slaughtering, where there are no extenuating circumstances, Beit Hillel did <b>not</b> permit it. Consequently, there is no contradiction that necessitates a reversal of the opinions.",
+     "share": 0.36
+    }
+   ],
+   "checked": "Contradiction",
+   "date": "2026-12-15T00:41:39.603Z",
    "by": "R Jessurun"
   }
  }
