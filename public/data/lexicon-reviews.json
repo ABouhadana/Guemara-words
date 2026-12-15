@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:34:09.726Z",
+ "updated": "2026-12-15T01:34:14.329Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4650,6 +4650,12 @@
    "status": "confirmed",
    "checked": "Forewarned",
    "date": "2026-12-15T01:34:09.456Z",
+   "by": "R Jessurun"
+  },
+  "381": {
+   "status": "confirmed",
+   "checked": "Horn; principal",
+   "date": "2026-12-15T01:34:14.082Z",
    "by": "R Jessurun"
   }
  }
