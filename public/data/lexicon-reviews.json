@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:39:19.520Z",
+ "updated": "2026-12-15T01:39:23.312Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4890,6 +4890,12 @@
    "status": "confirmed",
    "checked": "Contradiction",
    "date": "2026-12-15T01:35:24.531Z",
+   "by": "R Jessurun"
+  },
+  "415": {
+   "status": "confirmed",
+   "checked": "Discrediting witnesses by alibi",
+   "date": "2026-12-15T01:39:22.962Z",
    "by": "R Jessurun"
   },
   "416": {
