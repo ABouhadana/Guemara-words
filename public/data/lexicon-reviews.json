@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:39:46.153Z",
+ "updated": "2026-12-15T01:39:49.353Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4968,6 +4968,12 @@
    "status": "confirmed",
    "checked": "Burnt offering",
    "date": "2026-12-15T01:35:36.539Z",
+   "by": "R Jessurun"
+  },
+  "428": {
+   "status": "confirmed",
+   "checked": "Sin offering; sin",
+   "date": "2026-12-15T01:39:48.995Z",
    "by": "R Jessurun"
   },
   "429": {
