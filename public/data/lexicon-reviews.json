@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:53:42.964Z",
+ "updated": "2026-12-15T00:53:47.809Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2845,6 +2845,12 @@
    ],
    "checked": "Many; majority",
    "date": "2026-12-15T00:42:00.767Z",
+   "by": "R Jessurun"
+  },
+  "221": {
+   "status": "confirmed",
+   "checked": "If you say",
+   "date": "2026-12-15T00:53:47.468Z",
    "by": "R Jessurun"
   },
   "222": {
