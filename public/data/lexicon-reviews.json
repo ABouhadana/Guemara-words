@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:38:07.898Z",
+ "updated": "2026-12-15T01:38:10.730Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4650,6 +4650,12 @@
    "status": "confirmed",
    "checked": "Intention; concentration",
    "date": "2026-12-15T01:38:07.503Z",
+   "by": "R Jessurun"
+  },
+  "375": {
+   "status": "confirmed",
+   "checked": "Mishna; teaching",
+   "date": "2026-12-15T01:38:10.479Z",
    "by": "R Jessurun"
   },
   "376": {
