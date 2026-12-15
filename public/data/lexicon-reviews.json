@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:40:22.679Z",
+ "updated": "2026-12-15T01:40:25.672Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -5142,6 +5142,12 @@
    "status": "confirmed",
    "checked": "Halitza",
    "date": "2026-12-15T01:40:22.348Z",
+   "by": "R Jessurun"
+  },
+  "457": {
+   "status": "confirmed",
+   "checked": "Forbidden relation; nakedness",
+   "date": "2026-12-15T01:40:25.344Z",
    "by": "R Jessurun"
   },
   "460": {
