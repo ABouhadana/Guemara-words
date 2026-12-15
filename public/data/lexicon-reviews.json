@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:37:23.923Z",
+ "updated": "2026-12-15T00:37:30.309Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2552,10 +2552,48 @@
    "by": "Rav Yeshurun"
   },
   "199": {
-   "checked": "In accordance with whom?",
-   "date": "2026-12-13T04:31:20.554Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "like the one who said",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "ref": "Berakhot 13a:29",
+     "he": "וְרַבָּנַן? סָבְרִי לַהּ כְּמַאן דְּאָמַר לֹא הִשְׁמִיעַ לְאָזְנוֹ — יָצָא.",
+     "hlStart": 25,
+     "hlEnd": 32,
+     "enHtml": "<b>And from</b> where do <b>the Rabbis</b> derive that one must recite <i>Shema</i> audibly? The Rabbis do not accept the literal interpretation of the word <i>Shema</i>; rather, <b>they hold in accordance with the one who said: One who recited</b> <i>Shema</i> in a manner <b>inaudible to his</b> own <b>ears, fulfilled</b> his obligation.",
+     "share": 0.1
+    },
+    {
+     "text": "like one who",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Shabbat 54b:6",
+     "he": "וְלֹא בַּזּוּג אַף עַל פִּי שֶׁהוּא פָּקוּק: מִשּׁוּם דְּמֶיחְזֵי כְּמַאן דְּאָזֵיל לְחִינְגָּא.",
+     "hlStart": 66,
+     "hlEnd": 73,
+     "enHtml": "We also learned in the mishna: A donkey may <b>not</b> go out <b>with a bell even if it is plugged</b> to prevent it from ringing. The reason is <b>that</b> the animal’s owner <b>appears like one going to the market,</b> who adorns his donkey with bells in honor of market day.",
+     "share": 0.3
+    }
+   ],
+   "checked": "In accordance with whom?",
+   "date": "2026-12-15T00:37:30.146Z",
+   "by": "R Jessurun"
   },
   "200": {
    "checked": "They disagree only to this extent",
