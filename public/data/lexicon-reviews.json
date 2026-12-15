@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:46:05.880Z",
+ "updated": "2026-12-15T00:46:10.294Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3360,6 +3360,12 @@
    ],
    "checked": "Agent; messenger",
    "date": "2026-12-15T00:46:05.599Z",
+   "by": "R Jessurun"
+  },
+  "270": {
+   "status": "confirmed",
+   "checked": "Servant; slave",
+   "date": "2026-12-15T00:46:10.005Z",
    "by": "R Jessurun"
   }
  }
