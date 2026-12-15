@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:43:05.774Z",
+ "updated": "2026-12-15T00:43:17.255Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2902,6 +2902,30 @@
    "status": "confirmed",
    "checked": "As we learned in a mishna",
    "date": "2026-12-15T00:43:05.528Z",
+   "by": "R Jessurun"
+  },
+  "236": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "as we wish to state",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Bava Kamma 41b:4",
+     "he": "וּלְהָנָךְ תַּנָּאֵי דְּמַפְּקִי לֵיהּ לְהַאי ״בַּעַל הַשּׁוֹר נָקִי״ לִדְרָשָׁה אַחֲרִינָא [כִּדְבָעֵינַן לְמֵימַר קַמַּן], הֲנָאַת עוֹרוֹ מְנָא לְהוּ?",
+     "hlStart": 93,
+     "hlEnd": 106,
+     "enHtml": "The Gemara asks: <b>And according to those <i>tanna’im</i> who expound this</b> verse: <b>“The owner of the ox shall be clear,” for another interpretation, as we wish to state below, from where do they derive</b> this prohibition against <b>deriving benefit from</b> the ox’s <b>hide?</b>"
+    }
+   ],
+   "checked": "As we will explain; as required",
+   "date": "2026-12-15T00:43:16.975Z",
    "by": "R Jessurun"
   }
  }
