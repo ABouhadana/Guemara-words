@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:35:39.759Z",
+ "updated": "2026-12-15T01:35:42.705Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4818,6 +4818,12 @@
    "status": "confirmed",
    "checked": "Guilt offering",
    "date": "2026-12-15T01:35:39.464Z",
+   "by": "R Jessurun"
+  },
+  "430": {
+   "status": "confirmed",
+   "checked": "Peace offering",
+   "date": "2026-12-15T01:35:42.373Z",
    "by": "R Jessurun"
   }
  }
