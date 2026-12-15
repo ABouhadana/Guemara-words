@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:32:21.450Z",
+ "updated": "2026-12-15T01:32:26.290Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4490,6 +4490,12 @@
    "status": "confirmed",
    "checked": "The vocalized reading is authoritative",
    "date": "2026-12-15T01:32:21.090Z",
+   "by": "R Jessurun"
+  },
+  "349": {
+   "status": "confirmed",
+   "checked": "The written tradition is authoritative",
+   "date": "2026-12-15T01:32:25.991Z",
    "by": "R Jessurun"
   }
  }
