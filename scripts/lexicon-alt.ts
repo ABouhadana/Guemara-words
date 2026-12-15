@@ -176,7 +176,9 @@ function spanOf(row: Row, rx: RegExp, phrase: boolean, exactSk: string): { start
   }
   return null;
 }
-const DEEP = !!process.env.ALT_DEEP || (process.env.ALT_ONLY || '').trim().startsWith('deep:');
+// Every form of the word is searched (owner's rule, 2026-12-15). ALT_SHALLOW=1 only for tests of the old way.
+const DEEP = !process.env.ALT_SHALLOW;
+const ALL_LIMIT = 6000; // above this many places, read every place with a clue; the rest only after the owner agrees (cost shown)
 function candidates(t: Target, rows: Row[], byRef: Map<string, Row>, extra: string[] = [], exprs: string[] = [], forms: string[] = []): Cand[] {
   const formRx = forms.map((f) => strip(f).replace(/[^א-ת]/g, '')).filter((f) => f.length >= 2).map((f) => new RegExp(`^${PREF}${f}[.,:;?!״"]*$`));
   const phrase = !!t.pattern ? /\s/.test(t.pattern) && !t.pattern.startsWith('^') : strip(t.word).trim().includes(' ');
@@ -249,7 +251,7 @@ type Result = {
   ref?: string; he?: string; hlStart?: number; hlEnd?: number; enHtml?: string; form?: string; exact?: boolean;
   quote?: string; artscroll?: string; recorded?: boolean; cited?: boolean; display?: string;
   doubt?: { ref: string; read1: string; read2: string }[];
-  deep?: boolean; forms?: string[];
+  deep?: boolean; forms?: string[]; unread?: number;
 };
 
 async function run() {
@@ -275,7 +277,7 @@ async function run() {
 
   for (const t of list) {
     // English words a translation may use for this meaning (so the ranking does not depend on one wording)
-    const hints = jsonObj<{ words?: string[]; expressions?: string[]; forms?: string[] }>(await ask(`A Talmud word ${t.word} (main meaning "${t.main}") can mean "${t.meaning}". (1) List up to 10 English words or short phrases that an English translation of the Talmud (Koren-Steinsaltz) might use to render the word in that meaning. (2) List up to 6 typical expressions of the Babylonian Talmud (Hebrew/Aramaic, WITHOUT vowels, 2-5 words, exactly as they are written) in which the word, in any form, has that meaning.${DEEP ? ` (3) List up to 10 forms of this same word as they are actually written in the Babylonian Talmud in that meaning (WITHOUT vowels, single words, without prefixes): inflections, Aramaic or Hebrew forms, emphatic forms and other spellings (for example אשתא / אישתא for אש meaning fever).` : ''} JSON only: {"words": ["…"], "expressions": ["…"]${DEEP ? ', "forms": ["…"]' : ''}}`, DEEP ? 2000 : 500, 'alt keywords', MODEL)) ?? {};
+    const hints = jsonObj<{ words?: string[]; expressions?: string[]; forms?: string[] }>(await ask(`A Talmud word ${t.word} (main meaning "${t.main}") can mean "${t.meaning}". (1) List up to 10 English words or short phrases that an English translation of the Talmud (Koren-Steinsaltz) might use to render the word in that meaning. (2) List up to 6 typical expressions of the Babylonian Talmud (Hebrew/Aramaic, WITHOUT vowels, 2-5 words, exactly as they are written) in which the word, in any form, has that meaning.${DEEP ? ` (3) List up to 10 forms of this same word as they are actually written in the Babylonian Talmud in that meaning (WITHOUT vowels, single words, without prefixes): inflections, Aramaic or Hebrew forms, emphatic forms, verbs or nouns of the same root used in that meaning, and other spellings (for example אשתא / אישתא for אש meaning fever).` : ''} JSON only: {"words": ["…"], "expressions": ["…"]${DEEP ? ', "forms": ["…"]' : ''}}`, DEEP ? 2000 : 500, 'alt keywords', MODEL)) ?? {};
     if (DEEP && !hints.forms?.length) {
       const f = jsonObj<{ forms?: string[] }>(await ask(`Talmud word ${t.word} (main meaning "${t.main}"), in the meaning "${t.meaning}". List up to 10 forms of this same word as actually written in the Babylonian Talmud in that meaning (WITHOUT vowels, single words, without prefixes): inflections, Aramaic or Hebrew forms, emphatic forms, nouns of the same root used in that meaning, other spellings (e.g. אשתא / אישתא for אש meaning fever). JSON only: {"forms": ["…"]}`, 1500, 'alt forms', MODEL));
       hints.forms = f?.forms ?? [];
@@ -288,26 +290,34 @@ async function run() {
     const d1: string[] = [];
     let best: { c: Cand; q1?: string; q2?: string; art?: string } | null = null;
     const doubt: Result['doubt'] = [];
-    // up to 3 rounds of 15 passages for read 1; read 2 on read 1's yes (up to 4 per round)
-    for (let round = 0; round < (DEEP ? 10 : 3) && !best; round++) {
-      const batch = cands.slice(round * 15, round * 15 + 15);
-      if (!batch.length) break;
-      r.read += batch.length;
-      const a = jsonObj<Read>(await ask(prompt(t, batch, rows, false), 2500, 'alt read 1', MODEL));
-      if (a?.distinct) d1.push(a.distinct);
-      const yes = (a?.places ?? []).filter((p) => p.verdict === 'yes' && batch[p.i] && quoteOk(p.quote, plain(batch[p.i].row.en)));
-      if (!yes.length) continue;
-      // read 2: blind, on read 1's yes; recorded pages and the exact form first
-      const pick = yes.map((p) => ({ p, c: batch[p.i] })).sort((x, y) => Number(RECORDED(y.c.row.amud)) - Number(RECORDED(x.c.row.amud)) || Number(y.c.exact) - Number(x.c.exact) || y.c.score - x.c.score).slice(0, 4);
-      const b = jsonObj<Read>(await ask(prompt(t, pick.map((x) => x.c), rows, true), 2500, 'alt read 2', STRONG));
-      if (b?.distinct) r.distinct = [d1[d1.length - 1], b.distinct];
-      for (const [j, x] of pick.entries()) {
-        const v = b?.places?.find((p) => p.i === j);
-        if (v?.verdict === 'yes' && quoteOk(v.quote, plain(x.c.row.en))) {
-          best = { c: x.c, q1: x.p.quote, q2: v.quote, art: v.artscroll && quoteOk(v.artscroll, artText(x.c.row.amud)) ? v.artscroll : undefined };
-          break;
+    // No fixed limit: stop at the first sentence both reads confirm; otherwise read every place
+    // (best clues first). Words with more than ALL_LIMIT places: every place with a clue, then stop and report.
+    const clue = (c: Cand) => c.score > (RECORDED(c.row.amud) ? 2 : 0) || c.cited;
+    const toRead = cands.length <= ALL_LIMIT || process.env.ALT_READ_ALL ? cands : cands.filter(clue);
+    if (toRead.length < cands.length) r.unread = cands.length - toRead.length;
+    const B = 15, PAR = 4; // 4 batches read at the same time
+    for (let at = 0; at < toRead.length && !best; at += B * PAR) {
+      const batches = Array.from({ length: PAR }, (_, k) => toRead.slice(at + k * B, at + k * B + B)).filter((b) => b.length);
+      const reads = await Promise.all(batches.map((batch) => ask(prompt(t, batch, rows, false), 2500, 'alt read 1', MODEL).then((x) => jsonObj<Read>(x))));
+      for (const [bi, batch] of batches.entries()) {
+        if (best) break;
+        r.read += batch.length;
+        const a = reads[bi];
+        if (a?.distinct) d1.push(a.distinct);
+        const yes = (a?.places ?? []).filter((p) => p.verdict === 'yes' && batch[p.i] && quoteOk(p.quote, plain(batch[p.i].row.en)));
+        if (!yes.length) continue;
+        // read 2: blind, on read 1's yes; recorded pages and the exact form first
+        const pick = yes.map((p) => ({ p, c: batch[p.i] })).sort((x, y) => Number(RECORDED(y.c.row.amud)) - Number(RECORDED(x.c.row.amud)) || Number(y.c.exact) - Number(x.c.exact) || y.c.score - x.c.score).slice(0, 4);
+        const b = jsonObj<Read>(await ask(prompt(t, pick.map((x) => x.c), rows, true), 2500, 'alt read 2', STRONG));
+        if (b?.distinct) r.distinct = [d1[d1.length - 1], b.distinct];
+        for (const [j, x] of pick.entries()) {
+          const v = b?.places?.find((p) => p.i === j);
+          if (v?.verdict === 'yes' && quoteOk(v.quote, plain(x.c.row.en))) {
+            best = { c: x.c, q1: x.p.quote, q2: v.quote, art: v.artscroll && quoteOk(v.artscroll, artText(x.c.row.amud)) ? v.artscroll : undefined };
+            break;
+          }
+          doubt.push({ ref: x.c.row.ref, read1: 'yes', read2: v?.verdict ?? 'no answer' });
         }
-        doubt.push({ ref: x.c.row.ref, read1: 'yes', read2: v?.verdict ?? 'no answer' });
       }
     }
     if (DEEP && !best && done[t.id]?.distinct && !r.distinct) r.distinct = done[t.id].distinct;
