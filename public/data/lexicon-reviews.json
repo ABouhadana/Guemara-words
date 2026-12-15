@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:39:30.785Z",
+ "updated": "2026-12-15T01:39:33.858Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4926,6 +4926,12 @@
    "status": "confirmed",
    "checked": "Lashes",
    "date": "2026-12-15T01:39:30.431Z",
+   "by": "R Jessurun"
+  },
+  "421": {
+   "status": "confirmed",
+   "checked": "Fine; penalty",
+   "date": "2026-12-15T01:39:33.628Z",
    "by": "R Jessurun"
   },
   "422": {
