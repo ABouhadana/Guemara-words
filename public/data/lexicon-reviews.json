@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:50:18.921Z",
+ "updated": "2026-12-15T00:50:24.738Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3864,6 +3864,33 @@
    ],
    "checked": "Is it not the case that?",
    "date": "2026-12-15T00:50:18.677Z",
+   "by": "R Jessurun"
+  },
+  "322": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "is it not?",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "ref": "Berakhot 30b:7",
+     "he": "אֲמַר לֵיהּ: לָאו אִיתְּמַר עֲלַהּ אָמַר רַבִּי יוֹחָנָן בְּצִבּוּר שָׁנוּ.",
+     "hlStart": 13,
+     "hlEnd": 17,
+     "enHtml": "Rabbi Ḥiyya bar Abba <b>said to him: Wasn’t it stated about that</b> <i>baraita</i> that <b>Rabbi Yoḥanan said: They taught</b> this <i>baraita</i> specifically with regard to prayer <b>in a communal</b> framework? However, an individual who fails to mention the New Moon is required to pray again? That is why Rabbi Ḥiyya bar Abba prayed twice.",
+     "share": 0.33
+    }
+   ],
+   "checked": "No; prohibition",
+   "date": "2026-12-15T00:50:24.513Z",
    "by": "R Jessurun"
   }
  }
