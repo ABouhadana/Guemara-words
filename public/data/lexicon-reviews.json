@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:11:30.779Z",
+ "updated": "2026-12-15T01:11:34.044Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3308,6 +3308,12 @@
    "status": "confirmed",
    "checked": "Common denominator",
    "date": "2026-12-15T00:44:16.882Z",
+   "by": "R Jessurun"
+  },
+  "251": {
+   "status": "confirmed",
+   "checked": "Man; person",
+   "date": "2026-12-15T01:11:33.741Z",
    "by": "R Jessurun"
   },
   "253": {
