@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:49:30.105Z",
+ "updated": "2026-12-15T00:49:35.948Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3753,6 +3753,12 @@
    "status": "confirmed",
    "checked": "He holds; takes possession",
    "date": "2026-12-15T00:49:29.854Z",
+   "by": "R Jessurun"
+  },
+  "297": {
+   "status": "confirmed",
+   "checked": "He repaid; uncovered",
+   "date": "2026-12-15T00:49:35.696Z",
    "by": "R Jessurun"
   }
  }
