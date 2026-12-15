@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:19:26.993Z",
+ "updated": "2026-12-15T00:19:30.754Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -426,11 +426,11 @@
    "by": "R Yechiel Jessurun"
   },
   "36": {
-   "checked": "Latter clause",
-   "date": "2026-12-13T04:24:37.310Z",
-   "note": "End of a Mishna or braisa",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "note": "End of a Mishna or braisa",
+   "checked": "Latter clause",
+   "date": "2026-12-15T00:19:30.517Z",
+   "by": "R Yechiel Jessurun"
   },
   "37": {
    "checked": "Verse",
