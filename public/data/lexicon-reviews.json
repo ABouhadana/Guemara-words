@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:47:35.101Z",
+ "updated": "2026-12-15T00:47:42.719Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3541,6 +3541,12 @@
    ],
    "checked": "He answered; distinguished",
    "date": "2026-12-15T00:47:34.857Z",
+   "by": "R Jessurun"
+  },
+  "281": {
+   "status": "confirmed",
+   "checked": "He challenges",
+   "date": "2026-12-15T00:47:42.439Z",
    "by": "R Jessurun"
   }
  }
