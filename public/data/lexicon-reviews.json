@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:28:22.029Z",
+ "updated": "2026-12-15T00:28:31.410Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1568,10 +1568,50 @@
    "by": "R Yechiel Jessurun"
   },
   "122": {
-   "checked": "He returned; again",
-   "date": "2026-12-13T04:28:24.764Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "he reconsidered, changed his mind",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Frank"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Frank"
+     ],
+     "ref": "Berakhot 29a:4",
+     "he": "וְנֵיחוּשׁ דִּלְמָא הֲדַר בֵּיהּ. אָמַר אַבָּיֵי: גְּמִירִי, טָבָא לָא הָוֵי בִּישָׁא.",
+     "hlStart": 20,
+     "hlEnd": 25,
+     "enHtml": "The Gemara continues: <b>Let us suspect</b> that <b>perhaps he reconsidered</b> and, although he had been righteous, he had a change of heart? <b>Abaye said: We learned</b> through tradition that a <b>good</b> person <b>does not become wicked.</b>",
+     "share": 0.27
+    },
+    {
+     "text": "subsequently, afterwards",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Frank"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context",
+      "Frank"
+     ],
+     "ref": "Bava Metzia 96b:6",
+     "he": "אֶלָּא כִּי קָא מִיבַּעְיָא לְרָמֵי בַּר חָמָא: כְּגוֹן דַּאֲגַרָא אִיהִי פָּרָה מֵעָלְמָא, וַהֲדַר נַסְבַהּ,",
+     "hlStart": 94,
+     "hlEnd": 99,
+     "enHtml": "The Gemara reinterprets his question: <b>Rather, when Rami bar Ḥama raised the dilemma,</b> it was with regard to a case <b>where</b> a woman <b>rented a cow from</b> someone in the <b>world</b> at large, <b>and subsequently</b> another man <b>married her.</b>",
+     "share": 0.63
+    }
+   ],
+   "checked": "He returned; again",
+   "date": "2026-12-15T00:28:31.206Z",
+   "by": "R Yechiel Jessurun"
   },
   "123": {
    "checked": "He sent",
