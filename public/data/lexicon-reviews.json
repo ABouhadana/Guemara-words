@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:37:49.796Z",
+ "updated": "2026-12-15T01:37:52.874Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4800,6 +4800,12 @@
    "status": "confirmed",
    "checked": "Inquiry",
    "date": "2026-12-15T01:35:27.463Z",
+   "by": "R Jessurun"
+  },
+  "418": {
+   "status": "confirmed",
+   "checked": "Court ruling",
+   "date": "2026-12-15T01:37:52.612Z",
    "by": "R Jessurun"
   },
   "419": {
