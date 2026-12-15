@@ -88,14 +88,16 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
     setBusy(true);
     setErr('');
     try {
-      const extras = kept.map((p) => ({ ...p, note: extraNotes[p.text] || undefined }));
+      // French made in each meaning's Gemara sentence and checked (lexicon-fr) comes first
+      const extras = kept.map((p) => ({ ...p, note: extraNotes[p.text] || undefined, fr: p.fr || info?.fr?.alt?.[p.text] }));
       // French for a new main meaning and kept meanings (when a translation key is set on this device)
-      let mainFr: string | undefined;
+      let mainFr: string | undefined = changed ? info?.fr?.alt?.[chosen] || undefined : undefined;
       try {
-        const need = [...(changed ? [chosen] : []), ...extras.filter((x) => !x.fr).map((x) => x.text)];
+        const needMain = changed && !mainFr;
+        const need = [...(needMain ? [chosen] : []), ...extras.filter((x) => !x.fr).map((x) => x.text)];
         if (need.length) {
           const out = await translateMany(need);
-          if (changed) mainFr = out.shift();
+          if (needMain) mainFr = out.shift();
           extras.filter((x) => !x.fr).forEach((x, i) => { x.fr = out[i]; });
         }
       } catch {
@@ -220,6 +222,7 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
               {core && src?.share != null && <Text style={[s.muted, { fontSize: 12 }]}>This meaning in {Math.round(src.share * 100)}% of the places sampled</Text>}
               {core && !!info?.nuances?.length && <Text style={[s.muted, { fontSize: 12 }]}>Same meaning, other wording (a dictionary): {info.nuances.map((x) => (x.ref ? `${x.text} · ${x.ref.replace(/:\d+$/, '')}` : x.text)).join('; ')} · shown to learners with the ⓘ note</Text>}
               {fr && core && <Text style={{ fontSize: 15, color: C.accent, fontStyle: 'italic' }}>{w!.fr}</Text>}
+              {core && !!info?.fr?.check && <Text style={[s.muted, { fontSize: 12 }]}><Text style={{ fontWeight: '700', color: C.warnInk }}>French check:</Text> «{info.fr.check.proposal}» fits this meaning better than «{w!.fr}»{info.fr.check.why ? ` · ${info.fr.check.why}` : ''}</Text>}
               {fr && !core && !!e!.meaningFr && <Text style={{ fontSize: 15, color: C.accent, fontStyle: 'italic' }}>{e!.meaningFr}</Text>}
             </View>
           </Pressable>
@@ -278,8 +281,12 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
                       {p.isNew && !on && <Text style={{ fontSize: 11, fontWeight: '700', color: C.warnInk, backgroundColor: C.warnSoft, borderRadius: 6, overflow: 'hidden', paddingHorizontal: 6, paddingVertical: 1 }}>New meaning to review</Text>}
                     </View>
                     <Text style={{ fontSize: 17, fontWeight: '700', color: on ? C.ink : C.inkSoft }}>{p.text}</Text>
+                    {fr && !!(p.fr || info?.fr?.alt?.[p.text]) && <Text style={{ fontSize: 14, color: C.accent, fontStyle: 'italic' }}>{p.fr || info?.fr?.alt?.[p.text]}</Text>}
                     {!canKeep && (p.searched
-                      ? <Text style={[s.muted, { fontSize: 12 }]}><Text style={{ fontWeight: '700' }}>No Gemara sentence found with this meaning</Text>{p.read != null ? ` · ${p.read} of the ${p.places ?? p.read} places with ${p.forms?.length ? `the forms ${p.forms.slice(0, 6).join(', ')}` : 'this word'} read in context` : ''}{p.places != null && p.read != null && p.read < p.places ? ' (the places most likely to have this meaning first; the rest were not read)' : ''}{p.disputed?.length ? ` · the two reads disagreed on ${p.disputed.join(', ')}` : ''}. Shown for information · can’t be taught or tested.</Text>
+                      ? <View style={{ gap: 4 }}>
+                          <Text style={{ alignSelf: 'flex-start', fontSize: 12, fontWeight: '800', color: '#fff', backgroundColor: C.bad, borderRadius: 6, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 2 }}>⚠ Not found in the Gemara · hidden from learners</Text>
+                          <Text style={[s.muted, { fontSize: 12 }]}>{p.read != null ? `${p.read} of the ${p.places ?? p.read} places with ${p.forms?.length ? `the forms ${p.forms.slice(0, 6).join(', ')}` : 'this word'} read in context` : 'Searched in the Gemara'}{p.unread ? ` · ${p.unread} places without any clue not read yet (very common word)` : ''}{p.disputed?.length ? ` · the two reads disagreed on ${p.disputed.join(', ')}` : ''}. Can’t be taught or tested · if it should be deleted, say so in the card note.</Text>
+                        </View>
                       : <Text style={[s.muted, { fontSize: 12 }]}>No sentence for this meaning: it can’t be kept (mention it in a note).</Text>)}
                     {p.share != null && <Text style={[s.muted, { fontSize: 12 }]}>{Math.round(p.share * 100)}% of places</Text>}
                     {!!placesOf(p.text) && (

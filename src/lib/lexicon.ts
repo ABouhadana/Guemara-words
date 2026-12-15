@@ -32,6 +32,7 @@ export type LexInfo = {
   count: number; tractates: number; vowels: 'same' | 'differs' | 'unknown'; sefariaForm?: string; contexts: LexContext[];
   gemaraForm?: string; // the Lexique word is not in the Bavli as written: the form the Gemara uses (owner, 2026-12-14)
   nuances?: { text: string; ref?: string }[]; // dictionary meanings that only reword the main meaning (shown with its note)
+  fr?: LexFr; // French made in each meaning's Gemara sentence and checked (scripts/lexicon-fr.ts)
 };
 
 async function fetchJSON<T>(url: string, ms = 20000): Promise<T | null> {
@@ -46,6 +47,9 @@ async function fetchJSON<T>(url: string, ms = 20000): Promise<T | null> {
     clearTimeout(t);
   }
 }
+
+/** French of a word's meanings (by English text) and notes; `check` = the Lexique's French did not fit (proposal). */
+export type LexFr = { main?: string; alt?: Record<string, string>; note?: Record<string, string>; nuance?: Record<string, string>; check?: { proposal: string; why?: string } };
 
 let infoP: Promise<Record<string, LexInfo>> | null = null;
 export function lexInfo(): Promise<Record<string, LexInfo>> {
@@ -82,6 +86,7 @@ export type Proposal = {
   places?: number; // places in the Bavli where the word (in the forms searched) appears
   read?: number; // how many of them were read in context
   forms?: string[]; // forms of the word searched (deep pass)
+  unread?: number; // places without any clue not read (very common words, owner decides)
   disputed?: string[]; // places where the two reads disagreed (to check)
   isNew?: boolean; // added after the card was reviewed: to review
 };
@@ -311,7 +316,11 @@ export function lexEntry(w: LexWord, info: LexInfo | undefined, d?: LexDecision)
   if (!c || !isDecided(w, d)) return null;
   const changed = d!.status === 'changed' && !!d!.meaning;
   const meaningEn = changed ? d!.meaning! : w.en;
-  const alts = (d!.extras ?? []).map(altOf).filter((x): x is AltMeaning => !!x).slice(0, 2);
+  const F = info?.fr;
+  const alts = (d!.extras ?? []).map(altOf).filter((x): x is AltMeaning => !!x).slice(0, 2)
+    .map((a) => ({ ...a, fr: a.fr || F?.alt?.[a.text], ...(a.note && F?.note?.[a.text] ? { noteFr: F.note[a.text] } : {}) }));
+  const mainFr = changed ? d!.mainFr || F?.main || '' : w.fr;
+  const noteFr = mainNoteFrOf(d!.mainNote, info);
   return {
     id: lexId(w.n),
     kind: 'master',
@@ -323,10 +332,10 @@ export function lexEntry(w: LexWord, info: LexInfo | undefined, d?: LexDecision)
     sentenceEnHtml: c.enHtml,
     sentenceEn: c.enHtml.replace(/<[^>]+>/g, ''),
     meaningEn,
-    meaningFr: changed ? d!.mainFr ?? '' : w.fr,
+    meaningFr: mainFr,
     sentenceFr: '',
     acceptedEn: variants(meaningEn),
-    acceptedFr: changed ? (d!.mainFr ? variants(d!.mainFr) : []) : variants(w.fr),
+    acceptedFr: mainFr ? variants(mainFr) : [],
     source: SOURCE,
     v: 4,
     reviewed: 'right' as const,
@@ -335,7 +344,18 @@ export function lexEntry(w: LexWord, info: LexInfo | undefined, d?: LexDecision)
     ...(alts.length ? { alts } : {}),
     // the card's own note is private to reviewers (owner, 2026-12-14): not passed to the Learn/Test cards
     ...(mainNoteOf(d!.mainNote, info) ? { mainNote: mainNoteOf(d!.mainNote, info) } : {}),
+    ...(noteFr ? { mainNoteFr: noteFr } : {}),
   };
+}
+
+/** The same note in French (when every part has its French). */
+function mainNoteFrOf(note: string | undefined, info: LexInfo | undefined): string {
+  const F = info?.fr;
+  if (note?.trim() && !F?.note?.['']) return '';
+  const nu = info?.nuances ?? [];
+  if (nu.some((x) => !F?.nuance?.[x.text])) return '';
+  const also = nu.map((x) => (x.ref ? `${F!.nuance![x.text]} (${x.ref.replace(/:\d+$/, '')})` : F!.nuance![x.text])).join(' ; ');
+  return [note?.trim() ? F!.note!['']: '', also && `Aussi : ${also}`].filter(Boolean).join(' · ');
 }
 
 /** The reviewer's note on the main meaning, plus the dictionary wordings that only reword it ("Also: behind"). */

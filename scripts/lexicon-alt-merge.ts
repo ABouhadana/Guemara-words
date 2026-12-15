@@ -41,14 +41,14 @@ for (const [k, w] of Object.entries<{ other?: Record<string, unknown>[] }>(sourc
       const badges = [...((o.badges as string[]) ?? (o.sources as string[]) ?? [])];
       if (r.artscroll && !badges.includes('ArtScroll')) badges.push('ArtScroll'), count.artscroll++;
       const x: Record<string, unknown> = { ...o, ref: r.ref, he: r.he, hlStart: r.hlStart, hlEnd: r.hlEnd, enHtml: r.enHtml, badges };
-      delete x.detail; delete x.searched; delete x.disputed; delete x.read; delete x.places; delete x.forms;
+      delete x.detail; delete x.searched; delete x.disputed; delete x.read; delete x.places; delete x.forms; delete x.unread;
       if (!r.exact && r.form) x.form = r.form;
       if (reviewed(Number(k))) x.isNew = true, count.isNew++;
       keep.push(x);
       count.found++;
       return;
     }
-    const x: Record<string, unknown> = { ...o, searched: true, places: r.searched, read: r.read, ...(r.forms?.length ? { forms: r.forms } : {}) };
+    const x: Record<string, unknown> = { ...o, searched: true, places: r.searched, read: r.read, ...((r as { unread?: number }).unread ? { unread: (r as { unread?: number }).unread } : {}), ...(r.forms?.length ? { forms: r.forms } : {}) };
     if (r.status === 'disputed' && r.doubt?.length) x.disputed = [...new Set(r.doubt.map((d) => d.ref))].slice(0, 3);
     keep.push(x);
     count.searched++;

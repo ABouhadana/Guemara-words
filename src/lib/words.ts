@@ -58,6 +58,7 @@ export type WordEntry = {
   lang?: 'ar' | 'he' | 'both'; // page terms: Aramaic, Hebrew or both
   note?: string; // the editor's note for the card, shown as ⓘ Note next to the word
   mainNote?: string; // the editor's note on the main meaning, shown under it
+  mainNoteFr?: string; // the same in French
   alts?: import('./meanings').AltMeaning[]; // other meanings kept by the editor (each tested in its own sentence)
   mark?: 'reviewed' | 'unreviewed'; // daf terms: shown to learners as ✓ Reviewed / Not yet reviewed
   via?: string; // validated elsewhere: "Core N° 105" or "Beitzah 14a"

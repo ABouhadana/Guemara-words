@@ -428,7 +428,7 @@ export function WordCard({ e, showWord = true, frDefault = false, onEdit, dictio
         <Text style={[s.meaningMain, { flexShrink: 1 }]}>{e.meaningEn}{!reviewed && (has(e, 'literal') || has(e, 'lexicon') || has(e, 'partial') || has(e, 'wide')) && <Warn />}</Text>
         {!!e.mainNote && <InfoDot open={noteOpen} onPress={() => setNoteOpen(!noteOpen)} />}
       </View>
-      {!!e.mainNote && noteOpen && <Text style={s.infoText}>{e.mainNote}</Text>}
+      {!!e.mainNote && noteOpen && <Text style={s.infoText}>{fr && e.mainNoteFr ? e.mainNoteFr : e.mainNote}</Text>}
       {!reviewed && e.jastrow && <Text style={s.noteGood}>✓ Confirmed by Jastrow’s dictionary</Text>}
       {!reviewed && has(e, 'two') && !!e.altEn && (
         <Text style={s.noteWarn}>⚠ 2 possible meanings here: “{e.meaningEn}” or “{e.altEn}”{fr && e.altFr ? ` (${e.altFr})` : ''}</Text>
@@ -460,7 +460,7 @@ export function WordCard({ e, showWord = true, frDefault = false, onEdit, dictio
                 <Text style={{ fontSize: 17, fontWeight: '700', color: C.ink, flexShrink: 1 }}>{a.text}{fr && a.fr ? <Text style={{ fontWeight: '400', color: C.accent, fontStyle: 'italic' }}>{`  ${a.fr}`}</Text> : null}</Text>
                 {!!a.note && <InfoDot open={altNote === i} onPress={() => setAltNote(altNote === i ? null : i)} />}
               </View>
-              {!!a.note && altNote === i && <Text style={s.infoText}>{a.note}</Text>}
+              {!!a.note && altNote === i && <Text style={s.infoText}>{fr && a.noteFr ? a.noteFr : a.note}</Text>}
               <Pressable onPress={() => setAltOpen(altOpen === i ? null : i)} style={{ alignSelf: 'flex-start', minHeight: 30, justifyContent: 'center' }}>
                 <Text style={{ color: C.accent, fontSize: 14, fontWeight: '600' }}>{altOpen === i ? 'Hide the sentence ▴' : `See the sentence · ${a.ref} ›`}</Text>
               </Pressable>
