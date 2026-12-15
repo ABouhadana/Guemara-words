@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:35:35.030Z",
+ "updated": "2026-12-15T00:35:41.876Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2162,10 +2162,29 @@
    "by": "R Jessurun"
   },
   "172": {
-   "checked": "The Rabbis; the Sages",
-   "date": "2026-12-13T04:30:19.835Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "by rabbinic law",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Niddah 62b:7",
+     "he": "אֲמַר לֵיהּ: הַנַּח לִכְתָמִים דְּרַבָּנַן.",
+     "hlStart": 34,
+     "hlEnd": 42,
+     "enHtml": "Reish Lakish <b>said to</b> Rabbi Yoḥanan in response: <b>Leave</b> aside blood <b>stains,</b> i.e., one cannot cite a proof from them, as they impart impurity <b>by rabbinic law,</b> and for this reason the Sages were lenient and ruled that they do not impart impurity until they actually emerge. But with regard to liquids that are impure by Torah law, the <i>halakha</i> is different.",
+     "share": 0.07
+    }
+   ],
+   "checked": "The Rabbis; the Sages",
+   "date": "2026-12-15T00:35:41.691Z",
+   "by": "R Jessurun"
   },
   "173": {
    "checked": "They disagree",
