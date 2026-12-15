@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:46:16.264Z",
+ "updated": "2026-12-15T00:46:43.452Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3391,6 +3391,29 @@
    ],
    "checked": "His master; owner",
    "date": "2026-12-15T00:46:16.024Z",
+   "by": "R Jessurun"
+  },
+  "272": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "one who had a seminal emission",
+     "sources": [
+      "Sefaria"
+     ],
+     "badges": [
+      "Sefaria"
+     ],
+     "ref": "Niddah 15a:10",
+     "he": "וְתִיפּוֹק לֵיהּ דְּהָוֵה בַּעַל קֶרִי! בְּשֶׁלֹּא גָּמַר בִּיאָתוֹ.",
+     "hlStart": 26,
+     "hlEnd": 32,
+     "enHtml": "The Gemara raises another difficulty with the opinion of Rabbi Yehuda, son of Rabban Yoḥanan ben Zakkai: <b>And let him derive</b> that the husband is impure <b>because he is one who experienced a seminal emission.</b> The Gemara answers that he is referring <b>to</b> a case where the husband <b>did not complete his</b> act of <b>intercourse.</b>",
+     "share": 0.13
+    }
+   ],
+   "checked": "Owner; husband",
+   "date": "2026-12-15T00:46:43.109Z",
    "by": "R Jessurun"
   }
  }
