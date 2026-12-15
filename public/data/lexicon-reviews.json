@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:35:41.876Z",
+ "updated": "2026-12-15T00:35:48.875Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2193,10 +2193,43 @@
    "by": "Rav Yeshurun"
   },
   "174": {
-   "checked": "He agrees; concedes",
-   "date": "2026-12-13T04:30:23.423Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "admits liability",
+     "sources": [
+      "Sefaria"
+     ],
+     "badges": [
+      "Sefaria · context"
+     ],
+     "ref": "Bava Kamma 75a:5",
+     "he": "אִיתְּמַר: מוֹדֶה בִּקְנָס, וְאַחַר כָּךְ בָּאוּ עֵדִים – רַב אָמַר: פָּטוּר, וּשְׁמוּאֵל אָמַר: חַיָּיב.",
+     "hlStart": 11,
+     "hlEnd": 17,
+     "enHtml": "The Gemara analyzes in detail the dispute alluded to above: <b>It was stated</b> with regard to one who <b>admits</b> that he is liable <b>to</b> pay <b>a fine, and afterward witnesses come</b> and testify to his liability, that <b>Rav says</b> he is <b>exempt, and Shmuel says</b> he is <b>liable.</b>",
+     "share": 0.07
+    },
+    {
+     "text": "I give thanks",
+     "sources": [
+      "Sefaria",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Sefaria",
+      "ArtScroll"
+     ],
+     "ref": "Berakhot 28b:5",
+     "he": "בִּיצִיאָתוֹ מַהוּ אוֹמֵר? ״מוֹדֶה אֲנִי לְפָנֶיךָ ה׳ אֱלֹהַי שֶׁשַּׂמְתָּ חֶלְקִי מִיּוֹשְׁבֵי בֵּית הַמִּדְרָשׁ וְלֹא שַׂמְתָּ חֶלְקִי מִיּוֹשְׁבֵי קְרָנוֹת. שֶׁאֲנִי מַשְׁכִּים, וְהֵם מַשְׁכִּימִים. אֲנִי מַשְׁכִּים לְדִבְרֵי תוֹרָה, וְהֵם מַשְׁכִּימִים לִדְבָרִים בְּטֵלִים. אֲנִי עָמֵל וְהֵם עֲמֵלִים. אֲנִי עָמֵל וּמְקַבֵּל שָׂכָר, וְהֵם עֲמֵלִים וְאֵינָם מְקַבְּלִים שָׂכָר. אֲנִי רָץ וְהֵם רָצִים. אֲנִי רָץ לְחַיֵּי הָעוֹלָם הַבָּא וְהֵם רָצִים לִבְאֵר שַׁחַת״.",
+     "hlStart": 28,
+     "hlEnd": 34,
+     "enHtml": "<b>Upon his exit, what did he say? I give thanks before You, Lord my God, that You have placed my lot among those who sit in the study hall, and that you have not given me my portion among those who sit</b> idly <b>on</b> street <b>corners. I rise early, and they rise early. I rise early to</b> pursue <b>matters of Torah, and they rise early to</b> pursue <b>frivolous matters. I toil and they toil. I toil and receive a reward, and they toil and do not receive a reward. I run and they run. I run to the life of the World-to-Come and they run to the pit of destruction.</b>"
+    }
+   ],
+   "checked": "He agrees; concedes",
+   "date": "2026-12-15T00:35:48.666Z",
+   "by": "R Jessurun"
   },
   "175": {
    "checked": "Everyone; all agree",
