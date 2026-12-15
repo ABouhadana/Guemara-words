@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:42:26.649Z",
+ "updated": "2026-12-15T00:42:34.001Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2832,6 +2832,34 @@
    ],
    "checked": "Meanwhile",
    "date": "2026-12-15T00:42:26.379Z",
+   "by": "R Jessurun"
+  },
+  "227": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "asked him (a question of him)",
+     "sources": [
+      "Steinsaltz HE",
+      "ArtScroll",
+      "Sefaria"
+     ],
+     "badges": [
+      "Steinsaltz HE",
+      "ArtScroll",
+      "Sefaria"
+     ],
+     "ref": "Beitzah 22a:8",
+     "he": "בְּעָא מִינֵּיהּ אַבָּא בַּר מָרְתָא מֵאַבָּיֵי: מַהוּ לְכַבּוֹת אֶת הַנֵּר מִפְּנֵי דָּבָר אַחֵר? אָמַר לוֹ: אֶפְשָׁר בְּבַיִת אַחֵר.",
+     "hlStart": 7,
+     "hlEnd": 16,
+     "enHtml": "With regard to this same issue, <b>Abba bar Marta raised a dilemma before Abaye: What is</b> the <i>halakha</i> with regard to <b>extinguishing a lamp</b> that is burning in a room on a Festival <b>for another matter,</b> a euphemism for marital relations? Since it is prohibited to have relations in a room where a lamp is burning, may one extinguish a lamp for this purpose? Abaye <b>said to him:</b> One may not extinguish it, as <b>it is possible</b> to have relations <b>in a different room.</b>",
+     "share": 0.5,
+     "srcText": "שאל אותו"
+    }
+   ],
+   "checked": "From him; from it",
+   "date": "2026-12-15T00:42:33.753Z",
    "by": "R Jessurun"
   }
  }
