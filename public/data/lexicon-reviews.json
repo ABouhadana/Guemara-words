@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:48:46.348Z",
+ "updated": "2026-12-15T00:48:52.482Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3684,6 +3684,12 @@
    ],
    "checked": "He sanctifies; betroths",
    "date": "2026-12-15T00:48:46.062Z",
+   "by": "R Jessurun"
+  },
+  "291": {
+   "status": "confirmed",
+   "checked": "He divorces; expels",
+   "date": "2026-12-15T00:48:52.205Z",
    "by": "R Jessurun"
   }
  }
