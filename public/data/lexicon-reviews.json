@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:45:59.061Z",
+ "updated": "2026-12-15T00:46:05.880Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3335,6 +3335,31 @@
    "status": "confirmed",
    "checked": "Witnesses",
    "date": "2026-12-15T00:45:58.739Z",
+   "by": "R Jessurun"
+  },
+  "269": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "prayer leader",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Rosh Hashanah 30a:3",
+     "he": "וּבְיַבְנֶה אֵין תּוֹקְעִין יְחִידִין? וְהָא כִּי אֲתָא רַב יִצְחָק בַּר יוֹסֵף, אָמַר: כִּי מְסַיֵּים שְׁלִיחָא דְצִיבּוּרָא תְּקִיעָה בְּיַבְנֶה — לָא שָׁמַע אִינִישׁ קָל אוּנֵּיה מִקָּל תָּקוֹעַיָּא דִּיחִידָאֵי.",
+     "hlStart": 103,
+     "hlEnd": 112,
+     "enHtml": "<b>And</b> this too is difficult: <b>Don’t individuals sound</b> the <i>shofar</i> <b>in Yavne? But when Rav Yitzḥak bar Yosef came</b> from Eretz Yisrael to Babylonia, <b>he said: When the prayer leader completed the sounding</b> of the <i>shofar</i> <b>in Yavne, nobody could hear the sound of</b> his own voice in <b>his ears due to the noise of the sounding of individuals.</b> After the leader of the congregation finished sounding on behalf of the entire community, many individuals would take out their <i>shofars</i> and blast them, which created a loud noise. This indicates that individuals would sound the <i>shofar</i> on Shabbat even in Yavne.",
+     "share": 0.2
+    }
+   ],
+   "checked": "Agent; messenger",
+   "date": "2026-12-15T00:46:05.599Z",
    "by": "R Jessurun"
   }
  }
