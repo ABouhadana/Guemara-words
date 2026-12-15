@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:33:39.700Z",
+ "updated": "2026-12-15T01:33:42.818Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4596,6 +4596,12 @@
    "status": "confirmed",
    "checked": "Change; unusual manner",
    "date": "2026-12-15T01:33:39.357Z",
+   "by": "R Jessurun"
+  },
+  "369": {
+   "status": "confirmed",
+   "checked": "Rabbinic Shabbat restriction",
+   "date": "2026-12-15T01:33:42.507Z",
    "by": "R Jessurun"
   }
  }
