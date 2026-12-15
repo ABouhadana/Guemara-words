@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:48:52.482Z",
+ "updated": "2026-12-15T00:49:12.037Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3690,6 +3690,32 @@
    "status": "confirmed",
    "checked": "He divorces; expels",
    "date": "2026-12-15T00:48:52.205Z",
+   "by": "R Jessurun"
+  },
+  "292": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "reeds",
+     "sources": [
+      "Steinsaltz HE",
+      "Sefaria"
+     ],
+     "badges": [
+      "Steinsaltz HE",
+      "Sefaria"
+     ],
+     "ref": "Shabbat 8b:9",
+     "he": "אָמַר רַב יְהוּדָה: הַאי זִירְזָא דְּקָנֵי, רְמָא וְזַקְפֵיהּ רְמָא וְזַקְפֵיהּ — לָא מִיחַיַּיב עַד דְּעָקַר לֵיהּ.",
+     "hlStart": 37,
+     "hlEnd": 42,
+     "enHtml": "Somewhat related to the case of the barrel discussed earlier which was a case of moving an object without liability, the Gemara cites that <b>Rav Yehuda said: That bundle of reeds that he stood upright and threw down, stood upright and threw down repeatedly, he is not liable</b> for carrying it four cubits in the public domain <b>until he lifts it</b> off the ground. As long as he did not lift it from the ground, even though he moved it a long way, he did not perform the acts of lifting and placing which are prohibited by Torah law, as at least one part of the bundle always remained on the ground.",
+     "share": 0.1,
+     "srcText": "אותה חבילת קנים"
+    }
+   ],
+   "checked": "He acquires",
+   "date": "2026-12-15T00:49:11.770Z",
    "by": "R Jessurun"
   }
  }
