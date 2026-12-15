@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:44:17.136Z",
+ "updated": "2026-12-15T00:44:21.942Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3137,6 +3137,31 @@
    "status": "confirmed",
    "checked": "Common denominator",
    "date": "2026-12-15T00:44:16.882Z",
+   "by": "R Jessurun"
+  },
+  "253": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "members of his household, his wife",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Menachot 43a:11",
+     "he": "רַב יְהוּדָה רָמֵי תְּכֵילְתָּא לְפַרְזוּמָא דְּאִינָשֵׁי בֵּיתֵיהּ, וּמְבָרֵךְ כֹּל צַפְרָא ״לְהִתְעַטֵּף בַּצִּיצִית״.",
+     "hlStart": 48,
+     "hlEnd": 57,
+     "enHtml": "§ <b>Rav Yehuda would affix</b> white and <b>sky-blue</b> strings <b>to the garment [<i>pirzuma</i>] of his wife. And every morning</b> he would <b>recite the blessing: To wrap ourselves in</b> garments with <b>ritual fringes.</b>",
+     "share": 0.07
+    }
+   ],
+   "checked": "People",
+   "date": "2026-12-15T00:44:21.667Z",
    "by": "R Jessurun"
   }
  }
