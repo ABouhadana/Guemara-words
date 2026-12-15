@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:43:23.132Z",
+ "updated": "2026-12-15T00:43:30.498Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2951,6 +2951,48 @@
    ],
    "checked": "It is precise; infer",
    "date": "2026-12-15T00:43:22.889Z",
+   "by": "R Jessurun"
+  },
+  "242": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "at first",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Chullin 95b:20",
+     "he": "אָמַר רָבָא: מֵרֵישָׁא הֲוָה אָמֵינָא סִימָנָא עֲדִיף מִטְּבִיעוּת עֵינָא, דְּהָא מַהְדְּרִינַן אֲבֵידְתָא בְּסִימָנָא,",
+     "hlStart": 13,
+     "hlEnd": 22,
+     "enHtml": "<b>Rava said: At first I would say</b> that <b>a distinguishing mark is preferable to visual recognition, because we return a lost item</b> to its owner based <b>on a distinguishing mark,</b>",
+     "share": 0.13
+    },
+    {
+     "text": "again from the start",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE"
+     ],
+     "ref": "Bekhorot 60a:4",
+     "he": "וְלִישַׁנֵּי לֵיהּ: כְּגוֹן שֶׁמָּנָה תִּשְׁעָה, וְכִי מְטָא עֲשָׂרָה קָרֵי ״חַד״ מֵרֵישָׁא! קָסָבַר: עֲשִׂירִי מֵאֵלָיו קָדוֹשׁ.",
+     "hlStart": 82,
+     "hlEnd": 91,
+     "enHtml": "The Gemara challenges: <b>But let him teach</b> instead that the <i>baraita</i> is referring to a case <b>where he counted nine, and when the tenth</b> lamb <b>arrived</b> to be counted <b>he called</b> it number <b>one</b> and began counting again <b>from the start.</b> In such a case he designated only the nineteenth lamb that emerged as number ten, and therefore all the other lambs are exempt. The Gemara explains that Rav Huna bar Seḥora <b>holds</b> that the <b>tenth</b> animal to come out of the pen <b>is sanctified of its own</b> accord, even if it was designated as number one.",
+     "share": 0.17
+    }
+   ],
+   "checked": "From the first clause",
+   "date": "2026-12-15T00:43:29.996Z",
    "by": "R Jessurun"
   }
  }
