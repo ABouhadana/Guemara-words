@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:34:26.253Z",
+ "updated": "2026-12-15T01:34:28.933Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4680,6 +4680,12 @@
    "status": "confirmed",
    "checked": "Theft",
    "date": "2026-12-15T01:34:25.949Z",
+   "by": "R Jessurun"
+  },
+  "387": {
+   "status": "confirmed",
+   "checked": "Robbery",
+   "date": "2026-12-15T01:34:28.630Z",
    "by": "R Jessurun"
   }
  }
