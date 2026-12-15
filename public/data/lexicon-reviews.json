@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:37:02.828Z",
+ "updated": "2026-12-15T00:37:10.277Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2430,10 +2430,31 @@
    "by": "R Jessurun"
   },
   "192": {
-   "checked": "In general; merely",
-   "date": "2026-12-13T04:31:03.707Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "regular, ordinary",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll · context"
+     ],
+     "ref": "Beitzah 2b:11",
+     "he": "אֲמַר לֵיהּ אַבָּיֵי: אֶלָּא מֵעַתָּה, יוֹם טוֹב בְּעָלְמָא תִּשְׁתְּרֵי! גְּזֵרָה מִשּׁוּם יוֹם טוֹב אַחַר הַשַּׁבָּת. שַׁבָּת דְּעָלְמָא תִּשְׁתְּרֵי! גְּזֵרָה מִשּׁוּם שַׁבָּת אַחַר יוֹם טוֹב.",
+     "hlStart": 49,
+     "hlEnd": 59,
+     "enHtml": "<b>Abaye said to</b> Rabba: <b>However, if</b> that is <b>so,</b> and the concern is only due to preparation, <b>let</b> an egg laid on <b>a regular Festival,</b> one that does not occur on a Sunday, <b>be permitted.</b> Rabba responded: That egg is not prohibited by Torah law, but by rabbinic <b>decree, due to</b> the case of <b>a Festival</b> that occurs <b>after Shabbat.</b> Abaye asked: On <b>a regular Shabbat,</b> one that does not occur after a Festival, <b>let</b> it <b>be permitted</b> to eat an egg that was laid on that day, provided that one does not cook it. Rabba similarly answered: It is <b>a decree due to a Shabbat</b> that occurs <b>after a Festival.</b>",
+     "share": 0.33
+    }
+   ],
+   "checked": "In general; merely",
+   "date": "2026-12-15T00:37:10.075Z",
+   "by": "R Jessurun"
   },
   "193": {
    "checked": "Unspecified; anonymous",
