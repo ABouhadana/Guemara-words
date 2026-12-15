@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:35:27.709Z",
+ "updated": "2026-12-15T01:35:30.669Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4794,6 +4794,12 @@
    "status": "confirmed",
    "checked": "Inquiry",
    "date": "2026-12-15T01:35:27.463Z",
+   "by": "R Jessurun"
+  },
+  "419": {
+   "status": "confirmed",
+   "checked": "Court-imposed death penalty",
+   "date": "2026-12-15T01:35:30.423Z",
    "by": "R Jessurun"
   }
  }
