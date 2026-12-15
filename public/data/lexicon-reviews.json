@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:45:38.860Z",
+ "updated": "2026-12-15T00:45:46.571Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3298,6 +3298,31 @@
    "status": "confirmed",
    "checked": "Student; disciple",
    "date": "2026-12-15T00:45:38.555Z",
+   "by": "R Jessurun"
+  },
+  "265": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "his master (of a slave)",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Yevamot 70b:1",
+     "he": "אַלְמָא לָא קָנֵי לֵיהּ רַבֵּיהּ. הָכָא נָמֵי לָא קָנֵי לֵיהּ רַבֵּיהּ, אֶלָּא לְאַפְנוֹיֵי.",
+     "hlStart": 24,
+     "hlEnd": 32,
+     "enHtml": "<b>Apparently his master does not acquire his</b> body and thereby effect a change in his personal status; rather, he remains a Jew in every sense. <b>Here too,</b> then, with regard to the Paschal lamb, <b>his master does not acquire his</b> body as a slave, and so he is obviously obligated in the mitzva of the Paschal lamb. <b>Rather,</b> the phrase is superfluous and was written only <b>to be available</b> to teach a different matter.",
+     "share": 0.07
+    }
+   ],
+   "checked": "His teacher",
+   "date": "2026-12-15T00:45:46.328Z",
    "by": "R Jessurun"
   }
  }
