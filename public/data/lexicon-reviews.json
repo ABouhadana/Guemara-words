@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:36:31.887Z",
+ "updated": "2026-12-15T01:36:35.210Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4914,6 +4914,12 @@
    "status": "confirmed",
    "checked": "Bill of divorce",
    "date": "2026-12-15T01:36:31.614Z",
+   "by": "R Jessurun"
+  },
+  "455": {
+   "status": "confirmed",
+   "checked": "Levirate marriage",
+   "date": "2026-12-15T01:36:34.830Z",
    "by": "R Jessurun"
   }
  }
