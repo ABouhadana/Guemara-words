@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:55:57.884Z",
+ "updated": "2026-12-15T00:56:06.735Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3018,6 +3018,12 @@
    "status": "confirmed",
    "checked": "As taught in a baraita",
    "date": "2026-12-15T00:55:57.493Z",
+   "by": "R Jessurun"
+  },
+  "234": {
+   "status": "confirmed",
+   "checked": "As he said",
+   "date": "2026-12-15T00:56:06.367Z",
    "by": "R Jessurun"
   },
   "236": {
