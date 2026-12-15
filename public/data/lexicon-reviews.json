@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:37:19.358Z",
+ "updated": "2026-12-15T00:37:23.923Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2509,10 +2509,29 @@
    "by": "R Jessurun"
   },
   "195": {
-   "checked": "By inference",
-   "date": "2026-12-13T04:31:16.531Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "from",
+     "sources": [
+      "Sefaria",
+      "Frank"
+     ],
+     "badges": [
+      "Sefaria",
+      "Frank"
+     ],
+     "ref": "Sotah 17a:13",
+     "he": "וְהָא לֵית לֵיהּ לְרַבִּי מֵאִיר מִכְּלָל לָאו אַתָּה שׁוֹמֵעַ הֵן?",
+     "hlStart": 33,
+     "hlEnd": 41,
+     "enHtml": "The Gemara asks: <b>But Rabbi Meir does not</b> accept the principle that <b>from a negative</b> statement <b>you</b> can <b>infer a positive</b> statement. What is to be gained by writing the blessings if one cannot infer the curses from them?",
+     "share": 0.1
+    }
+   ],
+   "checked": "By inference",
+   "date": "2026-12-15T00:37:23.746Z",
+   "by": "R Jessurun"
   },
   "196": {
    "checked": "Lest you say; you might think",
