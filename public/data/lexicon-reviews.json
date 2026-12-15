@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T20:40:00.311Z",
+ "updated": "2026-12-15T20:44:58.030Z",
  "words": {
   "1": {
    "status": "changed",
@@ -131,8 +131,9 @@
   },
   "11": {
    "status": "confirmed",
+   "mainFr": "Quelle différence entre eux ?",
    "checked": "What is the difference between them?",
-   "date": "2026-12-15T00:18:18.959Z",
+   "date": "2026-12-15T20:44:57.633Z",
    "by": "R Yechiel Jessurun"
   },
   "12": {
