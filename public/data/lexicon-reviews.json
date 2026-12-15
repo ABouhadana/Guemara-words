@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:14:56.845Z",
+ "updated": "2026-12-15T00:15:05.306Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1134,10 +1134,31 @@
    "by": "Rav Yeshurun"
   },
   "81": {
-   "checked": "There; in that case",
-   "date": "2026-12-13T04:22:05.316Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "elsewhere, in another mishna",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Frank"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE · context",
+      "Frank"
+     ],
+     "ref": "Bava Metzia 94b:4",
+     "he": "תְּנַן הָתָם, אַרְבָּעָה שׁוֹמְרִים הֵם: שׁוֹמֵר חִנָּם וְהַשּׁוֹאֵל, נוֹשֵׂא שָׂכָר וְהַשּׂוֹכֵר.",
+     "hlStart": 7,
+     "hlEnd": 12,
+     "enHtml": "§ The Gemara analyses the <i>halakhot</i> of the four types of bailees that were delineated in the previous chapter: <b>We learned</b> in a mishna <b>there</b> (93a): <b>There are four</b> types of <b>bailees: An unpaid bailee, and the borrower, a paid bailee, and the renter.</b>",
+     "share": 0.3
+    }
+   ],
+   "checked": "There; in that case",
+   "date": "2026-12-15T00:15:05.097Z",
+   "by": "R Yechiel Jessurun"
   },
   "82": {
    "checked": "So; in this manner",
