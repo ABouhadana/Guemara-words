@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:43:30.498Z",
+ "updated": "2026-12-15T00:43:46.718Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2993,6 +2993,31 @@
    ],
    "checked": "From the first clause",
    "date": "2026-12-15T00:43:29.996Z",
+   "by": "R Jessurun"
+  },
+  "246": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "a principle, general rule",
+     "sources": [
+      "Sefaria",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria",
+      "Jastrow"
+     ],
+     "ref": "Shabbat 133a:14",
+     "he": "כְּלָל אָמַר רַבִּי עֲקִיבָא וְכוּ׳. אָמַר רַב יְהוּדָה אָמַר רַב: הֲלָכָה כְּרַבִּי עֲקִיבָא.",
+     "hlStart": 0,
+     "hlEnd": 6,
+     "enHtml": "We learned in the mishna: <b>A principle was stated by Rabbi Akiva:</b> Any prohibited labor that can be performed on Shabbat eve does not override Shabbat; however, any prohibited labor that cannot be performed on Shabbat eve overrides Shabbat. <b>Rav Yehuda said</b> that <b>Rav said:</b> The <b><i>halakha</i> is in accordance with</b> the opinion of <b>Rabbi Akiva</b> in this matter.",
+     "share": 0.07
+    }
+   ],
+   "checked": "Generalization; at all",
+   "date": "2026-12-15T00:43:46.480Z",
    "by": "R Jessurun"
   }
  }
