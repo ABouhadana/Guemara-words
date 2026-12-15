@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:33:32.788Z",
+ "updated": "2026-12-15T01:33:36.330Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4584,6 +4584,12 @@
    "status": "confirmed",
    "checked": "Set aside; muktze",
    "date": "2026-12-15T01:33:32.466Z",
+   "by": "R Jessurun"
+  },
+  "367": {
+   "status": "confirmed",
+   "checked": "Indirect causation",
+   "date": "2026-12-15T01:33:35.991Z",
    "by": "R Jessurun"
   }
  }
