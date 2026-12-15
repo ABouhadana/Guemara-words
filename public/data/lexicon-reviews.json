@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:13:48.821Z",
+ "updated": "2026-12-15T00:13:58.163Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -949,10 +949,31 @@
    "by": "Rav Yeshurun"
   },
   "73": {
-   "checked": "Is that to say?",
-   "date": "2026-12-13T04:21:46.584Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "due to, out of concern for",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll · context"
+     ],
+     "ref": "Beitzah 12a:1",
+     "he": "מָר סָבַר: גָּזְרִינַן צִיר בָּאֶמְצַע אַטּוּ צִיר מִן הַצַּד, וּמָר סָבַר: לָא גָּזְרִינַן.",
+     "hlStart": 39,
+     "hlEnd": 45,
+     "enHtml": "One <b>Sage,</b> Beit Shammai, <b>holds</b> that <b>we issue a decree</b> and prohibit <b>a hinge in the middle due to a hinge on the side; and</b> one <b>Sage,</b> Beit Hillel, <b>holds</b> that <b>we do not issue</b> this <b>decree.</b> Since placing a hinge of this type does not constitute the prohibited labor of building, it is permitted.",
+     "share": 0.3
+    }
+   ],
+   "checked": "Is that to say?",
+   "date": "2026-12-15T00:13:57.899Z",
+   "by": "R Yechiel Jessurun"
   },
   "74": {
    "checked": "Always; actually",
