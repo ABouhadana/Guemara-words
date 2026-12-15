@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:45:07.717Z",
+ "updated": "2026-12-15T00:45:31.313Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3268,6 +3268,30 @@
    "status": "confirmed",
    "checked": "Their brother",
    "date": "2026-12-15T00:45:07.377Z",
+   "by": "R Jessurun"
+  },
+  "262": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "Persian priest",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Gittin 17a:1",
+     "he": "חַבְרָא, שְׁקַלָה לִשְׁרָגָא מִקַּמַּיְיהוּ. אֲמַר: רַחֲמָנָא! אוֹ בְּטוּלָּךְ, אוֹ בְּטוּלָּא דְּבַר עֵשָׂו.",
+     "hlStart": 0,
+     "hlEnd": 7,
+     "enHtml": "<b>Persian priest [<i>ḥabbara</i>]</b> and <b>took the lamp [<i>sheragga</i>] from before them.</b> It was a Persian holiday on which the Persians prohibited the public from maintaining light outside their temple. Rabba, who was from Eretz Yisrael, <b>said: Merciful One!</b> Let us live <b>either in Your shadow or in the shadow of the descendants of Esau,</b> the Romans."
+    }
+   ],
+   "checked": "Companion",
+   "date": "2026-12-15T00:45:31.021Z",
    "by": "R Jessurun"
   }
  }
