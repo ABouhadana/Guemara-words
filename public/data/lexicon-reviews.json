@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:11:19.426Z",
+ "updated": "2026-12-15T01:11:23.515Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3146,6 +3146,12 @@
    ],
    "checked": "From the first clause",
    "date": "2026-12-15T00:43:29.996Z",
+   "by": "R Jessurun"
+  },
+  "243": {
+   "status": "confirmed",
+   "checked": "Juxtaposition; analogy",
+   "date": "2026-12-15T01:11:23.284Z",
    "by": "R Jessurun"
   },
   "246": {
