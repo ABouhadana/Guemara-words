@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:44:21.942Z",
+ "updated": "2026-12-15T00:44:34.435Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3162,6 +3162,48 @@
    ],
    "checked": "People",
    "date": "2026-12-15T00:44:21.667Z",
+   "by": "R Jessurun"
+  },
+  "256": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "created",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Sanhedrin 65b:17",
+     "he": "רָבָא בְּרָא גַּבְרָא. שַׁדְּרֵיהּ לְקַמֵּיהּ דְּרַבִּי זֵירָא. הֲוָה קָא מִשְׁתַּעֵי בַּהֲדֵיהּ, וְלָא הֲוָה קָא מַהְדַּר לֵיהּ. אֲמַר לֵיהּ: מִן חַבְרַיָּא אַתְּ, הֲדַר לְעַפְרָיךְ.",
+     "hlStart": 6,
+     "hlEnd": 12,
+     "enHtml": "Indeed, <b>Rava created a man,</b> a golem, using forces of sanctity. Rava <b>sent</b> his creation <b>before Rabbi Zeira.</b> Rabbi Zeira <b>would speak to him but he would not reply.</b> Rabbi Zeira <b>said to him: You</b> were created <b>by</b> one of the members of <b>the group,</b> one of the Sages. <b>Return to your dust.</b>",
+     "share": 0.33
+    },
+    {
+     "text": "of the field",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Pesachim 118a:9",
+     "he": "אָמַר רַבִּי שִׁמְעוֹן בֶּן לָקִישׁ: אַשְׁרֵינוּ אִם עָמַדְנוּ בָּרִאשׁוֹנָה, וַעֲדַיִין לָא פָּלְטִינַן מִינַּהּ, דְּקָא אָכְלִינַן עִיסְבֵי דְּדַבְרָא.",
+     "hlStart": 147,
+     "hlEnd": 152,
+     "enHtml": "<b>Rabbi Shimon ben Lakish said: We</b> would have been <b>fortunate had we remained under the first</b> decree and were still able to eat the herbs of the field. <b>And we still have not</b> entirely <b>escaped from</b> this decree, <b>as we</b> sometimes <b>eat the grass of the field,</b> in the form of vegetables and leaves.",
+     "share": 0.13
+    }
+   ],
+   "checked": "Son",
+   "date": "2026-12-15T00:44:34.188Z",
    "by": "R Jessurun"
   }
  }
