@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:34:17.469Z",
+ "updated": "2026-12-15T01:34:20.353Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4662,6 +4662,12 @@
    "status": "confirmed",
    "checked": "Foot; trampling damage",
    "date": "2026-12-15T01:34:17.216Z",
+   "by": "R Jessurun"
+  },
+  "384": {
+   "status": "confirmed",
+   "checked": "Pit",
+   "date": "2026-12-15T01:34:20.099Z",
    "by": "R Jessurun"
   }
  }
