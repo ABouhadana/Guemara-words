@@ -191,10 +191,10 @@ export function EnglishHtml({ html, style, marks }: { html: string; style?: obje
   );
 }
 
-export function SourceNote({ source, refText }: { source: Source; refText?: string }) {
+export function SourceNote({ source, refText, frChecked }: { source: Source; refText?: string; frChecked?: boolean }) {
   return (
     <Text style={s.source}>
-      {refText ? `${refText} · ` : ''}Source: Sefaria.org — {source.heVersion}; English translation: {source.enVersion} ({source.enLicense}, personal non-commercial use). French: machine translation.
+      {refText ? `${refText} · ` : ''}Source: Sefaria.org — {source.heVersion}; English translation: {source.enVersion} ({source.enLicense}, personal non-commercial use). French: {frChecked ? 'translated in the sentence and checked' : 'machine translation'}.
     </Text>
   );
 }
@@ -476,7 +476,7 @@ export function WordCard({ e, showWord = true, frDefault = false, onEdit, dictio
           ))}
         </View>
       )}
-      <SourceNote source={e.source} />
+      <SourceNote source={e.source} frChecked={e.id.startsWith('lx:')} />
     </Card>
   );
 }
