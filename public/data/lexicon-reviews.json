@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:49:46.185Z",
+ "updated": "2026-12-15T00:49:51.361Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3790,6 +3790,12 @@
    "status": "confirmed",
    "checked": "He denied",
    "date": "2026-12-15T00:49:45.912Z",
+   "by": "R Jessurun"
+  },
+  "300": {
+   "status": "confirmed",
+   "checked": "He admitted; acknowledged",
+   "date": "2026-12-15T00:49:51.045Z",
    "by": "R Jessurun"
   }
  }
