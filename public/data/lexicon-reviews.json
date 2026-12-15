@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:40:45.227Z",
+ "updated": "2026-12-15T01:40:48.483Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -5298,6 +5298,12 @@
    "status": "confirmed",
    "checked": "It is a tannaitic dispute",
    "date": "2026-12-15T01:37:32.072Z",
+   "by": "R Jessurun"
+  },
+  "483": {
+   "status": "confirmed",
+   "checked": "Who is the tanna?",
+   "date": "2026-12-15T01:40:47.961Z",
    "by": "R Jessurun"
   },
   "487": {
