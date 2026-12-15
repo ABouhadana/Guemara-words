@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:47:21.042Z",
+ "updated": "2026-12-15T00:47:35.101Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3499,6 +3499,48 @@
    ],
    "checked": "He objected; seated",
    "date": "2026-12-15T00:47:20.490Z",
+   "by": "R Jessurun"
+  },
+  "280": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "changed",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Jastrow"
+     ],
+     "ref": "Zevachim 66b:3",
+     "he": "לָא; דְּשַׁנִּי בְּהַזָּאָה.",
+     "hlStart": 8,
+     "hlEnd": 15,
+     "enHtml": "The Gemara offers another explanation: <b>No,</b> the mishna is referring to a case <b>where</b> the priest <b>changed</b> the procedure <b>in</b> the rite of <b>sprinkling</b> by squeezing out all the blood at once, as one would do with a burnt offering, rather than first sprinkling the blood on the altar as is proper for a sin offering. Under such circumstances, Rabbi Elazar, son of Rabbi Shimon, would also agree that the offering is disqualified.",
+     "share": 0.13
+    },
+    {
+     "text": "second-degree",
+     "sources": [
+      "Sefaria"
+     ],
+     "badges": [
+      "Sefaria · context"
+     ],
+     "ref": "Sotah 30b:5",
+     "he": "וּמָר סָבַר: שֵׁנִי עוֹשֶׂה שְׁלִישִׁי בְּחוּלִּין.",
+     "hlStart": 13,
+     "hlEnd": 19,
+     "enHtml": "<b>And</b> one <b>Sage,</b> i.e., the Rabbis, <b>holds</b> that an item of second-degree impurity <b>can impart</b> third-degree ritual impurity <b>to non-sacred items.</b> They therefore prohibit placing an egg-bulk of dough in the middle, as it will assume second-degree impurity status, which, in their opinion, can impart third-degree impurity status upon the pure dough.",
+     "share": 0.1
+    }
+   ],
+   "checked": "He answered; distinguished",
+   "date": "2026-12-15T00:47:34.857Z",
    "by": "R Jessurun"
   }
  }
