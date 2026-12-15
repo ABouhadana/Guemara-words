@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:31:40.678Z",
+ "updated": "2026-12-15T01:31:43.870Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4155,6 +4155,12 @@
    "status": "confirmed",
    "checked": "He states it in a not only form",
    "date": "2026-12-15T01:31:40.347Z",
+   "by": "R Jessurun"
+  },
+  "317": {
+   "status": "confirmed",
+   "checked": "So too",
+   "date": "2026-12-15T01:31:43.591Z",
    "by": "R Jessurun"
   },
   "321": {
