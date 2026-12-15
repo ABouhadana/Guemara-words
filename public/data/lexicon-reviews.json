@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T19:11:42.109Z",
+ "updated": "2026-12-15T19:12:39.258Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -37,21 +37,10 @@
      "share": 0.13,
      "srcText": "so that they learn to be able to speak of them",
      "fr": "afin que, pour que"
-    },
-    {
-     "text": "whats the case",
-     "sources": [],
-     "own": true,
-     "ref": "Bava Batra 45b:9",
-     "he": "הֵיכִי דָמֵי? אִי דְּאִיכָּא עֵדִים, לִיחְזֵי עֵדִים מַאי קָאָמְרִי!",
-     "hlStart": 0,
-     "hlEnd": 6,
-     "enHtml": "Rava continues with an analysis of this <i>baraita</i>: <b>What are the circumstances</b> of the case discussed in this <i>baraita</i>? <b>If</b> it is a case <b>where there are witnesses</b> who saw the transfer of the item, <b>let us see what the witnesses say</b> about the fee, as they presumably heard the details of the arrangement.",
-     "fr": "Quel est le cas ?"
     }
    ],
    "checked": "How?",
-   "date": "2026-12-14T23:38:51.649Z",
+   "date": "2026-12-15T19:12:38.798Z",
    "by": "R Yechiel Jessurun"
   },
   "4": {
