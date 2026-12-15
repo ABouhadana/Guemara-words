@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:33:25.645Z",
+ "updated": "2026-12-15T01:33:29.577Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4570,6 +4570,14 @@
    "status": "confirmed",
    "checked": "Permission; permitted substance",
    "date": "2026-12-15T01:33:25.323Z",
+   "by": "R Jessurun"
+  },
+  "364": {
+   "status": "changed",
+   "meaning": "cut off its head",
+   "from": "Jastrow",
+   "checked": "Inevitable consequence",
+   "date": "2026-12-15T01:33:29.196Z",
    "by": "R Jessurun"
   }
  }
