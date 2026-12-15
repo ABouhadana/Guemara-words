@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T19:12:39.258Z",
+ "updated": "2026-12-15T19:12:48.351Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -51,8 +51,30 @@
   },
   "5": {
    "status": "confirmed",
+   "extras": [
+    {
+     "text": "the one who",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "ref": "Beitzah 35b:10",
+     "he": "אָמַר רַב נַחְמָן בַּר יִצְחָק: מַאן דְּתָנֵי ״מַשִּׁירִין״ לָא מִשְׁתַּבַּשׁ, וּמַאן דְּתָנֵי ״מַשְׁחִירִין״ לָא מִשְׁתַּבַּשׁ, וּמַאן דְּתָנֵי ״מַנְשִׁירִין״ לָא מִשְׁתַּבַּשׁ.",
+     "hlStart": 32,
+     "hlEnd": 36,
+     "enHtml": "<b>Rav Naḥman bar Yitzḥak said</b> that there are other possible variations of this word as well. <b>One who teaches <i>mashirin</i> is not mistaken, and one who teaches <i>mashḥirin</i> is not mistaken, and one who teaches <i>manshirin</i> is not mistaken.</b>",
+     "share": 0.43,
+     "fr": "celui qui"
+    }
+   ],
    "checked": "Who?",
-   "date": "2026-12-14T23:39:01.678Z",
+   "date": "2026-12-15T19:12:48.124Z",
    "by": "R Yechiel Jessurun"
   },
   "6": {
