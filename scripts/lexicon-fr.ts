@@ -20,6 +20,7 @@ import LEXICON from '../public/data/lexicon.json';
 import REVIEWS from '../public/data/lexicon-reviews.json';
 import { stripHtml } from '../src/lib/hebrew';
 import { cacheGet, cachePut, countStep, PRIVATE, stepCost } from './v4';
+import { STYLE } from './fr-style';
 
 const KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
@@ -105,7 +106,7 @@ const list = (w: LexW, its: Item[], withFr: (it: Item) => string | undefined) =>
     return `[${i}] ${what}: "${it.en}"${it.kind !== 'note' && it.kind !== 'nuance' ? `\n     Sentence ${ctxText(it.ctx)}` : ''}${fr != null ? `\n     French: "${fr}"` : ''}`;
   }).join('\n');
 
-const STYLE = `French like a learner's lexicon entry: short (1-5 words for a meaning), the usual French term of Talmud study (e.g. "Interdit", "Même si", "Raisonnement a fortiori", "Il a dit"), same grammatical form as the English (verb → verb in the same person and tense; question → question). Notes: a natural, faithful French sentence.`;
+
 
 async function one(w: LexW) {
   const its = items(w);

@@ -159,9 +159,13 @@ export function shadowed(he: string, m: Match, word: string, others: { he: strin
 // ---------- 4. closed sense list (draft) for the core words ----------
 export type Sense = { id: string; gloss: string; when: string; examples?: string[] };
 export type CoreSenses = Record<string, { he: string; senses: Sense[]; approved: boolean }>;
+/** Number of a Core card: lx:N = Lexique 500 (method v4 since 2026-12-15), m:N = the old 200-word list. */
+export const coreNOf = (id: string) => Number(id.startsWith('lx:') ? id.slice(3) : id.slice(2));
 export function loadSenses(): CoreSenses {
   try {
-    return JSON.parse(fs.readFileSync(path.join(PRIVATE, 'results', 'core-senses.json'), 'utf8')) as CoreSenses;
+    // the reviewed Lexique 500 (scripts/core-reviewed.ts): approved meanings only, each with its Gemara sentence
+    const file = process.env.CORE_LIST === 'mots' ? 'core-senses.json' : 'core-senses-lexique.json';
+    return JSON.parse(fs.readFileSync(path.join(PRIVATE, 'results', file), 'utf8')) as CoreSenses;
   } catch {
     return {};
   }
@@ -327,7 +331,7 @@ export async function v4Page(
   // 4. plain meaning and sense (blind to ArtScroll)
   for (let k = 0; k < cards.length; k += 12) {
     const part = cards.slice(k, k + 12).map((c, j) => {
-      const n = Number(c.id.startsWith('m:') ? c.id.slice(2) : NaN);
+      const n = c.id.startsWith('m:') || c.id.startsWith('lx:') ? coreNOf(c.id) : NaN;
       return { i: k + j, e: c, heb: heb[k + j], jas: jas[k + j], senses: Number.isFinite(n) ? ctx.senses[n]?.senses : undefined };
     });
     try {

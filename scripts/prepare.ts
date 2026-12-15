@@ -21,12 +21,19 @@ import { makeReview, Report, Stats } from './check';
 import { Aligner, buildAligner } from './aligner';
 import type { WordEntry } from '../src/lib/words';
 import type { Source } from '../src/lib/sefaria';
-import { V4, cacheGet, cachePut, countStep, steps, stepCost, termsPrompt, readTerms, shadowed, v4Page, loadSenses } from './v4';
+import { V4, cacheGet, cachePut, countStep, steps, stepCost, termsPrompt, readTerms, shadowed, v4Page, loadSenses, coreNOf } from './v4';
+import { coreLexique } from './core-reviewed';
 import { jastrow as jastrowOf, steinsaltz as steinsaltzOf } from './check';
 
-type MasterWord = { n: number; cat: string; he: string; fr: string; en: string };
-const MASTER = MOTS as MasterWord[];
-const MASTER_HE = MASTER.map((w) => w.he);
+type MasterWord = { n: number; cat: string; he: string; fr: string; en: string; forms?: string[]; frs?: string[] };
+// Core words on a daf (owner, 2026-12-15): in method v4 the reviewed Lexique 500 (approved meanings, their French, the
+// Gemara's forms), not the old 200-word list. CORE_LIST=mots keeps the old list.
+const CORE_LEXIQUE = V4 && process.env.CORE_LIST !== 'mots';
+const MASTER: MasterWord[] = CORE_LEXIQUE
+  ? Object.values(coreLexique()).filter((w) => w.approved).map((w) => ({ n: w.n, cat: 'core', he: w.forms[0], forms: w.forms, en: w.senses.map((x) => x.gloss).join('; '), fr: w.fr, frs: w.senses.map((x) => x.fr).filter(Boolean) }))
+  : (MOTS as MasterWord[]);
+const MASTER_HE = MASTER.flatMap((w) => w.forms ?? [w.he]);
+const coreId = (n: number) => (CORE_LEXIQUE ? `lx:${n}` : masterId(n));
 
 const OUT = process.env.OUT_DIR || 'public/data';
 const SEFARIA = process.env.SEFARIA_BASE || 'https://www.sefaria.org';
@@ -309,15 +316,37 @@ function enableCheck() {
   });
 }
 
+// ---------- the owner's reviews carry over to a rebuilt card (owner, 2026-12-15) ----------
+// A card the owner already reviewed keeps his meaning: "right" → the meaning he confirmed; "close"/"wrong" → his own
+// meaning. Its French is then made from that meaning (scripts/daf-fr.ts). Core words on a daf get their meanings from
+// the reviewed Lexique (core-senses-lexique.json), so they need nothing here.
+type Rev = { verdict: string; meaning?: string; checked: string; extras?: unknown[]; mainFr?: string };
+const REVIEWED = ((): Record<string, Rev> => {
+  try {
+    return (JSON.parse(fs.readFileSync(path.join('public', 'data', 'corrections.json'), 'utf8')) as { cards?: Record<string, Rev> }).cards ?? {};
+  } catch {
+    return {};
+  }
+})();
+function applyReview(e: WordEntry): WordEntry {
+  const r = REVIEWED[`${e.id}@${e.ref}`];
+  if (!r || r.verdict === 'draft') return e;
+  const meaning = r.verdict === 'right' ? r.checked : r.meaning;
+  if (!meaning) return e;
+  const x = e as WordEntry & { status?: string; why?: string };
+  return { ...x, meaningEn: meaning, acceptedEn: variants(meaning), status: 'reviewed', why: `owner's review (${r.verdict})`, ...(r.mainFr ? { meaningFr: r.mainFr, acceptedFr: variants(r.mainFr) } : {}) } as WordEntry;
+}
+
 // ---------- fiches ----------
 function masterItem(w: MasterWord, seg: Seg, match: Match, source: Source): Item {
-  return { id: masterId(w.n), kind: 'master', seg, match, source, hint: variants(w.en), hintIsLexicon: true, acceptedFr: variants(w.fr), acceptedEn: variants(w.en) };
+  return { id: coreId(w.n), kind: 'master', seg, match, source, hint: variants(w.en), hintIsLexicon: true, acceptedFr: [...new Set([...variants(w.fr), ...(w.frs ?? []).flatMap(variants)])], acceptedEn: variants(w.en) };
 }
 
 // ---------- état ----------
 type Index = { pages: string[]; updated: string };
 const index = readJSON<Index>('index.json', { pages: [], updated: '' });
-const master = readJSON<{ entries: Record<string, WordEntry> }>('master.json', { entries: {} });
+const MASTER_FILE = CORE_LEXIQUE ? 'master-lexique.json' : 'master.json';
+const master = readJSON<{ entries: Record<string, WordEntry> }>(MASTER_FILE, { entries: {} });
 const covered = new Set(Object.keys(master.entries).map(Number));
 const fetched = new Map<string, Page>();
 
@@ -334,7 +363,8 @@ async function preparePage(page: Page) {
   const found: { w: MasterWord; seg: Seg; match: Match }[] = [];
   const texts = page.segments.map((seg) => seg.he);
   for (const w of MASTER) {
-    const hit = findInTexts(texts, w.he); // d'abord le mot seul, sinon avec préfixe
+    let hit: ReturnType<typeof findInTexts> = null;
+    for (const f of w.forms ?? [w.he]) if ((hit = findInTexts(texts, f))) break; // the word alone, else with a prefix; every known form
     if (hit) found.push({ w, seg: page.segments[hit.index], match: hit.match });
   }
   if (V4) {
@@ -373,13 +403,14 @@ async function preparePage(page: Page) {
       log: (m) => log(m),
     });
   }
+  if (V4) entries = entries.map(applyReview);
   pr.cards = entries.length;
   pr.noMeaning = items.filter((x) => !entries.some((e) => e.id === x.id)).map((x) => x.seg.he.slice(x.match.start, x.match.end));
   const masterEntries = entries.filter((e) => e.kind === 'master');
   // la première fiche trouvée pour un mot de la liste sert aussi de fiche générale
   // (a core card made with older rules is replaced by the new one)
   for (const e of masterEntries) {
-    const n = Number(e.id.slice(2));
+    const n = coreNOf(e.id);
     if (!master.entries[n] || (master.entries[n].v ?? 0) < 4) {
       master.entries[n] = e;
       covered.add(n);
@@ -408,7 +439,7 @@ async function preparePage(page: Page) {
     .sort((a, b) => (a.level ?? 3) - (b.level ?? 3) || (b.countTractate ?? 0) - (a.countTractate ?? 0) || (b.countTalmud ?? 0) - (a.countTalmud ?? 0) || a.order - b.order)
     .map(({ order, ...e }, k) => ({ ...e, rank: k + 1 }));
   writeJSON(preparedPath(tractate, daf), { ref: page.ref, source: page.source, terms: TERMS_VERSION, master: masterEntries, page: pageEntries });
-  writeJSON('master.json', master);
+  writeJSON(MASTER_FILE, master);
   if (deps.review) writeJSON('checks.json', checks);
   saveReport();
   index.pages.push(page.ref);
@@ -421,8 +452,8 @@ async function preparePage(page: Page) {
 function itemFromEntry(e: WordEntry): Item | null {
   const seg: Seg = { ref: e.ref, he: e.sentenceHe, enHtml: e.sentenceEnHtml, en: e.sentenceEn };
   if (e.kind === 'master') {
-    const w = MASTER.find((x) => x.n === Number(e.id.slice(2)));
-    const match = w && findWord(e.sentenceHe, w.he);
+    const w = MASTER.find((x) => x.n === coreNOf(e.id));
+    const match = w && (w.forms ?? [w.he]).map((f) => findWord(e.sentenceHe, f)).find(Boolean);
     return w && match ? masterItem(w, seg, match, e.source) : null;
   }
   return { id: e.id, kind: 'page', seg, match: { start: e.hlStart, end: e.hlEnd }, source: e.source, hint: [e.meaningEn], hintIsLexicon: false, acceptedFr: [], acceptedEn: [] };
@@ -435,8 +466,8 @@ async function upgradeAll() {
   const stale = Object.values(master.entries).filter(old);
   for (let i = 0; i < stale.length && timeLeft(); i += 30) {
     const batch = stale.slice(i, i + 30);
-    for (const e of batch) delete master.entries[Number(e.id.slice(2))];
-    for (const e of await buildEntries(batch.map(itemFromEntry).filter((x): x is Item => !!x), deps)) master.entries[Number(e.id.slice(2))] = e;
+    for (const e of batch) delete master.entries[coreNOf(e.id)];
+    for (const e of await buildEntries(batch.map(itemFromEntry).filter((x): x is Item => !!x), deps)) master.entries[coreNOf(e.id)] = e;
     writeJSON('master.json', master);
   }
   if (stale.length) commit('Fiches générales mises à jour (phrase courte, traductions liées)');
@@ -589,7 +620,7 @@ async function main() {
       if (hit) batch.push(hit);
       else log(`« ${w.he} » : aucune phrase trouvée`);
     }
-    for (const e of await buildEntries(batch.map((b) => masterItem(b.w, b.seg, b.match, b.source)), deps)) master.entries[Number(e.id.slice(2))] = e;
+    for (const e of await buildEntries(batch.map((b) => masterItem(b.w, b.seg, b.match, b.source)), deps)) master.entries[coreNOf(e.id)] = e;
     writeJSON('master.json', master);
   }
   saveIndex();
