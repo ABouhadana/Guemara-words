@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:48:37.787Z",
+ "updated": "2026-12-15T00:48:46.348Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3659,6 +3659,31 @@
    ],
    "checked": "He renders impure",
    "date": "2026-12-15T00:48:37.548Z",
+   "by": "R Jessurun"
+  },
+  "290": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "one who recites kiddush",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Eruvin 79b:13",
+     "he": "אָמַר רָבָא: הָנֵי תַּרְתֵּי מִילֵּי, סָבֵי דְפוּמְבְּדִיתָא אַמְרִינְהוּ: חֲדָא — הָא. אִידַּךְ — הַמְקַדֵּשׁ, אִם טָעַם מְלֹא לוּגְמָיו — יָצָא, וְאִם לָאו — לֹא יָצָא.",
+     "hlStart": 101,
+     "hlEnd": 110,
+     "enHtml": "<b>Rava said: The elders of Pumbedita,</b> Rav Yehuda and his students, <b>stated these two matters. One</b> was <b>this</b> mentioned above with regard to lifting the barrel; and <b>the other</b> was: With regard to <b>one who recites <i>kiddush</i></b> over wine on Shabbat or a Festival, <b>if he tasted a mouthful</b> of wine, <b>he fulfilled</b> his obligation; <b>however, if</b> he did <b>not</b> taste a mouthful, <b>he did not fulfill</b> his obligation.",
+     "share": 0.06
+    }
+   ],
+   "checked": "He sanctifies; betroths",
+   "date": "2026-12-15T00:48:46.062Z",
    "by": "R Jessurun"
   }
  }
