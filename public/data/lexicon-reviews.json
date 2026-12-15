@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T02:49:40.082Z",
+ "updated": "2026-12-15T02:49:46.109Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3057,11 +3057,11 @@
    "by": "R Jessurun"
   },
   "237": {
-   "status": "draft",
-   "checked": "From the fact that",
-   "date": "2026-12-15T00:52:41.076Z",
+   "status": "confirmed",
    "doubt": true,
-   "by": "R Jessurun"
+   "checked": "From the fact that",
+   "date": "2026-12-15T02:49:45.883Z",
+   "by": "R Yechiel Jessurun"
   },
   "238": {
    "status": "confirmed",
