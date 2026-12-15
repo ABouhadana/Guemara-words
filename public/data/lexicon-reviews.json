@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:35:10.021Z",
+ "updated": "2026-12-15T00:35:20.914Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2087,10 +2087,29 @@
    "by": "Rav Yeshurun"
   },
   "169": {
-   "checked": "He teaches; recites",
-   "date": "2026-12-13T04:30:11.912Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "emend the text and teach it as",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Shevuot 16a:5",
+     "he": "אֵיתִיבֵיהּ רָבָא לְרַב נַחְמָן: ״כֹּל שֶׁלֹּא נַעֲשֵׂית בְּכׇל אֵלּוּ״! תָּנֵי: ״בְּאַחַת מִכׇּל אֵלּוּ״.",
+     "hlStart": 73,
+     "hlEnd": 79,
+     "enHtml": "<b>Rava raised an objection to Rav Naḥman:</b> The mishna explicitly states: <b>Any</b> addition <b>that was not made with all these</b> procedures. Rav Naḥman said to him: Emend the mishna and <b>teach</b> it as stating: <b>With one of all these</b> procedures.",
+     "share": 0.13
+    }
+   ],
+   "checked": "He teaches; recites",
+   "date": "2026-12-15T00:35:20.683Z",
+   "by": "R Jessurun"
   },
   "170": {
    "checked": "We read; study",
