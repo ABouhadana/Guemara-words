@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:42:56.402Z",
+ "updated": "2026-12-15T00:43:05.774Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2896,6 +2896,12 @@
    ],
    "checked": "For example; such as",
    "date": "2026-12-15T00:42:56.174Z",
+   "by": "R Jessurun"
+  },
+  "232": {
+   "status": "confirmed",
+   "checked": "As we learned in a mishna",
+   "date": "2026-12-15T00:43:05.528Z",
    "by": "R Jessurun"
   }
  }
