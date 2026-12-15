@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:39:40.306Z",
+ "updated": "2026-12-15T01:39:43.173Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4950,6 +4950,12 @@
    "status": "confirmed",
    "checked": "Compromise",
    "date": "2026-12-15T01:39:40.030Z",
+   "by": "R Jessurun"
+  },
+  "425": {
+   "status": "confirmed",
+   "checked": "Torah adjudication",
+   "date": "2026-12-15T01:39:42.937Z",
    "by": "R Jessurun"
   },
   "427": {
