@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:36:23.926Z",
+ "updated": "2026-12-15T00:36:42.019Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2327,10 +2327,31 @@
    "by": "R Jessurun"
   },
   "184": {
-   "checked": "Law; judgment",
-   "date": "2026-12-13T04:30:43.658Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "the inference, logical derivation",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Frank"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Frank"
+     ],
+     "ref": "Temurah 21a:18",
+     "he": "וְלֶיהְדַּר דִּינָא, וְלֵיתֵי בְּ״מָה הַצַּד״!",
+     "hlStart": 12,
+     "hlEnd": 19,
+     "enHtml": "The Gemara analyzes the opinion of Rabbi Yishmael: <b>But let the inference return</b> and compare second tithe to both the firstborn and first fruits together, <b>and let</b> the <i>halakha</i> of second tithe <b>be derived by</b> analogy from <b>the common element [<i>bema hatzad</i>]</b> of the two sources: Just as the firstborn and first fruits both require that they be brought to a specific place and are not eaten in the present time, so too, second tithe, which also requires that it must be brought to a specific place, should not be eaten in the present time.",
+     "share": 0.13
+    }
+   ],
+   "checked": "Law; judgment",
+   "date": "2026-12-15T00:36:41.811Z",
+   "by": "R Jessurun"
   },
   "185": {
    "checked": "Stringency",
