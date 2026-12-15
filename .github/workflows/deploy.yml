@@ -28,6 +28,7 @@ jobs:
       - run: npx expo export --platform web --output-dir dist
         env:
           EXPO_BASE_URL: /${{ github.event.repository.name }}
+          EXPO_PUBLIC_SHARED_EDITOR_TOKEN: ${{ secrets.SHARED_EDITOR_TOKEN }}
       - name: Home-screen icon, app name and title font
         run: |
           B=/${{ github.event.repository.name }}
