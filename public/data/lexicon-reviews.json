@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:44:41.807Z",
+ "updated": "2026-12-15T00:44:55.733Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3231,6 +3231,12 @@
    ],
    "checked": "Father; title",
    "date": "2026-12-15T00:44:41.571Z",
+   "by": "R Jessurun"
+  },
+  "259": {
+   "status": "confirmed",
+   "checked": "Mother",
+   "date": "2026-12-15T00:44:55.464Z",
    "by": "R Jessurun"
   }
  }
