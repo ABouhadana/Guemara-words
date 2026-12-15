@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:36:48.176Z",
+ "updated": "2026-12-15T01:36:51.351Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4944,6 +4944,12 @@
    "status": "confirmed",
    "checked": "Adult; great",
    "date": "2026-12-15T01:36:47.863Z",
+   "by": "R Jessurun"
+  },
+  "464": {
+   "status": "confirmed",
+   "checked": "Legally incompetent person",
+   "date": "2026-12-15T01:36:51.029Z",
    "by": "R Jessurun"
   }
  }
