@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:47:11.943Z",
+ "updated": "2026-12-15T00:47:21.042Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3459,6 +3459,46 @@
    ],
    "checked": "He established; interpreted",
    "date": "2026-12-15T00:47:11.634Z",
+   "by": "R Jessurun"
+  },
+  "279": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "he placed his hand",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Avodah Zarah 11a:4",
+     "he": "הֲדַר שַׁדַּר גּוּנְדָּא אַחֲרִינָא אַבָּתְרֵיהּ, אֲמַר לְהוּ: לָא תִּשְׁתַּעוּ מִידֵּי בַּהֲדֵיהּ. כִּי נָקְטִי לֵיהּ וְאָזְלִי, חֲזָא מְזוּזְתָּא דְּמַנְּחָא אַפִּתְחָא, אוֹתֵיב יְדֵיהּ עֲלַהּ, וַאֲמַר לְהוּ: מַאי הַאי? אֲמַרוּ לֵיהּ: אֵימָא לַן אַתְּ.",
+     "hlStart": 172,
+     "hlEnd": 179,
+     "enHtml": "The emperor <b>then sent another troop</b> of soldiers <b>after him,</b> to bring Onkelos, and <b>said to them: Do not converse with him at all.</b> The troops followed this instruction, and took Onkelos with them. <b>While they grabbed him and were walking,</b> Onkelos <b>saw a <i>mezuza</i> that was placed on the doorway. He placed his hand upon it and said to</b> the soldiers: <b>What is this? They said to him: You tell us.</b>",
+     "share": 0.4
+    },
+    {
+     "text": "he posted guards",
+     "sources": [
+      "Sefaria"
+     ],
+     "badges": [
+      "Sefaria"
+     ],
+     "ref": "Ketubot 23a:14",
+     "he": "הָנֵי שְׁבוּיָיתָא דְּאָתְיָין לִנְהַרְדְּעָא. אוֹתֵיב אֲבוּהּ דִּשְׁמוּאֵל נָטוֹרֵי בַּהֲדַיְיהוּ, אֲמַר לֵיהּ שְׁמוּאֵל: וְעַד הָאִידָּנָא מַאן נַטְרִינְהוּ? אֲמַר לֵיהּ: אִילּוּ בְּנָתָךְ הָוְויָן, מִי הֲוֵית מְזַלְזֵל בְּהוּ כּוּלֵּי הַאי?",
+     "hlStart": 47,
+     "hlEnd": 54,
+     "enHtml": "The Gemara relates: There were <b>these captive women who came to Neharde’a</b> with their captors so that the local residents would redeem them. <b>Shmuel’s father posted guards with them</b> to ensure that they would not enter into seclusion with gentiles. <b>Shmuel said to him: Until now who guarded them?</b> If there is concern about their status, it should be with regard to the possibility that they engaged in intercourse while in captivity before they were brought to Neharde’a. <b>He said to</b> Shmuel: <b>If they were your daughters, would you treat them with contempt to that extent?</b> They are no longer captives and deserve to be treated like any Jewish woman of unflawed lineage.",
+     "share": 0.13
+    }
+   ],
+   "checked": "He objected; seated",
+   "date": "2026-12-15T00:47:20.490Z",
    "by": "R Jessurun"
   }
  }
