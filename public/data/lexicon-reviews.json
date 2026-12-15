@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:34:03.140Z",
+ "updated": "2026-12-15T01:34:06.340Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4638,6 +4638,12 @@
    "status": "confirmed",
    "checked": "One who causes damage",
    "date": "2026-12-15T01:34:02.830Z",
+   "by": "R Jessurun"
+  },
+  "379": {
+   "status": "confirmed",
+   "checked": "Innocuous; innocent",
+   "date": "2026-12-15T01:34:06.065Z",
    "by": "R Jessurun"
   }
  }
