@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:37:10.277Z",
+ "updated": "2026-12-15T00:37:14.422Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2457,10 +2457,31 @@
    "by": "R Jessurun"
   },
   "193": {
-   "checked": "Unspecified; anonymous",
-   "date": "2026-12-13T04:31:08.073Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "ordinary case, ordinarily",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE · context",
+      "Jastrow"
+     ],
+     "ref": "Bava Kamma 37a:11",
+     "he": "אֶלָּא אִי אָמְרַתְּ ״אֵינוֹ מוּעָד״ קָתָנֵי – סְתָמָא לָא הָוֵי מוּעָד,",
+     "hlStart": 47,
+     "hlEnd": 54,
+     "enHtml": "<b>But if you say</b> that the mishna <b>teaches:</b> An ox that is forewarned with regard to its own species <b>is not forewarned</b> with regard to other species, meaning that in <b>an ordinary</b> case, where there is no proof to the contrary, the ox <b>is not</b> considered <b>forewarned</b> with regard to other species, there is a difficulty with the latter clause of the mishna.",
+     "share": 0.07
+    }
+   ],
+   "checked": "Unspecified; anonymous",
+   "date": "2026-12-15T00:37:14.154Z",
+   "by": "R Jessurun"
   },
   "194": {
    "checked": "Explicitly",
