@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:47:42.719Z",
+ "updated": "2026-12-15T00:47:52.637Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3547,6 +3547,31 @@
    "status": "confirmed",
    "checked": "He challenges",
    "date": "2026-12-15T00:47:42.439Z",
+   "by": "R Jessurun"
+  },
+  "282": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "it is obvious to him",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Niddah 25a:17",
+     "he": "מִי סָבְרַתְּ רַבִּי יְהוֹשֻׁעַ מִפְשָׁט פְּשִׁיט לֵיהּ? רַבִּי יְהוֹשֻׁעַ סַפּוֹקֵי מְסַפְּקָא לֵיהּ, וְאָזֵיל הָכָא לְחוּמְרָא וְהָכָא לְחוּמְרָא.",
+     "hlStart": 41,
+     "hlEnd": 49,
+     "enHtml": "The Gemara answers: <b>Do you hold</b> that <b>it is obvious to Rabbi Yehoshua</b> that a gestational sac in which the amniotic fluid is turbid has the halakhic status of an offspring? That is not so; rather, <b>Rabbi Yehoshua is uncertain</b> of its halakhic status, <b>and</b> therefore <b>here,</b> in this case, he rules <b>stringently, and there</b> he also rules <b>stringently.</b>",
+     "share": 0.07
+    }
+   ],
+   "checked": "He resolves; extends",
+   "date": "2026-12-15T00:47:52.396Z",
    "by": "R Jessurun"
   }
  }
