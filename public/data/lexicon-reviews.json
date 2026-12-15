@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:44:55.733Z",
+ "updated": "2026-12-15T00:45:03.193Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3237,6 +3237,31 @@
    "status": "confirmed",
    "checked": "Mother",
    "date": "2026-12-15T00:44:55.464Z",
+   "by": "R Jessurun"
+  },
+  "260": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "among his brothers",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Sanhedrin 69b:14",
+     "he": "מִמַּאי? דִּלְמָא אַבְרָהָם זוּטָא דַּאֲחוּהּ הֲוָה, וְדֶרֶךְ חׇכְמָתָן קָא חָשֵׁיב לְהוּ.",
+     "hlStart": 38,
+     "hlEnd": 45,
+     "enHtml": "The Gemara refutes this proof: <b>From where</b> do you prove this? <b>Perhaps Abraham was the youngest of the brothers, and</b> not the oldest among them. The fact that Abraham is listed first is no proof that he was the oldest, as perhaps the verse <b>listed them in the order of their wisdom</b> and therefore Abraham, being the wisest, was mentioned first.",
+     "share": 0.23
+    }
+   ],
+   "checked": "His brother",
+   "date": "2026-12-15T00:45:02.859Z",
    "by": "R Jessurun"
   }
  }
