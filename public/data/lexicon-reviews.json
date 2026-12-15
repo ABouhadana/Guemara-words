@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:32:58.163Z",
+ "updated": "2026-12-15T01:33:04.431Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4532,6 +4532,14 @@
    "status": "confirmed",
    "checked": "Separated; withdraws",
    "date": "2026-12-15T01:32:57.815Z",
+   "by": "R Jessurun"
+  },
+  "356": {
+   "status": "changed",
+   "meaning": "renouncing rights",
+   "from": "Sefaria",
+   "checked": "Nullification",
+   "date": "2026-12-15T01:33:03.945Z",
    "by": "R Jessurun"
   }
  }
