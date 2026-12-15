@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:44:10.920Z",
+ "updated": "2026-12-15T00:44:17.136Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3131,6 +3131,12 @@
    ],
    "checked": "Restriction; minority",
    "date": "2026-12-15T00:44:10.685Z",
+   "by": "R Jessurun"
+  },
+  "250": {
+   "status": "confirmed",
+   "checked": "Common denominator",
+   "date": "2026-12-15T00:44:16.882Z",
    "by": "R Jessurun"
   }
  }
