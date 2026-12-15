@@ -246,7 +246,7 @@ async function run() {
   let list = targets();
   const only = (process.env.ALT_ONLY || '').trim();
   const TEST = ['a small coin', 'what is the halakhic ruling', 'how can it be that', 'Oh that', 'to vow, devote', 'debtor', 'to silence', 'behind', 'good deed', 'from the fact that'];
-  if (only) list = list.filter((t) => only === 'test' ? TEST.some((x) => t.meaning.startsWith(x)) && (t.kind === 'alt' || t.n === 237) : only.split(',').includes(t.id));
+  if (only && only !== 'all') list = list.filter((t) => only === 'test' ? TEST.some((x) => t.meaning.startsWith(x)) && (t.kind === 'alt' || t.n === 237) : only.split(',').includes(t.id));
   log(`${list.length} meanings to search`);
   if (process.env.DRY) {
     for (const t of list) {
