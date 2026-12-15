@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:41:13.072Z",
+ "updated": "2026-12-15T00:41:19.097Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2665,6 +2665,33 @@
    ],
    "checked": "Its usual manner",
    "date": "2026-12-15T00:41:12.864Z",
+   "by": "R Jessurun"
+  },
+  "206": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "we complete it",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "ref": "Berakhot 14b:7",
+     "he": "אָמַר אַבָּיֵי: הִלְכָּךְ, אֲנַן אַתְחוֹלֵי מַתְחֲלִינַן, דְּקָא מַתְחֲלִי בְּמַעְרְבָא, וְכֵיוָן דְּאַתְחֲלִינַן — מִגְמָר נָמֵי גָּמְרִינַן. דְּהָא אָמַר רַב כָּהֲנָא אָמַר רַב לֹא יַתְחִיל, וְאִם הִתְחִיל גּוֹמֵר.",
+     "hlStart": 130,
+     "hlEnd": 141,
+     "enHtml": "<b>Abaye said: Therefore, we begin</b> to recite the portion of ritual fringes, <b>since they begin</b> to recite it <b>in Eretz Yisrael. And once we begin</b> to recite it, <b>we complete it as well, as Rav Kahana said</b> that <b>Rav said: One</b> should <b>not begin</b> to recite the portion of ritual fringes at night, <b>but if he does begin, he completes</b> it.",
+     "share": 0.03
+    }
+   ],
+   "checked": "We learn; derive",
+   "date": "2026-12-15T00:41:18.824Z",
    "by": "R Jessurun"
   }
  }
