@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:30:26.120Z",
+ "updated": "2026-12-15T00:34:12.487Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1853,10 +1853,50 @@
    "by": "Rav Yeshurun"
   },
   "150": {
-   "checked": "Halakha; ruling",
-   "date": "2026-12-13T04:29:43.314Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "for what practical legal purpose",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE · context",
+      "Jastrow"
+     ],
+     "ref": "Rosh Hashanah 2a:5",
+     "he": "גְּמָ׳ לַמְּלָכִים, לְמַאי הִלְכְתָא? אָמַר רַב חִסְדָּא: לִשְׁטָרוֹת.",
+     "hlStart": 27,
+     "hlEnd": 36,
+     "enHtml": "<strong>GEMARA:</strong> The New Year <b>for kings; with regard to what <i>halakha</i></b> is it mentioned in the mishna? Why is it necessary to set a specific date to count the years of a king’s rule, rather than counting them from the day that he ascends to the throne? <b>Rav Ḥisda said:</b> It is <b>for</b> determining the validity of <b>documents.</b>",
+     "share": 0.23
+    },
+    {
+     "text": "halakha received by oral tradition from Sinai",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Frank"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE",
+      "Frank"
+     ],
+     "ref": "Pesachim 81b:10",
+     "he": "אֶלָּא, טוּמְאַת הַתְּהוֹם הִלְכְתָא גְּמִירִי לַהּ, וּקְרָא — אַסְמַכְתָּא בְּעָלְמָא.",
+     "hlStart": 27,
+     "hlEnd": 36,
+     "enHtml": "<b>Rather,</b> one must conclude that the previous sources cited are insufficient and say that <b>they learned</b> the principle of <b>impurity of the deep as a <i>halakha</i></b> transmitted to Moses from Sinai, <b>and the verse</b> that the <i>amora’im</i> quoted is <b>a mere support</b> for the <i>halakha</i> and not its actual source.",
+     "share": 0.1
+    }
+   ],
+   "checked": "Halakha; ruling",
+   "date": "2026-12-15T00:34:12.132Z",
+   "by": "R Jessurun"
   },
   "151": {
    "checked": "A contradiction is raised",
