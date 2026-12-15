@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:50:24.738Z",
+ "updated": "2026-12-15T00:50:32.566Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3891,6 +3891,31 @@
    ],
    "checked": "No; prohibition",
    "date": "2026-12-15T00:50:24.513Z",
+   "by": "R Jessurun"
+  },
+  "325": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "an action, deed",
+     "sources": [
+      "Sefaria",
+      "Frank"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Frank"
+     ],
+     "ref": "Gittin 75b:5",
+     "he": "וְלֵימָא: ״לֹא יְהֵא גֵּט אִם לֹא מַתִּי״! בָּעֵינַן תְּנַאי קוֹדֵם לְמַעֲשֶׂה.",
+     "hlStart": 68,
+     "hlEnd": 78,
+     "enHtml": "The Gemara asks: Why did Shmuel use this phrasing? <b>But let us</b> say the condition using the following formulation: <b>It will not be</b> a valid <b>bill of divorce if I do not die,</b> and it will be a valid bill of divorce if I do die. The Gemara asks: When stipulating a condition, <b>we require the condition</b> to come <b>before the action,</b> but in this formulation the resultant action, that the bill of divorce is not valid, precedes the condition, if I do not die.",
+     "share": 0.12
+    }
+   ],
+   "checked": "In practice",
+   "date": "2026-12-15T00:50:32.288Z",
    "by": "R Jessurun"
   }
  }
