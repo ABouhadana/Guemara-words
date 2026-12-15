@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:36:01.162Z",
+ "updated": "2026-12-15T01:36:03.939Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4860,6 +4860,12 @@
    "status": "confirmed",
    "checked": "Misuse of consecrated property",
    "date": "2026-12-15T01:36:00.855Z",
+   "by": "R Jessurun"
+  },
+  "443": {
+   "status": "confirmed",
+   "checked": "Consecrated property",
+   "date": "2026-12-15T01:36:03.614Z",
    "by": "R Jessurun"
   }
  }
