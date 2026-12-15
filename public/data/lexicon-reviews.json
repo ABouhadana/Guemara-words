@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:48:04.689Z",
+ "updated": "2026-12-15T00:48:11.829Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3578,6 +3578,31 @@
    "status": "confirmed",
    "checked": "He rejects; refutes",
    "date": "2026-12-15T00:48:04.404Z",
+   "by": "R Jessurun"
+  },
+  "284": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "is one liable",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Temurah 12a:2",
+     "he": "בָּעֵי מִינֵּיהּ אַבָּיֵי מֵרַב יוֹסֵף: הִיא חוּלִּין וּוְלָדָהּ שְׁלָמִים, וּשְׁחָטָהּ בְּחוּץ — מַהוּ? מִי מִחַיַּיב עֲלֵיהּ מִשּׁוּם שְׁחוּטֵי חוּץ, אוֹ לָא?",
+     "hlStart": 109,
+     "hlEnd": 118,
+     "enHtml": "<b>Abaye posed</b> the opposite <b>dilemma to Rav Yosef:</b> According to the opinion of Rabbi Yoḥanan that fetuses can be consecrated, if one consecrated the fetus, but not its mother, as a peace offering, such that <b>it,</b> the mother, is <b>non-sacred, and its offspring is a peace offering, and he slaughtered it outside</b> the Temple courtyard as a non-sacred animal, <b>what is</b> the <i>halakha</i>? <b>Is one liable for it due to</b> the prohibition against <b>slaughtering</b> offerings <b>outside</b> the Temple courtyard, <b>or not?</b>",
+     "share": 0.17
+    }
+   ],
+   "checked": "He deems liable",
+   "date": "2026-12-15T00:48:11.580Z",
    "by": "R Jessurun"
   }
  }
