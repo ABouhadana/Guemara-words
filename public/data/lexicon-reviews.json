@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:47:05.942Z",
+ "updated": "2026-12-15T00:47:11.943Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3432,6 +3432,33 @@
    "status": "confirmed",
    "checked": "It was also stated",
    "date": "2026-12-15T00:47:05.639Z",
+   "by": "R Jessurun"
+  },
+  "278": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "he appointed (someone to stand)",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Frank"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Frank"
+     ],
+     "ref": "Eruvin 104a:13",
+     "he": "הֲדַר אוֹקֵים רָבָא אָמוֹרָא עֲלֵיהּ וּדְרַשׁ: דְּבָרִים שֶׁאָמַרְתִּי לִפְנֵיכֶם טָעוּת הֵן בְּיָדִי, בְּרַם כָּךְ אָמְרוּ מִשּׁוּם רַבִּי אֱלִיעֶזֶר: וּכְשֶׁהוּא מְרַדֶּה — אֵינוֹ מְרַדֶּה לֹא בְּסַל וְלֹא בְּקוּפָּה, אֶלָּא בְּשׁוּלֵי קוּפָּה.",
+     "hlStart": 6,
+     "hlEnd": 13,
+     "enHtml": "<b>Rava then appointed an <i>amora</i> before him</b> to publicize his teaching, <b>and taught: The statement I issued before you was a mistake of mine. However,</b> in fact <b>they said in the name of Rabbi Eliezer as follows: And when one scatters</b> the straw, <b>he</b> must <b>not scatter</b> it either <b>with a</b> small <b>basket or with a large basket, but</b> only <b>with the bottom of a</b> broken <b>basket.</b>",
+     "share": 0.33
+    }
+   ],
+   "checked": "He established; interpreted",
+   "date": "2026-12-15T00:47:11.634Z",
    "by": "R Jessurun"
   }
  }
