@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:40:04.512Z",
+ "updated": "2026-12-15T01:40:07.344Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -5046,6 +5046,12 @@
    "status": "confirmed",
    "checked": "Piggul; offering invalidated by improper time intent",
    "date": "2026-12-15T01:40:04.304Z",
+   "by": "R Jessurun"
+  },
+  "441": {
+   "status": "confirmed",
+   "checked": "Leftover sacrificial meat",
+   "date": "2026-12-15T01:40:07.029Z",
    "by": "R Jessurun"
   },
   "442": {
