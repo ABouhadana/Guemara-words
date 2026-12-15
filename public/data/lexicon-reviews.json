@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:16:37.433Z",
+ "updated": "2026-12-15T00:16:43.853Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1307,10 +1307,29 @@
    "by": "R Yechiel Jessurun"
   },
   "94": {
-   "checked": "His; his own",
-   "date": "2026-12-13T04:22:32.380Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "himself, on his own",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Pesachim 79a:11",
+     "he": "רַבִּי יוֹחָנָן דִּידֵיהּ אָמַר, אָמַר קְרָא: ״לְרֵיחַ נִיחֹחַ״ — כֹּל שֶׁאַתָּה מַעֲלֶה לְרֵיחַ נִיחוֹחַ.",
+     "hlStart": 16,
+     "hlEnd": 25,
+     "enHtml": "The Gemara answers: <b>Rabbi Yoḥanan himself said,</b> this time without quoting <i>tanna</i>’<i>im</i>: <b>The verse</b> we quoted above <b>states: For a satisfying aroma,</b> which indicates that <b>anything you raise as a satisfying aroma,</b> i.e., anything burned on the altar, is enough to sprinkle the blood.",
+     "share": 0.17
+    }
+   ],
+   "checked": "His; his own",
+   "date": "2026-12-15T00:16:43.581Z",
+   "by": "R Yechiel Jessurun"
   },
   "95": {
    "checked": "Hers; her own",
