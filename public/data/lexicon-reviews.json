@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T02:49:59.744Z",
+ "updated": "2026-12-15T03:11:04.016Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -417,13 +417,14 @@
      "hlStart": 72,
      "hlEnd": 79,
      "enHtml": "<b>But Rav Yehuda interprets</b> these principles as applying only to those cases found in the list <b>from</b> the <b>mother-in-law of</b> the <i>yavam</i> <b>and onward, but not to the six cases at the beginning,</b> which include his daughter, and his wife’s daughter, and their descendants.",
-     "share": 0.07
+     "share": 0.07,
+     "fr": "au début d'une liste"
     }
    ],
    "note": "Can’t keep the head",
    "checked": "First clause",
-   "date": "2026-12-14T23:54:54.391Z",
-   "by": "R Yechiel Jessurun"
+   "date": "2026-12-15T03:11:03.555Z",
+   "by": "alex bouhadana"
   },
   "36": {
    "status": "confirmed",
