@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:53:47.809Z",
+ "updated": "2026-12-15T00:54:10.742Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2891,6 +2891,14 @@
    ],
    "checked": "If; if only",
    "date": "2026-12-15T00:42:09.780Z",
+   "by": "R Jessurun"
+  },
+  "223": {
+   "status": "changed",
+   "meaning": "Even more so",
+   "from": "own",
+   "checked": "A fortiori inference",
+   "date": "2026-12-15T00:54:10.514Z",
    "by": "R Jessurun"
   },
   "225": {
