@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:16:55.721Z",
+ "updated": "2026-12-15T00:17:01.288Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1380,10 +1380,29 @@
    "by": "R Yechiel Jessurun"
   },
   "97": {
-   "checked": "Theirs",
-   "date": "2026-12-13T04:22:43.323Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "themselves",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Eruvin 53a:14",
+     "he": "לֵב כׇּל אֶחָד וְאֶחָד וְחׇכְמַת כׇּל אֶחָד וְאֶחָד גְּמַר, גְּמָרָא — לָא גְּמַר. אִיבָּעֵית אֵימָא: מִנַּיְיהוּ דִּידְהוּ — גְּמַר, מִינֵּיהּ דִּידֵיהּ — לָא גְּמַר. וְאִיבָּעֵית אֵימָא: דָּבָר אֶחָד בְּמִשְׁנָתֵינוּ קָאָמַר.",
+     "hlStart": 114,
+     "hlEnd": 123,
+     "enHtml": "The Gemara answers: It is possible that <b>he learned the heart of each and every one and the wisdom of each and every one,</b> but <b>he did not learn</b> substantive <b>tradition.</b> And <b>if you wish, say</b> instead: <b>From</b> the students <b>themselves he learned</b> many things; <b>from</b> Rabbi Oshaya <b>himself he did not learn</b> anything beyond that one matter. <b>And if you wish, say</b> instead: Rabbi Yoḥanan meant to <b>say</b> that he learned only one matter <b>in our Mishna</b> from Rabbi Oshaya, but he learned other matters from him based on <i>baraitot</i> and other sources.",
+     "share": 0.13
+    }
+   ],
+   "checked": "Theirs",
+   "date": "2026-12-15T00:17:00.816Z",
+   "by": "R Yechiel Jessurun"
   },
   "98": {
    "checked": "One",
