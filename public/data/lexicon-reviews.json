@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:37:05.994Z",
+ "updated": "2026-12-15T01:37:08.894Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4980,6 +4980,12 @@
    "status": "confirmed",
    "checked": "Obligation; liability",
    "date": "2026-12-15T01:37:05.554Z",
+   "by": "R Jessurun"
+  },
+  "470": {
+   "status": "confirmed",
+   "checked": "Retroactive designation",
+   "date": "2026-12-15T01:37:08.630Z",
    "by": "R Jessurun"
   }
  }
