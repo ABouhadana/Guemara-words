@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:34:41.900Z",
+ "updated": "2026-12-15T01:34:45.418Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4710,6 +4710,12 @@
    "status": "confirmed",
    "checked": "Debt; obligation",
    "date": "2026-12-15T01:34:41.582Z",
+   "by": "R Jessurun"
+  },
+  "394": {
+   "status": "confirmed",
+   "checked": "Lender",
+   "date": "2026-12-15T01:34:45.173Z",
    "by": "R Jessurun"
   }
  }
