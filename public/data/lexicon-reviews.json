@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:54:20.534Z",
+ "updated": "2026-12-15T00:54:24.617Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2970,6 +2970,12 @@
    "status": "confirmed",
    "checked": "From them",
    "date": "2026-12-15T00:42:40.818Z",
+   "by": "R Jessurun"
+  },
+  "229": {
+   "status": "confirmed",
+   "checked": "Similar to",
+   "date": "2026-12-15T00:54:24.084Z",
    "by": "R Jessurun"
   },
   "230": {
