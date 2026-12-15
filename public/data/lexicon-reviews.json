@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:32:06.027Z",
+ "updated": "2026-12-15T01:32:09.405Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4415,6 +4415,12 @@
    "status": "confirmed",
    "checked": "Language; wording; version",
    "date": "2026-12-15T00:52:10.268Z",
+   "by": "R Jessurun"
+  },
+  "340": {
+   "status": "confirmed",
+   "checked": "Alternative version",
+   "date": "2026-12-15T01:32:09.123Z",
    "by": "R Jessurun"
   },
   "343": {
