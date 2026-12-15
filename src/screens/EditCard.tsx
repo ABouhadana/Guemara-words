@@ -53,6 +53,8 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
   const [doubtWhy, setDoubtWhy] = useState(rec.doubtWhy ?? '');
   const [whyWrong, setWhyWrong] = useState(rec.whyWrong ?? '');
   const [fr, setFr] = useState(false);
+  const frProp = target.kind === 'core' ? info?.fr?.check?.proposal : undefined;
+  const [useFrProp, setUseFrProp] = useState(!!frProp && rec.mainFr === frProp);
   const [ctx, setCtx] = useState(0);
   const [showCtx, setShowCtx] = useState(true);
   const [badgeOpen, setBadgeOpen] = useState<BadgeOpen | null>(null);
@@ -91,7 +93,7 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
       // French made in each meaning's Gemara sentence and checked (lexicon-fr) comes first
       const extras = kept.map((p) => ({ ...p, note: extraNotes[p.text] || undefined, fr: p.fr || info?.fr?.alt?.[p.text] }));
       // French for a new main meaning and kept meanings (when a translation key is set on this device)
-      let mainFr: string | undefined = changed ? info?.fr?.alt?.[chosen] || undefined : undefined;
+      let mainFr: string | undefined = changed ? info?.fr?.alt?.[chosen] || undefined : useFrProp ? frProp : undefined;
       try {
         const needMain = changed && !mainFr;
         const need = [...(needMain ? [chosen] : []), ...extras.filter((x) => !x.fr).map((x) => x.text)];
@@ -221,8 +223,17 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
               <Text style={{ fontSize: 17, fontWeight: '700', color: pick?.kind === 'proposed' ? C.ink : C.inkSoft }}>{rec.proposed}</Text>
               {core && src?.share != null && <Text style={[s.muted, { fontSize: 12 }]}>This meaning in {Math.round(src.share * 100)}% of the places sampled</Text>}
               {core && !!info?.nuances?.length && <Text style={[s.muted, { fontSize: 12 }]}>Same meaning, other wording (a dictionary): {info.nuances.map((x) => (x.ref ? `${x.text} · ${x.ref.replace(/:\d+$/, '')}` : x.text)).join('; ')} · shown to learners with the ⓘ note</Text>}
-              {fr && core && <Text style={{ fontSize: 15, color: C.accent, fontStyle: 'italic' }}>{w!.fr}</Text>}
-              {core && !!info?.fr?.check && <Text style={[s.muted, { fontSize: 12 }]}><Text style={{ fontWeight: '700', color: C.warnInk }}>French check:</Text> «{info.fr.check.proposal}» fits this meaning better than «{w!.fr}»{info.fr.check.why ? ` · ${info.fr.check.why}` : ''}</Text>}
+              {fr && core && <Text style={{ fontSize: 15, color: C.accent, fontStyle: 'italic' }}>{useFrProp && frProp ? frProp : w!.fr}</Text>}
+              {core && !!info?.fr?.check && (
+                <View style={{ gap: 6, padding: 10, borderRadius: 10, backgroundColor: C.warnSoft }}>
+                  <Text style={{ fontSize: 13 }}><Text style={{ fontWeight: '700', color: C.warnInk }}>French check:</Text> «{info.fr.check.proposal}» fits this meaning better than «{w!.fr}»{info.fr.check.why ? ` · ${info.fr.check.why}` : ''}</Text>
+                  <Pressable accessibilityRole="button" onPress={() => setUseFrProp((v) => !v)}
+                    style={{ alignSelf: 'flex-start', minHeight: 40, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 8, borderWidth: 1.5, borderColor: C.warnInk, backgroundColor: useFrProp ? C.warnInk : 'transparent' }}>
+                    <Text style={{ fontWeight: '700', color: useFrProp ? '#fff' : C.warnInk }}>{useFrProp ? `✓ Using «${info.fr.check.proposal}» · tap to undo` : 'Use this French'}</Text>
+                  </Pressable>
+                  {useFrProp !== (rec.mainFr === frProp) && <Text style={[s.muted, { fontSize: 12 }]}>Saved when you press Confirm.</Text>}
+                </View>
+              )}
               {fr && !core && !!e!.meaningFr && <Text style={{ fontSize: 15, color: C.accent, fontStyle: 'italic' }}>{e!.meaningFr}</Text>}
             </View>
           </Pressable>

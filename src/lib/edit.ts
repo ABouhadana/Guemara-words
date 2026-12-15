@@ -31,6 +31,7 @@ export type EditRecord = {
   doubt: boolean;
   doubtWhy?: string;
   whyWrong?: string;
+  mainFr?: string; // French chosen for the main meaning (e.g. the French check's suggestion)
 };
 
 export function readRecord(t: Target, decisions: LexDecisions, reviews: Reviews): EditRecord {
@@ -50,7 +51,7 @@ export function readRecord(t: Target, decisions: LexDecisions, reviews: Reviews)
       from: reviewed ? d!.from : undefined,
       extras: reviewed ? d!.extras ?? [] : [],
       note: d?.note, mainNote: d?.mainNote, extraNotes,
-      doubt: !!d?.doubt || d?.status === 'later', doubtWhy: d?.doubtWhy ?? d?.why, whyWrong: d?.whyWrong,
+      doubt: !!d?.doubt || d?.status === 'later', doubtWhy: d?.doubtWhy ?? d?.why, whyWrong: d?.whyWrong, mainFr: d?.mainFr,
     };
   }
   const r = reviews[reviewKey(t.e)];
@@ -107,7 +108,7 @@ export async function confirmCard(token: string, t: Target, c: Confirmation): Pr
     const same = c.chosen === w.en;
     const d: LexDecision = clean({
       status: same ? 'confirmed' : 'changed',
-      ...(same ? {} : { meaning: c.chosen, from: c.from ?? 'own', mainFr: c.mainFr }),
+      ...(same ? { mainFr: c.mainFr } : { meaning: c.chosen, from: c.from ?? 'own', mainFr: c.mainFr }),
       extras: extras.length ? extras : undefined,
       note: c.note, mainNote: c.mainNote, whyWrong: same ? undefined : c.whyWrong,
       doubt: c.doubt || undefined, doubtWhy: c.doubt ? c.doubtWhy : undefined,

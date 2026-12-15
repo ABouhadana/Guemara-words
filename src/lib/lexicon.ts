@@ -319,7 +319,7 @@ export function lexEntry(w: LexWord, info: LexInfo | undefined, d?: LexDecision)
   const F = info?.fr;
   const alts = (d!.extras ?? []).map(altOf).filter((x): x is AltMeaning => !!x).slice(0, 2)
     .map((a) => ({ ...a, fr: a.fr || F?.alt?.[a.text], ...(a.note && F?.note?.[a.text] ? { noteFr: F.note[a.text] } : {}) }));
-  const mainFr = changed ? d!.mainFr || F?.main || '' : w.fr;
+  const mainFr = changed ? d!.mainFr || F?.main || '' : d?.mainFr || w.fr; // reviewer may take the French check's suggestion
   const noteFr = mainNoteFrOf(d!.mainNote, info);
   return {
     id: lexId(w.n),
