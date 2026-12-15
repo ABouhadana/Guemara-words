@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:34:32.935Z",
+ "updated": "2026-12-15T00:35:03.183Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1965,10 +1965,48 @@
    "by": "Rav Yeshurun"
   },
   "162": {
-   "checked": "It is necessary for the case where",
-   "date": "2026-12-13T04:30:03.528Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "it is not necessary",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Frank"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE · context",
+      "Frank"
+     ],
+     "ref": "Megillah 10b:1",
+     "he": "הַשְׁתָּא [הָא] אָמְרִי לָא צְרִיכָא לְקַדּוֹשֵׁי! אֶלָּא: מָצְאוּ אֶת אֵלּוּ וּמְנָאוּם.",
+     "hlStart": 24,
+     "hlEnd": 36,
+     "enHtml": "<b>Now, didn’t they say</b> later in the same <i>baraita</i> that <b>it is not necessary to consecrate</b> them? <b>Rather,</b> this is what the <i>baraita</i> means to say: It is due to the fact that when the exiles ascended from Babylonia <b>they discovered these and enumerated them.</b>",
+     "share": 0.1
+    },
+    {
+     "text": "no; therefore it is necessary",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Yoma 46a:1",
+     "he": "אֲבָל מֵהַאי גִּיסָא וּמֵהַאי גִּיסָא אֵימָא לָא, צְרִיכָא.",
+     "hlStart": 45,
+     "hlEnd": 58,
+     "enHtml": "<b>but from this side or from that side</b> of the altar, both of which are not directly in front of the Sanctuary’s entrance, I would <b>say</b> that <b>no,</b> the fire may not be taken from there. Therefore, it is <b>necessary</b> to write both terms in order to teach this <i>halakha</i>.",
+     "share": 0.07
+    }
+   ],
+   "checked": "It is necessary for the case where",
+   "date": "2026-12-15T00:35:02.904Z",
+   "by": "R Jessurun"
   },
   "163": {
    "checked": "It is necessary",
