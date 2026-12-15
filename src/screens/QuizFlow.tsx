@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { AltSentence, Button, C, Card, ContextBox, EditPill, Loading, Phrase, StageLine, WordCard, WordTags, s } from '../components/ui';
+import { AltSentence, Button, C, Card, ContextBox, EditPill, InfoDot, Loading, Phrase, StageLine, WordCard, WordTags, s } from '../components/ui';
 import {
   addHistory, Answer, getProgress, getSession, recordWith, Profile, QuizSession, QuizType, saveSession, WordProgress,
 } from '../lib/progress';
@@ -27,6 +27,7 @@ const LETTERS = ['A', 'B', 'C'];
 
 export default function QuizFlow({ profile, type, onExit }: { profile: Profile; type: QuizType; onExit: () => void }) {
   const [phase, setPhase] = useState<Phase>('loading');
+  const [checkNote, setCheckNote] = useState<number | null>(null);
   const [msg, setMsg] = useState('Preparing…');
   const [err, setErr] = useState('');
   const [session, setSession] = useState<QuizSession | null>(null);
@@ -405,9 +406,12 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
             const answered = last.answer.split(' · ')[k]?.replace(/^[A-C]: /, '') ?? '';
             return (
               <Card key={k}>
-                <Text style={{ fontWeight: '700', color: v === 'exact' ? C.good : v === 'close' ? C.mid : C.bad }}>Sentence {LETTERS[k]} · {v === 'exact' ? '✓' : v === 'close' ? '≈' : '✗'} {x.meaningEn}</Text>
+                <View style={[s.row, { alignItems: 'flex-start', gap: 8 }]}>
+                  <Text style={{ fontWeight: '700', flexShrink: 1, color: v === 'exact' ? C.good : v === 'close' ? C.mid : C.bad }}>Sentence {LETTERS[k]} · {v === 'exact' ? '✓' : v === 'close' ? '≈' : '✗'} {x.meaningEn}</Text>
+                  {!!x.mainNote && <InfoDot open={checkNote === k} onPress={() => setCheckNote(checkNote === k ? null : k)} />}
+                </View>
                 {!last.idk && <Text style={s.muted}>Your answer: “{answered}”</Text>}
-                {!!x.mainNote && <Text style={s.meaningNote}>{x.mainNote}</Text>}
+                {!!x.mainNote && checkNote === k && <Text style={s.infoText}>{x.mainNote}</Text>}
                 <AltSentence a={{ ref: x.ref, he: x.sentenceHe, hlStart: x.hlStart, hlEnd: x.hlEnd, enHtml: x.sentenceEnHtml }} translations />
               </Card>
             );

@@ -386,10 +386,20 @@ export function TermRank({ e }: { e: WordEntry }) {
   );
 }
 
+/** ⓘ next to a meaning: a tap shows the reviewer's note on that meaning (phones have no hover). */
+export function InfoDot({ open, onPress }: { open: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} hitSlop={10} accessibilityRole="button" accessibilityLabel={open ? 'Hide the note' : 'Note on this meaning'}
+      style={({ pressed }) => ({ minWidth: 32, minHeight: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: open ? C.accent : '#fff', borderWidth: 1, borderColor: C.accent, opacity: pressed ? 0.7 : 1 })}>
+      <Text style={{ color: open ? '#fff' : C.accent, fontSize: 15, fontWeight: '700' }}>ⓘ</Text>
+    </Pressable>
+  );
+}
+
 /**
  * Learn card: the expression, its English meaning (French optional), a short sentence; the whole section behind a
  * button. The meaning is the editor's when the card was reviewed. Kept other meanings come with their own sentence;
- * notes under the meanings; ⓘ Note for the card. Daf terms say whether they were reviewed (Core cards are all
+ * an ⓘ next to a meaning shows the reviewer's note on it (the card's own note is private to reviewers). Daf terms say whether they were reviewed (Core cards are all
  * reviewed). In editor mode a ✎ Edit pill opens the edit card.
  */
 export function WordCard({ e, showWord = true, frDefault = false, onEdit, dictionary }: {
@@ -397,6 +407,7 @@ export function WordCard({ e, showWord = true, frDefault = false, onEdit, dictio
 }) {
   const [fr, setFr] = useState(frDefault);
   const [noteOpen, setNoteOpen] = useState(false);
+  const [altNote, setAltNote] = useState<number | null>(null);
   const [altOpen, setAltOpen] = useState<number | null>(null);
   const reviewed = e.mark === 'reviewed' || !!e.reviewed;
   const warns = reviewed ? [] : (e.warn ?? []).filter((k) => (fr || k !== 'ctx') && k !== 'two');
@@ -407,20 +418,17 @@ export function WordCard({ e, showWord = true, frDefault = false, onEdit, dictio
         <FrToggle on={fr} onChange={setFr} />
       </View>
       {showWord && <Text style={[s.word, { paddingHorizontal: 44 }]}>{e.he}</Text>}
-      {!!e.note && (
-        <Pressable onPress={() => setNoteOpen(!noteOpen)} accessibilityRole="button" accessibilityLabel="Note about this word" style={{ alignSelf: 'center', marginTop: -4, marginBottom: 6 }}>
-          <Text style={s.info}>ⓘ{noteOpen ? '' : ' Note'}</Text>
-        </Pressable>
-      )}
-      {!!e.note && noteOpen && <Text style={[s.infoText, { textAlign: 'center', marginTop: 0 }]}>{e.note}</Text>}
       <WordTags id={e.id} lang={e.lang} />
       <TermRank e={e} />
       <View style={[s.row, { gap: 8, alignItems: 'center' }]}>
         <Label>Meaning</Label>
         {e.kind === 'page' && <ReviewMark reviewed={reviewed} />}
       </View>
-      <Text style={s.meaningMain}>{e.meaningEn}{!reviewed && (has(e, 'literal') || has(e, 'lexicon') || has(e, 'partial') || has(e, 'wide')) && <Warn />}</Text>
-      {!!e.mainNote && <Text style={s.meaningNote}>{e.mainNote}</Text>}
+      <View style={[s.row, { alignItems: 'flex-start', gap: 8 }]}>
+        <Text style={[s.meaningMain, { flexShrink: 1 }]}>{e.meaningEn}{!reviewed && (has(e, 'literal') || has(e, 'lexicon') || has(e, 'partial') || has(e, 'wide')) && <Warn />}</Text>
+        {!!e.mainNote && <InfoDot open={noteOpen} onPress={() => setNoteOpen(!noteOpen)} />}
+      </View>
+      {!!e.mainNote && noteOpen && <Text style={s.infoText}>{e.mainNote}</Text>}
       {!reviewed && e.jastrow && <Text style={s.noteGood}>✓ Confirmed by Jastrow’s dictionary</Text>}
       {!reviewed && has(e, 'two') && !!e.altEn && (
         <Text style={s.noteWarn}>⚠ 2 possible meanings here: “{e.meaningEn}” or “{e.altEn}”{fr && e.altFr ? ` (${e.altFr})` : ''}</Text>
@@ -448,8 +456,11 @@ export function WordCard({ e, showWord = true, frDefault = false, onEdit, dictio
           <Label>{e.alts.length > 1 ? 'Other meanings' : 'Another meaning'}</Label>
           {e.alts.map((a, i) => (
             <View key={a.text} style={{ backgroundColor: C.sandPale, borderWidth: 1, borderColor: C.sandLine, borderRadius: 12, padding: 10, gap: 4 }}>
-              <Text style={{ fontSize: 17, fontWeight: '700', color: C.ink }}>{a.text}{fr && a.fr ? <Text style={{ fontWeight: '400', color: C.accent, fontStyle: 'italic' }}>{`  ${a.fr}`}</Text> : null}</Text>
-              {!!a.note && <Text style={s.meaningNote}>{a.note}</Text>}
+              <View style={[s.row, { alignItems: 'flex-start', gap: 8 }]}>
+                <Text style={{ fontSize: 17, fontWeight: '700', color: C.ink, flexShrink: 1 }}>{a.text}{fr && a.fr ? <Text style={{ fontWeight: '400', color: C.accent, fontStyle: 'italic' }}>{`  ${a.fr}`}</Text> : null}</Text>
+                {!!a.note && <InfoDot open={altNote === i} onPress={() => setAltNote(altNote === i ? null : i)} />}
+              </View>
+              {!!a.note && altNote === i && <Text style={s.infoText}>{a.note}</Text>}
               <Pressable onPress={() => setAltOpen(altOpen === i ? null : i)} style={{ alignSelf: 'flex-start', minHeight: 30, justifyContent: 'center' }}>
                 <Text style={{ color: C.accent, fontSize: 14, fontWeight: '600' }}>{altOpen === i ? 'Hide the sentence ▴' : `See the sentence · ${a.ref} ›`}</Text>
               </Pressable>

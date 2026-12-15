@@ -154,7 +154,8 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
             <Text style={{ fontSize: 12, fontWeight: '700', color: reviewBadge.ink, backgroundColor: reviewBadge.bg, borderRadius: 6, overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 2 }}>{reviewBadge.text}</Text>
             {doubt && <Text style={{ fontSize: 12, fontWeight: '700', color: C.warnInk, backgroundColor: C.warnSoft, borderRadius: 6, overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 2 }}>⚑ Doubt</Text>}
           </View>
-          <Text style={[s.word, { paddingHorizontal: 12 }]}>{word}</Text>
+          <Text style={[s.word, { paddingHorizontal: 12 }]}>{core && info?.gemaraForm ? info.gemaraForm : word}</Text>
+          {core && !!info?.gemaraForm && <Text style={[s.muted, { fontSize: 13, textAlign: 'center' }]}>Lexique: {word} · not in the Gemara as written, the Gemara form is shown</Text>}
           {(src?.warnings ?? []).map((t, i) => (
             <View key={i} style={s.warnBox}><Text style={s.warnText}>⚠ {t}</Text></View>
           ))}
@@ -200,7 +201,7 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
           </View>
           {!rec.reviewed && !pick && <Text style={[s.muted, { fontSize: 13 }]}>Tap the right meaning, then ✓ Confirm.</Text>}
 
-          <Pressable onPress={() => setPick({ kind: 'proposed' })} style={optionStyle(pick?.kind === 'proposed')}>
+          <Pressable onPress={() => setPick(pick?.kind === 'proposed' ? null : { kind: 'proposed' })} style={optionStyle(pick?.kind === 'proposed')}>
             <Radio on={pick?.kind === 'proposed'} color={tint.on} />
             <View style={{ flex: 1, gap: 5 }}>
               <View style={[s.row, { flexWrap: 'wrap', gap: 4 }]}>
@@ -217,6 +218,7 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
               </View>
               <Text style={{ fontSize: 17, fontWeight: '700', color: pick?.kind === 'proposed' ? C.ink : C.inkSoft }}>{rec.proposed}</Text>
               {core && src?.share != null && <Text style={[s.muted, { fontSize: 12 }]}>This meaning in {Math.round(src.share * 100)}% of the places sampled</Text>}
+              {core && !!info?.nuances?.length && <Text style={[s.muted, { fontSize: 12 }]}>Same meaning, other wording (a dictionary): {info.nuances.map((x) => (x.ref ? `${x.text} · ${x.ref.replace(/:\d+$/, '')}` : x.text)).join('; ')} · shown to learners with the ⓘ note</Text>}
               {fr && core && <Text style={{ fontSize: 15, color: C.accent, fontStyle: 'italic' }}>{w!.fr}</Text>}
               {fr && !core && !!e!.meaningFr && <Text style={{ fontSize: 15, color: C.accent, fontStyle: 'italic' }}>{e!.meaningFr}</Text>}
             </View>
@@ -224,7 +226,7 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
           {same.map((p, i) => {
             const on = pick?.kind === 'same' && pick.i === i;
             return (
-              <Pressable key={i} onPress={() => setPick({ kind: 'same', i })} style={optionStyle(on)}>
+              <Pressable key={i} onPress={() => setPick(on ? null : { kind: 'same', i })} style={optionStyle(on)}>
                 <Radio on={on} color={C.accent} />
                 <View style={{ flex: 1, gap: 5 }}>
                   <View style={[s.row, { flexWrap: 'wrap', gap: 4 }]}>{(p.badges?.length ? p.badges : p.sources).map((x) => <SrcBadge key={x} name={x} tone="differ" onPress={() => setBadgeOpen({ badge: x, source: badgeSource(x), tone: 'differ', meaning: p.text, sameText: p.text })} />)}</View>
@@ -236,18 +238,17 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
           })}
           <View style={{ backgroundColor: pick?.kind === 'own' ? '#fff' : tint.pale, borderColor: pick?.kind === 'own' ? tint.on : tint.line, borderWidth: 2, borderRadius: 14, padding: 10, gap: 4 }}>
             <Text style={{ fontSize: 13, fontWeight: '600', color: C.ink }}>{state === 'agree' ? 'Not right? Type your own meaning' : 'None of these? Type your own meaning'}</Text>
-            <TextInput value={own} onChangeText={setOwn} onFocus={() => setPick({ kind: 'own' })} placeholder="Meaning in English" placeholderTextColor={C.muted}
-              style={[s.input, { marginVertical: 0, paddingVertical: 10 }]} />
+            <LockedInput value={own} onChange={setOwn} placeholder="Meaning in English" big
+              onFocus={() => setPick({ kind: 'own' })} onTapLocked={() => setPick(pick?.kind === 'own' ? null : { kind: 'own' })} selected={pick?.kind === 'own'} />
           </View>
 
           {/* note on the main meaning, and why the proposed meaning was wrong */}
-          <NoteField title="Note on this meaning" hint="shown to learners under the meaning" value={mainNote} max={120}
+          <NoteField title="Note on this meaning" who="learners" value={mainNote} max={120}
             onChange={setMainNote} onSave={(v) => autosave({ mainNote: v })} />
           {changed && (
             <View style={{ backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: C.border, padding: 10, gap: 4 }}>
               <Text style={{ fontSize: 13, fontWeight: '700', color: C.ink }}>Why was it wrong? <Text style={{ fontWeight: '400', color: C.muted }}>(private · helps improve the app)</Text></Text>
-              <TextInput value={whyWrong} onChangeText={setWhyWrong} multiline placeholder="e.g. Sefaria added a name, too literal, another sense here…" placeholderTextColor={C.muted}
-                style={[s.input, { marginVertical: 0, minHeight: 56, textAlignVertical: 'top' }]} />
+              <LockedInput value={whyWrong} onChange={setWhyWrong} multiline placeholder="e.g. Sefaria added a name, too literal, another sense here…" />
             </View>
           )}
         </View>
@@ -273,9 +274,13 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
                         <Pressable onPress={() => setPanel(p)} hitSlop={6}><Text style={{ color: C.accent, fontSize: 13, fontWeight: '600', textDecorationLine: 'underline' }}>{p.ref}</Text></Pressable>
                       )}
                       {!p.ref && !!p.detail && <Text style={[s.muted, { fontSize: 12 }]}>{p.detail}</Text>}
+                      {!!p.form && <Text style={[s.muted, { fontSize: 12 }]}>other form: {p.form}</Text>}
+                      {p.isNew && !on && <Text style={{ fontSize: 11, fontWeight: '700', color: C.warnInk, backgroundColor: C.warnSoft, borderRadius: 6, overflow: 'hidden', paddingHorizontal: 6, paddingVertical: 1 }}>New meaning to review</Text>}
                     </View>
                     <Text style={{ fontSize: 17, fontWeight: '700', color: on ? C.ink : C.inkSoft }}>{p.text}</Text>
-                    {!canKeep && <Text style={[s.muted, { fontSize: 12 }]}>No sentence for this meaning: it can’t be kept (mention it in a note).</Text>}
+                    {!canKeep && (p.searched
+                      ? <Text style={[s.muted, { fontSize: 12 }]}><Text style={{ fontWeight: '700' }}>No Gemara sentence found with this meaning</Text> (every form of the word searched across the Bavli){p.disputed?.length ? ` · the two reads disagreed on ${p.disputed.join(', ')}` : ''}. Shown for information · can’t be taught or tested.</Text>
+                      : <Text style={[s.muted, { fontSize: 12 }]}>No sentence for this meaning: it can’t be kept (mention it in a note).</Text>)}
                     {p.share != null && <Text style={[s.muted, { fontSize: 12 }]}>{Math.round(p.share * 100)}% of places</Text>}
                     {!!placesOf(p.text) && (
                       <Pressable onPress={() => setPlaces({ summary: placesOf(p.text)!, kind: 'alt' })} style={({ pressed }) => ({ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center', borderWidth: 1, borderColor: C.sandInk, backgroundColor: '#fff', borderRadius: 8, paddingHorizontal: 10, opacity: pressed ? 0.7 : 1 })}>
@@ -286,7 +291,7 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
                   {canKeep && <Text style={{ alignSelf: 'center', borderRadius: 8, overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 4, fontSize: 12, fontWeight: '700', backgroundColor: on ? C.sandInk : C.sand, color: on ? '#fff' : C.sandInk }}>{on ? '✓ Kept' : '+ Keep'}</Text>}
                 </Pressable>
                 {on && (
-                  <NoteField title="Note on this meaning" hint="shown under it" value={extraNotes[p.text] ?? ''} max={120}
+                  <NoteField title="Note on this meaning" who="learners" value={extraNotes[p.text] ?? ''} max={120}
                     onChange={(v) => setExtraNotes({ ...extraNotes, [p.text]: v })} onSave={(v) => autosave({ extraNotes: { ...extraNotes, [p.text]: v } })} />
                 )}
               </View>
@@ -299,8 +304,7 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
 
         {/* note for the card */}
         <View style={[s.card, { marginBottom: 0, padding: 12, gap: 2 }]}>
-          <Text style={[s.muted, { fontSize: 12 }]}>For the whole card · learners see it as ⓘ Note</Text>
-          <NoteField title="Note for the card" hint="learners see it as ⓘ Note" value={note} onChange={setNote} onSave={(v) => autosave({ note: v })} multiline />
+          <NoteField title="Note for the card" who="private" value={note} onChange={setNote} onSave={(v) => autosave({ note: v })} multiline />
         </View>
 
         {/* ⚑ doubt: a flag, not a status */}
@@ -370,12 +374,13 @@ function SmallBtn({ title, onPress }: { title: string; onPress: () => void }) {
  * A note: closed by default. "✎ Note" when there is none, its text in short with ✎ in front when there is one.
  * Saved when the field is left (✓ Saved).
  */
-function NoteField({ title, hint, value, onChange, onSave, max, multiline }: {
-  title: string; hint: string; value: string; onChange: (v: string) => void; onSave: (v: string) => Promise<void>; max?: number; multiline?: boolean;
+function NoteField({ title, who, value, onChange, onSave, max, multiline }: {
+  title: string; who: 'learners' | 'private'; value: string; onChange: (v: string) => void; onSave: (v: string) => Promise<void>; max?: number; multiline?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<'' | 'saving' | 'saved' | 'error'>('');
   const savedValue = useRef(value);
+  const whoLine = who === 'learners' ? 'Learners see it as ⓘ next to the meaning' : '🔒 Private · reviewers only';
   const leave = async () => {
     const v = value.trim();
     if (v === savedValue.current.trim()) return setOpen(false);
@@ -389,25 +394,63 @@ function NoteField({ title, hint, value, onChange, onSave, max, multiline }: {
       setState('error');
     }
   };
-  if (!open) {
+  const head = (
+    <View style={[s.row, { justifyContent: 'space-between', gap: 8 }]}>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 13, fontWeight: '700', color: C.ink }}>{title}</Text>
+        <Text style={[s.muted, { fontSize: 12 }]}>{state === 'saving' ? 'Saving…' : state === 'error' ? 'Not saved · tap outside to retry' : whoLine}</Text>
+      </View>
+      {!open && state === 'saved' && <Text style={{ color: C.good, fontSize: 12, fontWeight: '700' }}>✓ Saved</Text>}
+      {!open && <PencilBtn label={value.trim() ? '✎ Edit' : '✎ Add'} onPress={() => setOpen(true)} />}
+    </View>
+  );
+  return (
+    <View style={{ gap: 6, backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: C.border, padding: 10 }}>
+      {head}
+      {open ? (
+        <>
+          <TextInput value={value} onChangeText={(t) => onChange(max ? t.slice(0, max) : t)} onBlur={leave} autoFocus multiline={multiline}
+            placeholder={multiline ? 'For you and the other reviewers…' : 'e.g. with a negation; in questions'} placeholderTextColor={C.muted}
+            style={[s.input, { marginVertical: 0, backgroundColor: '#fff' }, multiline && { minHeight: 64, textAlignVertical: 'top' }]} />
+          {!!max && <Text style={[s.muted, { fontSize: 11, textAlign: 'right' }]}>{value.length} / {max}</Text>}
+        </>
+      ) : !!value.trim() && (
+        <Pressable onPress={() => setOpen(true)} accessibilityLabel={`${title}: ${value}`}>
+          <Text style={{ color: C.inkSoft, fontSize: 15 }}>{value.trim()}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+function PencilBtn({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} hitSlop={6} accessibilityRole="button" style={({ pressed }) => ({ minHeight: 32, justifyContent: 'center', paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: C.accent, backgroundColor: '#fff', opacity: pressed ? 0.7 : 1 })}>
+      <Text style={{ color: C.accent, fontSize: 13, fontWeight: '700' }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** A typed field: once filled it is shown greyed and locked; ✎ unlocks it, leaving the field locks it again. */
+function LockedInput({ value, onChange, placeholder, multiline, big, onFocus, onTapLocked, selected }: {
+  value: string; onChange: (v: string) => void; placeholder: string; multiline?: boolean; big?: boolean;
+  onFocus?: () => void; onTapLocked?: () => void; selected?: boolean;
+}) {
+  const [editing, setEditing] = useState(!value.trim());
+  if (!editing && value.trim()) {
     return (
-      <Pressable onPress={() => setOpen(true)} style={[s.row, { gap: 6, minHeight: 32, alignSelf: 'flex-start', flexShrink: 1 }]} accessibilityLabel={`${title}: ${value || 'none'}`}>
-        <Text style={{ color: C.inkSoft, fontSize: 14, fontWeight: '600', flexShrink: 1 }} numberOfLines={1}>{value.trim() ? `✎ ${value.trim()}` : `✎ Note`}</Text>
-        {state === 'saved' && <Text style={{ color: C.good, fontSize: 12, fontWeight: '700' }}>✓ Saved</Text>}
-      </Pressable>
+      <View style={[s.row, { gap: 8, alignItems: 'flex-start' }]}>
+        <Pressable onPress={onTapLocked} disabled={!onTapLocked} style={{ flex: 1, backgroundColor: '#F1EDE4', borderRadius: 10, borderWidth: 1, borderColor: C.border, padding: 10 }}>
+          <Text style={{ color: selected ? C.ink : C.muted, fontSize: big ? 17 : 15, fontWeight: big ? '700' : '400' }}>{value.trim()}</Text>
+        </Pressable>
+        <PencilBtn label="✎" onPress={() => { setEditing(true); onFocus?.(); }} />
+      </View>
     );
   }
   return (
-    <View style={{ gap: 4 }}>
-      <View style={[s.row, { justifyContent: 'space-between' }]}>
-        <Text style={label}>{title}</Text>
-        <Text style={[s.muted, { fontSize: 12 }]}>{state === 'saving' ? 'Saving…' : state === 'error' ? 'Not saved · tap outside to retry' : hint}</Text>
-      </View>
-      <TextInput value={value} onChangeText={(t) => onChange(max ? t.slice(0, max) : t)} onBlur={leave} autoFocus multiline={multiline}
-        placeholder={multiline ? 'Grammar, spelling, don’t confuse with…' : 'e.g. with a negation; in questions'} placeholderTextColor={C.muted}
-        style={[s.input, { marginVertical: 0, backgroundColor: '#fff' }, multiline && { minHeight: 64, textAlignVertical: 'top' }]} />
-      {!!max && <Text style={[s.muted, { fontSize: 11, textAlign: 'right' }]}>{value.length} / {max}</Text>}
-    </View>
+    <TextInput value={value} onChangeText={onChange} onFocus={onFocus} onBlur={() => value.trim() && setEditing(false)} autoFocus={!!value.trim()}
+      multiline={multiline} placeholder={placeholder} placeholderTextColor={C.muted}
+      style={[s.input, { marginVertical: 0, paddingVertical: 10 }, multiline && { minHeight: 56, textAlignVertical: 'top' }]} />
   );
 }
 

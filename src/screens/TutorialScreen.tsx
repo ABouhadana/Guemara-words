@@ -47,8 +47,8 @@ const STEPS: Step[] = [
     'Type the meaning, then choose its sentence: a suggested place, or any daf where the word appears.',
     'A sentence is required, so learners always see the meaning in context.'] },
   { img: '13-notes', title: 'Notes', text: [
-    '✎ Note under a meaning: shown to learners under that meaning.',
-    'Note for the card: learners see it as ⓘ Note. Notes save on their own (✓ Saved).'] },
+    'Note on a meaning: learners see an ⓘ next to that meaning and tap it to read the note.',
+    'Note for the card: 🔒 private, for you and the other reviewers. Notes save on their own (✓ Saved); ✎ to edit.'] },
   { img: '14-doubt', title: '⚑ Doubt', text: [
     'Something bothers you? Turn on ⚑ Doubt, with an optional reason.',
     'It is only a flag for you: find the word again with the “⚑ Doubts” filter. Learners never see it.'] },

@@ -28,7 +28,11 @@ export const lexTerm = (w: LexWord) => w.he.replace(/[?!]/g, '').trim();
 
 // ---------- places in the Bavli (prepared once) ----------
 export type LexContext = { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: string; gloss?: string | null; share?: number };
-export type LexInfo = { count: number; tractates: number; vowels: 'same' | 'differs' | 'unknown'; sefariaForm?: string; contexts: LexContext[] };
+export type LexInfo = {
+  count: number; tractates: number; vowels: 'same' | 'differs' | 'unknown'; sefariaForm?: string; contexts: LexContext[];
+  gemaraForm?: string; // the Lexique word is not in the Bavli as written: the form the Gemara uses (owner, 2026-12-14)
+  nuances?: { text: string; ref?: string }[]; // dictionary meanings that only reword the main meaning (shown with its note)
+};
 
 async function fetchJSON<T>(url: string, ms = 20000): Promise<T | null> {
   const ctrl = new AbortController();
@@ -73,6 +77,10 @@ export type Proposal = {
   note?: string; // the editor's note on this meaning (shown to learners under it)
   own?: boolean; // a meaning the editor added himself ("Your meaning")
   fr?: string; // French, made when the meaning is kept
+  form?: string; // the sentence has the word in another form (prefix, plural, verb form): that form
+  searched?: boolean; // no Gemara sentence found with this meaning (every form searched across the Bavli)
+  disputed?: string[]; // places where the two reads disagreed (to check)
+  isNew?: boolean; // added after the card was reviewed: to review
 };
 export type LexSources = {
   agree: SourceName[]; // sources that give the Lexique's meaning
@@ -322,9 +330,15 @@ export function lexEntry(w: LexWord, info: LexInfo | undefined, d?: LexDecision)
     mark: 'reviewed',
     coreN: w.n,
     ...(alts.length ? { alts } : {}),
-    ...(d!.note ? { note: d!.note } : {}),
-    ...(d!.mainNote ? { mainNote: d!.mainNote } : {}),
+    // the card's own note is private to reviewers (owner, 2026-12-14): not passed to the Learn/Test cards
+    ...(mainNoteOf(d!.mainNote, info) ? { mainNote: mainNoteOf(d!.mainNote, info) } : {}),
   };
+}
+
+/** The reviewer's note on the main meaning, plus the dictionary wordings that only reword it ("Also: behind"). */
+function mainNoteOf(note: string | undefined, info: LexInfo | undefined): string {
+  const also = (info?.nuances ?? []).map((x) => (x.ref ? `${x.text} (${x.ref.replace(/:\d+$/, '')})` : x.text)).join('; ');
+  return [note?.trim(), also && `Also: ${also}`].filter(Boolean).join(' · ');
 }
 
 /** Normalized form of a word, to compare it with what the learner types or with a card. */

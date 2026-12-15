@@ -94,7 +94,7 @@ export function applyReview(e: WordEntry, r?: ReviewEntry): WordEntry {
   const extra = {
     mark: 'reviewed' as const,
     ...(alts.length ? { alts } : {}),
-    ...(r.note ? { note: r.note } : {}),
+    // the card's own note is private to reviewers (owner, 2026-12-14): not passed to the Learn/Test cards
     ...(r.mainNote ? { mainNote: r.mainNote } : {}),
   };
   if (r.verdict === 'right' || !r.meaning || r.meaning === e.meaningEn) {

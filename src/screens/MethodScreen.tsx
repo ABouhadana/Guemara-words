@@ -81,7 +81,7 @@ export default function MethodScreen() {
       <H>6 · What you decide</H>
       <P><B>Main meaning</B>: tap one (or type your own), then <B>✓ Confirm</B>. If you change it, say why in “Why was it wrong?” (private).</P>
       <P><B>Other meanings</B>: keep up to <B>2</B>, each with its sentence. Kept = taught and tested.</P>
-      <P><B>Notes</B>: one for the whole card (learners see ⓘ Note), one under each meaning. They save on their own.</P>
+      <P><B>Notes</B>: one on each meaning (learners see an ⓘ next to the meaning) and one for the whole card (🔒 private, for reviewers only). They save on their own; ✎ to edit.</P>
       <P><B>⚑ Doubt</B>: a flag to find the word again later. Never shown to learners.</P>
       <P><B>What learners get</B>: a Core word is taught only once confirmed. A daf term is shown either way, marked ✓ Reviewed or Not yet reviewed.</P>
     </ScrollView>
