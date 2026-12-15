@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:52:41.076Z",
+ "updated": "2026-12-15T00:52:51.807Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2958,6 +2958,12 @@
    ],
    "checked": "It is precise; infer",
    "date": "2026-12-15T00:43:22.889Z",
+   "by": "R Jessurun"
+  },
+  "240": {
+   "status": "confirmed",
+   "checked": "Inference from wording",
+   "date": "2026-12-15T00:52:51.487Z",
    "by": "R Jessurun"
   },
   "242": {
