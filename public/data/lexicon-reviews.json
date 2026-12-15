@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:38:47.865Z",
+ "updated": "2026-12-15T00:38:52.381Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1935,10 +1935,10 @@
    "by": "R Jessurun"
   },
   "157": {
-   "checked": "This case and that case",
-   "date": "2026-12-13T04:32:51.227Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "checked": "This case and that case",
+   "date": "2026-12-15T00:38:52.127Z",
+   "by": "R Jessurun"
   },
   "158": {
    "checked": "What are we dealing with here?",
