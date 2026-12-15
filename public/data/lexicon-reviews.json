@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-15T20:13:10.168Z",
+ "updated": "2026-12-15T20:14:18.246Z",
  "words": {
   "1": {
    "status": "changed",
    "meaning": "Mot test",
    "from": "own",
    "mainFr": "Test de contrôle technique",
-   "mainNote": "Note test 122",
+   "mainNote": "Note test",
    "doubt": true,
    "checked": "What? Which?",
    "date": "2026-12-15T20:12:03.752Z",
