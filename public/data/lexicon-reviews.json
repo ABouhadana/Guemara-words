@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:33:22.439Z",
+ "updated": "2026-12-15T01:33:25.645Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4564,6 +4564,12 @@
    "status": "confirmed",
    "checked": "Impaired; defective",
    "date": "2026-12-15T01:33:22.107Z",
+   "by": "R Jessurun"
+  },
+  "361": {
+   "status": "confirmed",
+   "checked": "Permission; permitted substance",
+   "date": "2026-12-15T01:33:25.323Z",
    "by": "R Jessurun"
   }
  }
