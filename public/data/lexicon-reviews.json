@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:31:53.850Z",
+ "updated": "2026-12-15T01:31:56.995Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4230,6 +4230,12 @@
    ],
    "checked": "No; prohibition",
    "date": "2026-12-15T00:50:24.513Z",
+   "by": "R Jessurun"
+  },
+  "323": {
+   "status": "confirmed",
+   "checked": "Yes",
+   "date": "2026-12-15T01:31:56.724Z",
    "by": "R Jessurun"
   },
   "325": {
