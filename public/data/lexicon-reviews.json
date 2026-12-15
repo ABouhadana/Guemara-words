@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:31:50.583Z",
+ "updated": "2026-12-15T01:31:53.850Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4173,6 +4173,12 @@
    "status": "confirmed",
    "checked": "Rav objects to this",
    "date": "2026-12-15T01:31:50.207Z",
+   "by": "R Jessurun"
+  },
+  "320": {
+   "status": "confirmed",
+   "checked": "Where is the tanna standing?",
+   "date": "2026-12-15T01:31:53.565Z",
    "by": "R Jessurun"
   },
   "321": {
