@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:40:54.877Z",
+ "updated": "2026-12-15T01:40:58.359Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -5316,6 +5316,12 @@
    "status": "confirmed",
    "checked": "The one who disagrees",
    "date": "2026-12-15T01:40:54.613Z",
+   "by": "R Jessurun"
+  },
+  "486": {
+   "status": "confirmed",
+   "checked": "With regard to what do they disagree?",
+   "date": "2026-12-15T01:40:58.020Z",
    "by": "R Jessurun"
   },
   "487": {
