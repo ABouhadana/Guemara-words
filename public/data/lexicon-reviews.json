@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:45:51.763Z",
+ "updated": "2026-12-15T00:45:59.061Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3329,6 +3329,12 @@
    "status": "confirmed",
    "checked": "Judge",
    "date": "2026-12-15T00:45:51.489Z",
+   "by": "R Jessurun"
+  },
+  "268": {
+   "status": "confirmed",
+   "checked": "Witnesses",
+   "date": "2026-12-15T00:45:58.739Z",
    "by": "R Jessurun"
   }
  }
