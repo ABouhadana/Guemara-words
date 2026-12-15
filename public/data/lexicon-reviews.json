@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:36:42.019Z",
+ "updated": "2026-12-15T00:36:49.612Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2354,10 +2354,44 @@
    "by": "R Jessurun"
   },
   "185": {
-   "checked": "Stringency",
-   "date": "2026-12-13T04:30:47.490Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "severity, gravity",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Sanhedrin 50a:14",
+     "he": "סַיִיף חָמוּר מֵחֶנֶק, שֶׁכֵּן נִיתַּן לְאַנְשֵׁי עִיר הַנִּדַּחַת. וּמַאי חוּמְרָא? שֶׁכֵּן מָמוֹנָם אָבֵד.",
+     "hlStart": 75,
+     "hlEnd": 83,
+     "enHtml": "Decapitation by the <b>sword</b> is considered more <b>severe than strangulation, as it is meted out to the people of an idolatrous city. And</b> for <b>what</b> reason is the <b>severity</b> of this case considered greater? <b>Because their property is destroyed</b> as well.",
+     "share": 0.3
+    },
+    {
+     "text": "severity",
+     "sources": [
+      "Sefaria"
+     ],
+     "badges": [
+      "Sefaria"
+     ],
+     "ref": "Bava Batra 94a:13",
+     "he": "אִי הָכִי, אַמַּאי יְמַעֵט? מִשּׁוּם חוּמְרָא דְכִלְאַיִם.",
+     "hlStart": 37,
+     "hlEnd": 45,
+     "enHtml": "The Gemara asks: <b>If</b> it is <b>so</b> that a quarter-<i>kav</i> of seeds of a different kind per <i>se’a</i> is acceptable, <b>why</b> does the mishna teach that <b>one must reduce</b> the quantity of seeds of a different kind? The Gemara answers: The requirement is a rabbinic decree <b>due to the severity of</b> the prohibition of <b>diverse kinds.</b>",
+     "share": 0.2
+    }
+   ],
+   "checked": "Stringency",
+   "date": "2026-12-15T00:36:49.408Z",
+   "by": "R Jessurun"
   },
   "186": {
    "checked": "Leniency",
