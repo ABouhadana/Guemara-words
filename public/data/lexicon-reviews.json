@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:48:30.369Z",
+ "updated": "2026-12-15T00:48:37.787Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3634,6 +3634,31 @@
    ],
    "checked": "He permits; unties",
    "date": "2026-12-15T00:48:30.122Z",
+   "by": "R Jessurun"
+  },
+  "288": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "is susceptible to impurity of food",
+     "sources": [
+      "Sefaria",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria",
+      "Jastrow"
+     ],
+     "ref": "Menachot 101b:21",
+     "he": "אֲבָל הָיְתָה לוֹ שְׁהוּת בְּיוֹם, מַאי? מְטַמֵּא טוּמְאַת אֳכָלִין.",
+     "hlStart": 41,
+     "hlEnd": 49,
+     "enHtml": "The Gemara asks: <b>But</b> in a case where the offering was slaughtered when <b>there was</b> sufficient <b>time remaining in the day</b> to sprinkle the blood, <b>what</b> would then be the <i>halakha</i> according to Rabbi Shimon? Would meat left overnight <b>be susceptible to the ritual impurity of food?</b>",
+     "share": 0.13
+    }
+   ],
+   "checked": "He renders impure",
+   "date": "2026-12-15T00:48:37.548Z",
    "by": "R Jessurun"
   }
  }
