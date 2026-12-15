@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:40:28.846Z",
+ "updated": "2026-12-15T01:40:31.820Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -5154,6 +5154,12 @@
    "status": "confirmed",
    "checked": "Mamzer",
    "date": "2026-12-15T01:40:28.595Z",
+   "by": "R Jessurun"
+  },
+  "459": {
+   "status": "confirmed",
+   "checked": "Priest",
+   "date": "2026-12-15T01:40:31.580Z",
    "by": "R Jessurun"
   },
   "460": {
