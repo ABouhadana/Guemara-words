@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:14:41.152Z",
+ "updated": "2026-12-15T00:14:47.181Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1032,10 +1032,48 @@
    "by": "R Yechiel Jessurun"
   },
   "77": {
-   "checked": "There is not",
-   "date": "2026-12-13T04:21:57.782Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "does not accept",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "ref": "Beitzah 37b:17",
+     "he": "וְכִי תֵּימָא: כִּי לֵית לֵיהּ לְרַבִּי יוֹחָנָן בְּרֵירָה — בִּדְאוֹרָיְיתָא, אֲבָל בִּדְרַבָּנַן — אִית לֵיהּ,",
+     "hlStart": 20,
+     "hlEnd": 24,
+     "enHtml": "<b>And if you should say: When does Rabbi Yoḥanan not accept</b> the principle of retroactive <b>designation?</b> Only <b>in</b> regard to matters that are <b>Torah law,</b> but <b>he does hold</b> of retroactive designation <b>in</b> regard to matters of <b>rabbinic law,</b> such as the <i>halakhot</i> of Shabbat limits; this would account for the discrepancy.",
+     "share": 0.5
+    },
+    {
+     "text": "it has no",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Menachot 105a:5",
+     "he": "אֶלָּא מַאי מְיוּחֶדֶת שֶׁבַּמְּנָחוֹת? דְּלֵית לֵיהּ שֵׁם לְוַוי.",
+     "hlStart": 43,
+     "hlEnd": 47,
+     "enHtml": "The Gemara provides a new interpretation: <b>Rather, what</b> does Rabbi Yehuda mean when he says that the fine-flour meal offering is the most <b>notable of the meal offerings?</b> He means <b>that it has no modifier.</b> Only a fine-flour offering is referred to simply as a meal offering, with no other qualification.",
+     "share": 0.27
+    }
+   ],
+   "checked": "There is not",
+   "date": "2026-12-15T00:14:46.981Z",
+   "by": "R Yechiel Jessurun"
   },
   "78": {
    "checked": "There is; there are",
