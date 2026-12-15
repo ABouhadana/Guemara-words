@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:40:58.359Z",
+ "updated": "2026-12-15T01:41:01.115Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -5328,6 +5328,12 @@
    "status": "confirmed",
    "checked": "One Sage holds",
    "date": "2026-12-15T01:37:35.679Z",
+   "by": "R Jessurun"
+  },
+  "488": {
+   "status": "confirmed",
+   "checked": "And the other Sage holds",
+   "date": "2026-12-15T01:41:00.829Z",
    "by": "R Jessurun"
   },
   "489": {
