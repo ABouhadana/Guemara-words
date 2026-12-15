@@ -1,12 +1,13 @@
 {
- "updated": "2026-12-15T19:16:58.370Z",
+ "updated": "2026-12-15T20:12:02.730Z",
  "words": {
   "1": {
    "status": "confirmed",
    "doubt": true,
    "checked": "What? Which?",
    "date": "2026-12-15T19:16:57.922Z",
-   "by": "R Yechiel Jessurun"
+   "by": "alex bouhadana",
+   "mainNote": "Note test 122"
   },
   "2": {
    "status": "confirmed",
