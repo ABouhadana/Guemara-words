@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:35:55.309Z",
+ "updated": "2026-12-15T00:36:05.826Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2272,10 +2272,29 @@
    "by": "R Jessurun"
   },
   "178": {
-   "checked": "Reasoning; logical argument",
-   "date": "2026-12-13T04:30:31.671Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "this opinion, this conclusion",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Zevachim 48a:16",
+     "he": "וְרַבִּי עֲקִיבָא, הָא סְבָרָא מְנָא לֵיהּ? נָפְקָא לֵיהּ מִ״זֹּאת תּוֹרַת הָאָשָׁם״ – תּוֹרָה אַחַת לְכׇל הָאֲשָׁמוֹת.",
+     "hlStart": 23,
+     "hlEnd": 30,
+     "enHtml": "The Gemara asks: <b>And from where</b> does <b>Rabbi Akiva</b> derive <b>this conclusion?</b> The Gemara answers: <b>He derives</b> it <b>from</b> the verse that states: <b>“And this is the law of the guilt offering”</b> (Leviticus 7:1), which teaches that there is <b>one law for all of the guilt offerings</b> and they must all be worth at least two shekels, provisional guilt offerings included.",
+     "share": 0.3
+    }
+   ],
+   "checked": "Reasoning; logical argument",
+   "date": "2026-12-15T00:36:05.638Z",
+   "by": "R Jessurun"
   },
   "179": {
    "checked": "Proof",
