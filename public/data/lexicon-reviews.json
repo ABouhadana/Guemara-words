@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:40:35.912Z",
+ "updated": "2026-12-15T00:40:52.362Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2611,6 +2611,33 @@
    "status": "confirmed",
    "checked": "They disagree only to this extent",
    "date": "2026-12-15T00:40:35.695Z",
+   "by": "R Jessurun"
+  },
+  "204": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "he does not raise the dilemma",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context",
+      "Jastrow"
+     ],
+     "ref": "Avodah Zarah 52a:25",
+     "he": "וְתִיבְּעֵי לֵיהּ עֲבוֹדָה זָרָה גּוּפַהּ! עֲבוֹדָה זָרָה גּוּפַהּ לָא מִיבַּעְיָא לֵיהּ,",
+     "hlStart": 67,
+     "hlEnd": 82,
+     "enHtml": "The Gemara suggests: <b>Let him raise the dilemma</b> with regard to whether revoking its status purifies the object of <b>idol worship itself</b> in a case where it consists of food. The Gemara answers: Rabbi Yoḥanan <b>does not raise the dilemma</b> with regard to the object of <b>idol worship itself,</b>",
+     "share": 0.17
+    }
+   ],
+   "checked": "It is not necessary to say",
+   "date": "2026-12-15T00:40:52.031Z",
    "by": "R Jessurun"
   }
  }
