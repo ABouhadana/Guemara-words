@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:49:35.948Z",
+ "updated": "2026-12-15T00:49:40.888Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3759,6 +3759,31 @@
    "status": "confirmed",
    "checked": "He repaid; uncovered",
    "date": "2026-12-15T00:49:35.696Z",
+   "by": "R Jessurun"
+  },
+  "298": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "he asked to marry her",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Ketubot 64a:4",
+     "he": "לָא קַשְׁיָא: כָּאן שֶׁתָּבַע הוּא, כָּאן שֶׁתָּבְעָה הִיא. דְּאָמַר רַב תַּחְלִיפָא בַּר אֲבִימִי אָמַר שְׁמוּאֵל: תָּבַע הוּא — נִזְקָקִין לוֹ. תָּבְעָה הִיא — אֵין נִזְקָקִין לָהּ.",
+     "hlStart": 116,
+     "hlEnd": 122,
+     "enHtml": "The Gemara answers: <b>This</b> is <b>not difficult,</b> as the contradiction can be resolved in the following way: <b>Here,</b> where there is no distinction between a betrothed woman and a widow awaiting her <i>yavam</i>, it refers to a case where <b>he asked</b> to marry <b>her</b> and she is refusing; <b>there,</b> where there is a distinction, the case is where <b>she asked</b> to marry <b>him</b> and he is refusing. <b>As Rav Taḥalifa bar Avimi said</b> that <b>Shmuel said: If he asked,</b> the court <b>responds to his</b> request and gives her the status of a rebellious woman, <b>but if she asked, it does not respond to her</b> request and does not add to her marriage contract.",
+     "share": 0.11
+    }
+   ],
+   "checked": "He claimed; demanded",
+   "date": "2026-12-15T00:49:40.657Z",
    "by": "R Jessurun"
   }
  }
