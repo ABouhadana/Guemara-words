@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:29:52.279Z",
+ "updated": "2026-12-15T00:30:11.562Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1779,7 +1779,8 @@
    "status": "confirmed",
    "checked": "Decree",
    "date": "2026-12-15T00:29:52.019Z",
-   "by": "R Yechiel Jessurun"
+   "by": "R Yechiel Jessurun",
+   "doubt": true
   },
   "145": {
    "checked": "Ordinance; remedy",
