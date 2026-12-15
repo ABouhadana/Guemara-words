@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:48:23.101Z",
+ "updated": "2026-12-15T00:48:30.369Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3609,6 +3609,31 @@
    "status": "confirmed",
    "checked": "He exempts",
    "date": "2026-12-15T00:48:22.546Z",
+   "by": "R Jessurun"
+  },
+  "286": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "a permitting factor",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Menachot 13b:3",
+     "he": "וְכֵן אַתָּה אוֹמֵר בִּשְׁנֵי בְּזִיכֵי לְבוֹנָה שֶׁל לֶחֶם הַפָּנִים, שֶׁאֵין מַתִּיר מְפַגֵּל אֶת הַמַּתִּיר.",
+     "hlStart": 79,
+     "hlEnd": 86,
+     "enHtml": "Reish Lakish adds: <b>And you</b> would <b>say the same with regard to</b> the <b>two bowls of frankincense of the shewbread, that a permitting factor does not render</b> another <b>permitting factor <i>piggul</i>,</b> and therefore if the priest burned one of the bowls with the intent to burn the other bowl the next day, the shewbread is not rendered <i>piggul</i>.",
+     "share": 0.07
+    }
+   ],
+   "checked": "He permits; unties",
+   "date": "2026-12-15T00:48:30.122Z",
    "by": "R Jessurun"
   }
  }
