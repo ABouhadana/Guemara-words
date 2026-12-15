@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T19:12:48.351Z",
+ "updated": "2026-12-15T19:13:25.517Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -97,8 +97,26 @@
   },
   "9": {
    "status": "confirmed",
+   "extras": [
+    {
+     "text": "what is considered",
+     "sources": [
+      "Sefaria"
+     ],
+     "badges": [
+      "Sefaria"
+     ],
+     "ref": "Gittin 78a:26",
+     "he": "גְּמָ׳ הֵיכִי דָמֵי קָרוֹב לָהּ, וְהֵיכִי דָּמֵי קָרוֹב לוֹ? אָמַר רַב: אַרְבַּע אַמּוֹת שֶׁלָּהּ – זֶהוּ קָרוֹב לָהּ, אַרְבַּע אַמּוֹת שֶׁלּוֹ – זֶהוּ קָרוֹב לוֹ.",
+     "hlStart": 7,
+     "hlEnd": 19,
+     "enHtml": "<strong>GEMARA:</strong> The Gemara clarifies that which was taught in the mishna: <b>What is considered closer to her, and what is considered closer to him? Rav says:</b> If it fell within <b>four cubits of her, this is</b> what was meant by the mishna’s statement: <b>Closer to her;</b> if it fell within <b>four cubits of him, this is</b> what was meant by: <b>Closer to him.</b>",
+     "share": 0.13,
+     "fr": "Qu'est-ce qui est considéré"
+    }
+   ],
    "checked": "What are the circumstances?",
-   "date": "2026-12-14T23:40:33.388Z",
+   "date": "2026-12-15T19:13:25.148Z",
    "by": "R Yechiel Jessurun"
   },
   "10": {
