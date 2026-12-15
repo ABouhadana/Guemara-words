@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:39:22.241Z",
+ "updated": "2026-12-15T00:39:25.150Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2238,10 +2238,10 @@
    "by": "R Jessurun"
   },
   "176": {
-   "checked": "Initial assumption",
-   "date": "2026-12-13T04:33:36.954Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "checked": "Initial assumption",
+   "date": "2026-12-15T00:39:24.879Z",
+   "by": "R Jessurun"
   },
   "177": {
    "status": "confirmed",
