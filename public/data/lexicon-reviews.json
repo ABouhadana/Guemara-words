@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:13:26.567Z",
+ "updated": "2026-12-15T00:13:33.328Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -858,10 +858,29 @@
    "by": "R Yechiel Jessurun"
   },
   "67": {
-   "checked": "Before; in the presence of",
-   "date": "2026-12-13T04:21:36.667Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "before (in time)",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Pesachim 40b:5",
+     "he": "הֲדַר אָמַר רָבָא: לְזַבִּינְהוּ קַבָּא קַבָּא לְיִשְׂרָאֵל, כִּי הֵיכִי דְּכָלְיָא קַמֵּי פִּיסְחָא.",
+     "hlStart": 84,
+     "hlEnd": 90,
+     "enHtml": "<b>Rava</b> reconsidered and <b>then said: He should sell</b> this wheat <b>one <i>kav</i> at a time,</b> i.e., in small measures, each <b>to</b> a different <b>Jew,</b> but not to any one Jew in large quantities, <b>so that</b> all of this wheat <b>will be used before Passover.</b> By selling it in this manner, all the grain will be used quickly and no one will unwittingly eat these leavened grains on Passover.",
+     "share": 0.17
+    }
+   ],
+   "checked": "Before; in the presence of",
+   "date": "2026-12-15T00:13:33.117Z",
+   "by": "R Yechiel Jessurun"
   },
   "68": {
    "checked": "Therefore",
