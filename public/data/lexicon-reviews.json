@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:30:54.614Z",
+ "updated": "2026-12-15T01:30:58.464Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4071,6 +4071,12 @@
    ],
    "checked": "Alternatively; or also",
    "date": "2026-12-15T00:49:58.545Z",
+   "by": "R Jessurun"
+  },
+  "303": {
+   "status": "confirmed",
+   "checked": "If you wish, say",
+   "date": "2026-12-15T01:30:58.174Z",
    "by": "R Jessurun"
   },
   "308": {
