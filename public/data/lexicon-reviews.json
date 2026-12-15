@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:52:18.011Z",
+ "updated": "2026-12-15T00:52:22.977Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4064,6 +4064,33 @@
    "status": "confirmed",
    "checked": "Explanation",
    "date": "2026-12-15T00:52:17.753Z",
+   "by": "R Jessurun"
+  },
+  "346": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "unspecified, not explicitly stated",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context",
+      "Jastrow"
+     ],
+     "ref": "Gittin 75b:17",
+     "he": "רַב אָשֵׁי אָמַר: כׇּל סְתָם נָמֵי כִּמְפָרֵשׁ ״יוֹם אֶחָד״ דָּמֵי.",
+     "hlStart": 23,
+     "hlEnd": 28,
+     "enHtml": "<b>Rav Ashi</b> offered a different alternative explanation and <b>said: Any unspecified</b> statement is <b>also considered</b> to be <b>as though</b> he <b>explicitly</b> said <b>one day.</b> Since the husband did not mention a specific amount of time in which to perform the action, one day should be sufficient.",
+     "share": 0.43
+    }
+   ],
+   "checked": "He stated anonymously; closed",
+   "date": "2026-12-15T00:52:22.705Z",
    "by": "R Jessurun"
   }
  }
