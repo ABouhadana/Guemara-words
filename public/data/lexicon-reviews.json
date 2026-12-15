@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:45:46.571Z",
+ "updated": "2026-12-15T00:45:51.763Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3323,6 +3323,12 @@
    ],
    "checked": "His teacher",
    "date": "2026-12-15T00:45:46.328Z",
+   "by": "R Jessurun"
+  },
+  "266": {
+   "status": "confirmed",
+   "checked": "Judge",
+   "date": "2026-12-15T00:45:51.489Z",
    "by": "R Jessurun"
   }
  }
