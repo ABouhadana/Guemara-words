@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:11:37.995Z",
+ "updated": "2026-12-15T01:11:40.933Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3345,6 +3345,12 @@
    ],
    "checked": "People",
    "date": "2026-12-15T00:44:21.667Z",
+   "by": "R Jessurun"
+  },
+  "254": {
+   "status": "confirmed",
+   "checked": "Woman; wife",
+   "date": "2026-12-15T01:11:40.692Z",
    "by": "R Jessurun"
   },
   "256": {
