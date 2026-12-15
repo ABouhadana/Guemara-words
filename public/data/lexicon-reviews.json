@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:15:34.937Z",
+ "updated": "2026-12-15T00:16:06.803Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1233,10 +1233,46 @@
    "by": "R Yechiel Jessurun"
   },
   "91": {
-   "checked": "She; her",
-   "date": "2026-12-13T04:22:20.852Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "it itself (Hanukkah)",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE"
+     ],
+     "ref": "Rosh Hashanah 18b:13",
+     "he": "אָמַר רַב יוֹסֵף: שָׁאנֵי חֲנוּכָּה דְּאִיכָּא מִצְוָה. אָמַר לֵיהּ אַבָּיֵי: וְתִיבְטַיל אִיהִי וְתִיבְטַל מִצְוָתָהּ!",
+     "hlStart": 90,
+     "hlEnd": 96,
+     "enHtml": "<b>Rav Yosef said: Hanukkah is different, as there is the mitzva</b> of lighting candles, and so, unlike the other days listed in <i>Megillat Ta’anit</i>, the festival of Hanukkah was not nullified. <b>Abaye said to him:</b> What is this argument? <b>Let</b> Hanukkah <b>itself be nullified, and let its mitzva</b> of lighting candles <b>be nullified</b> with it.",
+     "share": 0.17
+    },
+    {
+     "text": "Ihi, a personal name",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Megillah 28a:20",
+     "he": "אֲבוּהּ בַּר אִיהִי וּמִנְיָמִן בַּר אִיהִי, חַד אָמַר: תֵּיתֵי לִי דְּלָא אִסְתַּכַּלִי בְּגוֹי, וְחַד אָמַר: תֵּיתֵי לִי דְּלָא עֲבַדִי שׁוּתָּפוּת בַּהֲדֵי גּוֹי.",
+     "hlStart": 13,
+     "hlEnd": 19,
+     "enHtml": "<b>Avuh bar Ihi and Minyamin bar Ihi</b> both spoke on this topic: <b>One</b> of them <b>said: May</b> a blessing <b>come to me for I never gazed at</b> a wicked <b>gentile. And</b> the other <b>one said: May</b> a blessing <b>come to me for I never formed a partnership with</b> a wicked <b>gentile,</b> so as not to have any association with a wicked person.",
+     "share": 0.07
+    }
+   ],
+   "checked": "She; her",
+   "date": "2026-12-15T00:16:06.391Z",
+   "by": "R Yechiel Jessurun"
   },
   "92": {
    "checked": "To him; for him",
