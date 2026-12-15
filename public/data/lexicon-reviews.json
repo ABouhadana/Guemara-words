@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:40:52.362Z",
+ "updated": "2026-12-15T00:41:13.072Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2638,6 +2638,33 @@
    ],
    "checked": "It is not necessary to say",
    "date": "2026-12-15T00:40:52.031Z",
+   "by": "R Jessurun"
+  },
+  "205": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "incidentally, in passing",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "ref": "Beitzah 40a:15",
+     "he": "גְּמָ׳ לְמָה לִי לְמֵימַר מַשְׁקִין וְשׁוֹחֲטִין? מִילְּתָא אַגַּב אוֹרְחֵיהּ קָא מַשְׁמַע לַן, דְּלַשְׁקֵי אִינָשׁ בְּהֶמְתּוֹ וַהֲדַר לִשְׁחוֹט, מִשּׁוּם סִרְכָא דְמַשְׁכָּא.",
+     "hlStart": 67,
+     "hlEnd": 77,
+     "enHtml": "<strong>GEMARA:</strong> The Gemara asks: The mishna is coming to teach which animals are <i>muktze</i> and consequently may not be slaughtered and eaten on the Festival. <b>Why,</b> then, <b>do I</b> need the mishna <b>to say: One may water and slaughter?</b> What does watering have to do with the topic at hand? The Gemara explains: The <i>tanna</i> of the mishna <b>teaches us</b> a practical <b>matter incidentally: That a person should</b> first <b>water his animal and</b> only <b>afterward slaughter</b> it, <b>due to the adhesion of the skin</b> to the meat when this is not done. If one first waters the animal, it is easier to skin it after slaughtering it.",
+     "share": 0.4
+    }
+   ],
+   "checked": "Its usual manner",
+   "date": "2026-12-15T00:41:12.864Z",
    "by": "R Jessurun"
   }
  }
