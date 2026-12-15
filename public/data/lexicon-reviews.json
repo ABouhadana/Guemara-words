@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:33:46.079Z",
+ "updated": "2026-12-15T01:33:49.070Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4608,6 +4608,12 @@
    "status": "confirmed",
    "checked": "Positive commandment",
    "date": "2026-12-15T01:33:45.724Z",
+   "by": "R Jessurun"
+  },
+  "371": {
+   "status": "confirmed",
+   "checked": "Negative commandment",
+   "date": "2026-12-15T01:33:48.766Z",
    "by": "R Jessurun"
   }
  }
