@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:22:08.318Z",
+ "updated": "2026-12-15T00:22:11.412Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1413,10 +1413,10 @@
    "by": "R Yechiel Jessurun"
   },
   "99": {
-   "checked": "Two",
-   "date": "2026-12-13T04:26:40.344Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "checked": "Two",
+   "date": "2026-12-15T00:22:11.140Z",
+   "by": "R Yechiel Jessurun"
   },
   "100": {
    "checked": "Three",
