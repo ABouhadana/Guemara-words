@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:35:03.183Z",
+ "updated": "2026-12-15T00:35:10.021Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2033,10 +2033,52 @@
    "by": "Rav Yeshurun"
   },
   "167": {
-   "checked": "Returning to the matter itself",
-   "date": "2026-12-13T04:30:08.438Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "a foreign body",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Jastrow",
+      "Frank"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context",
+      "Jastrow",
+      "Frank"
+     ],
+     "ref": "Shabbat 65b:2",
+     "he": "לָא — סָבַר כִּי הֵיכִי דְּלָא לֵילְפָן גּוּפָא נוּכְרָאָה.",
+     "hlStart": 40,
+     "hlEnd": 47,
+     "enHtml": "The Gemara rejects this: <b>No,</b> that is not necessarily so. Perhaps the reason for Shmuel’s father’s insistence was because <b>he thought</b> to prevent them from lying next to one another <b>so that they</b> would <b>not become accustomed to</b> sleeping with <b>a foreign body,</b> which could stimulate sexual desire.",
+     "share": 0.1
+    },
+    {
+     "text": "itself",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context",
+      "Jastrow"
+     ],
+     "ref": "Bava Kamma 28b:9",
+     "he": "וּלְטַעְמָיךְ, תִּיקְשֵׁי לָךְ הִיא גּוּפָא – (קַשְׁיָא) רֵישָׁא פָּטוּר, וְסֵיפָא חַיָּיב!",
+     "hlStart": 36,
+     "hlEnd": 43,
+     "enHtml": "The Gemara responds to this objection: <b>And according to your reasoning,</b> the <i>baraita</i> <b>itself should pose a difficulty for you,</b> since <b>the first clause</b> states that one is <b>exempt</b> from liability for damage to vessels, <b>and the last clause</b> states that he is <b>liable.</b>",
+     "share": 0.07
+    }
+   ],
+   "checked": "Returning to the matter itself",
+   "date": "2026-12-15T00:35:09.833Z",
+   "by": "R Jessurun"
   },
   "168": {
    "checked": "We learned it",
