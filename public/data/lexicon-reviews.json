@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:40:35.302Z",
+ "updated": "2026-12-15T01:40:39.193Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -5256,6 +5256,12 @@
    "status": "confirmed",
    "checked": "Obligation; liability",
    "date": "2026-12-15T01:40:34.905Z",
+   "by": "R Jessurun"
+  },
+  "476": {
+   "status": "confirmed",
+   "checked": "This itself is difficult",
+   "date": "2026-12-15T01:40:38.912Z",
    "by": "R Jessurun"
   },
   "478": {
