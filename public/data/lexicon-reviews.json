@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:42:01.116Z",
+ "updated": "2026-12-15T00:42:10.022Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2767,6 +2767,46 @@
    ],
    "checked": "Many; majority",
    "date": "2026-12-15T00:42:00.767Z",
+   "by": "R Jessurun"
+  },
+  "222": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "but, whereas",
+     "sources": [
+      "ArtScroll",
+      "Jastrow"
+     ],
+     "badges": [
+      "ArtScroll",
+      "Jastrow"
+     ],
+     "ref": "Berakhot 9a:12",
+     "he": "וְאִילּוּ אֲכִילַת פְּסָחִים לָא קָתָנֵי.",
+     "hlStart": 2,
+     "hlEnd": 9,
+     "enHtml": "The Gemara notes: In our mishna, <b>the eating of the Paschal lamb was not taught</b> among those mitzvot that may be performed until dawn, indicating that the mitzva of eating the Paschal lamb does not extend until dawn.",
+     "share": 0.63,
+     "srcText": "But the Mishnah does not state the example of eating the pesach offering"
+    },
+    {
+     "text": "but nevertheless",
+     "sources": [
+      "Sefaria"
+     ],
+     "badges": [
+      "Sefaria"
+     ],
+     "ref": "Avodah Zarah 64a:4",
+     "he": "וְאִילּוּ לְמַעוֹטֵי תִּיפְלָה — שְׁרֵי.",
+     "hlStart": 2,
+     "hlEnd": 9,
+     "enHtml": "The Gemara concludes its support for the opinion of Rav Naḥman: It is prohibited to maintain diverse kinds, <b>but nevertheless,</b> if one wishes to maintain diverse kinds temporarily in order <b>to</b> be paid for uprooting them, thereby <b>reducing impropriety,</b> it is <b>permitted.</b> Similarly, it is permitted for one to receive payment for breaking barrels of wine used for a libation."
+    }
+   ],
+   "checked": "If; if only",
+   "date": "2026-12-15T00:42:09.780Z",
    "by": "R Jessurun"
   }
  }
