@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:45:03.193Z",
+ "updated": "2026-12-15T00:45:07.717Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3262,6 +3262,12 @@
    ],
    "checked": "His brother",
    "date": "2026-12-15T00:45:02.859Z",
+   "by": "R Jessurun"
+  },
+  "261": {
+   "status": "confirmed",
+   "checked": "Their brother",
+   "date": "2026-12-15T00:45:07.377Z",
    "by": "R Jessurun"
   }
  }
