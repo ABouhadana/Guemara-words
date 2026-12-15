@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:35:58.304Z",
+ "updated": "2026-12-15T01:36:01.162Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4854,6 +4854,12 @@
    "status": "confirmed",
    "checked": "Burning on the altar",
    "date": "2026-12-15T01:35:58.065Z",
+   "by": "R Jessurun"
+  },
+  "442": {
+   "status": "confirmed",
+   "checked": "Misuse of consecrated property",
+   "date": "2026-12-15T01:36:00.855Z",
    "by": "R Jessurun"
   }
  }
