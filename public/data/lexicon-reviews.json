@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:49:51.361Z",
+ "updated": "2026-12-15T00:49:58.852Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3796,6 +3796,32 @@
    "status": "confirmed",
    "checked": "He admitted; acknowledged",
    "date": "2026-12-15T00:49:51.045Z",
+   "by": "R Jessurun"
+  },
+  "302": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "even if",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context",
+      "ArtScroll · context"
+     ],
+     "ref": "Berakhot 12a:10",
+     "he": "מָקוֹם שֶׁאָמְרוּ לְהַאֲרִיךְ. פְּשִׁיטָא הֵיכָא דְּקָא נָקֵיט כָּסָא דְחַמְרָא בִּידֵיהּ וְקָסָבַר דְּשִׁכְרָא הוּא, וּפָתַח וּמְבָרֵךְ אַדַּעְתָּא דְשִׁכְרָא, וְסַיֵּים בִּדְחַמְרָא — יָצָא. דְּאִי נָמֵי אִם אָמַר ״שֶׁהַכֹּל נִהְיֶה בִּדְבָרוֹ״ — יָצָא. דְּהָא תְּנַן: עַל כּוּלָּם אִם אָמַר ״שֶׁהַכֹּל נִהְיֶה בִּדְבָרוֹ״ — יָצָא.",
+     "hlStart": 196,
+     "hlEnd": 205,
+     "enHtml": "We learned in the mishna: <b>Where</b> the Sages <b>said</b> to recite <b>a long</b> blessing, one may not shorten it, and vice-versa. The Gemara proceeds to address a particular problem arising from conclusions drawn from this mishna. Before addressing the primary problem, however, a simpler, secondary issue is raised: <b>Obviously, in a case where one took a cup of wine in his hand and thought it was beer, and began reciting the blessing thinking it was beer,</b> i.e., he intended to recite the appropriate blessing on beer: By Whose word all things came to be, <b>and</b> upon realizing that it was wine, <b>he concluded</b> the blessing <b>with that</b> which is recited over <b>wine:</b> Who creates the fruit of the vine, <b>he fulfilled</b> his obligation. In that case, <b>even had he recited: By Whose word all things came to be,</b> as he originally intended, <b>he</b> would have <b>fulfilled</b> his obligation, <b>as we learned</b> in a mishna: <b>If one</b> recited the general blessing: <b>By Whose word all things came to be, over all</b> food items, <b>he fulfilled</b> his obligation after the fact, even if <i>ab initio</i> another blessing was instituted to recite before eating that food. Therefore, if he reconsidered and concluded the blessing with the ending of the blessing over wine, he fulfilled his obligation."
+    }
+   ],
+   "checked": "Alternatively; or also",
+   "date": "2026-12-15T00:49:58.545Z",
    "by": "R Jessurun"
   }
  }
