@@ -279,7 +279,7 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
                     </View>
                     <Text style={{ fontSize: 17, fontWeight: '700', color: on ? C.ink : C.inkSoft }}>{p.text}</Text>
                     {!canKeep && (p.searched
-                      ? <Text style={[s.muted, { fontSize: 12 }]}><Text style={{ fontWeight: '700' }}>No Gemara sentence found with this meaning</Text> (every form of the word searched across the Bavli){p.disputed?.length ? ` · the two reads disagreed on ${p.disputed.join(', ')}` : ''}. Shown for information · can’t be taught or tested.</Text>
+                      ? <Text style={[s.muted, { fontSize: 12 }]}><Text style={{ fontWeight: '700' }}>No Gemara sentence found with this meaning</Text>{p.read != null ? ` · ${p.read} of the ${p.places ?? p.read} places with ${p.forms?.length ? `the forms ${p.forms.slice(0, 6).join(', ')}` : 'this word'} read in context` : ''}{p.places != null && p.read != null && p.read < p.places ? ' (the places most likely to have this meaning first; the rest were not read)' : ''}{p.disputed?.length ? ` · the two reads disagreed on ${p.disputed.join(', ')}` : ''}. Shown for information · can’t be taught or tested.</Text>
                       : <Text style={[s.muted, { fontSize: 12 }]}>No sentence for this meaning: it can’t be kept (mention it in a note).</Text>)}
                     {p.share != null && <Text style={[s.muted, { fontSize: 12 }]}>{Math.round(p.share * 100)}% of places</Text>}
                     {!!placesOf(p.text) && (

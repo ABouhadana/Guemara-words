@@ -78,7 +78,10 @@ export type Proposal = {
   own?: boolean; // a meaning the editor added himself ("Your meaning")
   fr?: string; // French, made when the meaning is kept
   form?: string; // the sentence has the word in another form (prefix, plural, verb form): that form
-  searched?: boolean; // no Gemara sentence found with this meaning (every form searched across the Bavli)
+  searched?: boolean; // no Gemara sentence found with this meaning
+  places?: number; // places in the Bavli where the word (in the forms searched) appears
+  read?: number; // how many of them were read in context
+  forms?: string[]; // forms of the word searched (deep pass)
   disputed?: string[]; // places where the two reads disagreed (to check)
   isNew?: boolean; // added after the card was reviewed: to review
 };
