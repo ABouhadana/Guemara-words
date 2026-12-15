@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:32:18.377Z",
+ "updated": "2026-12-15T01:32:21.450Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4484,6 +4484,12 @@
    "status": "confirmed",
    "checked": "Anonymous mishna",
    "date": "2026-12-15T00:52:26.934Z",
+   "by": "R Jessurun"
+  },
+  "348": {
+   "status": "confirmed",
+   "checked": "The vocalized reading is authoritative",
+   "date": "2026-12-15T01:32:21.090Z",
    "by": "R Jessurun"
   }
  }
