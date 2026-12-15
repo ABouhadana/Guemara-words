@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:11:57.008Z",
+ "updated": "2026-12-15T01:11:59.853Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3645,6 +3645,12 @@
    "status": "confirmed",
    "checked": "Convert; resident alien",
    "date": "2026-12-15T01:11:56.733Z",
+   "by": "R Jessurun"
+  },
+  "276": {
+   "status": "confirmed",
+   "checked": "They said",
+   "date": "2026-12-15T01:11:59.531Z",
    "by": "R Jessurun"
   },
   "277": {
