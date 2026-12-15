@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:13:33.328Z",
+ "updated": "2026-12-15T00:13:48.821Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -889,10 +889,46 @@
    "by": "Rav Yeshurun"
   },
   "69": {
-   "checked": "Furthermore; again",
-   "date": "2026-12-13T04:21:42.950Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "no more",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Eruvin 45a:8",
+     "he": "וְתוּ לָא? וְהָא אָמְרַתְּ: כׇּל הַיּוֹצְאִין לְהַצִּיל חוֹזְרִין לִמְקוֹמָן — אֲפִילּוּ טוּבָא!",
+     "hlStart": 0,
+     "hlEnd": 5,
+     "enHtml": "The question may be raised: Are they given <b>no more</b> than two thousand cubits? <b>Didn’t it say</b> in the mishna: <b>All who go out to save</b> lives <b>may return to their</b> original <b>locations</b> on Shabbat, which indicates that they may walk <b>even more</b> than two thousand cubits?",
+     "share": 0.23
+    },
+    {
+     "text": "is there nothing else",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Menachot 106b:21",
+     "he": "וְתוּ לֵיכָּא? וְהָא אִיכָּא עוֹלָה! אִיכָּא עוֹרָהּ לְכֹהֲנִים.",
+     "hlStart": 0,
+     "hlEnd": 5,
+     "enHtml": "The Gemara asks: <b>And is there nothing else</b> that is entirely sacrificed on the altar other than frankincense? <b>But isn’t there a burnt offering,</b> which is entirely burned on the altar? The Gemara answers that <b>there is its hide,</b> which is given <b>to the priests</b> and not burned on the altar.",
+     "share": 0.13
+    }
+   ],
+   "checked": "Furthermore; again",
+   "date": "2026-12-15T00:13:48.598Z",
+   "by": "R Yechiel Jessurun"
   },
   "70": {
    "checked": "Still; yet",
