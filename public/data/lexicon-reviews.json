@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:37:19.197Z",
+ "updated": "2026-12-15T01:37:22.827Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -5004,6 +5004,12 @@
    "status": "confirmed",
    "checked": "Awareness; intent; opinion",
    "date": "2026-12-15T01:37:18.747Z",
+   "by": "R Jessurun"
+  },
+  "474": {
+   "status": "confirmed",
+   "checked": "Domain; permission; authority",
+   "date": "2026-12-15T01:37:22.604Z",
    "by": "R Jessurun"
   }
  }
