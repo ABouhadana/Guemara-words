@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:16:49.559Z",
+ "updated": "2026-12-15T00:16:55.721Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1355,10 +1355,29 @@
    "by": "R Yechiel Jessurun"
   },
   "96": {
-   "checked": "Ours",
-   "date": "2026-12-13T04:22:39.384Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "from us ourselves",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Sanhedrin 61b:1",
+     "he": "מַאי שְׁנָא אִיהוּ מִינַּן דִּידַן? וְ״אִין״ דְּקָאָמְרִי, אַחוֹכֵי עֲלֵיהּ.",
+     "hlStart": 27,
+     "hlEnd": 34,
+     "enHtml": "In <b>what</b> way <b>is he different from us?</b> The suggestion to worship him is nonsense. <b>And</b> the fact <b>that they say to him: Yes,</b> is because <b>they ridicule him.</b>",
+     "share": 0.07
+    }
+   ],
+   "checked": "Ours",
+   "date": "2026-12-15T00:16:55.483Z",
+   "by": "R Yechiel Jessurun"
   },
   "97": {
    "checked": "Theirs",
