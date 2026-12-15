@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:16:17.368Z",
+ "updated": "2026-12-15T00:16:37.433Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1281,10 +1281,30 @@
    "by": "R Yechiel Jessurun"
   },
   "93": {
-   "checked": "To them; for them",
-   "date": "2026-12-13T04:22:28.512Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "them",
+     "sources": [
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "ref": "Beitzah 3a:13",
+     "he": "וּמִדְּקָא מַרְמֵי לְהוּ אַהֲדָדֵי, שְׁמַע מִינַּהּ חַד טַעְמָא הוּא.",
+     "hlStart": 19,
+     "hlEnd": 24,
+     "enHtml": "The significance of Rabbi Yoḥanan’s statement for the issue at hand is as follows: <b>Since</b> Rabbi Yoḥanan <b>raised a contradiction between</b> the cases of an egg and liquid that oozed, one may <b>conclude from this that it is the same reason</b> in both cases, i.e., an egg is prohibited on a Festival due to the rabbinic decree against liquid that oozed from fruit.",
+     "share": 0.37,
+     "srcText": "וכיון שמקשה אותם ר' יוחנן זה על זה"
+    }
+   ],
+   "checked": "To them; for them",
+   "date": "2026-12-15T00:16:37.182Z",
+   "by": "R Yechiel Jessurun"
   },
   "94": {
    "checked": "His; his own",
