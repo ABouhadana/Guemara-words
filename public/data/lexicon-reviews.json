@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:27:37.733Z",
+ "updated": "2026-12-15T00:28:12.851Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1533,10 +1533,27 @@
    "by": "Rav Yeshurun"
   },
   "119": {
-   "checked": "He sold",
-   "date": "2026-12-13T04:28:13.862Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "he purchased",
+     "sources": [
+      "Sefaria"
+     ],
+     "badges": [
+      "Sefaria"
+     ],
+     "ref": "Kiddushin 28a:8",
+     "he": "הַאי, אִם אִיתָא דְּזַבֵּין – קָלָא אִית לֵיהּ, קָא מַשְׁמַע לַן.",
+     "hlStart": 20,
+     "hlEnd": 27,
+     "enHtml": "By contrast, in <b>this</b> case, where the plaintiff claims that he purchased the defendant as a Hebrew slave, <b>if it is so that he purchased</b> him as a slave, the sale would have generated <b>publicity.</b> Since this supposed sale is not common knowledge, one might have thought that the defendant cannot be forced to take an oath to deny this claim. Therefore, Rava <b>teaches us</b> that despite the absence of public knowledge, one can extend an oath to this claim as well.",
+     "share": 0.2
+    }
+   ],
+   "checked": "He sold",
+   "date": "2026-12-15T00:28:12.525Z",
+   "by": "R Yechiel Jessurun"
   },
   "120": {
    "checked": "He wrote",
