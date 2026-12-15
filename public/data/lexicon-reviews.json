@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:32:26.290Z",
+ "updated": "2026-12-15T01:32:29.313Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4496,6 +4496,12 @@
    "status": "confirmed",
    "checked": "The written tradition is authoritative",
    "date": "2026-12-15T01:32:25.991Z",
+   "by": "R Jessurun"
+  },
+  "350": {
+   "status": "confirmed",
+   "checked": "A matter inferred from its context",
+   "date": "2026-12-15T01:32:29.040Z",
    "by": "R Jessurun"
   }
  }
