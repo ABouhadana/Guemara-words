@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:49:12.037Z",
+ "updated": "2026-12-15T00:49:21.722Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3716,6 +3716,31 @@
    ],
    "checked": "He acquires",
    "date": "2026-12-15T00:49:11.770Z",
+   "by": "R Jessurun"
+  },
+  "293": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "he warns them",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Sotah 25a:6",
+     "he": "מִישְׁתָּא הוּא דְּלָא שָׁתְיָא, הָא קַנּוֹיֵי מְקַנֵּי לְהוּ. וּלְמַאי? אִי לְאוֹסְרָן עָלָיו — הָא אֲסִירָן וְקָיְימָן, אֶלָּא לָאו: לְהַפְסִידָן כְּתוּבָּתָן?",
+     "hlStart": 47,
+     "hlEnd": 55,
+     "enHtml": "The Gemara infers: <b>She does not drink, but</b> the husband or <i>yavam</i> <b>can warn her</b> against secluding herself with another man. <b>But for what</b> <i>halakha</i> is his warning relevant? <b>If</b> it is in order <b>to prohibit</b> these women <b>to him, aren’t they currently prohibited</b> to him? <b>Rather, is it not</b> relevant <b>to cause them to forfeit</b> their rights to collect payment of <b>their marriage contracts?</b> This indicates that only when a woman is warned in advance does her immodest behavior cause her to forfeit her right to collect payment of her marriage contract.",
+     "share": 0.11
+    }
+   ],
+   "checked": "He conveys ownership",
+   "date": "2026-12-15T00:49:21.492Z",
    "by": "R Jessurun"
   }
  }
