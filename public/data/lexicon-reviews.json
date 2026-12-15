@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:50:37.366Z",
+ "updated": "2026-12-15T00:50:43.020Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3922,6 +3922,12 @@
    "status": "confirmed",
    "checked": "A verse retains its plain meaning",
    "date": "2026-12-15T00:50:37.118Z",
+   "by": "R Jessurun"
+  },
+  "328": {
+   "status": "confirmed",
+   "checked": "The Torah is not necessarily chronological",
+   "date": "2026-12-15T00:50:42.586Z",
    "by": "R Jessurun"
   }
  }
