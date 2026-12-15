@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:14:47.181Z",
+ "updated": "2026-12-15T00:14:56.845Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1076,10 +1076,50 @@
    "by": "R Yechiel Jessurun"
   },
   "78": {
-   "checked": "There is; there are",
-   "date": "2026-12-13T04:22:01.750Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "they differ in this",
+     "sources": [
+      "Sefaria",
+      "ArtScroll",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria",
+      "ArtScroll",
+      "Jastrow"
+     ],
+     "ref": "Berakhot 25b:1",
+     "he": "וְהָכָא בְּטוֹפֵחַ עַל מְנָת לְהַטְפִּיחַ, אִיכָּא בֵּינַיְיהוּ.",
+     "hlStart": 43,
+     "hlEnd": 50,
+     "enHtml": "<b>And here, the difference between them is</b> in a case <b>where it is moist enough to moisten</b> other things. According to the first <i>tanna</i> the prohibition is only in effect when the urine is moist enough to moisten other objects, while according to Rabbi Yosei it applies as long as the urine itself is moist, even if it is not moist enough to moisten other objects.",
+     "share": 0.17
+    },
+    {
+     "text": "some say",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Jastrow"
+     ],
+     "ref": "Sukkah 7a:8",
+     "he": "אִיכָּא דְּאָמְרִי, אָמַר רָבָא: וְנִתֶּרֶת נָמֵי בְּצוּרַת הַפֶּתַח.",
+     "hlStart": 0,
+     "hlEnd": 7,
+     "enHtml": "<b>Some say</b> that <b>Rava said: And</b> a <i>sukka</i> consisting of two adjacent walls <b>is also permitted</b> and fit if the third wall is <b>in</b> the <b>form of a doorway.</b> In other words, Rava does not reject the remedy of the expansive-handbreadth wall suggested by Rabbi Yehoshua ben Levi; rather, he suggests an alternative.",
+     "share": 0.1
+    }
+   ],
+   "checked": "There is; there are",
+   "date": "2026-12-15T00:14:56.656Z",
+   "by": "R Yechiel Jessurun"
   },
   "79": {
    "checked": "There is no",
