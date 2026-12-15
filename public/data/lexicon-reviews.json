@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:11:59.853Z",
+ "updated": "2026-12-15T01:30:44.107Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3859,6 +3859,12 @@
    ],
    "checked": "He permits; unties",
    "date": "2026-12-15T00:48:30.122Z",
+   "by": "R Jessurun"
+  },
+  "287": {
+   "status": "confirmed",
+   "checked": "He prohibits; binds",
+   "date": "2026-12-15T01:30:43.585Z",
    "by": "R Jessurun"
   },
   "288": {
