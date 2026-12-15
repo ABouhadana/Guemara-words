@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:30:11.562Z",
+ "updated": "2026-12-15T00:30:13.736Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1777,10 +1777,31 @@
   },
   "144": {
    "status": "confirmed",
+   "extras": [
+    {
+     "text": "verbal analogy",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context",
+      "ArtScroll · context"
+     ],
+     "ref": "Berakhot 9a:17",
+     "he": "בִּשְׁלָמָא לְרַבִּי אֶלְעָזָר בֶּן עֲזַרְיָה דְּאִית לֵיהּ גְּזֵירָה שָׁוָה, אִצְטְרִיךְ לְמִכְתַּב לֵיהּ ״הַזֶּה״. אֶלָּא לְרַבִּי עֲקִיבָא הַאי ״הַזֶּה״ מַאי עָבֵיד לֵיהּ?",
+     "hlStart": 60,
+     "hlEnd": 69,
+     "enHtml": "<b>Granted, according to Rabbi Elazar ben Azarya, who has</b> the tradition of <b>a verbal analogy</b> between the phrase, on that night, with regard to the eating of the Paschal lamb and the phrase, on that night, with regard to the striking of the firstborn in Egypt, <b>it was necessary</b> for the verse <b>to write “that”</b> in order to indicate that these times are parallel. <b>However, according to Rabbi Akiva,</b> who has no such tradition, <b>what does he do with “that”?</b> Why is it necessary to emphasize on that night?",
+     "share": 0.27
+    }
+   ],
+   "doubt": true,
    "checked": "Decree",
-   "date": "2026-12-15T00:29:52.019Z",
-   "by": "R Yechiel Jessurun",
-   "doubt": true
+   "date": "2026-12-15T00:30:11.903Z",
+   "by": "R Yechiel Jessurun"
   },
   "145": {
    "checked": "Ordinance; remedy",
