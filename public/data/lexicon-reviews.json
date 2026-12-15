@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:37:14.422Z",
+ "updated": "2026-12-15T00:37:19.358Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2484,10 +2484,29 @@
    "by": "R Jessurun"
   },
   "194": {
-   "checked": "Explicitly",
-   "date": "2026-12-13T04:31:12.893Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "directly",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "ref": "Sukkah 39a:5",
+     "he": "גְּמָ׳ לֹא רָצָה לִיתֵּן לוֹ בְּמַתָּנָה, מַהוּ? אָמַר רַב הוּנָא: מַבְלַיע לֵיהּ דְּמֵי אֶתְרוֹג בְּלוּלָב. וְלִיתֵּיב לֵיהּ בְּהֶדְיָא?",
+     "hlStart": 126,
+     "hlEnd": 136,
+     "enHtml": "<strong>GEMARA:</strong> The Gemara asks: If, the seller <b>did not want to give him</b> the <i>etrog</i> <b>as a gift, what is</b> the <i>halakha</i>? How should the buyer purchase the <i>etrog</i>? <b>Rav Huna said: He incorporates the cost of the <i>etrog</i> into</b> the price of the <b><i>lulav</i>.</b> He should purchase the <i>lulav</i> at an inflated price to cover the cost of the <i>etrog</i> as well. The Gemara asks: <b>And let</b> the buyer <b>give</b> the seller the money for the <i>etrog</i> <b>directly;</b> why employ artifice in the transaction?",
+     "share": 0.1
+    }
+   ],
+   "checked": "Explicitly",
+   "date": "2026-12-15T00:37:19.179Z",
+   "by": "R Jessurun"
   },
   "195": {
    "checked": "By inference",
