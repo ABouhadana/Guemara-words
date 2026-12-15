@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:40:14.738Z",
+ "updated": "2026-12-15T01:40:17.791Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -5124,6 +5124,12 @@
    "status": "confirmed",
    "checked": "Bill of divorce",
    "date": "2026-12-15T01:36:31.614Z",
+   "by": "R Jessurun"
+  },
+  "454": {
+   "status": "confirmed",
+   "checked": "Marriage contract; settlement",
+   "date": "2026-12-15T01:40:17.487Z",
    "by": "R Jessurun"
   },
   "455": {
