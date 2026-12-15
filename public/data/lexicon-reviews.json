@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:29:00.774Z",
+ "updated": "2026-12-15T00:29:09.784Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1674,10 +1674,27 @@
    "by": "R Yechiel Jessurun"
   },
   "133": {
-   "checked": "Ritually pure",
-   "date": "2026-12-13T04:28:55.188Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "kosher, permitted to eat",
+     "sources": [
+      "Sefaria"
+     ],
+     "badges": [
+      "Sefaria · context"
+     ],
+     "ref": "Keritot 22a:3",
+     "he": "תַּלְמוּד לוֹמַר: ״וְזֶה לָכֶם הַטָּמֵא״ – זֶה טָמֵא, וְאֵין חֲלֵב מְהַלְּכֵי שְׁתַּיִם טָמֵא אֶלָּא טָהוֹר.",
+     "hlStart": 101,
+     "hlEnd": 107,
+     "enHtml": "Therefore, <b>the verse states: “And these are they which are impure to you”</b> (Leviticus 11:29), which indicates that <b>these</b> animals enumerated in that chapter are <b>non-kosher</b> and their milk is forbidden for consumption, <b>but the milk of bipeds is not impure</b> but <b>rather pure,</b> i.e., kosher.",
+     "share": 0.07
+    }
+   ],
+   "checked": "Ritually pure",
+   "date": "2026-12-15T00:29:09.560Z",
+   "by": "R Yechiel Jessurun"
   },
   "134": {
    "checked": "Ideally; ab initio",
