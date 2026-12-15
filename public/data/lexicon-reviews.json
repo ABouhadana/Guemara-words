@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:44:04.023Z",
+ "updated": "2026-12-15T00:44:10.920Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3089,6 +3089,48 @@
    ],
    "checked": "Amplification; inclusion",
    "date": "2026-12-15T00:44:03.781Z",
+   "by": "R Jessurun"
+  },
+  "249": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "the least amount",
+     "sources": [
+      "Sefaria",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Jastrow"
+     ],
+     "ref": "Nazir 6b:6",
+     "he": "שׁוֹמְעַנִי מִיעוּט ״יָמִים״ שְׁנַיִם — תַּלְמוּד לוֹמַר: ״קָדוֹשׁ יִהְיֶה גַּדֵּל פֶּרַע״, אֵין גִּידּוּל שֵׂעָר פָּחוֹת מִשְּׁלֹשִׁים, דִּבְרֵי רַבִּי יֹאשִׁיָּה.",
+     "hlStart": 12,
+     "hlEnd": 19,
+     "enHtml": "<b>I hear</b> from this: The <b>least</b> amount of days that the plural <b>“days”</b> can indicate is <b>two,</b> implying that one can become a nazirite for a term of two days. Therefore, <b>the verse states: “He shall be holy, he shall let</b> the locks of the hair of his head <b>grow long,”</b> and <b>there is no</b> significant <b>growth of hair</b> in <b>less than thirty</b> days. This is <b>the statement of Rabbi Yoshiya.</b>",
+     "share": 0.1
+    },
+    {
+     "text": "a reduction",
+     "sources": [
+      "Sefaria",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Jastrow"
+     ],
+     "ref": "Eruvin 25a:8",
+     "he": "רַבָּה אָמַר: הָוֵי מִיעוּט, הַשְׁתָּא מִיהָא קָאֵי. רָבָא אָמַר: לָא הָוֵי מִיעוּט, כֵּיוָן דְּלָא יָכוֹל לְמֵיקַם בִּפְנֵי עַצְמוֹ, לֹא כְּלוּם הוּא.",
+     "hlStart": 20,
+     "hlEnd": 27,
+     "enHtml": "The Gemara explains the two opinions. <b>Rabba says: It is an</b> effective <b>reduction,</b> because for <b>now, in any case, it stands. Rava says: It is not an</b> effective <b>reduction, because as it cannot stand on its own, it is nothing,</b> i.e., it is insignificant.",
+     "share": 0.1
+    }
+   ],
+   "checked": "Restriction; minority",
+   "date": "2026-12-15T00:44:10.685Z",
    "by": "R Jessurun"
   }
  }
