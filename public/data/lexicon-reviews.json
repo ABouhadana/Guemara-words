@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:36:06.606Z",
+ "updated": "2026-12-15T01:36:09.529Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4872,6 +4872,12 @@
    "status": "confirmed",
    "checked": "Non-sacred items",
    "date": "2026-12-15T01:36:06.321Z",
+   "by": "R Jessurun"
+  },
+  "445": {
+   "status": "confirmed",
+   "checked": "Teruma; priestly portion",
+   "date": "2026-12-15T01:36:09.096Z",
    "by": "R Jessurun"
   }
  }
