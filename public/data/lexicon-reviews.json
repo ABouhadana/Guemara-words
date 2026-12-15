@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T23:58:37.732Z",
+ "updated": "2026-12-15T00:13:20.244Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -794,10 +794,50 @@
    "by": "R Yechiel Jessurun"
   },
   "63": {
-   "checked": "Now; given this",
-   "date": "2026-12-13T04:21:28.882Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "now, at present",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Bava Batra 126a:4",
+     "he": "דְּרָכוּם?! מֵעִיקָּרָא עִינְבֵי, הַשְׁתָּא חַמְרָא!",
+     "hlStart": 34,
+     "hlEnd": 43,
+     "enHtml": "The Gemara asks: Why is he entitled to a double portion, according to Rav Yosef, even if <b>they treaded</b> on <b>them?</b> Since the brothers transformed the produce, as <b>initially</b> it was in the form of <b>grapes</b> and <b>now</b> it is <b>wine,</b> they have acquired it in the same manner that a thief acquires an item he stole. Therefore, the firstborn should have no share of the enhancement.",
+     "share": 0.23
+    },
+    {
+     "text": "how can these be compared",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE",
+      "ArtScroll",
+      "Jastrow"
+     ],
+     "ref": "Beitzah 5b:11",
+     "he": "הָכִי הַשְׁתָּא! הָתָם עֵדוּת מְסוּרָה לְבֵית דִּין. בֵּיצָה לַכֹּל מְסוּרָה.",
+     "hlStart": 6,
+     "hlEnd": 15,
+     "enHtml": "The Gemara rejects this challenge: <b>How can</b> these cases <b>be compared? There,</b> with regard to witnesses, <b>testimony is entrusted to the court,</b> and the court is capable of distinguishing between the reasons for decrees. <b>An egg,</b> however, is <b>entrusted to all,</b> and as not all people will consult a Sage about the status of their eggs, there is a legitimate concern about error.",
+     "share": 0.1
+    }
+   ],
+   "checked": "Now; given this",
+   "date": "2026-12-15T00:13:19.819Z",
+   "by": "R Yechiel Jessurun"
   },
   "64": {
    "checked": "Initially",
