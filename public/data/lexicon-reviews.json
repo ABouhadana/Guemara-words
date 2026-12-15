@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:36:12.864Z",
+ "updated": "2026-12-15T01:36:15.619Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4884,6 +4884,12 @@
    "status": "confirmed",
    "checked": "Tithe",
    "date": "2026-12-15T01:36:12.288Z",
+   "by": "R Jessurun"
+  },
+  "447": {
+   "status": "confirmed",
+   "checked": "Ritual immersion",
+   "date": "2026-12-15T01:36:15.372Z",
    "by": "R Jessurun"
   }
  }
