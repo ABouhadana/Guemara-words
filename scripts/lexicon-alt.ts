@@ -114,7 +114,7 @@ const FORMS: Record<number, { pattern: string; meaning: string; display?: string
   170: { pattern: '^[ודו]{0,2}(גריס|גרסי|גרס|גרסו)[.,:;?!]*$', meaning: 'studies, learns (by repetition)', display: 'גָּרֵיס' },
   237: { pattern: '^מד[א-ת]{2,}', meaning: 'from the fact that' },
   240: { pattern: '^[ובד]{0,2}דיוקא[.,:;?!]*$', meaning: 'an inference from the precise wording' },
-  363: { pattern: 'דבר שאינו מתכוי?ון', meaning: 'an unintended act (whose forbidden result one does not intend)' },
+  363: { pattern: 'דבר שאינו מתכוו?י?ן', meaning: 'an unintended act (whose forbidden result one does not intend)' },
   418: { pattern: 'פסקא דדינא', meaning: 'a legal ruling', display: 'פִּסְקָא דְּדִינָא' },
   480: { pattern: '^[ודל]{0,2}(מסייע|מסייעא|מסייעי|לסיועי|לסיועיה|סייעתא|סיועא|תסייע)[.,:;?!]*$', meaning: 'supports, corroborates' },
 };
@@ -152,7 +152,11 @@ function tokenRegex(word: string): RegExp {
 }
 const STOP = new Set('that this with from which there their they have been does into than then them when where whom whose your also only very such some more most other about upon over under after before just like said says the and for not but are was were his her its one'.split(' '));
 const stem = (w: string) => w.toLowerCase().replace(/[^a-z]/g, '').slice(0, 5);
-const keys = (meaning: string) => [...new Set(meaning.toLowerCase().replace(/\(.*?\)/g, ' ').split(/[^a-z]+/).filter((w) => w.length >= 3 && !STOP.has(w)).map(stem))];
+const keys = (meaning: string) => {
+  const ws = meaning.toLowerCase().replace(/\(.*?\)/g, ' ').split(/[^a-z]+/);
+  const k = ws.filter((w) => w.length >= 3 && !STOP.has(w));
+  return [...new Set((k.length ? k : ws.filter((w) => w.length >= 2)).map(stem))]; // "do": keep short words when nothing else
+};
 
 type Cand = { row: Row; start: number; end: number; score: number; cited: boolean; exact: boolean };
 function spanOf(row: Row, rx: RegExp, phrase: boolean, exactSk: string): { start: number; end: number; exact: boolean } | null {
@@ -189,7 +193,7 @@ function candidates(t: Target, rows: Row[], byRef: Map<string, Row>, extra: stri
     for (const k of ks) score += bold.includes(k) ? 2 : all.includes(k) ? 1 : 0;
     const isCited = cited.has(row.ref);
     const isExpr = exprs.some((x) => x.length > 3 && row.sk.includes(x));
-    if (score === 0 && !isCited && !isExpr) continue;
+    if (score === 0 && !isCited && !isExpr && t.kind !== 'main') continue; // a Lexique word's own form is always a candidate
     out.push({ row, ...sp, score: score + (isCited ? 10 : 0) + (isExpr ? 8 : 0) + (RECORDED(row.amud) ? 2 : 0), cited: isCited });
   }
   return out.sort((a, b) => b.score - a.score);
