@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:33:13.948Z",
+ "updated": "2026-12-15T01:33:19.044Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4552,6 +4552,12 @@
    "status": "confirmed",
    "checked": "Taste is treated as substance",
    "date": "2026-12-15T01:33:13.639Z",
+   "by": "R Jessurun"
+  },
+  "359": {
+   "status": "confirmed",
+   "checked": "Imparts flavor",
+   "date": "2026-12-15T01:33:18.725Z",
    "by": "R Jessurun"
   }
  }
