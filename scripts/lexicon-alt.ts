@@ -145,7 +145,7 @@ function tokenRegex(word: string): RegExp {
   let sk = strip(word).replace(/[^א-ת ]/g, '').trim();
   if (sk.includes(' ')) return new RegExp(sk.split(' ').map((w) => w.split('').join('[וי]?')).join('\\s+'));
   if (sk.length <= 2) return new RegExp(`^ו?${sk}[.,:;?!״"]*$`); // two letters: no prefix (ד+מי is דמי)
-  if (sk.length <= 3) return new RegExp(`^${PREF}${sk}[.,:;?!״"]*$`); // short words: exact letters, prefixes only
+  if (sk.length <= 3) return new RegExp(`^${PREF}${sk.split('').join('[וי]?')}(ין|ינן|ינא|ינהו|ן|ה|ו|י|ת|תא|תי|תו|יה|יהו|ים|ות|נא|נן)?[.,:;?!״"]*$`); // 3 letters: grammatical endings only
   if (sk.length > 3 && /[אה]$/.test(sk)) sk = sk.slice(0, -1); // final aleph/he varies (פשיטא → פשיטי)
   const letters = sk.split('').map((c, i) => (i === 0 ? c : `[וי]?${c}`)).join('');
   return new RegExp(`^${PREF}${letters}[א-ת]{0,4}[.,:;?!״"]*$`);
@@ -172,7 +172,7 @@ function spanOf(row: Row, rx: RegExp, phrase: boolean, exactSk: string): { start
   }
   return null;
 }
-function candidates(t: Target, rows: Row[], byRef: Map<string, Row>, extra: string[] = []): Cand[] {
+function candidates(t: Target, rows: Row[], byRef: Map<string, Row>, extra: string[] = [], exprs: string[] = []): Cand[] {
   const phrase = !!t.pattern ? /\s/.test(t.pattern) && !t.pattern.startsWith('^') : strip(t.word).trim().includes(' ');
   const rx = t.pattern ? new RegExp(phrase ? t.pattern.replace(/ /g, '\\s+') : t.pattern) : tokenRegex(t.word);
   const exactSk = strip(t.word).replace(/[^א-ת ]/g, '').trim();
@@ -188,8 +188,9 @@ function candidates(t: Target, rows: Row[], byRef: Map<string, Row>, extra: stri
     let score = 0;
     for (const k of ks) score += bold.includes(k) ? 2 : all.includes(k) ? 1 : 0;
     const isCited = cited.has(row.ref);
-    if (score === 0 && !isCited) continue;
-    out.push({ row, ...sp, score: score + (isCited ? 10 : 0) + (RECORDED(row.amud) ? 0.5 : 0), cited: isCited });
+    const isExpr = exprs.some((x) => x.length > 3 && row.sk.includes(x));
+    if (score === 0 && !isCited && !isExpr) continue;
+    out.push({ row, ...sp, score: score + (isCited ? 10 : 0) + (isExpr ? 8 : 0) + (RECORDED(row.amud) ? 2 : 0), cited: isCited });
   }
   return out.sort((a, b) => b.score - a.score);
 }
@@ -244,7 +245,7 @@ async function run() {
   log(`Bavli: ${rows.length} sentences`);
   let list = targets();
   const only = (process.env.ALT_ONLY || '').trim();
-  const TEST = ['small coin', 'what is the halakhic ruling', 'how can it be that', 'Oh that', 'to vow, devote', 'debtor', 'to silence', 'behind', 'good deed', 'from the fact that'];
+  const TEST = ['a small coin', 'what is the halakhic ruling', 'how can it be that', 'Oh that', 'to vow, devote', 'debtor', 'to silence', 'behind', 'good deed', 'from the fact that'];
   if (only) list = list.filter((t) => only === 'test' ? TEST.some((x) => t.meaning.startsWith(x)) && (t.kind === 'alt' || t.n === 237) : only.split(',').includes(t.id));
   log(`${list.length} meanings to search`);
   if (process.env.DRY) {
@@ -261,8 +262,9 @@ async function run() {
 
   for (const t of list) {
     // English words a translation may use for this meaning (so the ranking does not depend on one wording)
-    const syn = jsonObj<{ words: string[] }>(await ask(`A Talmud word ${t.word} (main meaning "${t.main}") can mean "${t.meaning}". List up to 10 English words or short phrases that an English translation of the Talmud (Koren-Steinsaltz) might use to render the word in that meaning. JSON only: {"words": ["…"]}`, 300, 'alt keywords', MODEL))?.words ?? [];
-    const cands = candidates(t, rows, byRef, syn);
+    const hints = jsonObj<{ words?: string[]; expressions?: string[] }>(await ask(`A Talmud word ${t.word} (main meaning "${t.main}") can mean "${t.meaning}". (1) List up to 10 English words or short phrases that an English translation of the Talmud (Koren-Steinsaltz) might use to render the word in that meaning. (2) List up to 6 typical expressions of the Babylonian Talmud (Hebrew/Aramaic, WITHOUT vowels, 2-5 words, exactly as they are written) in which the word, in any form, has that meaning. JSON only: {"words": ["…"], "expressions": ["…"]}`, 500, 'alt keywords', MODEL)) ?? {};
+    const exprs = (hints.expressions ?? []).map((x) => strip(x).replace(/[^א-ת ]/g, '').trim()).filter(Boolean);
+    const cands = candidates(t, rows, byRef, hints.words ?? [], exprs);
     const r: Result = { id: t.id, n: t.n, kind: t.kind, meaning: t.meaning, status: 'not-found', searched: cands.length, read: 0, display: FORMS[t.n]?.display };
     const d1: string[] = [];
     let best: { c: Cand; q1?: string; q2?: string; art?: string } | null = null;
@@ -289,8 +291,15 @@ async function run() {
         doubt.push({ ref: x.c.row.ref, read1: 'yes', read2: v?.verdict ?? 'no answer' });
       }
     }
-    if (!r.distinct && d1.length) r.distinct = [d1[0]];
-    const same = t.kind === 'alt' && r.distinct?.[0] === 'same' && (r.distinct?.[1] ?? 'same') === 'same';
+    if (!r.distinct && d1.length) {
+      r.distinct = [d1[0]];
+      if (t.kind === 'alt' && d1.includes('same')) {
+        // read 2 on the question alone (no place was found to show it)
+        const b = jsonObj<{ distinct?: string }>(await ask(`Talmud word ${t.word}. Main meaning on the card: "${t.main}". A dictionary (${t.sources.join(', ')}) also gives: "${t.meaning}". Is "${t.meaning}" a DISTINCT meaning of the word, or only another way of saying "${t.main}" (same sense, different wording)? JSON only: {"distinct": "distinct"|"same"|"unsure"}`, 200, 'alt read 2', STRONG));
+        r.distinct = [d1.includes('same') ? 'same' : d1[0], b?.distinct];
+      }
+    }
+    const same = t.kind === 'alt' && r.distinct?.[0] === 'same' && r.distinct?.[1] === 'same';
     if (best) {
       const c = best.c;
       Object.assign(r, {
