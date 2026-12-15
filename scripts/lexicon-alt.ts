@@ -176,7 +176,9 @@ function spanOf(row: Row, rx: RegExp, phrase: boolean, exactSk: string): { start
   }
   return null;
 }
-function candidates(t: Target, rows: Row[], byRef: Map<string, Row>, extra: string[] = [], exprs: string[] = []): Cand[] {
+const DEEP = !!process.env.ALT_DEEP || (process.env.ALT_ONLY || '').trim().startsWith('deep:');
+function candidates(t: Target, rows: Row[], byRef: Map<string, Row>, extra: string[] = [], exprs: string[] = [], forms: string[] = []): Cand[] {
+  const formRx = forms.map((f) => strip(f).replace(/[^א-ת]/g, '')).filter((f) => f.length >= 2).map((f) => new RegExp(`^${PREF}${f}[.,:;?!״"]*$`));
   const phrase = !!t.pattern ? /\s/.test(t.pattern) && !t.pattern.startsWith('^') : strip(t.word).trim().includes(' ');
   const rx = t.pattern ? new RegExp(phrase ? t.pattern.replace(/ /g, '\\s+') : t.pattern) : tokenRegex(t.word);
   const exactSk = strip(t.word).replace(/[^א-ת ]/g, '').trim();
@@ -184,8 +186,14 @@ function candidates(t: Target, rows: Row[], byRef: Map<string, Row>, extra: stri
   const out: Cand[] = [];
   const cited = new Set(t.cites.filter((c) => /:\d+$/.test(c) && byRef.has(c)));
   for (const row of rows) {
-    if (!(phrase ? rx.test(row.sk) : row.sk.split(/\s+/).some((w) => rx.test(w)))) continue;
-    const sp = spanOf(row, rx, phrase, exactSk);
+    let hitRx = rx, isPhrase = phrase;
+    if (!(phrase ? rx.test(row.sk) : row.sk.split(/\s+/).some((w) => rx.test(w)))) {
+      // deep pass: another spelling or form of the same word (e.g. אשתא for אש)
+      const f = formRx.find((x) => row.sk.split(/\s+/).some((w) => x.test(w)));
+      if (!f) continue;
+      hitRx = f; isPhrase = false;
+    }
+    const sp = spanOf(row, hitRx, isPhrase, exactSk);
     if (!sp) continue;
     const bold = (row.en.match(/<b>[\s\S]*?<\/b>/g) ?? []).join(' ').toLowerCase().split(/[^a-z]+/).map(stem);
     const all = plain(row.en).toLowerCase().split(/[^a-z]+/).map(stem);
@@ -193,7 +201,7 @@ function candidates(t: Target, rows: Row[], byRef: Map<string, Row>, extra: stri
     for (const k of ks) score += bold.includes(k) ? 2 : all.includes(k) ? 1 : 0;
     const isCited = cited.has(row.ref);
     const isExpr = exprs.some((x) => x.length > 3 && row.sk.includes(x));
-    if (score === 0 && !isCited && !isExpr && t.kind !== 'main') continue; // a Lexique word's own form is always a candidate
+    if (score === 0 && !isCited && !isExpr && t.kind !== 'main' && !DEEP) continue; // a Lexique word's own form is always a candidate
     out.push({ row, ...sp, score: score + (isCited ? 10 : 0) + (isExpr ? 8 : 0) + (RECORDED(row.amud) ? 2 : 0), cited: isCited });
   }
   return out.sort((a, b) => b.score - a.score);
@@ -241,6 +249,7 @@ type Result = {
   ref?: string; he?: string; hlStart?: number; hlEnd?: number; enHtml?: string; form?: string; exact?: boolean;
   quote?: string; artscroll?: string; recorded?: boolean; cited?: boolean; display?: string;
   doubt?: { ref: string; read1: string; read2: string }[];
+  deep?: boolean; forms?: string[];
 };
 
 async function run() {
@@ -248,7 +257,7 @@ async function run() {
   const byRef = new Map(rows.map((r) => [r.ref, r]));
   log(`Bavli: ${rows.length} sentences`);
   let list = targets();
-  const only = (process.env.ALT_ONLY || '').trim();
+  const only = (process.env.ALT_ONLY || '').trim().replace(/^deep:/, '');
   const TEST = ['a small coin', 'what is the halakhic ruling', 'how can it be that', 'Oh that', 'to vow, devote', 'debtor', 'to silence', 'behind', 'good deed', 'from the fact that'];
   if (only && only !== 'all') list = list.filter((t) => only === 'test' ? TEST.some((x) => t.meaning.startsWith(x)) && (t.kind === 'alt' || t.n === 237) : only.split(',').includes(t.id));
   log(`${list.length} meanings to search`);
@@ -266,15 +275,16 @@ async function run() {
 
   for (const t of list) {
     // English words a translation may use for this meaning (so the ranking does not depend on one wording)
-    const hints = jsonObj<{ words?: string[]; expressions?: string[] }>(await ask(`A Talmud word ${t.word} (main meaning "${t.main}") can mean "${t.meaning}". (1) List up to 10 English words or short phrases that an English translation of the Talmud (Koren-Steinsaltz) might use to render the word in that meaning. (2) List up to 6 typical expressions of the Babylonian Talmud (Hebrew/Aramaic, WITHOUT vowels, 2-5 words, exactly as they are written) in which the word, in any form, has that meaning. JSON only: {"words": ["…"], "expressions": ["…"]}`, 500, 'alt keywords', MODEL)) ?? {};
+    const hints = jsonObj<{ words?: string[]; expressions?: string[]; forms?: string[] }>(await ask(`A Talmud word ${t.word} (main meaning "${t.main}") can mean "${t.meaning}". (1) List up to 10 English words or short phrases that an English translation of the Talmud (Koren-Steinsaltz) might use to render the word in that meaning. (2) List up to 6 typical expressions of the Babylonian Talmud (Hebrew/Aramaic, WITHOUT vowels, 2-5 words, exactly as they are written) in which the word, in any form, has that meaning.${DEEP ? ` (3) List up to 10 forms of this same word as they are actually written in the Babylonian Talmud in that meaning (WITHOUT vowels, single words, without prefixes): inflections, Aramaic or Hebrew forms, emphatic forms and other spellings (for example אשתא / אישתא for אש meaning fever).` : ''} JSON only: {"words": ["…"], "expressions": ["…"]${DEEP ? ', "forms": ["…"]' : ''}}`, 600, 'alt keywords', MODEL)) ?? {};
     const exprs = (hints.expressions ?? []).map((x) => strip(x).replace(/[^א-ת ]/g, '').trim()).filter(Boolean);
-    const cands = candidates(t, rows, byRef, hints.words ?? [], exprs);
-    const r: Result = { id: t.id, n: t.n, kind: t.kind, meaning: t.meaning, status: 'not-found', searched: cands.length, read: 0, display: FORMS[t.n]?.display };
+    const forms = DEEP ? [...new Set([strip(t.word).replace(/[^א-ת ]/g, '').trim(), ...(hints.forms ?? []).map((x) => strip(x).replace(/[^א-ת]/g, ''))])].filter(Boolean) : [];
+    const cands = candidates(t, rows, byRef, hints.words ?? [], exprs, forms);
+    const r: Result = { id: t.id, n: t.n, kind: t.kind, meaning: t.meaning, status: 'not-found', searched: cands.length, read: 0, display: FORMS[t.n]?.display, ...(DEEP ? { deep: true, forms } : {}) };
     const d1: string[] = [];
     let best: { c: Cand; q1?: string; q2?: string; art?: string } | null = null;
     const doubt: Result['doubt'] = [];
     // up to 3 rounds of 15 passages for read 1; read 2 on read 1's yes (up to 4 per round)
-    for (let round = 0; round < 3 && !best; round++) {
+    for (let round = 0; round < (DEEP ? 10 : 3) && !best; round++) {
       const batch = cands.slice(round * 15, round * 15 + 15);
       if (!batch.length) break;
       r.read += batch.length;
@@ -295,6 +305,7 @@ async function run() {
         doubt.push({ ref: x.c.row.ref, read1: 'yes', read2: v?.verdict ?? 'no answer' });
       }
     }
+    if (DEEP && !best && done[t.id]?.distinct && !r.distinct) r.distinct = done[t.id].distinct;
     if (!r.distinct && d1.length) {
       r.distinct = [d1[0]];
       if (t.kind === 'alt' && d1.includes('same')) {
