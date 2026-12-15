@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T20:12:04.758Z",
+ "updated": "2026-12-15T20:13:10.168Z",
  "words": {
   "1": {
    "status": "changed",
@@ -243,7 +243,8 @@
    "doubtWhy": "Deuxième sens à valider",
    "checked": "Is it so? Who?",
    "date": "2026-12-15T02:48:56.015Z",
-   "by": "R Yechiel Jessurun"
+   "by": "alex bouhadana",
+   "mainNote": "Note sur traduction"
   },
   "17": {
    "status": "confirmed",
