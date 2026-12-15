@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:33:04.431Z",
+ "updated": "2026-12-15T01:33:10.723Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4540,6 +4540,12 @@
    "from": "Sefaria",
    "checked": "Nullification",
    "date": "2026-12-15T01:33:03.945Z",
+   "by": "R Jessurun"
+  },
+  "357": {
+   "status": "confirmed",
+   "checked": "Mixture",
+   "date": "2026-12-15T01:33:10.332Z",
    "by": "R Jessurun"
   }
  }
