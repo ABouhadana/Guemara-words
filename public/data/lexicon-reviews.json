@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:51:47.382Z",
+ "updated": "2026-12-15T00:51:57.779Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4011,6 +4011,12 @@
    ],
    "checked": "Exposition; homily",
    "date": "2026-12-15T00:51:47.098Z",
+   "by": "R Jessurun"
+  },
+  "336": {
+   "status": "confirmed",
+   "checked": "Plain meaning",
+   "date": "2026-12-15T00:51:57.488Z",
    "by": "R Jessurun"
   }
  }
