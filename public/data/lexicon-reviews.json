@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:42:46.551Z",
+ "updated": "2026-12-15T00:42:56.402Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2872,6 +2872,30 @@
    "status": "confirmed",
    "checked": "Of the kind of; similar to",
    "date": "2026-12-15T00:42:46.304Z",
+   "by": "R Jessurun"
+  },
+  "231": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "a case where",
+     "sources": [
+      "Sefaria",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "ArtScroll"
+     ],
+     "ref": "Berakhot 24a:11",
+     "he": "תַּרְגְּמַהּ רַב נַחְמָן בַּר יִצְחָק: כְּגוֹן שֶׁהָיוּ פָּנֶיהָ טוּחוֹת בַּקַּרְקַע.",
+     "hlStart": 39,
+     "hlEnd": 46,
+     "enHtml": "<b>Rav Naḥman bar Yitzḥak interpreted</b> the mishna as referring to <b>a case where her face,</b> genitals, <b>was completely covered in the ground</b> such that her posterior was covered by the ground. Therefore, proof for Rav Huna’s opinion cannot be brought from this mishna."
+    }
+   ],
+   "checked": "For example; such as",
+   "date": "2026-12-15T00:42:56.174Z",
    "by": "R Jessurun"
   }
  }
