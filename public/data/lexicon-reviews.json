@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:49:21.722Z",
+ "updated": "2026-12-15T00:49:26.046Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3741,6 +3741,12 @@
    ],
    "checked": "He conveys ownership",
    "date": "2026-12-15T00:49:21.492Z",
+   "by": "R Jessurun"
+  },
+  "294": {
+   "status": "confirmed",
+   "checked": "He declares ownerless",
+   "date": "2026-12-15T00:49:25.745Z",
    "by": "R Jessurun"
   }
  }
