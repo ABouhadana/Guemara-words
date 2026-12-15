@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:46:10.294Z",
+ "updated": "2026-12-15T00:46:16.264Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3366,6 +3366,31 @@
    "status": "confirmed",
    "checked": "Servant; slave",
    "date": "2026-12-15T00:46:10.005Z",
+   "by": "R Jessurun"
+  },
+  "271": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "Lord of Abraham! (exclamation)",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Ketubot 2a:4",
+     "he": "אָמַר רַב יוֹסֵף: מָרֵיהּ דְּאַבְרָהָם! תָּלֵי תַּנְיָא בִּדְלָא תַּנְיָא?! הֵי תַּנְיָא וְהֵי לָא תַּנְיָא? הָא תַּנְיָא וְהָא תַּנְיָא! אֶלָּא: תָּלֵי תַּנְיָא דִּמְפָרֵשׁ טַעְמָא בִּדְתַנְיָא דְּלָא מְפָרֵשׁ טַעְמָא.",
+     "hlStart": 18,
+     "hlEnd": 25,
+     "enHtml": "After citing the statements above, <b>Rav Yosef said</b> in astonishment: <b>Lord of Abraham,</b> Shmuel <b>makes</b> that which <b>is taught dependent on</b> that which <b>is not taught,</b> using the latter to explain the former. The Gemara asks: <b>Which is taught and which is not taught?</b> Both <b>this</b> mishna <b>is taught</b> and <b>that</b> mishna <b>is taught.</b> The Gemara answers: <b>Rather,</b> Shmuel <b>makes</b> the <i>halakha</i> that <b>is taught</b> in the mishna here, <b>whose reason is explicit, dependent on</b> a <i>halakha</i> that <b>is taught</b> in the later mishna, <b>whose reason is not explicit.</b> Citation of the later mishna contributed nothing to the understanding of the mishna here.",
+     "share": 0.07
+    }
+   ],
+   "checked": "His master; owner",
+   "date": "2026-12-15T00:46:16.024Z",
    "by": "R Jessurun"
   }
  }
