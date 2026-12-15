@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:43:17.255Z",
+ "updated": "2026-12-15T00:43:23.132Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2926,6 +2926,31 @@
    ],
    "checked": "As we will explain; as required",
    "date": "2026-12-15T00:43:16.975Z",
+   "by": "R Jessurun"
+  },
+  "239": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "is exacting, particular",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Yevamot 25a:10",
+     "he": "וְהָא מֵת, דְּלָאו עֲלֵיהּ קָסָמְכִינַן, דְּאָמַר מָר: אִשָּׁה דַּיְיקָא וּמִינַּסְבָא, וְקָתָנֵי: לֹא יִשָּׂא אֶת אִשְׁתּוֹ!",
+     "hlStart": 63,
+     "hlEnd": 72,
+     "enHtml": "The Gemara challenges this: <b>But</b> also in the case of a witness who said that the husband <b>died, we,</b> the court, <b>do not rely</b> solely <b>upon</b> his testimony. <b>As the Master said: A woman is exacting</b> in her investigation of the truth of the testimony that her husband died before she <b>marries</b> again, and it is primarily on that basis that she is permitted to remarry. <b>Yet it is taught that he</b> still <b>may not marry his wife.</b>",
+     "share": 0.33
+    }
+   ],
+   "checked": "It is precise; infer",
+   "date": "2026-12-15T00:43:22.889Z",
    "by": "R Jessurun"
   }
  }
