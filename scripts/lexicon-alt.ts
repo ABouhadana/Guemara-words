@@ -178,7 +178,8 @@ function spanOf(row: Row, rx: RegExp, phrase: boolean, exactSk: string): { start
 }
 // Every form of the word is searched (owner's rule, 2026-12-15). ALT_SHALLOW=1 only for tests of the old way.
 const DEEP = !process.env.ALT_SHALLOW;
-const ALL_LIMIT = 6000; // above this many places, read every place with a clue; the rest only after the owner agrees (cost shown)
+const ALL_LIMIT = 6000; // up to this many places: read them all when nothing is found
+const COMMON_READS = 3000; // above it (very common words): at most this many places with a clue (about $12); the rest only after the owner agrees
 function candidates(t: Target, rows: Row[], byRef: Map<string, Row>, extra: string[] = [], exprs: string[] = [], forms: string[] = []): Cand[] {
   const formRx = forms.map((f) => strip(f).replace(/[^א-ת]/g, '')).filter((f) => f.length >= 2).map((f) => new RegExp(`^${PREF}${f}[.,:;?!״"]*$`));
   const phrase = !!t.pattern ? /\s/.test(t.pattern) && !t.pattern.startsWith('^') : strip(t.word).trim().includes(' ');
@@ -293,7 +294,7 @@ async function run() {
     // No fixed limit: stop at the first sentence both reads confirm; otherwise read every place
     // (best clues first). Words with more than ALL_LIMIT places: every place with a clue, then stop and report.
     const clue = (c: Cand) => c.score > (RECORDED(c.row.amud) ? 2 : 0) || c.cited;
-    const toRead = cands.length <= ALL_LIMIT || process.env.ALT_READ_ALL ? cands : cands.filter(clue);
+    const toRead = cands.length <= ALL_LIMIT || process.env.ALT_READ_ALL ? cands : cands.filter(clue).slice(0, COMMON_READS);
     if (toRead.length < cands.length) r.unread = cands.length - toRead.length;
     const B = 15, PAR = 4; // 4 batches read at the same time
     for (let at = 0; at < toRead.length && !best; at += B * PAR) {

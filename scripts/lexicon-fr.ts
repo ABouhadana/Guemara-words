@@ -110,11 +110,11 @@ const STYLE = `French like a learner's lexicon entry: short (1-5 words for a mea
 async function one(w: LexW) {
   const its = items(w);
   const t = jsonObj<{ fr?: Record<string, string> }>(await ask(`Talmud vocabulary card. Word: ${w.he} (Lexique N° ${w.n}).
-Translate each item below from English into French, reading it in its Gemara sentence so the French fits how the word is used there. ${STYLE}
+Translate the English in quotes of each item below into French (only that meaning or note, NOT the sentence), reading it in its Gemara sentence so the French fits how the word is used there. ${STYLE}
 
 ${list(w, its, () => undefined)}
 
-JSON only: {"fr": {"0": "…", "1": "…"}}`, 1500, 'fr translate', MODEL));
+Give one French for every item, numbered as below. JSON only: {"fr": {"0": "…", "1": "…"}}`, 3000, 'fr translate', MODEL));
   const draft = its.map((it, i) => (it.kind === 'main-check' ? it.fr : t?.fr?.[String(i)]) ?? '');
   const c = jsonObj<{ items?: Record<string, { ok?: boolean; fr?: string; why?: string }> }>(await ask(`You check the French of a Talmud vocabulary card. Word: ${w.he} (Lexique N° ${w.n}).
 For each item: does the French render the English faithfully, as the word is used in its Gemara sentence? ${STYLE}
