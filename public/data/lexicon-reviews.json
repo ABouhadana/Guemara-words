@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:44:34.435Z",
+ "updated": "2026-12-15T00:44:41.807Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3204,6 +3204,33 @@
    ],
    "checked": "Son",
    "date": "2026-12-15T00:44:34.188Z",
+   "by": "R Jessurun"
+  },
+  "258": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "Abba, a personal name",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "ref": "Beitzah 25a:17",
+     "he": "וְהָא תָּנֵי רַבִּי חִיָּיא: מְקוֹם טְבִיחָתָהּ מַמָּשׁ. אֶלָּא, רָמֵי בַּר אַבָּא",
+     "hlStart": 76,
+     "hlEnd": 82,
+     "enHtml": "<b>But didn’t Rabbi Ḥiyya teach: From the actual place where</b> the animal <b>is slaughtered? Rather,</b> the Gemara rejects the previous explanation and says that <b>Rami bar Abba</b>",
+     "share": 0.37
+    }
+   ],
+   "checked": "Father; title",
+   "date": "2026-12-15T00:44:41.571Z",
    "by": "R Jessurun"
   }
  }
