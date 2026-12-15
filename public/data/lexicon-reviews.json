@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:48:11.829Z",
+ "updated": "2026-12-15T00:48:23.101Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3603,6 +3603,12 @@
    ],
    "checked": "He deems liable",
    "date": "2026-12-15T00:48:11.580Z",
+   "by": "R Jessurun"
+  },
+  "285": {
+   "status": "confirmed",
+   "checked": "He exempts",
+   "date": "2026-12-15T00:48:22.546Z",
    "by": "R Jessurun"
   }
  }
