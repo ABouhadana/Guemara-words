@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:52:22.977Z",
+ "updated": "2026-12-15T00:52:27.449Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4091,6 +4091,12 @@
    ],
    "checked": "He stated anonymously; closed",
    "date": "2026-12-15T00:52:22.705Z",
+   "by": "R Jessurun"
+  },
+  "347": {
+   "status": "confirmed",
+   "checked": "Anonymous mishna",
+   "date": "2026-12-15T00:52:26.934Z",
    "by": "R Jessurun"
   }
  }
