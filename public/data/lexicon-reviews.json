@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T02:49:14.366Z",
+ "updated": "2026-12-15T02:49:40.082Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4293,8 +4293,8 @@
    "from": "Sefaria",
    "doubt": true,
    "checked": "Textual supports",
-   "date": "2026-12-15T00:51:03.284Z",
-   "by": "R Jessurun"
+   "date": "2026-12-15T02:49:39.853Z",
+   "by": "R Yechiel Jessurun"
   },
   "330": {
    "status": "confirmed",
