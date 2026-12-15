@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:37:26.191Z",
+ "updated": "2026-12-15T01:37:29.224Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -5016,6 +5016,12 @@
    "status": "confirmed",
    "checked": "A refutation of Rav",
    "date": "2026-12-15T01:37:25.964Z",
+   "by": "R Jessurun"
+  },
+  "481": {
+   "status": "confirmed",
+   "checked": "Shall we say it is a tannaitic dispute?",
+   "date": "2026-12-15T01:37:28.929Z",
    "by": "R Jessurun"
   }
  }
