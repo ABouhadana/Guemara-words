@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:41:54.950Z",
+ "updated": "2026-12-15T00:42:01.116Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2742,6 +2742,31 @@
    "status": "confirmed",
    "checked": "Individual; lone opinion",
    "date": "2026-12-15T00:41:54.569Z",
+   "by": "R Jessurun"
+  },
+  "220": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "the public, the masses",
+     "sources": [
+      "Sefaria",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Sefaria",
+      "ArtScroll"
+     ],
+     "ref": "Beitzah 16b:13",
+     "he": "כֵּיוָן דְּמִקַּלְקְלִי בַּהּ רַבִּים,",
+     "hlStart": 30,
+     "hlEnd": 37,
+     "enHtml": "The Gemara answers: <b>Since it corrupts</b> the behavior of <b>the masses,</b> as, if they refrain from preparing a joining of courtyards on the Festival although it is permitted to do so, they might mistakenly carry from one domain to another on Shabbat,",
+     "share": 0.6
+    }
+   ],
+   "checked": "Many; majority",
+   "date": "2026-12-15T00:42:00.767Z",
    "by": "R Jessurun"
   }
  }
