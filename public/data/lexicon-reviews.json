@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:14:32.728Z",
+ "updated": "2026-12-15T00:14:41.152Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -988,10 +988,48 @@
    "by": "R Yechiel Jessurun"
   },
   "76": {
-   "checked": "There is",
-   "date": "2026-12-13T04:21:54.216Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "he has",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE"
+     ],
+     "ref": "Avodah Zarah 6a:16",
+     "he": "וְכִי אִית לֵיהּ לָא עָבַר מִשּׁוּם ״עִוֵּר לֹא תִתֵּן מִכְשֹׁל״? וְהָתַנְיָא: אָמַר רַבִּי נָתָן:",
+     "hlStart": 6,
+     "hlEnd": 10,
+     "enHtml": "The Gemara challenges: <b>And</b> even <b>if he</b> already <b>has</b> his own animal, does <b>not</b> one who assists him <b>transgress due to</b> the command: <b>“You shall not put a stumbling block</b> before <b>the blind”? But isn’t it taught</b> in a <i>baraita</i> that <b>Rabbi Natan said:</b>",
+     "share": 0.57
+    },
+    {
+     "text": "who accepts the opinion",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Jastrow"
+     ],
+     "ref": "Zevachim 50b:3",
+     "he": "הָנִיחָא לְמַאן דְּאִית לֵיהּ דְּרַב פָּפָּא; אֶלָּא לְמַאן דְּלֵית לֵיהּ דְּרַב פָּפָּא, מַאי אִיכָּא לְמֵימַר?",
+     "hlStart": 19,
+     "hlEnd": 23,
+     "enHtml": "The Gemara clarifies: <b>This works out well according to the one who accepts</b> the statement <b>of Rav Pappa. But according to the one who does not accept</b> the statement <b>of Rav Pappa,</b> i.e., Mar Zutra, son of Rav Mari, <b>what is there to say?</b>",
+     "share": 0.13
+    }
+   ],
+   "checked": "There is",
+   "date": "2026-12-15T00:14:40.950Z",
+   "by": "R Yechiel Jessurun"
   },
   "77": {
    "checked": "There is not",
