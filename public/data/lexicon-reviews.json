@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:30:20.242Z",
+ "updated": "2026-12-15T00:30:26.120Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1822,10 +1822,29 @@
    "by": "Rav Yeshurun"
   },
   "148": {
-   "checked": "Prohibition",
-   "date": "2026-12-13T04:29:35.746Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "a prohibited substance absorbed",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Chullin 111b:8",
+     "he": "מַאי טַעְמָא? אָמַר אַבָּיֵי: הַאי – הֶיתֵּרָא בָּלַע, וְהַאי – אִיסּוּרָא בָּלַע.",
+     "hlStart": 64,
+     "hlEnd": 74,
+     "enHtml": "The Gemara asks: <b>What is the reason</b> to distinguish between blood absorbed in a bowl and fat absorbed by the radish? <b>Abaye said: This</b> radish <b>absorbed a permitted</b> substance, as the fat on the knife is permitted for consumption by itself, <b>but that</b> bowl in which meat was salted <b>absorbed a prohibited</b> substance, i.e., blood.",
+     "share": 0.13
+    }
+   ],
+   "checked": "Prohibition",
+   "date": "2026-12-15T00:30:25.896Z",
+   "by": "R Yechiel Jessurun"
   },
   "149": {
    "checked": "Money; monetary law",
