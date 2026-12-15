@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:40:42.243Z",
+ "updated": "2026-12-15T01:40:45.227Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -5274,6 +5274,12 @@
    "status": "confirmed",
    "checked": "A refutation of Rav",
    "date": "2026-12-15T01:37:25.964Z",
+   "by": "R Jessurun"
+  },
+  "479": {
+   "status": "confirmed",
+   "checked": "Shall we say this supports him?",
+   "date": "2026-12-15T01:40:44.928Z",
    "by": "R Jessurun"
   },
   "480": {
