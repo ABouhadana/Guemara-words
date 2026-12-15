@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:39:14.217Z",
+ "updated": "2026-12-15T01:39:19.520Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4878,6 +4878,12 @@
    "status": "confirmed",
    "checked": "Single witness",
    "date": "2026-12-15T01:39:13.986Z",
+   "by": "R Jessurun"
+  },
+  "413": {
+   "status": "confirmed",
+   "checked": "Conspiring witnesses",
+   "date": "2026-12-15T01:39:19.195Z",
    "by": "R Jessurun"
   },
   "414": {
