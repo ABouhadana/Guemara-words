@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:15:21.136Z",
+ "updated": "2026-12-15T00:15:29.384Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1185,10 +1185,28 @@
    "by": "Rav Yeshurun"
   },
   "86": {
-   "checked": "Those",
-   "date": "2026-12-13T04:22:13.173Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "certain",
+     "sources": [
+      "ArtScroll"
+     ],
+     "badges": [
+      "ArtScroll"
+     ],
+     "ref": "Berakhot 10a:2",
+     "he": "הָנְהוּ בִּרְיוֹנֵי דַּהֲווֹ בְּשִׁבָבוּתֵיהּ דְּרַבִּי מֵאִיר וַהֲווֹ קָא מְצַעֲרוּ לֵיהּ טוּבָא. הֲוָה קָא בָּעֵי רַבִּי מֵאִיר רַחֲמֵי עִלָּוַיְהוּ כִּי הֵיכִי דְּלֵימוּתוּ. אָמְרָה לֵיהּ בְּרוּרְיָא דְּבֵיתְהוּ: מַאי דַּעְתָּךְ — מִשּׁוּם דִּכְתִיב ״יִתַּמּוּ חַטָּאִים״, מִי כְּתִיב ״חוֹטְאִים״? ״חַטָּאִים״ כְּתִיב.",
+     "hlStart": 0,
+     "hlEnd": 7,
+     "enHtml": "With regard to the statement of Rabbi Yehuda, son of Rabbi Shimon ben Pazi, that David did not say <i>Halleluya</i> until he saw the downfall of the wicked, the Gemara relates: <b>There were these hooligans in Rabbi Meir’s neighborhood who caused him a great deal of anguish. Rabbi Meir prayed for</b> God to have <b>mercy on them, that they should die. Rabbi Meir’s wife, Berurya, said to him: What is your thinking?</b> On what basis do you pray for the death of these hooligans? Do you base yourself on the verse, <b>as it is written: “Let sins cease from the land”</b> (Psalms 104:35), which you interpret to mean that the world would be better if the wicked were destroyed? But <b>is it written,</b> let <b>sinners</b> cease?” Let <b>sins</b> cease, <b>is written.</b> One should pray for an end to their transgressions, not for the demise of the transgressors themselves.",
+     "share": 0.53,
+     "srcText": "There were certain boors ‘in R' Meir's neighborhood"
+    }
+   ],
+   "checked": "Those",
+   "date": "2026-12-15T00:15:29.151Z",
+   "by": "R Yechiel Jessurun"
   },
   "87": {
    "checked": "I; me",
