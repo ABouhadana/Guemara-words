@@ -133,7 +133,7 @@ JSON only: {"items": {"0": {"ok": true}, "1": {"ok": false, "fr": "…", "why": 
 
 async function run() {
   if (!KEY) throw new Error('ANTHROPIC_API_KEY missing');
-  const only = (process.env.FR_ONLY || '').split(',').map((x) => x.trim()).filter(Boolean).map(Number);
+  const only = (process.env.FR_ONLY || '').split(',').map((x) => x.trim()).map(Number).filter((x) => Number.isFinite(x) && x > 0);
   const words = WORDS.filter((w) => !only.length || only.includes(w.n));
   const file = path.join(RES, 'lexicon-fr.json');
   const done: Record<string, unknown> = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
