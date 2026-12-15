@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:36:51.351Z",
+ "updated": "2026-12-15T01:36:54.010Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4950,6 +4950,12 @@
    "status": "confirmed",
    "checked": "Legally incompetent person",
    "date": "2026-12-15T01:36:51.029Z",
+   "by": "R Jessurun"
+  },
+  "465": {
+   "status": "confirmed",
+   "checked": "Deaf person; historical legal category",
+   "date": "2026-12-15T01:36:53.764Z",
    "by": "R Jessurun"
   }
  }
