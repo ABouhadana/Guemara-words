@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:51:02.859Z",
+ "updated": "2026-12-15T00:51:05.077Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3931,10 +3931,12 @@
    "by": "R Jessurun"
   },
   "329": {
-   "status": "draft",
-   "checked": "Textual supports",
-   "date": "2026-12-15T00:51:02.859Z",
+   "status": "changed",
+   "meaning": "ordain him",
+   "from": "Sefaria",
    "doubt": true,
+   "checked": "Textual supports",
+   "date": "2026-12-15T00:51:03.284Z",
    "by": "R Jessurun"
   }
  }
