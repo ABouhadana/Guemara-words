@@ -182,11 +182,7 @@ export function editorToken(): Promise<string | null> {
   if (!editorP) {
     editorP = (async () => {
       const t = (await loadSettings()).githubToken?.trim();
-      if (t && (await checkEditor(t)).ok) return t;
-      // TEMPORARY (owner, 2026-12-14): editing open to every user with a shared token set at build time
-      // (GitHub secret SHARED_EDITOR_TOKEN). Remove the secret, or this block, to close editing again.
-      const shared = process.env.EXPO_PUBLIC_SHARED_EDITOR_TOKEN?.trim();
-      return shared && (await checkEditor(shared)).ok ? shared : null;
+      return t && (await checkEditor(t)).ok ? t : null;
     })();
   }
   return editorP;
