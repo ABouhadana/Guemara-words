@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:43:54.618Z",
+ "updated": "2026-12-15T00:44:04.023Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3045,6 +3045,50 @@
    ],
    "checked": "Detail; particular",
    "date": "2026-12-15T00:43:54.340Z",
+   "by": "R Jessurun"
+  },
+  "248": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "multiple garments of the High Priest",
+     "sources": [
+      "Sefaria",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Jastrow · cites this page"
+     ],
+     "ref": "Yoma 5a:11",
+     "he": "אַשְׁכְּחַן רִיבּוּי שִׁבְעָה לְכַתְּחִלָּה, מְשִׁיחָה שִׁבְעָה לְכַתְּחִלָּה מְנָא לַן?",
+     "hlStart": 12,
+     "hlEnd": 20,
+     "enHtml": "The Gemara asks: <b>We found</b> a source for the fact that when the High Priest is appointed, there is a requirement of donning <b>multiple</b> garments for <b>seven</b> days <b><i>ab initio</i>;</b> however, <b>from where do we</b> derive the requirement of <b>anointment</b> for <b>seven</b> days <b><i>ab initio</i>?</b> According to Ravina, there is a requirement to anoint the priest on each of the seven days <i>ab initio</i>, even though failure to do so does not invalidate the offering throughout the generations. From where is that requirement derived?",
+     "share": 0.27
+    },
+    {
+     "text": "greater number, abundance",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Frank"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE · context",
+      "Frank"
+     ],
+     "ref": "Zevachim 89b:18",
+     "he": "חַטָּאת קוֹדֶמֶת כּוּ׳. אַדְּרַבָּה – אָשָׁם קָדֵים, שֶׁכֵּן יֵשׁ לוֹ קִיצְּבָה! אֲפִילּוּ הָכִי, רִיבּוּי דְּמִזְבֵּחַ עֲדִיף.",
+     "hlStart": 98,
+     "hlEnd": 106,
+     "enHtml": "§ The mishna teaches: <b>A sin offering precedes</b> a guilt offering due to the fact that its blood is placed on the four corners of the altar and the remainder of its blood is poured on the base of the altar. The Gemara challenges: <b>On the contrary,</b> the <b>guilt offering</b> should <b>precede</b> the sin offering, <b>as it has a fixed</b> minimal <b>value</b> of two shekels, as stated in the Torah (see Leviticus 5:15), whereas the sin offering has no minimal value. The Gemara explains: <b>Even so,</b> the fact that the sin offering requires <b>more</b> placements of the blood <b>on the altar</b> is of <b>greater</b> importance.",
+     "share": 0.18
+    }
+   ],
+   "checked": "Amplification; inclusion",
+   "date": "2026-12-15T00:44:03.781Z",
    "by": "R Jessurun"
   }
  }
