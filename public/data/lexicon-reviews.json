@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:51:57.779Z",
+ "updated": "2026-12-15T00:52:06.097Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4017,6 +4017,35 @@
    "status": "confirmed",
    "checked": "Plain meaning",
    "date": "2026-12-15T00:51:57.488Z",
+   "by": "R Jessurun"
+  },
+  "337": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "it teaches us",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll",
+      "Frank"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll · context",
+      "Frank"
+     ],
+     "ref": "Berakhot 24a:22",
+     "he": "אִי הָכִי מַאי לְמֵימְרָא? מַהוּ דְתֵימָא תִּיבְעֵי הַנָּחָה כְּסֵפֶר תּוֹרָה — קָא מַשְׁמַע לַן.",
+     "hlStart": 84,
+     "hlEnd": 92,
+     "enHtml": "The Gemara asks: <b>If so, what</b> is the purpose <b>to relate</b> that incident? The Gemara replies: <b>Lest you say</b> that phylacteries <b>would require placement</b> atop a surface, <b>as</b> is the custom with <b>a Torah scroll.</b> Therefore, <b>it teaches us</b> that this is unnecessary.",
+     "share": 0.67
+    }
+   ],
+   "checked": "It indicates; implies",
+   "date": "2026-12-15T00:52:05.796Z",
    "by": "R Jessurun"
   }
  }
