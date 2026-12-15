@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:51:05.077Z",
+ "updated": "2026-12-15T00:51:10.266Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3937,6 +3937,12 @@
    "doubt": true,
    "checked": "Textual supports",
    "date": "2026-12-15T00:51:03.284Z",
+   "by": "R Jessurun"
+  },
+  "330": {
+   "status": "confirmed",
+   "checked": "Scriptural support; conditional undertaking",
+   "date": "2026-12-15T00:51:10.007Z",
    "by": "R Jessurun"
   }
  }
