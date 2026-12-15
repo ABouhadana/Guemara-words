@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:51:39.024Z",
+ "updated": "2026-12-15T00:51:47.382Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3986,6 +3986,31 @@
    ],
    "checked": "He expounds",
    "date": "2026-12-15T00:51:38.723Z",
+   "by": "R Jessurun"
+  },
+  "335": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "taught it publicly",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE · context"
+     ],
+     "ref": "Avodah Zarah 28a:5",
+     "he": "תָּא שְׁמַע: רַבִּי יוֹחָנָן חָשׁ בְּצַפְדִּינָא, אֲזַל לְגַבַּהּ דְּהַהִיא מַטְרוֹנִיתָא, עֲבַדָה חַמְשָׁא וּמַעֲלֵי שַׁבְּתָא. אֲמַר לַהּ: לְמָחָר מַאי? אֲמַרָה לֵיהּ: לָא צְרִיכַתְּ. אִי צְרִיכְנָא מַאי? אֲמַרָה: אִשְׁתְּבַע לִי דְּלָא מְגַלֵּית. אִישְׁתְּבַע לַהּ: ״לֵאלָהָא יִשְׂרָאֵל לָא מְגַלֵּינָא״. גַּלִּיָיהּ לֵיהּ, לִמְחַר נְפַק דַּרְשַׁהּ בְּפִירְקָא.",
+     "hlStart": 341,
+     "hlEnd": 351,
+     "enHtml": "The Gemara suggests a different proof: <b>Come</b> and <b>hear</b> the following incident: <b>Rabbi Yoḥanan suffered</b> from the illness <b><i>tzafdina</i>,</b> which affects the teeth and gums. <b>He went to a certain</b> gentile <b>matron</b> who was a well-known healer. <b>She prepared</b> a medicine for him on <b>Thursday and Friday.</b> Rabbi Yoḥanan <b>said to her: What</b> shall I do <b>tomorrow,</b> on Shabbat, when I cannot come to collect the medicine from you? <b>She said to him: You will not need</b> it. Rabbi Yoḥanan asked her: <b>If I do need</b> it, <b>what</b> shall I do? <b>She said to him: Take an oath to me that you will not reveal</b> the remedy, and I will tell you, so that you can prepare it yourself should you need it. Rabbi Yoḥanan <b>took an oath to her: To the God of the Jews, I will not reveal it. She revealed</b> the remedy <b>to him. On the following day</b> Rabbi Yoḥanan <b>went out and taught it publicly,</b> revealing the secret of the remedy.",
+     "share": 0.25
+    }
+   ],
+   "checked": "Exposition; homily",
+   "date": "2026-12-15T00:51:47.098Z",
    "by": "R Jessurun"
   }
  }
