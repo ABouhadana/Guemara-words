@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:11:23.515Z",
+ "updated": "2026-12-15T01:11:27.087Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3152,6 +3152,12 @@
    "status": "confirmed",
    "checked": "Juxtaposition; analogy",
    "date": "2026-12-15T01:11:23.284Z",
+   "by": "R Jessurun"
+  },
+  "244": {
+   "status": "confirmed",
+   "checked": "Verbal analogy",
+   "date": "2026-12-15T01:11:26.832Z",
    "by": "R Jessurun"
   },
   "246": {
