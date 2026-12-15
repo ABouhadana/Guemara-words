@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:16:43.853Z",
+ "updated": "2026-12-15T00:16:49.559Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -1332,10 +1332,27 @@
    "by": "R Yechiel Jessurun"
   },
   "95": {
-   "checked": "Hers; her own",
-   "date": "2026-12-13T04:22:35.814Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "herself",
+     "sources": [
+      "Steinsaltz HE"
+     ],
+     "badges": [
+      "Steinsaltz HE"
+     ],
+     "ref": "Yevamot 10b:10",
+     "he": "וַעֲלֵהּ דִּידַהּ, הוּא דְּקָאֵי בְּ״לֹא יִבְנֶה״, הָא צָרָה — כִּדְקָיְימָא קָיְימָא.",
+     "hlStart": 9,
+     "hlEnd": 17,
+     "enHtml": "<b>And</b> furthermore, only <b>with regard to her,</b> the <i>ḥalutza</i>, <b>does he stand</b> liable <b>for: Does not build up,</b> but as for <b>the rival wife,</b> who did not perform <i>ḥalitza</i>, <b>where</b> all the brothers <b>stood</b> before, <b>they stand</b> now. Just as before her rival wife performed <i>ḥalitza</i> she was forbidden on pain of <i>karet</i>, the same applies after the <i>ḥalitza</i>, both for the man who performed <i>ḥalitza</i> and his brothers.",
+     "srcText": "עלה דידה [ועליה עצמה]"
+    }
+   ],
+   "checked": "Hers; her own",
+   "date": "2026-12-15T00:16:49.338Z",
+   "by": "R Yechiel Jessurun"
   },
   "96": {
    "checked": "Ours",
