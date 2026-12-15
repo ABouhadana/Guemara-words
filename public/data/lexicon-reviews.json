@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:53:35.312Z",
+ "updated": "2026-12-15T00:53:39.418Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2802,6 +2802,12 @@
    "status": "confirmed",
    "checked": "Middle clause",
    "date": "2026-12-15T00:41:48.396Z",
+   "by": "R Jessurun"
+  },
+  "217": {
+   "status": "confirmed",
+   "checked": "From where are these matters derived?",
+   "date": "2026-12-15T00:53:39.060Z",
    "by": "R Jessurun"
   },
   "219": {
