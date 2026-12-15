@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:39:11.140Z",
+ "updated": "2026-12-15T01:39:14.217Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -4872,6 +4872,12 @@
    "status": "confirmed",
    "checked": "Vow",
    "date": "2026-12-15T01:35:21.449Z",
+   "by": "R Jessurun"
+  },
+  "412": {
+   "status": "confirmed",
+   "checked": "Single witness",
+   "date": "2026-12-15T01:39:13.986Z",
    "by": "R Jessurun"
   },
   "414": {
