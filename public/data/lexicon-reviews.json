@@ -1,13 +1,16 @@
 {
- "updated": "2026-12-15T20:12:02.730Z",
+ "updated": "2026-12-15T20:12:04.758Z",
  "words": {
   "1": {
-   "status": "confirmed",
+   "status": "changed",
+   "meaning": "Mot test",
+   "from": "own",
+   "mainFr": "Test de contrôle technique",
+   "mainNote": "Note test 122",
    "doubt": true,
    "checked": "What? Which?",
-   "date": "2026-12-15T19:16:57.922Z",
-   "by": "alex bouhadana",
-   "mainNote": "Note test 122"
+   "date": "2026-12-15T20:12:03.752Z",
+   "by": "alex bouhadana"
   },
   "2": {
    "status": "confirmed",
