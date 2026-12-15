@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:39:33.192Z",
+ "updated": "2026-12-15T00:40:16.345Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2316,8 +2316,20 @@
   },
   "182": {
    "status": "confirmed",
+   "extras": [
+    {
+     "text": "Desagrement",
+     "sources": [],
+     "own": true,
+     "ref": "Keritot 11b:13",
+     "he": "וּמַאי קָמַשְׁמַע לַן? מִסֵּיפָא שָׁמְעַתְּ מִינַּהּ! הָא קָמַשְׁמַע לַן: דָּבָר זֶה מַחְלוֹקֶת רַבִּי מֵאִיר וְרַבָּנַן, וְהוּא דְּקָמַכְחֵישׁ לְהוּ.",
+     "hlStart": 85,
+     "hlEnd": 95,
+     "enHtml": "The Gemara asks: <b>And</b> according to this answer, <b>what</b> does the <i>tanna</i> <b>teach us</b> in the first clause? <b>From the latter clause you</b> already <b>learn</b> that according to Rabbi Meir, one is liable to bring a sin offering as a result of the testimony of two witnesses, even if he contradicts them. The Gemara answers: The latter clause is clarifying the first clause, and <b>this</b> is what it <b>teaches us: This matter</b> that was stated in the first clause is actually the subject of <b>a dispute</b> between <b>Rabbi Meir and the Rabbis, and that</b> dispute pertains to a case <b>where he contradicts their</b> testimony."
+    }
+   ],
    "checked": "Dispute",
-   "date": "2026-12-15T00:39:32.852Z",
+   "date": "2026-12-15T00:40:15.286Z",
    "by": "R Jessurun"
   },
   "183": {
