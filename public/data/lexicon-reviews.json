@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:35:20.914Z",
+ "updated": "2026-12-15T00:35:26.558Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2118,10 +2118,31 @@
    "by": "Rav Yeshurun"
   },
   "171": {
-   "checked": "The Master",
-   "date": "2026-12-13T04:30:16.367Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "and the other Sage holds",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "ArtScroll"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "Steinsaltz HE · context",
+      "ArtScroll"
+     ],
+     "ref": "Beitzah 19a:6",
+     "he": "וּמָר סָבַר: מֵחֲמַת מְלַאכְתּוֹ הוּא דְּקָרָהֵיט.",
+     "hlStart": 2,
+     "hlEnd": 5,
+     "enHtml": "<b>And</b> this <b>Sage,</b> Rabbi Shimon Shezuri, <b>holds</b> that perhaps <b>he is running due to his work</b> that he has not finished on time, and not necessarily because he knows that the purification of his vessel requires sunset. He believes that he may use the vessel immediately upon immersion; therefore, the Sages decreed that one should never immerse vessels during twilight.",
+     "share": 0.23
+    }
+   ],
+   "checked": "The Master",
+   "date": "2026-12-15T00:35:26.369Z",
+   "by": "R Jessurun"
   },
   "172": {
    "checked": "The Rabbis; the Sages",
