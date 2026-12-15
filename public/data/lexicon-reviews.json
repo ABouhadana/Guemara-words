@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:35:48.875Z",
+ "updated": "2026-12-15T00:35:55.309Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -2244,10 +2244,32 @@
    "by": "Rav Yeshurun"
   },
   "177": {
-   "checked": "Conclusion",
-   "date": "2026-12-13T04:30:27.791Z",
    "status": "confirmed",
-   "by": "Rav Yeshurun"
+   "extras": [
+    {
+     "text": "in the end, eventual outcome",
+     "sources": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Jastrow",
+      "Frank"
+     ],
+     "badges": [
+      "Sefaria",
+      "Steinsaltz HE",
+      "Jastrow",
+      "Frank"
+     ],
+     "ref": "Megillah 14b:2",
+     "he": "״דָּמִים״ — תַּרְתֵּי מַשְׁמַע! אֶלָּא מְלַמֵּד שֶׁגִּילְּתָה אֶת שׁוֹקָהּ וְהָלַךְ לְאוֹרָהּ שָׁלֹשׁ פַּרְסָאוֹת, אָמַר לַהּ: הִשָּׁמְעִי לִי! אָמְרָה לוֹ: ״לֹא תִהְיֶה זֹאת לְךָ לְפוּקָה״. ״זֹאת״ — מִכְּלָל דְּאִיכָּא אַחֲרִיתִי, וּמַאי נִיהוּ? מַעֲשֶׂה דְּבַת שֶׁבַע. וּמַסְּקָנָא הָכִי הֲוַאי.",
+     "hlStart": 273,
+     "hlEnd": 283,
+     "enHtml": "The Gemara asks: The plural term <b><i>damim</i>,</b> literally, bloods, <b>indicates two.</b> Why did David not use the singular term <i>dam</i>? <b>Rather, this teaches that</b> Abigail <b>revealed her thigh,</b> and he lusted after her, <b>and he went three parasangs by the fire</b> of his desire for her, and <b>said to her: Listen to me,</b> i.e., listen to me and allow me to be intimate with you. Abigail then <b>said to him: “Let this not be a stumbling block for you”</b> (I Samuel 25:31). <b>By inference,</b> from the word <b>“this,”</b> it can be understood that <b>there is someone else</b> who will in fact be a stumbling block for him, <b>and what is</b> this referring to? <b>The incident involving Bathsheba. And in the end this is what was,</b> as indeed he stumbled with Bathsheba. This demonstrates that Abigail was a prophetess, as she knew that this would occur. This also explains why David blessed Abigail for keeping him from being responsible for two incidents involving blood that day: Abigail’s menstrual blood and the shedding of Nabal’s blood."
+    }
+   ],
+   "checked": "Conclusion",
+   "date": "2026-12-15T00:35:55.117Z",
+   "by": "R Jessurun"
   },
   "178": {
    "checked": "Reasoning; logical argument",
