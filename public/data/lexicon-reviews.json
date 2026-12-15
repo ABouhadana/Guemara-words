@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T01:41:19.821Z",
+ "updated": "2026-12-15T01:41:23.142Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -5376,6 +5376,12 @@
    "status": "confirmed",
    "checked": "To teach us",
    "date": "2026-12-15T01:41:19.470Z",
+   "by": "R Jessurun"
+  },
+  "496": {
+   "status": "confirmed",
+   "checked": "Two things; two points",
+   "date": "2026-12-15T01:41:22.736Z",
    "by": "R Jessurun"
   },
   "497": {
