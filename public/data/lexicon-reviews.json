@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:43:46.718Z",
+ "updated": "2026-12-15T00:43:54.618Z",
  "words": {
   "1": {
    "status": "confirmed",
@@ -3018,6 +3018,33 @@
    ],
    "checked": "Generalization; at all",
    "date": "2026-12-15T00:43:46.480Z",
+   "by": "R Jessurun"
+  },
+  "247": {
+   "status": "confirmed",
+   "extras": [
+    {
+     "text": "to exclude",
+     "sources": [
+      "Sefaria",
+      "ArtScroll",
+      "Jastrow"
+     ],
+     "badges": [
+      "Sefaria · context",
+      "ArtScroll · context",
+      "Jastrow"
+     ],
+     "ref": "Berakhot 11a:13",
+     "he": "הָהוּא מִבְּעֵי לְהוּ — פְּרָט לִשְׁלוּחֵי מִצְוָה.",
+     "hlStart": 24,
+     "hlEnd": 30,
+     "enHtml": "The Gemara answers: Beit Shammai <b>need this</b> passage in order to <b>exclude one who is on the path</b> to perform <b>a mitzva</b> from the obligation to recite <i>Shema</i>.",
+     "share": 0.93
+    }
+   ],
+   "checked": "Detail; particular",
+   "date": "2026-12-15T00:43:54.340Z",
    "by": "R Jessurun"
   }
  }
