@@ -8,6 +8,7 @@ import { addDays, todayISO } from '../lib/storage';
 import { LEXICON, isDecided, loadDecisions } from '../lib/lexicon';
 import { dafStatus } from '../lib/prepare';
 import { editorToken } from '../lib/corrections';
+import WordLookup from './WordLookup';
 import { BrandFooter, BrandHeader, GOLD, GOLD_INK, NAVY, SERIF } from '../components/brand';
 import { CORE_DEFAULT, nextTest, READY_SHARE, stageCounts, stageOf, Study, testsDue } from '../lib/study';
 
@@ -85,6 +86,8 @@ export default function HomeScreen({ profile, go, onProfile }: { profile: Profil
       })}
 
       <Week history={history} st={st} />
+
+      <WordLookup />
 
       {/* ---------- This daf ---------- */}
       <Card style={{ borderTopWidth: 4, borderTopColor: NAVY }}>
