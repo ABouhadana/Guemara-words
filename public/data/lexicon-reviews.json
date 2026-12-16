@@ -1,16 +1,13 @@
 {
- "updated": "2026-12-15T21:38:28.540Z",
+ "updated": "2026-12-16T18:37:25.650Z",
  "words": {
   "1": {
-   "status": "changed",
-   "meaning": "Test Teat",
-   "from": "own",
-   "mainFr": "Tétine d'essai",
+   "status": "confirmed",
    "mainNote": "Note test",
    "doubt": true,
    "checked": "What? Which?",
-   "date": "2026-12-15T20:14:27.196Z",
-   "by": "alex bouhadana"
+   "date": "2026-12-16T18:37:25.192Z",
+   "by": "Bouhadana Alexandre"
   },
   "2": {
    "status": "confirmed",
