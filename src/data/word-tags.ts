@@ -3,6 +3,8 @@
 // src  : 'rashi' = mot propre à Rachi ; 'comm' = mot surtout employé par Rachi et Tossafot (rare dans la Guémara).
 // Classement établi d'après l'usage courant ; il peut être corrigé ici à tout moment.
 
+import { LEX_LANG } from './lex-lang';
+
 export type Lang = 'ar' | 'he' | 'both';
 export type Src = 'rashi' | 'comm';
 export type WordTag = { lang: Lang; src?: Src };
@@ -46,8 +48,23 @@ export function setCountedTags(t: CountedTags) {
   }
 }
 
-/** Étiquette d'une fiche (« m:12 ») ; les mots de la page n'en ont pas. */
+/** Rashi/Tosafot labels of the Lexique words, counted in the Sefaria export (public/data/lex-tags.json). */
+const LEX_SRC: Record<number, Src> = {};
+export function setLexCountedTags(t: CountedTags) {
+  for (const [n, v] of Object.entries(t)) {
+    if (v.src) LEX_SRC[Number(n)] = v.src;
+    else delete LEX_SRC[Number(n)];
+  }
+}
+
+/** Étiquette d'une fiche (« m:12 », « lx:12 ») ; les mots de la page n'en ont pas. */
 export function tagFor(id: string): WordTag | null {
+  if (id.startsWith('lx:')) {
+    const n = Number(id.slice(3));
+    const lang = LEX_LANG[n];
+    if (!lang) return null;
+    return LEX_SRC[n] ? { lang, src: LEX_SRC[n] } : { lang };
+  }
   if (!id.startsWith('m:')) return null;
   return WORD_TAGS[Number(id.slice(2))] ?? null;
 }
