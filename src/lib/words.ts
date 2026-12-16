@@ -63,6 +63,9 @@ export type WordEntry = {
   mark?: 'reviewed' | 'unreviewed'; // daf terms: shown to learners as ✓ Reviewed / Not yet reviewed
   via?: string; // validated elsewhere: "Core N° 105" or "Beitzah 14a"
   coreN?: number; // the Core word (Lexique N°) this card is, or matches on the daf
+  abbr?: string; // abbreviation of the word (מ״ט), shown in a quiet line under the word
+  alsoWritten?: string; // another spelling, shown in the same quiet line
+  more?: { label: string; he?: string; text: string }[]; // rows of the card's More sheet (same meaning, don't confuse, root…)
 };
 
 export type Located = { segment: Segment; match: Match; source: Source };
