@@ -1,0 +1,26 @@
+name: Rashi/Tosafot labels of the Lexique words
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx tsx scripts/lex-tags.ts
+      - name: Commit the labels
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/lex-tags.json
+          git diff --cached --quiet || git commit -m "Lexique: Rashi/Tosafot labels counted in the Sefaria export"
+          git push

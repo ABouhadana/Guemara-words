@@ -4,7 +4,7 @@ import { getJSON, setJSON } from './storage';
 import { PREPARED_BASE, preparedPath } from './shared';
 import type { WordEntry } from './words';
 import type { Source } from './sefaria';
-import { setCountedTags, CountedTags } from '../data/word-tags';
+import { setCountedTags, setLexCountedTags, CountedTags } from '../data/word-tags';
 
 export type PreparedPage = { ref: string; source: Source; master: WordEntry[]; page: WordEntry[] };
 
@@ -81,4 +81,9 @@ export async function loadCountedTags(): Promise<void> {
   if (fresh) await setJSON('prep:tags', fresh);
   const t = fresh ?? (await getJSON<CountedTags>('prep:tags'));
   if (t) setCountedTags(t);
+  // the same for the Lexique words (Core vocabulary)
+  const lex = await fetchJSON<CountedTags>(`${PREPARED_BASE}/lex-tags.json`);
+  if (lex) await setJSON('prep:lex-tags', lex);
+  const l = lex ?? (await getJSON<CountedTags>('prep:lex-tags'));
+  if (l) setLexCountedTags(l);
 }
