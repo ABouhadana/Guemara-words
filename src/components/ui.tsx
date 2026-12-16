@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, ViewStyle } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, ViewStyle } from 'react-native';
 import type { WordEntry } from '../lib/words';
 import type { Source } from '../lib/sefaria';
 import { tagFor, Lang, Src } from '../data/word-tags';
 import { shortPhrase } from '../lib/shared';
+import { lexInfo, type LexContext } from '../lib/lexicon';
 import { decodeEntities } from '../lib/hebrew';
 import type { WordProgress } from '../lib/progress';
 import { stageOf, stageText } from '../lib/study';
@@ -201,9 +202,9 @@ export function SourceNote({ source, refText, frChecked }: { source: Source; ref
 
 // ---------- étiquettes (langue, origine) ----------
 const LANG_STYLE: Record<Lang, { label: string; fg: string; bg: string }> = {
-  ar: { label: 'Aramaic', fg: '#0F5E57', bg: '#D5F2EC' },
-  he: { label: 'Hebrew', fg: '#33317F', bg: '#E2E4FB' },
-  both: { label: 'Hebrew and Aramaic', fg: '#6A2A8C', bg: '#F1E4F8' },
+  ar: { label: 'Aramaic', fg: '#1B2A4E', bg: '#E6E9F1' },
+  he: { label: 'Hebrew', fg: '#7A5A1E', bg: '#F3ECDD' },
+  both: { label: 'Hebrew and Aramaic', fg: '#5B3A7E', bg: '#EEE7F4' },
 };
 const SRC_STYLE: Record<Src, { label: string; fg: string; bg: string; border: string }> = {
   rashi: { label: 'Rashi', fg: '#8A3B00', bg: '#FFE4B8', border: '#E59A2F' },
@@ -302,12 +303,17 @@ const Warn = () => <Text style={{ color: C.mid, fontWeight: '700' }}> ⚠</Text>
 const has = (e: WordEntry, k: string) => !!e.warn?.includes(k as never);
 
 /** Short sentence from Sefaria with the expression highlighted; English (and French if `fr`) keep Sefaria's bold. */
-export function Phrase({ e, translations, fr = false, size = 22 }: { e: WordEntry; translations: boolean; fr?: boolean; size?: number }) {
+export function Phrase({ e, translations, fr = false, size = 22, right }: { e: WordEntry; translations: boolean; fr?: boolean; size?: number; right?: React.ReactNode }) {
   const p = e.phraseStart != null && e.phraseEnd != null ? { start: e.phraseStart, end: e.phraseEnd } : shortPhrase(e.sentenceHe, e.hlStart, e.hlEnd);
   const text = e.sentenceHe.slice(p.start, p.end);
   return (
     <View>
-      <Text style={s.label}>{e.ref}</Text>
+      {right ? (
+        <View style={[s.row, { justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 8 }]}>
+          <Text style={[s.label, { flexShrink: 1 }]}>{e.ref}</Text>
+          {right}
+        </View>
+      ) : <Text style={s.label}>{e.ref}</Text>}
       <View style={s.phraseBox}>
         <HebrewSentence text={text} start={e.hlStart - p.start} end={e.hlEnd - p.start} size={size} />
         {translations && !!e.phraseEnHtml && <RichHtml html={e.phraseEnHtml} style={{ marginTop: 6 }} />}
@@ -396,11 +402,60 @@ export function InfoDot({ open, onPress }: { open: boolean; onPress: () => void 
   );
 }
 
+/** First letter in capitals on screen (the stored meaning, used to grade typed answers, is unchanged). */
+export const cap = (x: string) => (x ? x.charAt(0).toUpperCase() + x.slice(1) : x);
+
+/** Language pill of the card's top row: same height as the FR switch. */
+function LangPill({ lang }: { lang: Lang }) {
+  const st = LANG_STYLE[lang];
+  return (
+    <View style={{ height: 28, justifyContent: 'center', backgroundColor: st.bg, borderRadius: 999, paddingHorizontal: 12 }}>
+      <Text style={{ color: st.fg, fontSize: 13, fontWeight: '700' }}>{st.label}</Text>
+    </View>
+  );
+}
+
+/** Small outlined button under the meaning (Dictionary, More). */
+function CardBtn({ title, count, onPress }: { title: string; count?: number; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.accent, borderRadius: 8, paddingHorizontal: 10, backgroundColor: '#fff', opacity: pressed ? 0.7 : 1 })}>
+      <Text style={{ color: C.accent, fontSize: 14, fontWeight: '600' }}>{title}</Text>
+      {count != null && <Text style={{ color: C.accent, fontSize: 12, fontWeight: '700', backgroundColor: C.accentSoft, borderRadius: 9, overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 1 }}>{count}</Text>}
+      <Text style={{ color: C.accent, fontSize: 14, fontWeight: '600' }}>›</Text>
+    </Pressable>
+  );
+}
+
+/** Other places of the Core word in the Bavli (prepared Lexique contexts), besides the card's own sentence. */
+function useOtherPlaces(e: WordEntry): LexContext[] {
+  const [list, setList] = useState<LexContext[]>([]);
+  useEffect(() => {
+    let live = true;
+    setList([]);
+    if (e.coreN == null) return;
+    lexInfo()
+      .then((info) => { if (live) setList((info[e.coreN!]?.contexts ?? []).filter((c) => c.ref !== e.ref && !!c.he).slice(0, 3)); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [e.id, e.coreN, e.ref]);
+  return list;
+}
+
+/** One line of the More sheet. */
+type MoreRow = { label: string; he?: string; text: string };
+function moreRows(e: WordEntry, src?: Src): MoreRow[] {
+  const rows: MoreRow[] = [];
+  if (src) rows.push({ label: 'Used mostly in', text: src === 'rashi' ? 'Rashi (rare in the Gemara itself)' : 'Rashi and Tosafot (rare in the Gemara itself)' });
+  for (const r of e.more ?? []) rows.push(r);
+  return rows;
+}
+
 /**
- * Learn card: the expression, its English meaning (French optional), a short sentence; the whole section behind a
- * button. The meaning is the editor's when the card was reviewed. Kept other meanings come with their own sentence;
- * an ⓘ next to a meaning shows the reviewer's note on it (the card's own note is private to reviewers). Daf terms say whether they were reviewed (Core cards are all
- * reviewed). In editor mode a ✎ Edit pill opens the edit card.
+ * Learn card (design agreed 16 Dec 2026): language pill and FR on the top row; the word, with one quiet line under it
+ * only for an abbreviation or another spelling; the meaning in a soft green box (first letter in capitals); Dictionary
+ * and More under it (More opens a sheet, shown only when it has something); the sentence with "+N places" for more
+ * quotes; then the full context, other meanings kept by the editor, warnings and the source. An ⓘ next to a meaning
+ * shows the reviewer's note on it. Daf terms say whether they were reviewed. In editor mode a ✎ Edit pill opens the edit card.
  */
 export function WordCard({ e, showWord = true, frDefault = false, onEdit, dictionary }: {
   e: WordEntry; showWord?: boolean; frDefault?: boolean; onEdit?: () => void; dictionary?: () => void;
@@ -409,47 +464,73 @@ export function WordCard({ e, showWord = true, frDefault = false, onEdit, dictio
   const [noteOpen, setNoteOpen] = useState(false);
   const [altNote, setAltNote] = useState<number | null>(null);
   const [altOpen, setAltOpen] = useState<number | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [placesOpen, setPlacesOpen] = useState(false);
+  const places = useOtherPlaces(e);
   const reviewed = e.mark === 'reviewed' || !!e.reviewed;
   const warns = reviewed ? [] : (e.warn ?? []).filter((k) => (fr || k !== 'ctx') && k !== 'two');
+  const tag = tagFor(e.id) ?? (e.lang ? { lang: e.lang } : null);
+  const more = moreRows(e, tag?.src);
+  const quiet = [e.abbr ? `abbr. ${e.abbr}` : '', e.alsoWritten ? `also written ${e.alsoWritten}` : ''].filter(Boolean).join(' · ');
   return (
     <Card>
-      <View style={[s.row, { justifyContent: 'space-between', marginBottom: -24, zIndex: 1 }]}>
-        {onEdit ? <EditPill onPress={onEdit} /> : <View />}
+      <View style={[s.row, { justifyContent: 'space-between', alignItems: 'center', gap: 6 }]}>
+        <View style={[s.row, { gap: 6, alignItems: 'center', flexShrink: 1 }]}>
+          {onEdit && <EditPill onPress={onEdit} />}
+          {tag && <LangPill lang={tag.lang} />}
+        </View>
         <FrToggle on={fr} onChange={setFr} />
       </View>
-      {showWord && <Text style={[s.word, { paddingHorizontal: 44 }]}>{e.he}</Text>}
-      <WordTags id={e.id} lang={e.lang} />
+      {showWord && (
+        <View pointerEvents="box-none" style={{ minHeight: 84, marginTop: -14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 }}>
+          <Text style={[s.word, { marginBottom: 0, lineHeight: 42 }]}>{e.he}</Text>
+          {!!quiet && <Text style={[s.muted, { fontSize: 13, textAlign: 'center', marginTop: 2 }]}>{quiet}</Text>}
+        </View>
+      )}
       <TermRank e={e} />
-      <View style={[s.row, { gap: 8, alignItems: 'center' }]}>
-        <Label>Meaning</Label>
-        {e.kind === 'page' && <ReviewMark reviewed={reviewed} />}
+      <View style={{ marginTop: showWord ? 6 : 12, minHeight: 84, backgroundColor: C.goodPale, borderWidth: 1, borderColor: C.goodLine, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, justifyContent: 'center' }}>
+        <View style={[s.row, { gap: 8, alignItems: 'center' }]}>
+          <Text style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.6, color: C.goodInk, marginBottom: 4 }}>Meaning</Text>
+          {e.kind === 'page' && <ReviewMark reviewed={reviewed} />}
+        </View>
+        <View style={[s.row, { alignItems: 'flex-start', gap: 8 }]}>
+          <Text style={{ fontSize: 22, fontWeight: '700', color: C.ink, flexShrink: 1 }}>{cap(e.meaningEn)}{!reviewed && (has(e, 'literal') || has(e, 'lexicon') || has(e, 'partial') || has(e, 'wide')) && <Warn />}</Text>
+          {!!e.mainNote && <InfoDot open={noteOpen} onPress={() => setNoteOpen(!noteOpen)} />}
+        </View>
+        {!!e.mainNote && noteOpen && <Text style={s.infoText}>{fr && e.mainNoteFr ? e.mainNoteFr : e.mainNote}</Text>}
+        {!reviewed && e.jastrow && <Text style={s.noteGood}>✓ Confirmed by Jastrow’s dictionary</Text>}
+        {!reviewed && has(e, 'two') && !!e.altEn && (
+          <Text style={s.noteWarn}>⚠ 2 possible meanings here: “{e.meaningEn}” or “{e.altEn}”{fr && e.altFr ? ` (${e.altFr})` : ''}</Text>
+        )}
+        {!reviewed && !!e.alsoEn && e.alsoEn !== e.meaningEn && (
+          <Text style={[s.muted, { fontSize: 14, marginTop: 4 }]}>
+            Also often: “{e.alsoEn}”{e.alsoN ? ` (${e.alsoN[0]} of ${e.alsoN[1]} other places checked)` : ''}{fr && e.alsoFr ? ` · ${e.alsoFr}` : ''}
+          </Text>
+        )}
+        {fr && !!e.meaningFr && (
+          <>
+            <Text style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.6, color: C.goodInk, marginTop: 8, marginBottom: 2 }}>French</Text>
+            <Text style={s.meaningFr2}>{cap(e.meaningFr)}{has(e, 'ctx') && <Warn />}</Text>
+          </>
+        )}
       </View>
-      <View style={[s.row, { alignItems: 'flex-start', gap: 8 }]}>
-        <Text style={[s.meaningMain, { flexShrink: 1 }]}>{e.meaningEn}{!reviewed && (has(e, 'literal') || has(e, 'lexicon') || has(e, 'partial') || has(e, 'wide')) && <Warn />}</Text>
-        {!!e.mainNote && <InfoDot open={noteOpen} onPress={() => setNoteOpen(!noteOpen)} />}
+      {(!!dictionary || more.length > 0) && (
+        <View style={[s.row, { gap: 8, marginTop: 16, flexWrap: 'wrap' }]}>
+          {!!dictionary && <CardBtn title="📖 Dictionary" onPress={dictionary} />}
+          {more.length > 0 && <CardBtn title="More" count={more.length} onPress={() => setMoreOpen(true)} />}
+        </View>
+      )}
+      <View style={{ marginTop: 8 }}>
+        <Phrase e={e} translations fr={fr} right={places.length > 0 ? (
+          <Pressable onPress={() => setPlacesOpen(!placesOpen)} accessibilityRole="button" accessibilityLabel={placesOpen ? 'Hide the other places' : `${places.length} more places`}
+            style={({ pressed }) => ({ minHeight: 30, justifyContent: 'center', paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: C.accentLine, backgroundColor: C.accentPale, opacity: pressed ? 0.7 : 1 })}>
+            <Text style={{ color: C.accent, fontSize: 12, fontWeight: '700' }}>{placesOpen ? 'Hide places ▴' : `+${places.length} place${places.length > 1 ? 's' : ''} ›`}</Text>
+          </Pressable>
+        ) : undefined} />
       </View>
-      {!!e.mainNote && noteOpen && <Text style={s.infoText}>{fr && e.mainNoteFr ? e.mainNoteFr : e.mainNote}</Text>}
-      {!reviewed && e.jastrow && <Text style={s.noteGood}>✓ Confirmed by Jastrow’s dictionary</Text>}
-      {!reviewed && has(e, 'two') && !!e.altEn && (
-        <Text style={s.noteWarn}>⚠ 2 possible meanings here: “{e.meaningEn}” or “{e.altEn}”{fr && e.altFr ? ` (${e.altFr})` : ''}</Text>
-      )}
-      {!reviewed && !!e.alsoEn && e.alsoEn !== e.meaningEn && (
-        <Text style={[s.muted, { fontSize: 14, marginTop: 4 }]}>
-          Also often: “{e.alsoEn}”{e.alsoN ? ` (${e.alsoN[0]} of ${e.alsoN[1]} other places checked)` : ''}{fr && e.alsoFr ? ` · ${e.alsoFr}` : ''}
-        </Text>
-      )}
-      {fr && !!e.meaningFr && (
-        <>
-          <Label>French</Label>
-          <Text style={s.meaningFr2}>{e.meaningFr}{has(e, 'ctx') && <Warn />}</Text>
-        </>
-      )}
-      {!!dictionary && (
-        <Pressable onPress={dictionary} accessibilityRole="button" style={({ pressed }) => ({ alignSelf: 'flex-start', marginTop: 8, minHeight: 34, justifyContent: 'center', borderWidth: 1, borderColor: C.accent, borderRadius: 8, paddingHorizontal: 10, opacity: pressed ? 0.7 : 1 })}>
-          <Text style={{ color: C.accent, fontSize: 14, fontWeight: '600' }}>📖 Dictionary ›</Text>
-        </Pressable>
-      )}
-      <Phrase e={e} translations fr={fr} />
+      {placesOpen && places.map((c) => (
+        <View key={c.ref} style={{ marginTop: 6 }}><AltSentence a={{ ref: c.ref, he: c.he, hlStart: c.hlStart, hlEnd: c.hlEnd, enHtml: c.enHtml }} translations /></View>
+      ))}
       <ContextBox key={e.id} e={e} translations fr={fr} />
       {!!e.alts?.length && (
         <View style={{ marginTop: 14, gap: 8 }}>
@@ -457,7 +538,7 @@ export function WordCard({ e, showWord = true, frDefault = false, onEdit, dictio
           {e.alts.map((a, i) => (
             <View key={a.text} style={{ backgroundColor: C.sandPale, borderWidth: 1, borderColor: C.sandLine, borderRadius: 12, padding: 10, gap: 4 }}>
               <View style={[s.row, { alignItems: 'flex-start', gap: 8 }]}>
-                <Text style={{ fontSize: 17, fontWeight: '700', color: C.ink, flexShrink: 1 }}>{a.text}{fr && a.fr ? <Text style={{ fontWeight: '400', color: C.accent, fontStyle: 'italic' }}>{`  ${a.fr}`}</Text> : null}</Text>
+                <Text style={{ fontSize: 17, fontWeight: '700', color: C.ink, flexShrink: 1 }}>{cap(a.text)}{fr && a.fr ? <Text style={{ fontWeight: '400', color: C.accent, fontStyle: 'italic' }}>{`  ${a.fr}`}</Text> : null}</Text>
                 {!!a.note && <InfoDot open={altNote === i} onPress={() => setAltNote(altNote === i ? null : i)} />}
               </View>
               {!!a.note && altNote === i && <Text style={s.infoText}>{fr && a.noteFr ? a.noteFr : a.note}</Text>}
@@ -477,6 +558,28 @@ export function WordCard({ e, showWord = true, frDefault = false, onEdit, dictio
         </View>
       )}
       <SourceNote source={e.source} frChecked={e.id.startsWith('lx:')} />
+      {moreOpen && (
+        <Modal visible transparent animationType="slide" onRequestClose={() => setMoreOpen(false)}>
+          <Pressable onPress={() => setMoreOpen(false)} style={{ flex: 1, backgroundColor: 'rgba(31,36,48,0.45)', justifyContent: 'flex-end' }}>
+            <Pressable onPress={() => {}} style={{ backgroundColor: '#fff', borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingHorizontal: 18, paddingTop: 10, paddingBottom: 24, maxHeight: '80%' }}>
+              <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: '#D6CFBF', marginBottom: 8 }} />
+              <View style={[s.row, { justifyContent: 'space-between', alignItems: 'center', gap: 8 }]}>
+                <Text style={{ fontSize: 17, fontWeight: '700', color: C.accent, flexShrink: 1 }}>More on <Text style={{ fontSize: 21 }}>{e.he}</Text></Text>
+                <Pressable onPress={() => setMoreOpen(false)} accessibilityLabel="Close" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 22, color: C.muted }}>✕</Text></Pressable>
+              </View>
+              <ScrollView>
+                {more.map((r, i) => (
+                  <View key={i} style={[s.row, { gap: 10, alignItems: 'center', paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#EFE9DC' }]}>
+                    <Text style={{ width: 100, fontSize: 12, fontWeight: '600', color: C.muted }}>{r.label}</Text>
+                    {!!r.he && <Text style={{ fontSize: 21, fontWeight: '700', color: C.ink, writingDirection: 'rtl' }}>{r.he}</Text>}
+                    <Text style={{ flex: 1, fontSize: 14, color: C.inkSoft }}>{r.text}</Text>
+                  </View>
+                ))}
+              </ScrollView>
+            </Pressable>
+          </Pressable>
+        </Modal>
+      )}
     </Card>
   );
 }
@@ -580,7 +683,7 @@ export const s = StyleSheet.create({
   meaningEn: { fontSize: 16, color: C.ink },
   meaningMain: { fontSize: 21, fontWeight: '700', color: C.ink },
   meaningFr2: { fontSize: 17, color: C.accent, fontStyle: 'italic' },
-  frToggle: { borderWidth: 1.5, borderColor: '#E5E5E5', backgroundColor: '#F0F0F0', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
+  frToggle: { borderWidth: 1.5, borderColor: '#E5E5E5', backgroundColor: '#F0F0F0', borderRadius: 999, paddingHorizontal: 12, height: 28, justifyContent: 'center' },
   source: { fontSize: 11, color: C.muted, marginTop: 12, lineHeight: 15 },
   input: { backgroundColor: '#fff', borderWidth: 1, borderColor: C.border, borderRadius: 10, padding: 12, fontSize: 17, color: C.ink, marginVertical: 6 },
   row: { flexDirection: 'row', alignItems: 'center' },
