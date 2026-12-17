@@ -65,7 +65,9 @@ for (const f of fs.readdirSync(RES).filter((x) => /^\d+\.json$/.test(x)).sort((a
   const idx = (m: string) => kept.findIndex((g) => !g.other && norm(g.meaning) === norm(m));
   const sum = (i: number): PlacesSummary => ({ group: i, meaning: kept[i].meaning, count: kept[i].places.length, tractates: new Set(kept[i].places.map((p) => tractateOf(p.ref))).size });
   const changed = d?.status === 'changed' && d.meaning ? d.meaning : '';
-  const mainText = changed || ev?.places?.main?.meaning || lex?.en || '';
+  // a word re-sorted under the Gemara's spelling (why "spelling …") with the Lexique meaning put first (MAIN_FIRST): that is its main
+  const lexFirst = run.why.startsWith('spelling') && !!lex && norm(real[0] ?? '') === norm(lex.en) ? lex.en : '';
+  const mainText = changed || lexFirst || ev?.places?.main?.meaning || lex?.en || '';
   const mi = idx(mainText);
   if (mi < 0) problems.push(`${n}: main meaning "${mainText}" not among the run's meanings`);
 
