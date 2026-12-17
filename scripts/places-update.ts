@@ -28,6 +28,13 @@ const WORDSET = (process.env.WORDSET || 'both').trim();
 const SAMPLE = Number(process.env.SAMPLE || 0);
 const CAP = Number(process.env.CAP_USD || 5);
 const DRY = process.env.DRY === '1';
+// ONLY = "127,46,…": just these words, every place read again with the full current list of meanings (why: spelling).
+// FORMS = JSON {"127": ["מוּתָּר"], …}: the spellings the Gemara uses, searched as well as the Lexique form (owner, 17 Dec:
+//   11 Core words written with/without a vowel letter ו/י in the Lexique, so most of their places were never found).
+const ONLY = new Set((process.env.ONLY || '').split(',').map((x) => x.trim()).filter(Boolean).map(Number));
+const FORMS = JSON.parse(process.env.FORMS || '{}') as Record<string, string[]>;
+// MAIN_FIRST = "395": the Lexique / reviewed main meaning was not in the word's old list (built from its few places): put it first.
+const MAIN_FIRST = new Set((process.env.MAIN_FIRST || '').split(',').map((x) => x.trim()).filter(Boolean).map(Number));
 const BATCH = 40;
 const MAX_TOKENS = 3000;
 const OLD = path.join(PRIVATE, 'results', 'places-all');
@@ -143,7 +150,8 @@ for (const w of (LEX as { words: { n: number; he: string; en: string }[] }).word
   const alts = [...new Set([...(d?.extras ?? []).map((x) => x.text), ...(SRC[w.n]?.other ?? []).filter((o) => o.ref).map((o) => o.text)])].filter((x) => norm(x) !== norm(main));
   const oldFile = path.join(OLD, `${w.n}.json`);
   const old = fs.existsSync(oldFile) ? (JSON.parse(fs.readFileSync(oldFile, 'utf8')) as { meanings: string[]; refs: [string, number, number, number][] }) : null;
-  const forms = [...new Set([w.he.replace(/[?!.]/g, '').trim(), INFO[w.n]?.gemaraForm].filter((x): x is string => !!x))];
+  if (ONLY.size && !ONLY.has(w.n)) continue;
+  const forms = [...new Set([w.he.replace(/[?!.]/g, '').trim(), INFO[w.n]?.gemaraForm, ...(FORMS[w.n] ?? [])].filter((x): x is string => !!x))];
   const all: Place[] = [];
   const seen = new Set<string>();
   for (const term of forms) {
@@ -153,6 +161,22 @@ for (const w of (LEX as { words: { n: number; he: string; en: string }[] }).word
       const m = findWord(sg.he, term);
       if (m) { all.push({ ref: sg.ref, he: sg.he, hlStart: m.start, hlEnd: m.end, enHtml: sg.enHtml }); seen.add(sg.ref); }
     }
+  }
+  if (ONLY.size) {
+    // the full current list: the old sorted meanings (main replaced when changed) + any meaning not in them
+    const oldM = old ? old.meanings.slice(0, -1) : [];
+    const mainOld = EV[w.n]?.places?.main?.meaning;
+    const meanings = oldM.length ? [...oldM] : [main];
+    if (oldM.length && d?.status === 'changed' && d.meaning && !oldM.some((m) => norm(m) === norm(d.meaning!))) {
+      const mi = mainOld ? oldM.findIndex((m) => norm(m) === norm(mainOld)) : 0;
+      meanings.splice(Math.max(mi, 0), 1, d.meaning);
+    }
+    if (MAIN_FIRST.has(w.n) && !meanings.some((m) => norm(m) === norm(main))) meanings.unshift(main);
+    const linked = new Set(Object.keys(EV[w.n]?.places?.alt ?? {}).map(norm));
+    for (const a of alts) if (!linked.has(norm(a)) && !meanings.some((m) => norm(m) === norm(a))) meanings.push(a);
+    if (!all.length) { log(`${w.n} ${w.he}: no place found in any form`); continue; }
+    jobs.push({ n: w.n, he: w.he, meanings, places: all, keep: [], total: all.length, why: `spelling (${forms.join(' / ')})` });
+    continue;
   }
   if (!old) {
     if (WORDSET === 'new') continue;
@@ -247,7 +271,7 @@ async function main() {
     });
   }
   const per1000 = toRead ? (1000 * cost) / toRead : 0;
-  const summary = { updated: new Date().toISOString(), set: WORDSET, sample: SAMPLE, model: MODEL, words: jobs.length, places: toRead, answered, inputTokens: inTok, outputTokens: outTok, costUSD: +cost.toFixed(4), per1000USD: +per1000.toFixed(4) };
+  const summary = { updated: new Date().toISOString(), set: ONLY.size ? `only ${[...ONLY].join(',')}` : WORDSET, sample: SAMPLE, model: MODEL, words: jobs.length, places: toRead, answered, inputTokens: inTok, outputTokens: outTok, costUSD: +cost.toFixed(4), per1000USD: +per1000.toFixed(4) };
   log(JSON.stringify(summary));
   if (SAMPLE) {
     fs.writeFileSync(path.join(OUT, `_sample-${WORDSET}.json`), JSON.stringify({ ...summary, words: jobs.map((j) => ({ n: j.n, he: j.he, why: j.why, meanings: j.meanings, toRead: j.places.length, total: j.total, sample: sorted.get(j.n) ?? [] })) }, null, 1));
@@ -257,7 +281,7 @@ async function main() {
     const refs = [...j.keep, ...(sorted.get(j.n) ?? [])];
     fs.writeFileSync(path.join(OUT, `${j.n}.json`), JSON.stringify({ he: j.he, meanings: [...j.meanings, 'another meaning or another word'], total: j.total, refs, why: j.why }));
   }
-  fs.writeFileSync(path.join(OUT, `_cost-${WORDSET}.json`), JSON.stringify(summary));
+  fs.writeFileSync(path.join(OUT, `_cost-${ONLY.size ? 'spelling' : WORDSET}.json`), JSON.stringify(summary));
 }
 main().catch((e) => {
   console.error(e);
