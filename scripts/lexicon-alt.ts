@@ -127,11 +127,11 @@ const INFO_ADD = ADDITIONS ? readJSON<{ words: Record<string, { count: number }>
 // (Core numbers; none for the additions: those not found as written are searched in every form, see targets())
 const FORMS: Record<string, { pattern: string; meaning: string; display?: string }> = ADDITIONS ? {} : {
   170: { pattern: '^[ודו]{0,2}(גריס|גרסי|גרס|גרסו)[.,:;?!]*$', meaning: 'studies, learns (by repetition)', display: 'גָּרֵיס' },
-  237: { pattern: '^מד[א-ת]{2,}', meaning: 'from the fact that' },
-  240: { pattern: '^[ובד]{0,2}דיוקא[.,:;?!]*$', meaning: 'an inference from the precise wording' },
-  363: { pattern: 'דבר שאינו מתכוו?י?ן', meaning: 'an unintended act (whose forbidden result one does not intend)' },
+  // 237 מִדְּ removed from the Core list (owner, 17 Dec 2026: a prefix has no place on a card)
+  240: { pattern: '^[ובד]{0,2}(דיוקא|דיוקיה)[.,:;?!]*$', meaning: 'an inference from the precise wording', display: 'דִּיּוּקָא' },
+  363: { pattern: 'דבר שאי(?:ן|נו) מתכוו?י?ן', meaning: 'an unintended act (whose forbidden result one does not intend)', display: 'דָּבָר שֶׁאֵין מִתְכַּוֵּין' }, // Bavli: שֶׁאֵין 38×, שֶׁאֵינוֹ 3× (17 Dec)
   418: { pattern: 'פסקא דדינא', meaning: 'a legal ruling', display: 'פִּסְקָא דְּדִינָא' },
-  480: { pattern: '^[ודל]{0,2}(מסייע|מסייעא|מסייעי|לסיועי|לסיועיה|סייעתא|סיועא|תסייע)[.,:;?!]*$', meaning: 'supports, corroborates' },
+  480: { pattern: '^[ודל]{0,2}(סייעתא|סיעתא|סיועא)[.,:;?!]*$', meaning: 'support (for an argument)', display: 'סִיַּיעְתָּא' }, // the noun only (owner, 17 Dec); the verb מְסַיַּיע is Core 479
 };
 
 type Target = { id: string; n: number | string; word: string; main: string; meaning: string; kind: 'alt' | 'main'; cites: string[]; sources: string[]; pattern?: string };

@@ -53,6 +53,8 @@ export function additionWords(priv: string): ListWord[] {
 /** LEX_WORDS "a-b" (or "a"): Core numbers, or for the additions the positions w00a–w00b */
 export function selectRange<T extends { n: number | string }>(words: T[], only: string): T[] {
   if (!only) return words;
+  const num0 = (w: T) => (typeof w.n === 'number' ? w.n : Number(String(w.n).replace(/^add:w/, '')));
+  if (only.includes(',')) { const set = new Set(only.split(',').map((x) => Number(x.trim().replace(/^w/, '')))); return words.filter((w) => set.has(num0(w))); }
   const [a, b] = only.split('-').map((x) => Number(x.replace(/^w/, '')));
   const num = (w: T) => (typeof w.n === 'number' ? w.n : Number(String(w.n).replace(/^add:w/, '')));
   return words.filter((w) => num(w) >= a && num(w) <= (b || a));

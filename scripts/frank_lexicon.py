@@ -64,6 +64,15 @@ if ADDITIONS:
 else:
     LEX = json.load(open(os.path.join(HERE, '..', 'src', 'data', 'lexique-500.json')))['words']
     INFO = json.load(open(os.path.join(HERE, '..', 'public', 'data', 'lexicon.json')))['words']
+    # Core words whose card shows the Gemara's form (owner, 17 Dec 2026): that form is searched too, like the additions' Bavli form
+    for _w in LEX:
+        _gf = INFO.get(str(_w['n']), {}).get('gemaraForm')
+        if _gf:
+            _w['search'] = unicodedata.normalize('NFC', _gf)
+    # LEX_WORDS = "170,240,…" (Core): only these words are linked/checked; every other word keeps its saved result
+    ONLY_N = {int(x) for x in os.environ.get('LEX_WORDS', '').replace(' ', '').split(',') if x.isdigit()} if ',' in os.environ.get('LEX_WORDS', '') else set()
+    if ONLY_N:
+        LEX = [w for w in LEX if w['n'] in ONLY_N]
 INDEX = json.load(open(os.path.join(PRIVATE, 'frank', 'index.json')))['entries']
 PRE = 'ודהבלכמש'
 HEB = 'א-ת'
@@ -338,7 +347,7 @@ def main():
     # FRANK_REREAD=all: every unconfirmed headword; default: only those that could be a Lexique word (same letters,
     # with or without a prefix, inside a longer expression) — the rest waits for the daf cards
     lex_cons = {cons(w['he'].replace('?', '').replace('!', '')) for w in LEX}
-    lex_cons |= {cons(w['search']) for w in LEX if w.get('search')}   # additions: their Bavli form too (Core: nothing)
+    lex_cons |= {cons(w['search']) for w in LEX if w.get('search')}   # additions' Bavli form; Core: the Gemara form (gemaraForm)
     lex_cons |= {c[1:] for c in lex_cons if len(c) > 3 and c[0] in PRE} | {c[2:] for c in lex_cons if len(c) > 4 and c[0] in PRE and c[1] in PRE}
     def relevant(e):
         fs = {cons(f) for f in forms(head_of(e))}
@@ -530,6 +539,15 @@ def main():
     for r in table:
         by_kind[r['kind']] = by_kind.get(r['kind'], 0) + 1
     cost = {s: round(u['in'] / 1e6 * fi.PRICE[u['model']][0] + u['out'] / 1e6 * fi.PRICE[u['model']][1], 2) for s, u in fi.usage.items()}
+    if not ADDITIONS and ONLY_N and os.path.exists(OUT):
+        # partial Core run: merge into the saved file, every other word unchanged
+        prev = json.load(open(OUT))
+        result = {**prev.get('words', {}), **{str(k): v for k, v in result.items()}}
+        table = [r for r in prev.get('equivalences', []) if r['n'] not in ONLY_N] + table
+        owner = [r for r in prev.get('owner', []) if (r.get('n') if isinstance(r, dict) else None) not in ONLY_N] + owner
+        counts = {}
+        for v in result.values():
+            counts[v['status']] = counts.get(v['status'], 0) + 1
     json.dump({'counts': counts, 'linksByRule': by_kind, 'newlyConfirmed': newly, 'cost': cost, 'costTotal': round(sum(cost.values()), 2),
                'words': result, 'equivalences': table, 'owner': owner}, open(OUT, 'w'), ensure_ascii=False, indent=1)
     fi.log('Lexique words in Frank:', counts, 'links by rule:', by_kind, f'SEE not found {len(missing_see)}, alphabet breaks {len(alpha)}', f'cost ${sum(cost.values()):.2f}')
