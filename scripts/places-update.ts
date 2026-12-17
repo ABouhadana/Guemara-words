@@ -21,6 +21,13 @@ import { findWord, normalize, normWord, stripHtml } from '../src/lib/hebrew';
 import { boldRuns, markOccurrence, richText, shortPhrase } from '../src/lib/shared';
 import type { OccSeg } from './corpus';
 import { cacheGet, cachePut, PRIVATE } from './v4';
+import { additionWords, ADDITIONS, inName, readJSON } from './wordlist';
+// WORDLIST=additions (Handoff step 3, owner 17 Dec 2026): the 178 proposed Core additions (PRIVATE_DIR/additions/
+//   candidates-178.tsv). Every place of each word (its Bavli form), sorted with the usage groups of its 30-place sample
+//   (results/additions/lexicon-places/<id>.json) + its main meaning + its proposed alternates — the same kind of list as
+//   the Core 13 Dec sort, so group-map.ts can then attach the groups to the card's meanings. Places inside a name
+//   (wordlist.ts inName, e.g. רָמִי בַּר …) are not read. Nothing in public/data; output results/additions/places-update.
+// MEANINGS = JSON {"35": ["…", "…"]}: for ONLY words, this meaning list replaces the old one (a group that mixed senses).
 
 const KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
@@ -68,7 +75,8 @@ function prefixPlaces(prefix: string): Place[] {
 const BATCH = 40;
 const MAX_TOKENS = 3000;
 const OLD = path.join(PRIVATE, 'results', 'places-all');
-const OUT = path.join(PRIVATE, 'results', 'places-update');
+const OUT = ADDITIONS ? path.join(PRIVATE, 'results', 'additions', 'places-update') : path.join(PRIVATE, 'results', 'places-update');
+const MEANINGS = (JSON.parse(process.env.MEANINGS || '{}') ?? {}) as Record<string, string[]>;
 const API = 'https://api.anthropic.com/v1/messages/batches';
 const HEAD = { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' };
 const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...a);
@@ -172,9 +180,62 @@ const EV = (EVIDENCE as unknown as { words: Record<string, Ev> }).words;
 const DEC = (REVIEWS as unknown as { words: Record<string, Dec> }).words;
 const norm = (s: string) => s.toLowerCase().trim();
 
-type Job = { n: number; he: string; meanings: string[]; places: Place[]; keep: [string, number, number, number][]; total: number; why: string };
+type Job = { n: number | string; he: string; meanings: string[]; places: Place[]; keep: [string, number, number, number][]; total: number; why: string };
+/** the vowels of each letter of the marked words, as in prefixKey (accents and meteg out, marks sorted); the dagesh of the
+ *  first letter and a prefix ו / ד before the word are ignored; final letters alike */
+const FIN: Record<string, string> = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+function vowelKey(s: string): string[] {
+  const k = prefixKey(s.replace(/\u05C7/g, '\u05B8').replace(/[^\u05D0-\u05EA\u0591-\u05C7 ]/g, '')).map((x) => (FIN[x[0]] ?? x[0]) + x.slice(1));
+  if (k.length) k[0] = k[0].replace('\u05BC', '');
+  return k;
+}
+function sameVowels(found: string, want: string): boolean {
+  const a = vowelKey(found), b = vowelKey(want);
+  for (let cut = 0; cut <= Math.min(2, a.length - b.length); cut++) {
+    const t = a.slice(cut);
+    if (t.length !== b.length) continue;
+    if (cut && !t.length) continue;
+    const t0 = [t[0].replace('\u05BC', ''), ...t.slice(1)];
+    if (t0.every((x, i) => x === b[i])) return true;
+  }
+  return false;
+}
 const jobs: Job[] = [];
-for (const w of (LEX as { words: { n: number; he: string; en: string }[] }).words) {
+if (ADDITIONS) {
+  const RES = path.join(PRIVATE, 'results', 'additions');
+  const ASRC = readJSON<{ words: Record<string, { other?: Other[] }> }>(path.join(RES, 'lexicon-sources.json'), { words: {} }).words;
+  // the vowel rule is applied only where the same letters are ANOTHER card with other vowels (another addition or a Core
+  // word, e.g. לֹא / לָא): those places belong to that card. Elsewhere places are found by letters, as in the Core sort,
+  // and the sort itself puts a homograph in "another word" (construct forms like שְׁטַר, spellings like כׇּל stay in).
+  const AW = additionWords(PRIVATE);
+  const vk = (x: string) => vowelKey(x).join('|');
+  const cards = [...AW.map((x) => ({ id: String(x.n), he: x.search })), ...(LEX as { words: { n: number; he: string }[] }).words.map((x) => ({ id: String(x.n), he: (INFO[x.n]?.gemaraForm || x.he).replace(/[?!.]/g, '') }))];
+  const splitByVowels = new Set<string>();
+  for (const a of AW) for (const c of cards) if (c.id !== String(a.n) && normWord(c.he) === normWord(a.search) && vk(c.he) !== vk(a.search)) splitByVowels.add(String(a.n));
+  log(`vowel rule applied to ${splitByVowels.size} additions (same letters as another card): ${[...splitByVowels].join(', ')}`);
+  for (const w of AW) {
+    const id = String(w.n);
+    if (ONLY.size && !ONLY.has(Number(w.id!.slice(1)))) continue;
+    const sample = readJSON<{ groups: { meaning: string; other?: boolean }[] } | null>(path.join(RES, 'lexicon-places', `${id}.json`), null);
+    const meanings: string[] = (sample?.groups ?? []).filter((g) => !g.other && !/^other word$/i.test(g.meaning)).map((g) => g.meaning);
+    for (const m of [w.en, ...(ASRC[id]?.other ?? []).filter((o) => o.ref).map((o) => o.text)]) if (m && !meanings.some((x) => norm(x) === norm(m))) meanings.push(m);
+    const all: Place[] = [];
+    const t = normWord(w.search);
+    let names = 0, otherVowels = 0;
+    for (const sg of segs) {
+      if (!sg.norm.includes(t)) continue;
+      const m = findWord(sg.he, w.search);
+      if (!m) continue;
+      if (inName(sg.he.slice(m.start, m.end), sg.he.slice(m.end, m.end + 40))) { names++; continue; }
+      // owner's rule: same letters with other vowels = another word (only a first-letter dagesh may differ)
+      if (splitByVowels.has(id) && !sameVowels(sg.he.slice(m.start, m.end), w.search)) { otherVowels++; continue; }
+      all.push({ ref: sg.ref, he: sg.he, hlStart: m.start, hlEnd: m.end, enHtml: sg.enHtml });
+    }
+    if (!all.length) { log(`${id} ${w.he}: no place found`); continue; }
+    jobs.push({ n: id, he: w.search, meanings, places: all, keep: [], total: all.length, why: `addition · ${otherVowels} with other vowels left out${names ? ` · ${names} name places not read` : ''}` });
+  }
+}
+for (const w of (ADDITIONS ? [] : (LEX as { words: { n: number; he: string; en: string }[] }).words)) {
   const d = DEC[w.n];
   const main = d?.status === 'changed' && d.meaning ? d.meaning : w.en;
   const alts = [...new Set([...(d?.extras ?? []).map((x) => x.text), ...(SRC[w.n]?.other ?? []).filter((o) => o.ref).map((o) => o.text)])].filter((x) => norm(x) !== norm(main));
@@ -202,6 +263,7 @@ for (const w of (LEX as { words: { n: number; he: string; en: string }[] }).word
       meanings.splice(Math.max(mi, 0), 1, d.meaning);
     }
     if (MAIN_FIRST.has(w.n) && !meanings.some((m) => norm(m) === norm(main))) meanings.unshift(main);
+    if (MEANINGS[String(w.n)]) meanings.splice(0, meanings.length, ...MEANINGS[String(w.n)]);
     const linked = new Set(Object.keys(EV[w.n]?.places?.alt ?? {}).map(norm));
     for (const a of alts) if (!linked.has(norm(a)) && !meanings.some((m) => norm(m) === norm(a))) meanings.push(a);
     if (!all.length) { log(`${w.n} ${w.he}: no place found in any form`); continue; }
@@ -231,13 +293,13 @@ for (const w of (LEX as { words: { n: number; he: string; en: string }[] }).word
 }
 
 // ---------- requests ----------
-type Req = { id: string; n: number; prompt: string; places: Place[] };
+type Req = { id: string; n: number | string; prompt: string; places: Place[] };
 const reqs: Req[] = [];
 for (const j of jobs) {
   const todo = SAMPLE ? j.places.slice(0, SAMPLE) : j.places;
   for (let i = 0; i < todo.length; i += BATCH) {
     const b = todo.slice(i, i + BATCH);
-    reqs.push({ id: `w${j.n}-${i / BATCH}`, n: j.n, prompt: promptOf(j.he, j.meanings, b), places: b });
+    reqs.push({ id: `w${String(j.n).replace(/[^A-Za-z0-9]/g, '_')}-${i / BATCH}`, n: j.n, prompt: promptOf(j.he, j.meanings, b), places: b });
   }
 }
 const toRead = reqs.reduce((s, r) => s + r.places.length, 0);
@@ -287,7 +349,7 @@ async function main() {
     fs.rmSync(path.join(OUT, '_pending.json'), { force: true });
   }
   const cost = costOf(inTok, outTok);
-  const sorted = new Map<number, [string, number, number, number][]>();
+  const sorted = new Map<number | string, [string, number, number, number][]>();
   let answered = 0;
   for (const r of reqs) {
     const j = jobs.find((x) => x.n === r.n)!;
