@@ -7,6 +7,10 @@
 // Env: ANTHROPIC_API_KEY, PRIVATE_DIR, READ_A (default sonnet), READ_B (default opus), CAP_USD, DRY (1 = estimate only),
 //      ONLY ("1,26,…" = just these words), EXAMPLES (places shown per group, default 3).
 // Output: PRIVATE_DIR/results/group-map/<n>.json + _summary.json (cost, disagreements).
+// WORDLIST=additions (17 Dec): the 178 proposed additions — groups from results/additions/places-update/add:wNNN.json,
+//   main = the addition's meaning, alternates = its proposed alternates (results/additions/lexicon-sources.json);
+//   output results/additions/group-map/. ONLY then takes ids ("w001,w017"). SUMMARY_TAG names the summary
+//   (_summary-<tag>.json) so a partial run (e.g. ONLY of a few Core words) never overwrites the full run's summary.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -17,6 +21,7 @@ import LEXICON from '../public/data/lexicon.json';
 import { stripHtml } from '../src/lib/hebrew';
 import { boldRuns, markOccurrence, richText, shortPhrase } from '../src/lib/shared';
 import { cacheGet, cachePut, PRIVATE } from './v4';
+import { ADDITIONS, additionWords } from './wordlist';
 
 const KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
 const READ_A = process.env.READ_A || 'claude-sonnet-5-5';
@@ -24,10 +29,12 @@ const READ_B = process.env.READ_B || 'claude-opus-5-5';
 const CAP = Number(process.env.CAP_USD || 12);
 const DRY = process.env.DRY === '1';
 const EXAMPLES = Number(process.env.EXAMPLES || 3);
-const ONLY = new Set((process.env.ONLY || '').split(',').map((x) => x.trim()).filter(Boolean).map(Number));
+const ONLY = new Set((process.env.ONLY || '').split(',').map((x) => x.trim().replace(/^add:/, '')).filter(Boolean));
+const SUMMARY = `_summary${process.env.SUMMARY_TAG ? `-${process.env.SUMMARY_TAG}` : ''}.json`;
+const cid = (n: number | string) => `w${String(n).replace(/[^A-Za-z0-9_-]/g, '_')}`;
 const REMOVED = new Set([237]); // owner, 17 Dec: a prefix has no place on a card
 const MAX_TOKENS = 4000;
-const OUT = path.join(PRIVATE, 'results', 'group-map');
+const OUT = ADDITIONS ? path.join(PRIVATE, 'results', 'additions', 'group-map') : path.join(PRIVATE, 'results', 'group-map');
 const API = 'https://api.anthropic.com/v1/messages/batches';
 const HEAD = { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' };
 const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...a);
@@ -64,8 +71,8 @@ type Group = { label: string; count: number; refs: Ref[]; otherWord: boolean };
 const W = ((SOURCES as unknown as { words?: Record<string, { other?: { text: string }[] }> }).words ?? SOURCES) as Record<string, { other?: { text: string }[] }>;
 const RV = (REVIEWS as unknown as { words: Record<string, { checked?: string; extras?: { text: string }[] }> }).words;
 const LX = (LEXICON as unknown as { words: Record<string, { gemaraForm?: string }> }).words;
-function groupsOf(n: number): Group[] | null {
-  const upd = path.join(PRIVATE, 'results', 'places-update', `${n}.json`);
+function groupsOf(n: number | string): Group[] | null {
+  const upd = ADDITIONS ? path.join(PRIVATE, 'results', 'additions', 'places-update', `${n}.json`) : path.join(PRIVATE, 'results', 'places-update', `${n}.json`);
   if (fs.existsSync(upd)) {
     const d = JSON.parse(fs.readFileSync(upd, 'utf8')) as { meanings?: string[]; refs: [string, number, number, number][] };
     if (d.meanings) {
@@ -76,25 +83,35 @@ function groupsOf(n: number): Group[] | null {
     }
   }
   const f = path.join('public', 'data', 'lexicon-places', `${n}.json`);
-  if (!fs.existsSync(f)) return null;
+  if (ADDITIONS || !fs.existsSync(f)) return null;
   const d = JSON.parse(fs.readFileSync(f, 'utf8')) as { groups: { meaning: string; other?: boolean; places: { ref: string; hlStart: number; hlEnd: number }[] }[] };
   return d.groups.map((g) => ({ label: g.meaning, count: g.places.length, refs: g.places.map((p) => [p.ref, p.hlStart, p.hlEnd] as Ref), otherWord: !!g.other }));
 }
 const norm = (t: string) => t.toLowerCase().replace(/[^a-z ]/g, '').trim();
 
-type Job = { n: number; he: string; main: string; alts: string[]; groups: Group[]; prompt: string };
+type Job = { n: number | string; he: string; main: string; alts: string[]; groups: Group[]; prompt: string };
 const jobs: Job[] = [];
-for (const w of (LEX as { words: { n: number; he: string; en: string }[] }).words) {
-  if (REMOVED.has(w.n) || (ONLY.size && !ONLY.has(w.n))) continue;
+// the words: Core (number, reviewed meaning, review extras + sources' alternates) or the additions (id, meaning, proposed alternates)
+const ASRC = ADDITIONS
+  ? ((JSON.parse(fs.readFileSync(path.join(PRIVATE, 'results', 'additions', 'lexicon-sources.json'), 'utf8')) as { words: Record<string, { other?: { text: string; ref?: string }[] }> }).words)
+  : {};
+const WORDS: { n: number | string; he: string; main: string; altTexts: string[] }[] = ADDITIONS
+  ? additionWords(PRIVATE).filter((w) => !ONLY.size || ONLY.has(w.id!)).map((w) => ({ n: w.n, he: w.search, main: w.en, altTexts: (ASRC[String(w.n)]?.other ?? []).filter((o) => o.ref).map((o) => o.text) }))
+  : (LEX as { words: { n: number; he: string; en: string }[] }).words
+      .filter((w) => !REMOVED.has(w.n) && (!ONLY.size || ONLY.has(String(w.n))))
+      .map((w) => {
+        const rv = RV[String(w.n)] ?? {};
+        return { n: w.n, he: LX[String(w.n)]?.gemaraForm || w.he, main: rv.checked || w.en, altTexts: [...(rv.extras ?? []).map((x) => x.text), ...(W[String(w.n)]?.other ?? []).map((x) => x.text)] };
+      });
+for (const w of WORDS) {
   const groups = groupsOf(w.n);
   if (!groups) { log(`N° ${w.n}: no places file`); continue; }
-  const rv = RV[String(w.n)] ?? {};
-  const main = rv.checked || w.en;
+  const main = w.main;
   const alts: string[] = [];
-  for (const t of [...(rv.extras ?? []).map((x) => x.text), ...(W[String(w.n)]?.other ?? []).map((x) => x.text)]) {
+  for (const t of w.altTexts) {
     if (!alts.some((a) => norm(a) === norm(t)) && norm(t) !== norm(main)) alts.push(t);
   }
-  const he = LX[String(w.n)]?.gemaraForm || w.he;
+  const he = w.he;
   const items = groups.filter((g) => !g.otherWord && g.count > 0).map((g, i) => ({
     id: i + 1, usage: g.label, places: g.count,
     examples: g.refs.slice(0, EXAMPLES).flatMap((r) => {
@@ -127,7 +144,7 @@ if (DRY) process.exit(0);
 if (total > CAP) { log(`estimate above the cap of $${CAP}: nothing sent`); process.exit(1); }
 
 async function batch(model: string): Promise<{ answers: Map<number, string>; cost: number }> {
-  const answers = new Map<number, string>();
+  const answers = new Map<number | string, string>();
   const send = jobs.filter((j) => {
     const hit = cacheGet<{ text: string }>('claude', `${model}|${MAX_TOKENS}|${j.prompt}`);
     if (hit) answers.set(j.n, hit.text);
@@ -135,7 +152,7 @@ async function batch(model: string): Promise<{ answers: Map<number, string>; cos
   });
   let inTok = 0, outTok = 0;
   if (send.length) {
-    const res = await fetch(API, { method: 'POST', headers: HEAD, body: JSON.stringify({ requests: send.map((j) => ({ custom_id: `w${j.n}`, params: { model, max_tokens: MAX_TOKENS, messages: [{ role: 'user', content: j.prompt }] } })) }) });
+    const res = await fetch(API, { method: 'POST', headers: HEAD, body: JSON.stringify({ requests: send.map((j) => ({ custom_id: cid(j.n), params: { model, max_tokens: MAX_TOKENS, messages: [{ role: 'user', content: j.prompt }] } })) }) });
     if (!res.ok) throw new Error(`batch create ${res.status} ${(await res.text()).slice(0, 300)}`);
     let b = (await res.json()) as { id: string; processing_status: string; results_url?: string };
     fs.writeFileSync(path.join(OUT, `_pending-${model}.json`), JSON.stringify({ id: b.id, sent: new Date().toISOString() }));
@@ -147,7 +164,7 @@ async function batch(model: string): Promise<{ answers: Map<number, string>; cos
       if (g.ok) b = await g.json();
     }
     const out = await fetch(b.results_url!, { headers: HEAD });
-    const byN = new Map(send.map((j) => [`w${j.n}`, j]));
+    const byN = new Map(send.map((j) => [cid(j.n), j]));
     for (const line of (await out.text()).split('\n').filter(Boolean)) {
       const x = JSON.parse(line) as { custom_id: string; result: { type: string; message?: { content: { text?: string }[]; stop_reason?: string; usage?: { input_tokens: number; output_tokens: number } } } };
       if (x.result.type !== 'succeeded' || !x.result.message) { log(`${x.custom_id}: ${x.result.type}`); continue; }
@@ -179,7 +196,7 @@ async function main() {
   const [A, B] = await Promise.all([batch(READ_A), batch(READ_B)]);
   let agree = 0, differ = 0, missing = 0;
   const disagreements: unknown[] = [];
-  const mainNow: { n: number; main: string; places: number; groups: number }[] = [];
+  const mainNow: { n: number | string; main: string; places: number; groups: number }[] = [];
   for (const j of jobs) {
     const a = parse(A.answers.get(j.n), j.alts.length);
     const b = parse(B.answers.get(j.n), j.alts.length);
@@ -198,7 +215,7 @@ async function main() {
     fs.writeFileSync(path.join(OUT, `${j.n}.json`), JSON.stringify({ n: j.n, he: j.he, main: j.main, alts: j.alts, groups }, null, 1));
   }
   const summary = { updated: new Date().toISOString(), readA: READ_A, readB: READ_B, words: jobs.length, agree, differ, missing, costUSD: +(A.cost + B.cost).toFixed(4), costA: +A.cost.toFixed(4), costB: +B.cost.toFixed(4), disagreements, mainWithNoPlaces: mainNow.filter((x) => !x.places) };
-  fs.writeFileSync(path.join(OUT, '_summary.json'), JSON.stringify(summary, null, 1));
+  fs.writeFileSync(path.join(OUT, SUMMARY), JSON.stringify(summary, null, 1));
   log(JSON.stringify({ ...summary, disagreements: disagreements.length, mainWithNoPlaces: summary.mainWithNoPlaces.length }));
 }
 main().catch((e) => {

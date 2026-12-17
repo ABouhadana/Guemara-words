@@ -5,13 +5,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { cacheGet, cachePut, PRIVATE } from './v4';
+import { ADDITIONS } from './wordlist';
+// WORDLIST=additions: results/additions/group-map (17 Dec). ONLY ("215,239" or "w001"): just these files. SUMMARY_TAG: as group-map.ts.
+const ONLY = new Set((process.env.ONLY || '').split(',').map((x) => x.trim().replace(/^add:/, '')).filter(Boolean));
+const SUMMARY = `_summary${process.env.SUMMARY_TAG ? `-${process.env.SUMMARY_TAG}` : ''}.json`;
+const cid = (n: number | string) => `w${String(n).replace(/[^A-Za-z0-9_-]/g, '_')}`;
 
 const KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
 const READ_C = process.env.READ_C || 'claude-fable-5-2';
 const CAP = Number(process.env.CAP_USD || 5);
 const DRY = process.env.DRY === '1';
 const MAX_TOKENS = 3000;
-const DIR = path.join(PRIVATE, 'results', 'group-map');
+const DIR = ADDITIONS ? path.join(PRIVATE, 'results', 'additions', 'group-map') : path.join(PRIVATE, 'results', 'group-map');
 const API = 'https://api.anthropic.com/v1/messages/batches';
 const HEAD = { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' };
 const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...a);
@@ -21,7 +26,7 @@ const pr = PRICE[Object.keys(PRICE).find((x) => READ_C.includes(x)) ?? 'fable'];
 const costOf = (i: number, o: number) => (i * pr[0] + o * pr[1]) / 1e6;
 
 type G = { usage: string; places: number; to: string | null; agreed: boolean; readA?: { to: string; use: string } | null; readB?: { to: string; use: string } | null; readC?: { to: string; use: string } | null; open?: boolean };
-type F = { n: number; he: string; main: string; alts: string[]; groups: G[] };
+type F = { n: number | string; he: string; main: string; alts: string[]; groups: G[] };
 // the examples shown to READ_A/B are in their prompts; rebuild the same items from the cache-free source: re-read the prompt
 // text saved by group-map.ts is not kept, so the third read sees the usage name, its size and the card's meanings only,
 // plus up to 3 examples taken again from the places files (same order as group-map.ts).
@@ -42,8 +47,8 @@ for (const f of fs.readdirSync(BAV).filter((x) => x.endsWith('.he.json.gz')).sor
   }
 }
 const boldText = (html: string) => { const ch = richText(html); return boldRuns(ch).map((r) => ch.slice(r.start, r.end).map((c) => c.c).join('')).join(' | '); };
-function refsOf(n: number, usage: string): [string, number, number][] {
-  const upd = path.join(PRIVATE, 'results', 'places-update', `${n}.json`);
+function refsOf(n: number | string, usage: string): [string, number, number][] {
+  const upd = ADDITIONS ? path.join(PRIVATE, 'results', 'additions', 'places-update', `${n}.json`) : path.join(PRIVATE, 'results', 'places-update', `${n}.json`);
   if (fs.existsSync(upd)) {
     const d = JSON.parse(fs.readFileSync(upd, 'utf8')) as { meanings?: string[]; refs: [string, number, number, number][] };
     if (d.meanings) { const i = d.meanings.indexOf(usage); return d.refs.filter((r) => r[3] === i).map((r) => [r[0], r[1], r[2]]); }
@@ -52,7 +57,7 @@ function refsOf(n: number, usage: string): [string, number, number][] {
   return (d.groups.find((g) => g.meaning === usage)?.places ?? []).map((p) => [p.ref, p.hlStart, p.hlEnd]);
 }
 
-const files = fs.readdirSync(DIR).filter((f) => /^\d+\.json$/.test(f)).map((f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')) as F);
+const files = fs.readdirSync(DIR).filter((f) => (ADDITIONS ? /^add:w\d+\.json$/ : /^\d+\.json$/).test(f) && (!ONLY.size || ONLY.has(f.slice(0, -5).replace(/^add:/, '')))).map((f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')) as F);
 const jobs: { f: F; idx: number[]; prompt: string }[] = [];
 for (const f of files) {
   const idx = f.groups.map((g, i) => (g.agreed || g.to === 'OTHER' || g.to === 'EMPTY' ? -1 : i)).filter((i) => i >= 0);
@@ -86,11 +91,11 @@ if (DRY) process.exit(0);
 if (est > CAP) { log(`estimate above the cap of $${CAP}: nothing sent`); process.exit(1); }
 
 async function main() {
-  const answers = new Map<number, string>();
+  const answers = new Map<number | string, string>();
   const send = jobs.filter((j) => { const h = cacheGet<{ text: string }>('claude', `${READ_C}|${MAX_TOKENS}|${j.prompt}`); if (h) answers.set(j.f.n, h.text); return !h; });
   let inTok = 0, outTok = 0;
   if (send.length) {
-    const res = await fetch(API, { method: 'POST', headers: HEAD, body: JSON.stringify({ requests: send.map((j) => ({ custom_id: `w${j.f.n}`, params: { model: READ_C, max_tokens: MAX_TOKENS, messages: [{ role: 'user', content: j.prompt }] } })) }) });
+    const res = await fetch(API, { method: 'POST', headers: HEAD, body: JSON.stringify({ requests: send.map((j) => ({ custom_id: cid(j.f.n), params: { model: READ_C, max_tokens: MAX_TOKENS, messages: [{ role: 'user', content: j.prompt }] } })) }) });
     if (!res.ok) throw new Error(`batch create ${res.status} ${(await res.text()).slice(0, 300)}`);
     let b = (await res.json()) as { id: string; processing_status: string; results_url?: string };
     log(`${READ_C}: batch ${b.id} sent (${send.length} requests)`);
@@ -101,7 +106,7 @@ async function main() {
       if (g.ok) b = await g.json();
     }
     const out = await fetch(b.results_url!, { headers: HEAD });
-    const by = new Map(send.map((j) => [`w${j.f.n}`, j]));
+    const by = new Map(send.map((j) => [cid(j.f.n), j]));
     for (const line of (await out.text()).split('\n').filter(Boolean)) {
       const x = JSON.parse(line) as { custom_id: string; result: { type: string; message?: { content: { text?: string }[]; stop_reason?: string; usage?: { input_tokens: number; output_tokens: number } } } };
       if (x.result.type !== 'succeeded' || !x.result.message) { log(`${x.custom_id}: ${x.result.type}`); continue; }
@@ -127,9 +132,9 @@ async function main() {
     });
     fs.writeFileSync(path.join(DIR, `${j.f.n}.json`), JSON.stringify(j.f, null, 1));
   }
-  const s = JSON.parse(fs.readFileSync(path.join(DIR, '_summary.json'), 'utf8'));
+  const s = JSON.parse(fs.readFileSync(path.join(DIR, SUMMARY), 'utf8'));
   Object.assign(s, { tieBreak: { model: READ_C, groups: settled + open, settled, open, costUSD: +costOf(inTok, outTok).toFixed(4), left } });
-  fs.writeFileSync(path.join(DIR, '_summary.json'), JSON.stringify(s, null, 1));
+  fs.writeFileSync(path.join(DIR, SUMMARY), JSON.stringify(s, null, 1));
   log(JSON.stringify({ settled, open, cost: costOf(inTok, outTok) }));
 }
 main().catch((e) => { console.error(e); process.exit(1); });
