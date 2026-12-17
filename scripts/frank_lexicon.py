@@ -106,6 +106,11 @@ def bare(s):
     return re.sub(r'[וי](?![ְ-ּׁׂ])', '', dag(s))
 
 
+def noyv(s):
+    """owner rule 17 Dec 2026: letters with every yud and vav removed = every combination with/without yud and vav."""
+    return re.sub(r'[וי]', '', cons(s))
+
+
 def forms(head):
     """every form a headword line stands for: 'אִיתְּמַר/אִתְּמַר', '(ל)קַמֵּי', 'סָפֵק; סְפֵיקָא*', 'קָם בְּ-'."""
     out = set()
@@ -392,9 +397,10 @@ def main():
     conf = [e for e in INDEX if e.get('agree') and not e['suspect']]
 
     # 2. links found by code
-    byF, byS, byB, byC = {}, {}, {}, {}
+    byF, byS, byB, byC, byY = {}, {}, {}, {}, {}
     for e in conf:
         for f in forms(e['head']):
+            byY.setdefault(noyv(f), []).append(e)
             byF.setdefault(dag(f), []).append(e)
             byS.setdefault(snd(f), []).append(e)
             byB.setdefault(bare(f), []).append(e)
@@ -424,6 +430,13 @@ def main():
                     L = [('prefix', e) for e in byF[r]]
                 elif byB.get(bare(t)):
                     L = [('spelling', e) for e in byB[bare(t)]]
+                # owner rule 17 Dec: only if still not found, every combination with/without yud and vav, then the
+                # same after one or two prefix letters
+                elif byY.get(noyv(t)):
+                    L = [('yud-vav', e) for e in byY[noyv(t)]]
+                elif any(x and byY.get(noyv(x)) for x in (strip_prefix(t, 1), strip_prefix(t, 2))):
+                    x = next(x for x in (strip_prefix(t, 1), strip_prefix(t, 2)) if x and byY.get(noyv(x)))
+                    L = [('yud-vav', e) for e in byY[noyv(x)]]
                 else:
                     s = f' {c} '
                     L = [('inside', e) for k, lst in byC.items() if s in f' {k} ' and k != c for f, e in lst][:4]

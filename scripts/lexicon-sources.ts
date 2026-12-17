@@ -26,7 +26,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import LEX from '../src/data/lexique-500.json';
 import INFO from '../public/data/lexicon.json';
-import { normWord, stripHtml } from '../src/lib/hebrew';
+import { noYV, normWord, stripHtml, yvLooseSource, yvVariants } from '../src/lib/hebrew';
 import { boldRuns, markOccurrence, richText, shortPhrase } from '../src/lib/shared';
 import type { LexContext, LexSources, Proposal, SourceName } from '../src/lib/lexicon';
 import { buildAligner } from './aligner';
@@ -235,6 +235,9 @@ async function steinsaltzAt(c: Ctx, term: string): Promise<Stz | null> {
     pairs.find((p) => lettersOf(p.aramaic) === want) ??
     pairs.find((p) => lettersOf(p.aramaic).includes(want) && want.length >= 2) ??
     pairs.find((p) => want.includes(lettersOf(p.aramaic)) && lettersOf(p.aramaic).length >= 2) ??
+    // owner rule 17 Dec: only if not found, every combination with/without yud and vav
+    pairs.find((p) => noYV(lettersOf(p.aramaic)) === noYV(want)) ??
+    pairs.find((p) => noYV(lettersOf(p.aramaic)).includes(noYV(want)) && noYV(want).length >= 2) ??
     null;
   return { pair, explanation: stripHtml(html).slice(0, 1500) };
 }
@@ -261,10 +264,13 @@ async function jastrowEntries(term: string, ref: string): Promise<JEntry[]> {
   type Raw = { headword?: string; parent_lexicon?: string; content?: unknown };
   const words = [term, ...(term.includes(' ') ? term.split(' ') : [])];
   const raw: Raw[] = [];
-  for (const t of words) {
+  const look = async (t: string) => {
     const list = await sefaria<Raw[]>(`/api/words/${encodeURIComponent(t.replace(/[?!.,:;]/g, ''))}?lookup_ref=${encodeURIComponent(ref)}`);
     for (const e of Array.isArray(list) ? list : []) if ((e.parent_lexicon ?? '').includes('Jastrow') && !raw.some((r) => r.headword === e.headword)) raw.push(e);
-  }
+  };
+  for (const t of words) await look(t);
+  // owner rule 17 Dec: only if Jastrow has nothing for the exact spelling, try it with/without yud and vav
+  if (!raw.length) for (const t of words) for (const v of yvVariants(t)) await look(v);
   const out = raw.map(parseJastrow);
   // "v. X": the entry it points to (one level)
   for (const e of [...out]) {
@@ -348,6 +354,15 @@ async function artscrollStep(items: { key: string; c: Ctx; term: string }[], byA
           const before = s.ref === c.ref ? ` ${normWord(c.he.slice(0, c.hlEnd))} ` : s.norm;
           nth += before.split(t).length - 1;
           if (s.ref === c.ref) break;
+        }
+        // owner rule 17 Dec: only if the exact spelling is not found, count it with/without yud and vav
+        if (!nth) {
+          const re = new RegExp(` ${yvLooseSource(normWord(term))}(?= )`, 'g');
+          for (const s of segs) {
+            const before = s.ref === c.ref ? ` ${normWord(c.he.slice(0, c.hlEnd))} ` : s.norm;
+            nth += (before.match(re) ?? []).length;
+            if (s.ref === c.ref) break;
+          }
         }
         return { key, segment: c.ref.split(':').pop(), occurrence_on_amud: Math.max(1, nth), aramaic_phrase: phrase(c) };
       });
@@ -647,7 +662,8 @@ async function runWords(words: Word[], { info, cands, frank, noLexSense, byAmud,
     const c0 = cs[0];
     const r = answers.get(n);
     const mat = raw.get(n)!;
-    const checked = (Object.keys(mat) as SourceName[]).filter((s) => mat[s]);
+    // a source counts as checked only if it had real material (the ' | ' between empty places is not material)
+    const checked = (Object.keys(mat) as SourceName[]).filter((s) => (mat[s] ?? '').replace(/[\s|]/g, ''));
     if (!r) {
       report.noAnswer.push(n);
       continue;

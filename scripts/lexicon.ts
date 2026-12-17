@@ -120,12 +120,12 @@ function main() {
     // Spelling may differ from Sefaria's (with or without ו/י, final ם/ן): in a word of 3 letters or more (ו/י not
     // counted), every ו/י is optional and one may be added between letters. Shorter words must match exactly.
     const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const isLoose = (t: string) => t.replace(/[וי]/g, '').length >= 3;
+    const isLoose = (t: string) => t.replace(/[וי]/g, '').length >= 1; // owner rule 17 Dec: any word not found (was 3+ letters)
     const loose = tokens.some(isLoose);
     const tokRe = (t: string) => {
       if (!isLoose(t)) return esc(t);
       const core = [...t.replace(/[וי]/g, '')].map((c, i, a) => (i === a.length - 1 && (c === 'מ' || c === 'נ') ? '[מנ]' : c));
-      return `[וי]?${core.join('[וי]?')}[וי]?`;
+      return `[וי]*${core.join('[וי]*')}[וי]*`; // owner rule 17 Dec: every combination with/without yud and vav
     };
     const body = tokens.map((t, i) => (glued && i === tokens.length - 1 ? esc(t) : tokRe(t))).join(' ');
     const pre = loose ? '([ודהבלכמש]{0,2})' : '([וד]{0,2})';

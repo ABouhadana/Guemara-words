@@ -69,6 +69,34 @@ export function normWord(w: string): string {
   return normalize(w).text;
 }
 
+/**
+ * Owner rule (17 Dec 2026), for every source: a word is searched with its exact letters first; ONLY when nothing is
+ * found, it is searched again with every combination of yud and vav added or left out. Comparing the letters with
+ * every י and ו removed is exactly "all combinations" (any י/ו may be present or absent anywhere).
+ */
+export const noYV = (s: string) => s.replace(/[יו]/g, '');
+/** Regex source matching a normalized term with any yud/vav added or left out anywhere (spaces kept). */
+export function yvLooseSource(normTerm: string): string {
+  return normTerm
+    .split(' ')
+    .map((t) => {
+      const core = [...noYV(t)].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      return core.length ? `[יו]*${core.join('[יו]*')}[יו]*` : '[יו]+';
+    })
+    .join(' ');
+}
+/** Spellings to try in a lookup that needs an exact word (a dictionary API): one yud/vav left out or added at each
+ * place, then every yud/vav left out. Used only after the exact spelling found nothing. */
+export function yvVariants(word: string, max = 60): string[] {
+  const w = word.replace(/[\u0591-\u05C7]/g, '');
+  const out = new Set<string>();
+  for (let i = 0; i < w.length; i++) if (w[i] === 'י' || w[i] === 'ו') out.add(w.slice(0, i) + w.slice(i + 1));
+  for (let i = 1; i < w.length; i++) for (const c of ['י', 'ו']) out.add(w.slice(0, i) + c + w.slice(i));
+  out.add(noYV(w));
+  out.delete(w);
+  return [...out].filter((x) => x.length >= 2).slice(0, max);
+}
+
 function escapeRe(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

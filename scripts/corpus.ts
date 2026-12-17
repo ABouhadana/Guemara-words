@@ -3,7 +3,7 @@
 // Used only to COUNT terms: in the tractate being studied, in the whole Bavli, and in Rashi/Tosafot.
 import fs from 'node:fs';
 import path from 'node:path';
-import { normWord, stripHtml } from '../src/lib/hebrew';
+import { normWord, stripHtml, yvLooseSource } from '../src/lib/hebrew';
 
 const INDEX_URL = process.env.EXPORT_INDEX || 'https://raw.githubusercontent.com/Sefaria/Sefaria-Export/master/books.json';
 const DIR = process.env.CORPUS_DIR || '.corpus';
@@ -86,7 +86,9 @@ export function countIn(text: string, term: string, label: string): number {
   const hit = cache.get(k);
   if (hit != null) return hit;
   const re = new RegExp(` [ודבלהמכש]?${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?= )`, 'g');
-  const n = (text.match(re) ?? []).length;
+  let n = (text.match(re) ?? []).length;
+  // owner rule 17 Dec: only if the exact spelling is not found, every combination with/without yud and vav
+  if (!n) n = (text.match(new RegExp(` [ודבלהמכש]?${yvLooseSource(t)}(?= )`, 'g')) ?? []).length;
   cache.set(k, n);
   return n;
 }
@@ -209,13 +211,15 @@ export async function loadOccurrences(log: (m: string) => void): Promise<Occurre
  * Up to `max` other places where a term appears, spread over the tractates (at most 2 per tractate, taken in
  * turn), never the segment of the card itself.
  */
-export function findOccurrences(o: Occurrences, term: string, exclude: string, max = 10): OccSeg[] {
+export function findOccurrences(o: Occurrences, term: string, exclude: string, max = 10, loose = false): OccSeg[] {
   const t = normWord(term);
   if (!t) return [];
-  const re = new RegExp(` [ודבלהמכש]?${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?= )`);
+  const re = loose
+    ? new RegExp(` [ודבלהמכש]?${yvLooseSource(t)}(?= )`)
+    : new RegExp(` [ודבלהמכש]?${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?= )`);
   const per: OccSeg[][] = [];
   for (const tr of o.tractates) {
-    if (!tr.norm.includes(t)) continue;
+    if (!loose && !tr.norm.includes(t)) continue;
     const hits: OccSeg[] = [];
     for (const s of tr.segs) {
       if (s.ref === exclude || !re.test(s.norm)) continue;
@@ -226,5 +230,7 @@ export function findOccurrences(o: Occurrences, term: string, exclude: string, m
   }
   const out: OccSeg[] = [];
   for (let k = 0; out.length < max && per.some((h) => k < h.length); k++) for (const h of per) if (h[k] && out.length < max) out.push(h[k]);
+  // owner rule 17 Dec: only if the exact spelling is not found, every combination with/without yud and vav
+  if (!out.length && !loose) return findOccurrences(o, term, exclude, max, true);
   return out;
 }

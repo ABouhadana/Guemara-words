@@ -143,12 +143,12 @@ function looseFind(term: string): Place[] {
   const tokens = normWord(term).split(' ').filter(Boolean);
   const glued = tokens.length > 1 && tokens[tokens.length - 1].length === 1;
   const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const isLoose = (t: string) => t.replace(/[וי]/g, '').length >= 3;
+  const isLoose = (t: string) => t.replace(/[וי]/g, '').length >= 1; // owner rule 17 Dec: any word not found (was 3+ letters)
   const loose = tokens.some(isLoose);
   const tokRe = (t: string) => {
     if (!isLoose(t)) return esc(t);
     const core = [...t.replace(/[וי]/g, '')].map((c, i, a) => (i === a.length - 1 && (c === 'מ' || c === 'נ') ? '[מנ]' : c));
-    return `[וי]?${core.join('[וי]?')}[וי]?`;
+    return `[וי]*${core.join('[וי]*')}[וי]*`; // owner rule 17 Dec: every combination with/without yud and vav
   };
   const body = tokens.map((t, i) => (glued && i === tokens.length - 1 ? esc(t) : tokRe(t))).join(' ');
   const re = loose
