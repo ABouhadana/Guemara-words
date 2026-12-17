@@ -28,10 +28,14 @@ const norm = (s: string) => s.toLowerCase().trim();
 type Run = { he: string; meanings: string[]; total: number; refs: [string, number, number, number][]; why: string };
 
 const evidence = JSON.parse(fs.readFileSync(EVID, 'utf8')) as { words: Record<string, LexEvidence> };
+// Core words removed by the owner: their results stay on file but never go into the app.
+//   237 מִדְּ (17 Dec 2026): a prefix has no place on a card (the word is Core 238 מִדְּקָתָנֵי).
+const REMOVED = new Set(['237']);
 const report: Record<string, unknown>[] = [];
 const problems: string[] = [];
 for (const f of fs.readdirSync(RES).filter((x) => /^\d+\.json$/.test(x)).sort((a, b) => parseInt(a) - parseInt(b))) {
   const n = f.replace('.json', '');
+  if (REMOVED.has(n)) continue;
   const run = JSON.parse(fs.readFileSync(path.join(RES, f), 'utf8')) as Run;
   const file = path.join(PLACES, `${n}.json`);
   const old = fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf8')) as LexPlaces) : null;
