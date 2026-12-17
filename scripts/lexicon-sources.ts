@@ -608,7 +608,7 @@ async function runWords(words: Word[], { info, cands, frank, noLexSense, byAmud,
     raw.set(w.n, {
       Sefaria: cs.map((c) => c.enHtml).join(' | '),
       'Steinsaltz HE': cs.map((_, i) => { const s = stz.get(`${w.n}:${i}`); return s ? `${s.pair?.aramaic ?? ''} ${s.pair?.hebrew ?? ''} ${s.explanation}` : ''; }).join(' | '),
-      ArtScroll: cs.map((_, i) => { const a = art.get(`${w.n}:${i}`); return a?.found ? `${a.quote} ${a.meaning}` : ''; }).join(' | '),
+      ArtScroll: cs.map((_, i) => { const a = art.get(`${w.n}:${i}`); const m = a?.found ? null : manualArt(w.n, cs[i].ref); return a?.found ? `${a.quote} ${a.meaning}` : m ? `${m.quote} ${m.meaning}` : ''; }).join(' | '), // a place found by eye (artscroll-manual.json) is checkable evidence too
       Jastrow: j ? JSON.stringify(j.entry) : '',
       Frank: fr ? JSON.stringify(fr) : '',
     });
