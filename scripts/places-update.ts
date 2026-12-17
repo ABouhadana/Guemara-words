@@ -32,7 +32,7 @@ const DRY = process.env.DRY === '1';
 // FORMS = JSON {"127": ["מוּתָּר"], …}: the spellings the Gemara uses, searched as well as the Lexique form (owner, 17 Dec:
 //   11 Core words written with/without a vowel letter ו/י in the Lexique, so most of their places were never found).
 const ONLY = new Set((process.env.ONLY || '').split(',').map((x) => x.trim()).filter(Boolean).map(Number));
-const FORMS = JSON.parse(process.env.FORMS || '{}') as Record<string, string[]>;
+const FORMS = (JSON.parse(process.env.FORMS || '{}') ?? {}) as Record<string, string[]>; // the workflow passes null when none
 // MAIN_FIRST = "395": the Lexique / reviewed main meaning was not in the word's old list (built from its few places): put it first.
 const MAIN_FIRST = new Set((process.env.MAIN_FIRST || '').split(',').map((x) => x.trim()).filter(Boolean).map(Number));
 // PREFIX = "237": the entry is a prefix joined to the next word (מִדְּ, owner 17 Dec): every word that begins with it, vowels
