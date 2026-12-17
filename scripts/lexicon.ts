@@ -5,6 +5,8 @@
 //   The folder holds, for each tractate, "<Tractate>.he.json.gz" (William Davidson Edition - Vocalized Aramaic)
 //   and "<Tractate>.en.json.gz" (William Davidson Edition - English), as saved once in the private repository
 //   (corpus/bavli). Output: public/data/lexicon.json.
+// WORDLIST=additions (scripts/wordlist.ts): the proposed additions instead, searched in their Bavli form; output in the
+//   private repo only (PRIVATE_DIR/results/additions/lexicon-info.json = their "lexicon.json", and their candidates).
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -12,8 +14,9 @@ import { normalize, normWord, stripHtml } from '../src/lib/hebrew';
 import LEX from '../src/data/lexique-500.json';
 import { buildAligner } from './aligner';
 import type { Occurrences } from './corpus';
+import { additionWords, ADDITIONS, inName, resultsDir } from './wordlist';
 
-type Word = { n: number; level: number; series: number; theme: string; he: string; en: string; fr: string };
+type Word = { n: number | string; he: string; en: string; fr: string; search?: string };
 // gloss: the English word Sefaria's bold uses for the word here (statistical aligner); share: how often the word is
 // translated so in the Bavli (sentences looked at). One context per meaning, the most frequent meanings first.
 export type LexContext = { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: string; gloss?: string | null; share?: number };
@@ -33,10 +36,12 @@ const ART = new Set<string>();
 for (const t of fs.existsSync(ART_DIR) ? fs.readdirSync(ART_DIR) : [])
   for (const f of fs.readdirSync(path.join(ART_DIR, t))) if (/^\d+[ab]\.json$/.test(f)) ART.add(`${t.replace(/_/g, ' ')} ${f.slice(0, -5)}`);
 const inArt = (ref: string) => ART.has(ref.split(':')[0]);
-const OUT = path.join('public', 'data', 'lexicon.json');
+const PRIV = process.env.PRIVATE_DIR || '../guemara-private';
+// the additions never touch the app's data: their "lexicon.json" stays in the private repo
+const OUT = ADDITIONS ? path.join(resultsDir(PRIV), 'lexicon-info.json') : path.join('public', 'data', 'lexicon.json');
 // LEX_CANDIDATES_ONLY=3,137,…: only redo the candidate places of these words (both spellings, with and without
 // ו/י; up to 80 places, those with the Lexique's vowels first); lexicon.json is left as it is
-const CAND_ONLY = new Set((process.env.LEX_CANDIDATES_ONLY || '').split(',').filter(Boolean).map(Number));
+const CAND_ONLY = new Set<number | string>((process.env.LEX_CANDIDATES_ONLY || '').split(',').filter(Boolean).map((x) => (ADDITIONS ? (x.startsWith('add:') ? x : `add:${x}`) : Number(x))));
 /** vowels compared without the ו/י that only mark a vowel (מֻקְצֶה = מוּקְצֶה, הֶקֵּשׁ = הֶיקֵּשׁ) */
 const plene = (s: string) =>
   vowelForm(s)
@@ -91,7 +96,7 @@ function loadSegs(): Seg[] {
 }
 
 function main() {
-  const words = (LEX as { words: Word[] }).words;
+  const words: Word[] = ADDITIONS ? additionWords(PRIV) : (LEX as { words: Word[] }).words;
   const segs = loadSegs();
   console.log(`${segs.length.toLocaleString()} segments`);
   const occ: Occurrences = { tractates: [{ name: 'all', norm: '', segs }] };
@@ -100,7 +105,9 @@ function main() {
   const candidates: Record<string, LexContext[]> = {};
   for (const w of words) {
     if (CAND_ONLY.size && !CAND_ONLY.has(w.n)) continue;
-    const term = w.he.replace(/[?!]/g, '').trim();
+    // the form searched: the listed form (Core), or for an addition its form as found in the Bavli (bavli_form)
+    const term = (w.search ?? w.he).replace(/[?!]/g, '').trim();
+    const listed = vowelForm(w.he.replace(/[?!]/g, '').trim()); // = vowelForm(term) for the Core
     const tokens = normWord(term).split(' ').filter(Boolean);
     const glued = tokens.length > 1 && tokens[tokens.length - 1].length === 1;
     // Spelling may differ from Sefaria's (with or without ו/י, final ם/ן): in a word of 3 letters or more (ו/י not
@@ -174,20 +181,25 @@ function main() {
     // until then: the main place (exact vowels, recorded in ArtScroll, short) and two other tractates
     const chosen: typeof hits = [];
     const used = new Set<string>();
-    for (const h of pool) {
+    // additions: a place where the word is only part of a person's name (scripts/wordlist.ts) is the card's passage
+    // only if there is no other (stable sort: the order is otherwise unchanged; the Core is never re-sorted)
+    const cardPool = ADDITIONS ? [...pool].sort((a, b) => Number(inName(term, a.s.he.slice(a.end))) - Number(inName(term, b.s.he.slice(b.end)))) : pool;
+    for (const h of cardPool) {
       if (chosen.length >= 3) break;
       if (chosen.length && used.has(h.s.tractate)) continue;
       used.add(h.s.tractate);
       chosen.push(h);
     }
-    for (const h of pool) if (chosen.length < 3 && !chosen.includes(h)) chosen.push(h);
+    for (const h of cardPool) if (chosen.length < 3 && !chosen.includes(h)) chosen.push(h);
     const top = [...forms.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-    const vowels: LexInfo['vowels'] = !hits.length ? 'unknown' : forms.has(target) ? 'same' : 'differs';
+    const vowels: LexInfo['vowels'] = !hits.length ? 'unknown' : forms.has(listed) ? 'same' : 'differs';
     out[w.n] = {
       count: hits.length,
       tractates: tractates.size,
       vowels,
       ...(vowels === 'differs' && top ? { sefariaForm: top } : {}),
+      ...(ADDITIONS && w.search && w.search !== w.he ? { bavliForm: w.search } : {}),
+      ...(ADDITIONS ? { namePlaces: hits.filter((h) => inName(term, h.s.he.slice(h.end))).length } : {}), // places inside a name
       contexts: chosen.map((h) => {
         return { ref: h.s.ref, he: h.s.he, hlStart: h.start, hlEnd: h.end, enHtml: h.s.enHtml };
       }),
@@ -198,13 +210,13 @@ function main() {
     fs.writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString(), words: out }));
   }
   // the candidates stay private (input of the lexicon stage)
-  const CAND = path.join(process.env.PRIVATE_DIR || '../guemara-private', 'results', 'lexicon-candidates.json');
+  const CAND = path.join(ADDITIONS ? resultsDir(PRIV) : path.join(PRIV, 'results'), 'lexicon-candidates.json');
   fs.mkdirSync(path.dirname(CAND), { recursive: true });
   const prevCand = CAND_ONLY.size && fs.existsSync(CAND) ? JSON.parse(fs.readFileSync(CAND, 'utf8')) : {};
   fs.writeFileSync(CAND, JSON.stringify({ ...prevCand, ...candidates }));
   const v = Object.values(out);
   console.log(
-    `${v.length} words · no place found: ${v.filter((x) => !x.count).length} · vowels differ from Sefaria: ${v.filter((x) => x.vowels === 'differs').length} · ${(fs.statSync(OUT).size / 1e6).toFixed(1)} MB`,
+    `${v.length} ${ADDITIONS ? 'additions' : 'words'} · no place found: ${v.filter((x) => !x.count).length} · vowels differ from Sefaria: ${v.filter((x) => x.vowels === 'differs').length} · ${(fs.existsSync(OUT) ? fs.statSync(OUT).size / 1e6 : 0).toFixed(1)} MB`,
   );
 }
 

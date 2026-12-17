@@ -15,6 +15,14 @@
 //   the main meaning's note. No place found → the meaning stays, marked "no Gemara sentence found".
 // Output: PRIVATE_DIR/results/lexicon-alt.json (merged into the app by scripts/lexicon-alt-merge.ts).
 // Env: ANTHROPIC_API_KEY, PRIVATE_DIR, CLAUDE_MODEL, JUDGE1_MODEL, ALT_ONLY (ids "18#0,1#1" or "test").
+// WORDLIST=additions (scripts/wordlist.ts): the same search for the proposed additions (ids "add:w001#0"), from their
+//   private results (PRIVATE_DIR/results/additions/lexicon-sources.json, lexicon-evidence.json, lexicon-info.json) to
+//   PRIVATE_DIR/results/additions/lexicon-alt.json; nothing is merged into the app. An addition with no place as written
+//   is searched in every form (like the 6 Core words below). Places where the word is only part of a name are not read
+//   (scripts/wordlist.ts). CAP_USD (default $130) stops the run cleanly between two reads: the meaning being searched is
+//   not saved and is redone (from the cache) by the next run. Each result keeps its cost, and the meanings stopped at the
+//   3,000-place limit are listed at the end with their cost.
+// DRY_RUN=1: no API call: words, meanings to search, places to read per word (with the limits) and an estimated cost.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -23,11 +31,12 @@ import SOURCES from '../public/data/lexicon-sources.json';
 import EVIDENCE from '../public/data/lexicon-evidence.json';
 import { stripHtml } from '../src/lib/hebrew';
 import { cacheGet, cachePut, countStep, PRIVATE, stepCost } from './v4';
+import { additionWords, ADDITIONS, CAP_USD, DRY_RUN, inName, overCap, readJSON, resultsDir, saveSpend, spentEarlier } from './wordlist';
 
 const KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
 const STRONG = process.env.JUDGE1_MODEL || 'claude-opus-5-5';
-const RES = path.join(PRIVATE, 'results');
+const RES = resultsDir(PRIVATE); // PRIVATE_DIR/results (Core) or PRIVATE_DIR/results/additions
 const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const spent = () => Object.values(stepCost()).reduce((a, b) => a + b, 0);
@@ -36,6 +45,7 @@ async function ask(prompt: string, maxTokens: number, step: string, model: strin
   const k = `${model}|${maxTokens}|${prompt}`;
   const hit = cacheGet<{ text: string }>('claude', k);
   if (hit) return countStep(step, model, true), hit.text;
+  if (DRY_RUN) throw new Error('DRY_RUN: no API call');
   for (let attempt = 1; ; attempt++) {
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -92,7 +102,7 @@ const RECORDED = (amud: string) => {
 };
 let ART: Record<string, string[] | string> = {};
 try {
-  ART = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(RES, 'artscroll-screen-text.json.gz'))).toString());
+  ART = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(PRIVATE, 'results', 'artscroll-screen-text.json.gz'))).toString());
 } catch {
   /* no ArtScroll text */
 }
@@ -102,15 +112,20 @@ const artText = (amud: string) => {
 };
 
 // ---------- what to look for ----------
-type Lex = { n: number; he: string; en: string; fr?: string };
-const LEXW = (LEX as unknown as { words?: Lex[] }).words ?? (LEX as unknown as Lex[]);
-const lex = (n: number) => LEXW.find((w) => w.n === n)!;
+type Lex = { n: number | string; he: string; en: string; fr?: string; search?: string };
+const LEXW: Lex[] = ADDITIONS ? additionWords(PRIVATE) : (LEX as unknown as { words?: Lex[] }).words ?? (LEX as unknown as Lex[]);
+const lex = (k: string) => LEXW.find((w) => String(w.n) === k)!;
+/** the form searched in the Bavli: the listed form, or an addition's Bavli form */
+const searchForm = (w: Lex) => w.search ?? w.he;
 type Other = { text: string; sources: string[]; detail?: string; srcText?: string; ref?: string; he?: string };
-const SRC = (SOURCES as unknown as { words: Record<string, { other?: Other[] }> }).words;
-const EV = (EVIDENCE as unknown as { words: Record<string, { jas?: { senses?: { text: string; cites?: string[] }[] }; main?: { ref: string } }> }).words;
+// the additions read their own private results (made by the lexicon stage with WORDLIST=additions)
+const SRC = ((ADDITIONS ? readJSON(path.join(RES, 'lexicon-sources.json'), { words: {} }) : SOURCES) as unknown as { words: Record<string, { other?: Other[] }> }).words;
+const EV = ((ADDITIONS ? readJSON(path.join(RES, 'lexicon-evidence.json'), { words: {} }) : EVIDENCE) as unknown as { words: Record<string, { jas?: { senses?: { text: string; cites?: string[] }[] }; main?: { ref: string } }> }).words;
+const INFO_ADD = ADDITIONS ? readJSON<{ words: Record<string, { count: number }> }>(path.join(RES, 'lexicon-info.json'), { words: {} }).words : {};
 
 /** Search forms for the Lexique words not found as written (owner, 2026-12-14: take the form that is in the Gemara). */
-const FORMS: Record<number, { pattern: string; meaning: string; display?: string }> = {
+// (Core numbers; none for the additions: those not found as written are searched in every form, see targets())
+const FORMS: Record<string, { pattern: string; meaning: string; display?: string }> = ADDITIONS ? {} : {
   170: { pattern: '^[ודו]{0,2}(גריס|גרסי|גרס|גרסו)[.,:;?!]*$', meaning: 'studies, learns (by repetition)', display: 'גָּרֵיס' },
   237: { pattern: '^מד[א-ת]{2,}', meaning: 'from the fact that' },
   240: { pattern: '^[ובד]{0,2}דיוקא[.,:;?!]*$', meaning: 'an inference from the precise wording' },
@@ -119,23 +134,29 @@ const FORMS: Record<number, { pattern: string; meaning: string; display?: string
   480: { pattern: '^[ודל]{0,2}(מסייע|מסייעא|מסייעי|לסיועי|לסיועיה|סייעתא|סיועא|תסייע)[.,:;?!]*$', meaning: 'supports, corroborates' },
 };
 
-type Target = { id: string; n: number; word: string; main: string; meaning: string; kind: 'alt' | 'main'; cites: string[]; sources: string[]; pattern?: string };
+type Target = { id: string; n: number | string; word: string; main: string; meaning: string; kind: 'alt' | 'main'; cites: string[]; sources: string[]; pattern?: string };
 function targets(): Target[] {
   const out: Target[] = [];
   for (const [k, v] of Object.entries(SRC)) {
     (v.other ?? []).forEach((o, i) => {
       if (o.ref && o.he) return;
-      const w = lex(Number(k));
+      const w = lex(k);
       const senses = EV[k]?.jas?.senses ?? [];
       const head = (o.srcText ?? o.text).split(/[.;]/)[0].trim().toLowerCase().slice(0, 18);
       const cites = o.sources.includes('Jastrow') ? senses.filter((s) => head && s.text.toLowerCase().includes(head)).flatMap((s) => s.cites ?? []) : [];
-      out.push({ id: `${k}#${i}`, n: Number(k), word: w.he.replace(/[?!.]/g, ''), main: w.en, meaning: o.text, kind: 'alt', cites, sources: o.sources });
+      out.push({ id: `${k}#${i}`, n: ADDITIONS ? k : Number(k), word: searchForm(w).replace(/[?!.]/g, ''), main: w.en, meaning: o.text, kind: 'alt', cites, sources: o.sources });
     });
   }
   for (const [n, f] of Object.entries(FORMS)) {
-    const w = lex(Number(n));
+    const w = lex(n);
     out.push({ id: `${n}#main`, n: Number(n), word: w.he, main: w.en, meaning: f.meaning, kind: 'main', cites: [], sources: ['Lexique'], pattern: f.pattern });
   }
+  // additions not found as written in the Bavli (no place for their main meaning): every form of the word is searched
+  // for a sentence with the main meaning, as for the 6 Core words of FORMS (the forms come from the model, then two reads)
+  if (ADDITIONS)
+    for (const w of LEXW)
+      if (INFO_ADD[String(w.n)] && !INFO_ADD[String(w.n)].count)
+        out.push({ id: `${w.n}#main`, n: w.n, word: searchForm(w).replace(/[?!.]/g, ''), main: w.en, meaning: w.en, kind: 'main', cites: [], sources: ['Lexique'] });
   return out;
 }
 
@@ -198,6 +219,7 @@ function candidates(t: Target, rows: Row[], byRef: Map<string, Row>, extra: stri
     }
     const sp = spanOf(row, hitRx, isPhrase, exactSk);
     if (!sp) continue;
+    if (inName(t.word, row.he.slice(sp.end))) continue; // additions only: the word is part of a name here (never for the Core)
     const bold = (row.en.match(/<b>[\s\S]*?<\/b>/g) ?? []).join(' ').toLowerCase().split(/[^a-z]+/).map(stem);
     const all = plain(row.en).toLowerCase().split(/[^a-z]+/).map(stem);
     let score = 0;
@@ -247,12 +269,13 @@ const norm = (s: string) => s.toLowerCase().replace(/[’']/g, "'").replace(/[^a
 const quoteOk = (q: string | undefined, text: string) => !!q && norm(q).length > 1 && norm(text).includes(norm(q));
 
 type Result = {
-  id: string; n: number; kind: 'alt' | 'main'; meaning: string; status: 'found' | 'same' | 'not-found' | 'disputed';
+  id: string; n: number | string; kind: 'alt' | 'main'; meaning: string; status: 'found' | 'same' | 'not-found' | 'disputed';
   distinct?: [string?, string?]; searched: number; read: number;
   ref?: string; he?: string; hlStart?: number; hlEnd?: number; enHtml?: string; form?: string; exact?: boolean;
   quote?: string; artscroll?: string; recorded?: boolean; cited?: boolean; display?: string;
   doubt?: { ref: string; read1: string; read2: string }[];
   deep?: boolean; forms?: string[]; unread?: number;
+  cost?: number; // additions: dollars spent on this meaning (the answers already in the cache cost nothing)
 };
 
 async function run() {
@@ -260,10 +283,12 @@ async function run() {
   const byRef = new Map(rows.map((r) => [r.ref, r]));
   log(`Bavli: ${rows.length} sentences`);
   let list = targets();
-  const only = (process.env.ALT_ONLY || '').trim().replace(/^deep:/, '');
+  let only = (process.env.ALT_ONLY || '').trim().replace(/^deep:/, '');
+  if (ADDITIONS && only === 'test') only = 'all'; // the 10 test meanings are Core meanings: the additions search all of theirs
   const TEST = ['a small coin', 'what is the halakhic ruling', 'how can it be that', 'Oh that', 'to vow, devote', 'debtor', 'to silence', 'behind', 'good deed', 'from the fact that'];
   if (only && only !== 'all') list = list.filter((t) => only === 'test' ? TEST.some((x) => t.meaning.startsWith(x)) && (t.kind === 'alt' || t.n === 237) : only.split(',').includes(t.id));
   log(`${list.length} meanings to search`);
+  if (DRY_RUN) return dryRun(list, rows, byRef);
   if (process.env.DRY) {
     for (const t of list) {
       const c = candidates(t, rows, byRef);
@@ -275,8 +300,14 @@ async function run() {
   const file = path.join(RES, 'lexicon-alt.json');
   const done: Record<string, Result> = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
   const save = () => fs.writeFileSync(file, JSON.stringify(done, null, 1));
+  let stopped = false; // additions: the cap was reached
 
   for (const t of list) {
+    if (ADDITIONS && overCap(spent())) {
+      stopped = true;
+      break;
+    }
+    const spentBefore = spent();
     // English words a translation may use for this meaning (so the ranking does not depend on one wording)
     const hints = jsonObj<{ words?: string[]; expressions?: string[]; forms?: string[] }>(await ask(`A Talmud word ${t.word} (main meaning "${t.main}") can mean "${t.meaning}". (1) List up to 10 English words or short phrases that an English translation of the Talmud (Koren-Steinsaltz) might use to render the word in that meaning. (2) List up to 6 typical expressions of the Babylonian Talmud (Hebrew/Aramaic, WITHOUT vowels, 2-5 words, exactly as they are written) in which the word, in any form, has that meaning.${DEEP ? ` (3) List up to 10 forms of this same word as they are actually written in the Babylonian Talmud in that meaning (WITHOUT vowels, single words, without prefixes): inflections, Aramaic or Hebrew forms, emphatic forms, verbs or nouns of the same root used in that meaning, and other spellings (for example אשתא / אישתא for אש meaning fever).` : ''} JSON only: {"words": ["…"], "expressions": ["…"]${DEEP ? ', "forms": ["…"]' : ''}}`, DEEP ? 2000 : 500, 'alt keywords', MODEL)) ?? {};
     if (DEEP && !hints.forms?.length) {
@@ -298,6 +329,10 @@ async function run() {
     if (toRead.length < cands.length) r.unread = cands.length - toRead.length;
     const B = 15, PAR = 4; // 4 batches read at the same time
     for (let at = 0; at < toRead.length && !best; at += B * PAR) {
+      if (ADDITIONS && overCap(spent())) {
+        stopped = true;
+        break;
+      }
       const batches = Array.from({ length: PAR }, (_, k) => toRead.slice(at + k * B, at + k * B + B)).filter((b) => b.length);
       const reads = await Promise.all(batches.map((batch) => ask(prompt(t, batch, rows, false), 2500, 'alt read 1', MODEL).then((x) => jsonObj<Read>(x))));
       for (const [bi, batch] of batches.entries()) {
@@ -321,6 +356,11 @@ async function run() {
         }
       }
     }
+    if (stopped) {
+      // not saved: the next run searches this meaning again (what was read comes from the cache)
+      log(`${t.id} ${t.word} "${t.meaning}": stopped by the cap after ${r.read} of ${toRead.length} places, not saved`);
+      break;
+    }
     if (DEEP && !best && done[t.id]?.distinct && !r.distinct) r.distinct = done[t.id].distinct;
     if (!r.distinct && d1.length) {
       r.distinct = [d1[0]];
@@ -340,6 +380,7 @@ async function run() {
     } else if (same) r.status = 'same';
     else if (doubt.length) r.status = 'disputed';
     if (doubt.length) r.doubt = doubt;
+    if (ADDITIONS) r.cost = Math.round((spent() - spentBefore) * 100) / 100;
     done[t.id] = r;
     save();
     log(`${t.id} ${t.word} "${t.meaning}": ${r.status}${r.ref ? ` ${r.ref} «${r.form}»${r.artscroll ? ' · ArtScroll ✓' : ''}` : ''} (${r.searched} candidates, ${r.read} read) · $${spent().toFixed(2)}`);
@@ -347,6 +388,53 @@ async function run() {
   const s = Object.values(done);
   log(`found ${s.filter((x) => x.status === 'found').length} · same as main ${s.filter((x) => x.status === 'same').length} · disputed ${s.filter((x) => x.status === 'disputed').length} · not found ${s.filter((x) => x.status === 'not-found').length} · cost $${spent().toFixed(2)}`);
   fs.writeFileSync(path.join(RES, 'lexicon-alt-cost.json'), JSON.stringify(stepCost(), null, 1));
+  if (ADDITIONS) {
+    saveSpend(spent());
+    // the very common words: meanings read only up to the 3,000-place limit (the rest waits for the owner's agreement)
+    const capped = s.filter((x) => x.unread);
+    for (const x of capped) log(`LIMIT ${x.id} "${x.meaning}": ${x.read} places read of ${x.searched} (${x.unread} unread) · $${(x.cost ?? 0).toFixed(2)} · ${x.status}`);
+    if (capped.length) log(`${capped.length} meanings at the 3,000-place limit · reading their unread places would cost about $${(capped.reduce((a, x) => a + (x.unread ?? 0), 0) * PER_PLACE).toFixed(0)} more`);
+    if (stopped) log(`cap of $${CAP_USD} reached ($${(spentEarlier + spent()).toFixed(2)} spent in this run): stopped; results so far saved. Run again to continue (answers already paid come from the cache).`);
+  }
+}
+
+// ---------- DRY_RUN (no API call) ----------
+// Cost per place read, from the Core run (results/lexicon-alt-cost.json and lexicon-alt.json: $46.10 for 13,930 places
+// read in batches of 15 ≈ $0.0033 a place; read 2 and keywords are small). Per meaning: the Core's median.
+const PER_PLACE = 0.0033;
+function dryRun(list: Target[], rows: Row[], byRef: Map<string, Row>) {
+  const coreAlt = readJSON<Record<string, Result>>(path.join(PRIVATE, 'results', 'lexicon-alt.json'), {});
+  const coreCost = readJSON<Record<string, number>>(path.join(PRIVATE, 'results', 'lexicon-alt-cost.json'), {});
+  const coreReads = Object.values(coreAlt).reduce((a, x) => a + (x.read ?? 0), 0);
+  const perPlace = coreReads ? (coreCost['alt read 1'] ?? 0) / coreReads : PER_PLACE;
+  const reads = Object.values(coreAlt).map((x) => x.read ?? 0).sort((a, b) => a - b);
+  const median = reads.length ? reads[Math.floor(reads.length / 2)] : 30;
+  // mean of the Core meanings read within the limits (one Core meaning, 26#0, read 10,905 places: most of the $46)
+  const within = reads.filter((r) => r <= COMMON_READS);
+  const mean = within.length ? within.reduce((a, b) => a + b, 0) / within.length : 30;
+  const coreSources = (SOURCES as unknown as { words: Record<string, unknown> }).words;
+  const perWord = Object.keys(coreSources).length ? Object.values(coreAlt).filter((x) => x.kind === 'alt').length / Object.keys(coreSources).length : 0.22;
+  const real = ADDITIONS ? Object.keys(SRC).length > 0 : true;
+  log(`DRY RUN (${ADDITIONS ? 'additions' : 'Core'}) — alt stage, no API call`);
+  log(`  words: ${LEXW.length} · meanings to search: ${real ? list.length : `not known yet (the lexicon stage gives them); ${list.length} main-meaning searches known`}`);
+  // places of each word in the Bavli (its own form, every prefix; the deep search adds the forms the model lists)
+  const perW = LEXW.map((w) => {
+    const t: Target = { id: String(w.n), n: w.n, word: searchForm(w).replace(/[?!.]/g, ''), main: w.en, meaning: w.en, kind: 'alt', cites: [], sources: [] };
+    const c = candidates(t, rows, byRef);
+    const clue = (x: Cand) => x.score > (RECORDED(x.row.amud) ? 2 : 0) || x.cited;
+    const toRead = c.length <= ALL_LIMIT ? c.length : Math.min(COMMON_READS, c.filter(clue).length);
+    return { w, places: c.length, toRead, limited: c.length > ALL_LIMIT };
+  });
+  for (const x of perW) log(`  ${String(x.w.n).replace('add:', '')} ${x.w.he}${x.w.search && x.w.search !== x.w.he ? ` (Bavli ${x.w.search})` : ''}: ${x.places} places · at most ${x.toRead} read per meaning${x.limited ? ` (over ${ALL_LIMIT}: only places with a clue, at most ${COMMON_READS})` : ''} · worst case $${(x.toRead * perPlace).toFixed(2)} per meaning`);
+  const meanings = real ? list.length : Math.round(perWord * LEXW.length) + list.length;
+  const nMeanings = (w: Lex) => (real ? list.filter((t) => String(t.n) === String(w.n)).length : perWord);
+  const typical = meanings * mean * perPlace;
+  const worst = perW.reduce((a, x) => a + nMeanings(x.w) * x.toRead * perPlace, 0);
+  const worst1 = perW.reduce((a, x) => a + x.toRead * perPlace, 0); // one meaning to search for every word
+  log(`  limited words (over ${ALL_LIMIT} places, at most ${COMMON_READS} read): ${perW.filter((x) => x.limited).length} · places in all: ${perW.reduce((a, x) => a + x.places, 0)}`);
+  log(`  Core reference: ${Object.keys(coreAlt).length} meanings, ${coreReads} places read, $${(coreCost['alt read 1'] ?? 0).toFixed(2)} → $${perPlace.toFixed(4)} a place; places read per meaning: median ${median}, mean ${mean.toFixed(0)} (without the meanings over ${COMMON_READS})`);
+  log(`  meanings to search${real ? '' : ` (estimated with the Core ratio of ${perWord.toFixed(2)} per word; these very common words may have more)`}: ${meanings}`);
+  log(`  ESTIMATED COST alt: typical ≈ $${typical.toFixed(0)} (Core mean of places read) · worst case (no sentence found, every place read up to the limits) ≈ $${worst.toFixed(0)}${real ? '' : ` (≈ $${worst1.toFixed(0)} if every word had one meaning to search)`} · the cap of $${CAP_USD} stops the run before that`);
 }
 run().catch((e) => {
   console.error(e);

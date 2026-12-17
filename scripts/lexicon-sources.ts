@@ -17,6 +17,10 @@
 //    between Sefaria and Steinsaltz HE are shown as warnings; the Lexique's text is never changed.
 //
 // Env: ANTHROPIC_API_KEY, PRIVATE_DIR, CLAUDE_MODEL, JUDGE1_MODEL, LEX_WORDS (e.g. "1-25").
+// WORDLIST=additions (scripts/wordlist.ts): the proposed additions, same rules; inputs and outputs in
+//   PRIVATE_DIR/results/additions (their lexicon-info.json and candidates from scripts/lexicon.ts, their Frank links from
+//   scripts/frank_lexicon.py); words are done 30 at a time and the run stops cleanly between two groups once CAP_USD
+//   (default $130) is reached. DRY_RUN=1: no API call, prints the planned calls and an estimated cost.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -28,6 +32,7 @@ import type { LexContext, LexSources, Proposal, SourceName } from '../src/lib/le
 import { buildAligner } from './aligner';
 import type { Occurrences, OccSeg } from './corpus';
 import { artscroll, cacheGet, cachePut, countStep, PRIVATE, stepCost, steps } from './v4';
+import { additionWords, ADDITIONS, CAP_USD, DRY_RUN, overCap, perCall, readJSON, resultsDir, saveSpend, selectRange, spentEarlier } from './wordlist';
 
 const KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
@@ -36,12 +41,15 @@ const ONLY = (process.env.LEX_WORDS || '').trim();
 // RECHECK=1: only the words that no source confirmed in the last results; their main sentence is replaced by one
 // where the word has the Lexique's meaning (chosen among the sorted places), then every source checks it again
 const RECHECK = process.env.RECHECK === '1';
-const RES = path.join(PRIVATE, 'results');
+const RES = resultsDir(PRIVATE); // PRIVATE_DIR/results (Core) or PRIVATE_DIR/results/additions
 const OUT = path.join(RES, 'lexicon-sources.json');
 const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-type Word = { n: number; he: string; en: string; fr: string };
+// n: Core number, or "add:w001" for an addition; search: the form looked for in the texts (an addition's Bavli form)
+type Word = { n: number | string; he: string; en: string; fr: string; search?: string };
+type N = Word['n'];
+const termOf = (w: Word) => (w.search ?? w.he).replace(/[?!]/g, '');
 type Ctx = LexContext & { share?: number; meaning?: string };
 
 // ---------- Claude and Sefaria, cached in the private repo ----------
@@ -51,6 +59,7 @@ async function ask(prompt: string, maxTokens: number, step: string, model: strin
   const k = `${model}|${maxTokens}|${prompt}`;
   const hit = cacheGet<{ text: string }>('claude', k);
   if (hit) return countStep(step, model, true), hit.text;
+  if (DRY_RUN) throw new Error('DRY_RUN: no API call');
   if (active >= 5) await new Promise<void>((r) => waiting.push(r));
   active++;
   try {
@@ -186,14 +195,18 @@ function loadCorpus(): { occ: Occurrences; byAmud: Map<string, OccSeg[]> } {
 
 // ---------- 1. meanings ----------
 type Group = { meaning: string; ids: number[] };
-async function sortMeanings(w: Word, cands: Ctx[]): Promise<Group[]> {
-  if (cands.length < 2) return [];
+function meaningsPrompt(w: Word, cands: Ctx[]): string {
   const items = cands.map((c, i) => ({ id: i + 1, aramaic: phrase(c), english_bold: boldText(c.enHtml).slice(0, 300), aligner_hint: c.gloss ?? null }));
   const prompt = `Below are places in the Talmud where the expression ${w.he} appears (marked ⟦ ⟧), each with the literal (bold) part of the Koren-Steinsaltz English, and a statistical hint (the English word most linked to it there; often wrong for small words).
 Group the places by the meaning the marked words have there (a distinct sense, not a wording variant; places where the marked letters are another word go in their own group "other word"). Give each group a short English meaning (max 6 words, the marked words only).
 Reply only with JSON: [{"meaning": "...", "ids": [1, 4, 7]}]
 
 ${JSON.stringify(items, null, 1)}`;
+  return prompt;
+}
+async function sortMeanings(w: Word, cands: Ctx[]): Promise<Group[]> {
+  if (cands.length < 2) return [];
+  const prompt = meaningsPrompt(w, cands);
   return jsonArr<Group>(await ask(prompt, cands.length > 30 ? 4000 : 1500, 'lex-meanings', MODEL)).filter((g) => g.meaning && Array.isArray(g.ids));
 }
 
@@ -297,11 +310,12 @@ Entries: ${JSON.stringify(cands)}`;
 
 // ArtScroll places found by eye when the automatic match missed them (results/artscroll-manual.json, written after
 // scripts/artscroll-check.py listed them): { "N": { ref, meaning, quote, agrees, note? } }
+// (Core numbers only: an addition "add:w…" never matches)
 const MANUAL_ART: Record<string, { ref: string; meaning: string; quote: string }> = (() => {
   const f = path.join(PRIVATE, 'results', 'artscroll-manual.json');
   return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
 })();
-function manualArt(n: number, ref: string): { meaning: string; quote: string } | null {
+function manualArt(n: N, ref: string): { meaning: string; quote: string } | null {
   const m = MANUAL_ART[String(n)];
   return m && m.ref === ref ? { meaning: m.meaning, quote: m.quote } : null;
 }
@@ -376,7 +390,7 @@ ${next ? clean(next.readA).slice(0, 5000) : '(not recorded)'}`;
 
 // ---------- 3. comparison ----------
 type Claim = { source: SourceName; evidence: string };
-type Answer = { n: number; agree: Claim[]; same: { text: string; sources: Claim[] }[]; other: { text: string; ref?: string | null; sources: Claim[] }[] };
+type Answer = { n: N; agree: Claim[]; same: { text: string; sources: Claim[] }[]; other: { text: string; ref?: string | null; sources: Claim[] }[] };
 function comparePrompt(items: unknown[]): string {
   return `You compare the meaning given by a Talmud vocabulary list (the "Lexique") with what independent sources say, for each word below. The word is marked ⟦ ⟧ in a main passage; other passages show its other meanings.
 Sources:
@@ -409,28 +423,103 @@ function freeChecksOk(he: string, meaning: string): boolean {
 const FAMILY: Record<SourceName, string> = { Sefaria: 'Steinsaltz', 'Steinsaltz HE': 'Steinsaltz', ArtScroll: 'ArtScroll', Frank: 'Frank', Jastrow: 'Jastrow', Aligner: 'Steinsaltz' };
 
 // ---------- main ----------
+type Info = Record<string, { count: number; vowels: string; sefariaForm?: string; contexts: Ctx[] }>;
+type FW = { status: string; entries: { page: number; head: string; kind: string; sense: number | null; senses: { n: number; en: string; he?: string | null }[]; grammar?: string | null }[]; near: { page: number; head: string; kind: string; why: string }[] };
+type Data = { info: Info; cands: Record<string, Ctx[]>; frank: Record<string, FW>; noLexSense: Set<N>; byAmud: Map<string, OccSeg[]>; al: ReturnType<typeof buildAligner> };
+const spentNow = () => Object.values(stepCost()).reduce((a, b) => a + b, 0);
 async function main() {
-  if (!KEY) throw new Error('ANTHROPIC_API_KEY missing');
-  const info = (INFO as unknown as { words: Record<string, { count: number; vowels: string; sefariaForm?: string; contexts: Ctx[] }> }).words;
+  if (!KEY && !DRY_RUN) throw new Error('ANTHROPIC_API_KEY missing');
+  // the additions' "lexicon.json" (main passage, count) is their private lexicon-info.json, made by scripts/lexicon.ts
+  const info: Info = ADDITIONS
+    ? readJSON<{ words: Info }>(path.join(RES, 'lexicon-info.json'), { words: {} }).words
+    : (INFO as unknown as { words: Info }).words;
   const candFile = path.join(RES, 'lexicon-candidates.json');
   const cands: Record<string, Ctx[]> = fs.existsSync(candFile) ? JSON.parse(fs.readFileSync(candFile, 'utf8')) : {};
   const frankFile = path.join(RES, 'lexicon-frank.json');
-  type FW = { status: string; entries: { page: number; head: string; kind: string; sense: number | null; senses: { n: number; en: string; he?: string | null }[]; grammar?: string | null }[]; near: { page: number; head: string; kind: string; why: string }[] };
   const frank: Record<string, FW> = fs.existsSync(frankFile) ? JSON.parse(fs.readFileSync(frankFile, 'utf8')).words : {};
-  let words = (LEX as { words: Word[] }).words;
-  if (ONLY) {
-    const [a, b] = ONLY.split('-').map(Number);
-    words = words.filter((w) => w.n >= a && w.n <= (b || a));
-  }
+  let words: Word[] = ADDITIONS ? additionWords(PRIVATE) : (LEX as { words: Word[] }).words;
+  if (ADDITIONS && !Object.keys(info).length) throw new Error(`${path.join(RES, 'lexicon-info.json')} missing: run WORDLIST=additions scripts/lexicon.ts first`);
+  if (ONLY) words = selectRange(words, ONLY);
   const prevAll = fs.existsSync(OUT) ? (JSON.parse(fs.readFileSync(OUT, 'utf8')) as { words: Record<string, LexSources> }).words : {};
   if (RECHECK) words = words.filter((w) => prevAll[w.n] && !prevAll[w.n].agree.length);
-  const noLexSense = new Set<number>();
-  log(`${words.length} words${RECHECK ? ' (recheck: no source confirmed them)' : ''}`);
+  const noLexSense = new Set<N>();
+  log(`${words.length} ${ADDITIONS ? 'additions' : 'words'}${RECHECK ? ' (recheck: no source confirmed them)' : ''}`);
+  if (DRY_RUN) return dryRun(words, info, cands, frank);
   const { occ, byAmud } = loadCorpus();
   const al = buildAligner(occ, log);
+  const data: Data = { info, cands, frank, noLexSense, byAmud, al };
+  if (!ADDITIONS) return runWords(words, data); // the Core: all the words at once, as before
+  // additions: 30 words at a time (a multiple of 3, the size of a comparison batch); the cap is checked between groups,
+  // so a group is never left half done; each group's results are merged into the files at once
+  for (let k = 0; k < words.length; k += 30) {
+    if (overCap(spentNow())) {
+      log(`cap of $${CAP_USD} reached ($${(spentEarlier + spentNow()).toFixed(2)} spent in this run): stopped before ${words[k].n}; ${k} of ${words.length} additions done and saved. Run again to continue (answers already paid come from the cache).`);
+      break;
+    }
+    log(`additions ${k + 1}-${Math.min(words.length, k + 30)} of ${words.length}`);
+    await runWords(words.slice(k, k + 30), data);
+    saveSpend(spentNow());
+  }
+}
 
+// ---------- DRY_RUN: what a run would do and what it would cost (no API call; the cache is only looked at) ----------
+// Prices per call come from the last run report of this script on the Core (PRIVATE_DIR/results/lexicon-sources.json:
+// calls and tokens per step); the owner's figure for the Core (≈$40–50 for 500 words) is printed as a cross-check.
+function dryRun(words: Word[], info: Info, cands: Record<string, Ctx[]>, frank: Record<string, FW>) {
+  type StepRec = { calls: number; cached: number; input: number; output: number; model: Record<string, number> };
+  const core = readJSON<{ steps?: Record<string, StepRec>; updated?: string }>(path.join(PRIVATE, 'results', 'lexicon-sources.json'), {});
+  const price = (step: string, fallback: number) => perCall(core.steps, step) ?? fallback;
+  const rec = (ref: string) => {
+    const a = amudOf(ref);
+    return a && artscroll(a.tractate, a.daf) ? `${a.tractate}|${a.daf}` : null;
+  };
+  const size = ADDITIONS ? 30 : words.length || 1;
+  let withPassage = 0, meanNew = 0, meanCached = 0, artMin = 0, artMax = 0, compares = 0, frankLinked = 0, frankMissing = 0;
+  for (let k = 0; k < words.length; k += size) {
+    const chunk = words.slice(k, k + size);
+    const amMin = new Set<string>(), amMax = new Set<string>();
+    let n = 0;
+    for (const w of chunk) {
+      const inf = info[w.n];
+      const main = inf?.contexts?.[0];
+      const cs = cands[w.n] ?? [];
+      if (!frank[w.n]) frankMissing++;
+      else if (frank[w.n].status === 'linked') frankLinked++;
+      log(`${ADDITIONS ? String(w.n).replace('add:', '') : `N° ${w.n}`} ${w.he}${w.search && w.search !== w.he ? ` (Bavli ${w.search})` : ''}: ${inf?.count ?? 0} places${main ? `, card passage ${main.ref}` : ', NO Gemara passage'}, ${cs.length} sampled places${frank[w.n] ? `, Frank ${frank[w.n].status}` : ''}`);
+      if (!main) continue;
+      n++;
+      if (cs.length >= 2) (cacheGet('claude', `${MODEL}|${cs.length > 30 ? 4000 : 1500}|${meaningsPrompt(w, cs)}`) ? meanCached++ : meanNew++);
+      const r0 = rec(main.ref);
+      if (r0) amMin.add(r0);
+      for (const c of [...inf.contexts, ...cs]) {
+        const r = rec(c.ref);
+        if (r) amMax.add(r);
+      }
+    }
+    withPassage += n;
+    artMin += amMin.size;
+    artMax += amMax.size;
+    compares += Math.ceil(n / 3);
+  }
+  const pM = price('lex-meanings', 0.056), pA = price('lex-artscroll', 0.069), pJ = price('lex-jastrow-1', 0.041) + price('lex-jastrow-2', 0.009), pC = price('lex-compare', 0.32);
+  const lo = meanNew * pM + artMin * pA + compares * pC;
+  const hi = meanNew * pM + artMax * pA + withPassage * pJ + compares * pC;
+  const owner = (45 * words.length) / 500;
+  log(`DRY RUN (${ADDITIONS ? 'additions' : 'Core'}) — lexicon stage, no API call`);
+  log(`  words: ${words.length} · with a Gemara passage: ${withPassage} · without: ${words.length - withPassage}`);
+  log(`  Frank (results of frank_lexicon.py): ${frankLinked} linked, ${Object.keys(frank).length ? `${frankMissing} not in the file` : 'file not made yet (frank_lexicon.py runs first in the workflow)'}`);
+  log(`  meaning sorts: ${meanNew} to ask, ${meanCached} already in the cache · $${pM.toFixed(3)} each`);
+  log(`  ArtScroll reads: ${artMin}–${artMax} amudim · $${pA.toFixed(3)} each`);
+  log(`  Jastrow (two blind reads): up to ${withPassage} words · $${pJ.toFixed(3)} per word`);
+  log(`  comparisons (3 words per call, strong model): ${compares} · $${pC.toFixed(3)} each`);
+  log(`  Sefaria lookups (free, 1.2 s each): about ${withPassage * 6}–${withPassage * 9} → ${Math.round((withPassage * 6 * 1.2) / 60)}–${Math.round((withPassage * 9 * 1.2) / 60)} min`);
+  log(`  ESTIMATED COST lexicon-sources: $${lo.toFixed(0)}–${hi.toFixed(0)} (prices per call from the Core run of ${core.updated?.slice(0, 10) ?? '?'}); owner's Core figure scaled: ≈$${owner.toFixed(0)}`);
+  log(`  + frank_lexicon.py (see its own dry run); cap: $${CAP_USD} for the whole run${spentEarlier ? ` ($${spentEarlier.toFixed(2)} already spent in it)` : ''}`);
+}
+
+async function runWords(words: Word[], { info, cands, frank, noLexSense, byAmud, al }: Data) {
   // 1. meanings → contexts (the main place stays first)
-  const contexts = new Map<number, Ctx[]>();
+  const contexts = new Map<N, Ctx[]>();
   await Promise.all(
     words.map(async (w) => {
       const main = info[w.n]?.contexts?.[0];
@@ -469,23 +558,23 @@ async function main() {
 
   // 2. sources
   const art = await artscrollStep(
-    words.flatMap((w) => (contexts.get(w.n) ?? []).map((c, i) => ({ key: `${w.n}:${i}`, c, term: w.he.replace(/[?!]/g, '') }))),
+    words.flatMap((w) => (contexts.get(w.n) ?? []).map((c, i) => ({ key: `${w.n}:${i}`, c, term: termOf(w) }))),
     byAmud,
   );
   const stz = new Map<string, Stz | null>();
-  const jas = new Map<number, JPick>();
+  const jas = new Map<N, JPick>();
   await Promise.all(
     words.map(async (w) => {
       const cs = contexts.get(w.n) ?? [];
-      const term = w.he.replace(/[?!]/g, '').trim();
+      const term = termOf(w).trim();
       for (let i = 0; i < cs.length; i++) stz.set(`${w.n}:${i}`, await steinsaltzAt(cs[i], term).catch(() => null));
       if (cs.length) jas.set(w.n, await jastrowPick(w, cs, await jastrowEntries(term, cs[0].ref).catch(() => [])).catch(() => null));
     }),
   );
   log('Steinsaltz and Jastrow fetched');
 
-  const material = new Map<number, Record<string, unknown>>();
-  const raw = new Map<number, Record<string, string>>();
+  const material = new Map<N, Record<string, unknown>>();
+  const raw = new Map<N, Record<string, string>>();
   for (const w of words) {
     const cs = contexts.get(w.n) ?? [];
     if (!cs.length) continue;
@@ -531,8 +620,8 @@ async function main() {
   fs.writeFileSync(ctxFile, JSON.stringify({ ...prevCtx, ...Object.fromEntries(contexts) }));
 
   const ids = [...material.keys()];
-  const answers = new Map<number, Answer>();
-  const batches: number[][] = [];
+  const answers = new Map<N, Answer>();
+  const batches: N[][] = [];
   for (let k = 0; k < ids.length; k += 3) batches.push(ids.slice(k, k + 3));
   let done = 0;
   await Promise.all(
@@ -548,7 +637,7 @@ async function main() {
 
   // 4–5. checks, labels, families, warnings
   const out: Record<string, LexSources> = {};
-  const report = { words: 0, agreeAll: 0, oneFamily: 0, differ: 0, split: 0, alignerConfirmed: 0, alignerDisagree: 0, noAnswer: [] as number[], rejected: [] as { n: number; source: string; evidence: string }[] };
+  const report = { words: 0, agreeAll: 0, oneFamily: 0, differ: 0, split: 0, alignerConfirmed: 0, alignerDisagree: 0, noAnswer: [] as N[], rejected: [] as { n: N; source: string; evidence: string }[] };
   for (const n of ids) {
     const w = words.find((x) => x.n === n)!;
     const cs = contexts.get(n)!;
