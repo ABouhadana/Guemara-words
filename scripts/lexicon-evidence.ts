@@ -11,6 +11,8 @@
 //   public/data/lexicon-places/<n>.json per word: the sampled places, grouped by meaning (loaded on "All places")
 //
 // Run: PRIVATE_DIR=../guemara-private npx tsx scripts/lexicon-evidence.ts  (after frank_crops.py)
+// WORDLIST=additions (scripts/wordlist.ts): the same for the proposed additions, read from and written to
+//   PRIVATE_DIR/results/additions only (lexicon-evidence.json, lexicon-places/): nothing goes to public/data.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -21,18 +23,20 @@ import type { ArtCrop, FrankCrop, LexEvidence, LexPlace, LexPlaces, LexSources, 
 import { buildAligner } from './aligner';
 import type { Occurrences, OccSeg } from './corpus';
 import { cacheGet, PRIVATE } from './v4';
+import { additionWords, ADDITIONS, resultsDir } from './wordlist';
 
-const RES = path.join(PRIVATE, 'results');
+const RES = resultsDir(PRIVATE); // PRIVATE_DIR/results (Core) or PRIVATE_DIR/results/additions
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
-const OUT = path.join('public', 'data', 'lexicon-evidence.json');
-const PLACES = path.join('public', 'data', 'lexicon-places');
+const OUT = ADDITIONS ? path.join(RES, 'lexicon-evidence.json') : path.join('public', 'data', 'lexicon-evidence.json');
+const PLACES = ADDITIONS ? path.join(RES, 'lexicon-places') : path.join('public', 'data', 'lexicon-places');
 const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const readJ = <T,>(f: string): T => JSON.parse(fs.readFileSync(f, 'utf8')) as T;
 
-type Word = { n: number; he: string; en: string };
+type Word = { n: number | string; he: string; en: string; search?: string };
+type N = Word['n'];
 type Ctx = { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: string; gloss?: string | null; share?: number; meaning?: string };
 type Claim = { source: SourceName; evidence: string };
-type Answer = { n: number; agree?: Claim[]; same?: { text: string; sources?: Claim[] }[]; other?: { text: string; ref?: string | null; sources?: Claim[] }[] };
+type Answer = { n: N; agree?: Claim[]; same?: { text: string; sources?: Claim[] }[]; other?: { text: string; ref?: string | null; sources?: Claim[] }[] };
 type Mat = {
   main_passage: { ref: string; steinsaltz_hebrew: { pair: { aramaic: string; hebrew: string | null } | null; explanation: string } | null; artscroll: { meaning: string; quote: string } | null };
   jastrow: { headword: string; senses: { n: number; text: string }[]; sense_matched: number } | null;
@@ -82,8 +86,10 @@ ${JSON.stringify(items, null, 1)}`;
 }
 
 /** every answer of the comparison step kept in the cache, by word (several runs: the one matching the published result is used) */
-function compareAnswers(): Map<number, Answer[]> {
-  const out = new Map<number, Answer[]>();
+function compareAnswers(): Map<N, Answer[]> {
+  const out = new Map<N, Answer[]>();
+  // Core answers have a number n, additions answers an id "add:w001": the two lists never mix
+  const mine = (n: unknown) => (ADDITIONS ? typeof n === 'string' && n.startsWith('add:') : typeof n === 'number');
   const root = path.join(PRIVATE, 'cache', 'claude');
   for (const d of fs.readdirSync(root))
     for (const f of fs.readdirSync(path.join(root, d))) {
@@ -96,7 +102,7 @@ function compareAnswers(): Map<number, Answer[]> {
       if (!t.includes('"agree"') || !t.includes('"evidence"')) continue;
       const m = t.match(/\[[\s\S]*\]/);
       try {
-        for (const r of JSON.parse(m?.[0] ?? '[]') as Answer[]) if (r && typeof r.n === 'number' && r.agree) out.set(r.n, [...(out.get(r.n) ?? []), r]);
+        for (const r of JSON.parse(m?.[0] ?? '[]') as Answer[]) if (r && mine(r.n) && r.agree) out.set(r.n, [...(out.get(r.n) ?? []), r]);
       } catch {
         /* not a comparison answer */
       }
@@ -105,8 +111,8 @@ function compareAnswers(): Map<number, Answer[]> {
 }
 
 function main() {
-  const words = (LEX as { words: (Word & { [k: string]: unknown })[] }).words;
-  const sources = readJ<{ words: Record<string, LexSources> }>(path.join('public', 'data', 'lexicon-sources.json')).words;
+  const words: Word[] = ADDITIONS ? additionWords(PRIVATE) : (LEX as { words: (Word & { [k: string]: unknown })[] }).words;
+  const sources = readJ<{ words: Record<string, LexSources> }>(ADDITIONS ? path.join(RES, 'lexicon-sources.json') : path.join('public', 'data', 'lexicon-sources.json')).words;
   const mats = readJ<Record<string, Mat>>(path.join(RES, 'lexicon-materials.json'));
   const contexts = readJ<Record<string, Ctx[]>>(path.join(RES, 'lexicon-contexts.json'));
   const cands = readJ<Record<string, Ctx[]>>(path.join(RES, 'lexicon-candidates.json'));
@@ -146,7 +152,7 @@ function main() {
   const al = buildAligner(occ, log);
 
   const out: Record<string, LexEvidence> = {};
-  const report = { words: 0, noAnswer: [] as number[], evidence: 0, unchecked: 0, places: 0, noGroups: [] as number[] };
+  const report = { words: 0, noAnswer: [] as N[], evidence: 0, unchecked: 0, places: 0, noGroups: [] as N[] };
   fs.mkdirSync(PLACES, { recursive: true });
   for (const w of words) {
     const src = sources[w.n];
@@ -164,7 +170,7 @@ function main() {
     if (mat.jastrow) {
       // its citations, from the Sefaria answer the run used
       type Raw = { headword?: string; parent_lexicon?: string; content?: unknown };
-      const term = w.he.replace(/[?!]/g, '').trim();
+      const term = (w.search ?? w.he).replace(/[?!]/g, '').trim(); // the form lexicon-sources.ts looked up
       const list = [term, ...(term.includes(' ') ? term.split(' ') : [])].flatMap((t) => cacheGet<Raw[]>('sefaria', `/api/words/${encodeURIComponent(t.replace(/[?!.,:;]/g, ''))}?lookup_ref=${encodeURIComponent(c0.ref)}`) ?? []);
       const raw = (Array.isArray(list) ? list : []).find((e) => e.headword === mat.jastrow!.headword && (e.parent_lexicon ?? '').includes('Jastrow'));
       const cites: string[][] = [];

@@ -5,6 +5,9 @@
 //   STAGE=context  — an automatic check of ~50 "· context" badges (a source gives the meaning only in its
 //                    explanation): does the explanation really give this meaning here? yes / partly / no.
 // Env: ANTHROPIC_API_KEY, PRIVATE_DIR, CLAUDE_MODEL, JUDGE1_MODEL, STAGE. Results in PRIVATE_DIR/results.
+// WORDLIST=additions (scripts/wordlist.ts): the proposed additions, from and to PRIVATE_DIR/results/additions (their
+//   lexicon-info.json, lexicon-sources.json, lexicon-evidence.json); cap CAP_USD (default $130 for the additions, shared
+//   with the run's other scripts through SPEND_FILE). DRY_RUN=1: no API call, prints the words and an estimated cost.
 import fs from 'node:fs';
 import path from 'node:path';
 import LEX from '../src/data/lexique-500.json';
@@ -15,25 +18,32 @@ import { normWord, stripHtml } from '../src/lib/hebrew';
 import { markOccurrence, shortPhrase } from '../src/lib/shared';
 import type { LexContext } from '../src/lib/lexicon';
 import { cacheGet, cachePut, countStep, PRIVATE, stepCost } from './v4';
+import { additionWords, ADDITIONS, DRY_RUN, readJSON, resultsDir, saveSpend, spentEarlier } from './wordlist';
 
 const KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
 const STRONG = process.env.JUDGE1_MODEL || 'claude-opus-5-5';
 const STAGE = process.env.STAGE || 'jastrow';
-const CAP = Number(process.env.CAP_USD || '8'); // stop a stage before it spends more than this
-const RES = path.join(PRIVATE, 'results');
+const CAP = Number(process.env.CAP_USD || (ADDITIONS ? '130' : '8')); // stop a stage before it spends more than this
+const RES = resultsDir(PRIVATE); // PRIVATE_DIR/results (Core) or PRIVATE_DIR/results/additions
 const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const spent = () => Object.values(stepCost()).reduce((a, b) => a + b, 0);
 
-type Word = { n: number; he: string; en: string };
+type Word = { n: number | string; he: string; en: string; search?: string };
+// the list and its data: the Core (as before) or the additions (private files, scripts/wordlist.ts)
+const LEXW: Word[] = ADDITIONS ? additionWords(PRIVATE) : (LEX as { words: Word[] }).words;
+const INFOW = ADDITIONS ? readJSON<{ words: Record<string, unknown> }>(path.join(RES, 'lexicon-info.json'), { words: {} }) : INFO;
+const SOURCESW = ADDITIONS ? readJSON<{ words: Record<string, unknown> }>(path.join(RES, 'lexicon-sources.json'), { words: {} }) : SOURCES;
+const EVIDENCEW = ADDITIONS ? readJSON<{ words: Record<string, unknown> }>(path.join(RES, 'lexicon-evidence.json'), { words: {} }) : EVIDENCE;
 type Ctx = LexContext;
 
 async function ask(prompt: string, maxTokens: number, step: string, model: string): Promise<string> {
   const k = `${model}|${maxTokens}|${prompt}`;
   const hit = cacheGet<{ text: string }>('claude', k);
   if (hit) return countStep(step, model, true), hit.text;
-  if (spent() > CAP) throw new Error(`cap of $${CAP} reached`);
+  if (DRY_RUN) throw new Error('DRY_RUN: no API call');
+  if (spent() + (ADDITIONS ? spentEarlier : 0) > CAP) throw new Error(`cap of $${CAP} reached`);
   for (let attempt = 1; ; attempt++) {
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -174,15 +184,22 @@ Entries: ${JSON.stringify(cands)}`;
 }
 
 async function jastrowStage() {
-  const lex = (LEX as { words: (Word & { level: number })[] }).words;
-  const info = (INFO as unknown as { words: Record<string, { contexts: Ctx[] }> }).words;
-  const ev = (EVIDENCE as unknown as { words: Record<string, { jas?: unknown; frank?: unknown[] }> }).words;
+  const lex = LEXW;
+  const info = (INFOW as unknown as { words: Record<string, { contexts: Ctx[] }> }).words;
+  const ev = (EVIDENCEW as unknown as { words: Record<string, { jas?: unknown; frank?: unknown[] }> }).words;
+  if (ADDITIONS && !Object.keys(ev).length && !DRY_RUN) throw new Error(`${path.join(RES, 'lexicon-evidence.json')} missing: run the lexicon stage (WORDLIST=additions) first`);
   const todo = lex.filter((w) => !ev[w.n]?.jas && !ev[w.n]?.frank?.length && info[w.n]?.contexts?.length);
   log(`${todo.length} words without a dictionary`);
+  if (DRY_RUN) {
+    // two blind reads (strong + other model) per word whose Sefaria lookups find Jastrow entries; Sefaria is free
+    const est = 0.05 * todo.length;
+    log(`DRY RUN (${ADDITIONS ? 'additions' : 'Core'}) — jastrow stage, no API call: ${lex.length} words, ${todo.length} without a dictionary${Object.keys(ev).length ? '' : ' (no evidence file yet: every word with a passage counted; the lexicon stage comes first)'}; at most ${todo.length * 12} Sefaria lookups (free); ESTIMATED COST at most $${est.toFixed(0)} (≈ $0.05 per word, two reads), cap $${CAP}`);
+    return;
+  }
   const out: Record<string, unknown> = {};
   const tried: Record<string, string[]> = {};
   for (const w of todo) {
-    const forms = spellings(w.he);
+    const forms = spellings(w.search ?? w.he); // an addition: its Bavli form
     tried[w.n] = forms;
     try {
       const entries = await jastrowEntries(forms, info[w.n].contexts[0].ref);
@@ -196,13 +213,14 @@ async function jastrowStage() {
   }
   fs.writeFileSync(path.join(RES, 'lexicon-jastrow-recover.json'), JSON.stringify({ updated: new Date().toISOString(), cost: stepCost(), tried, words: out }, null, 1));
   log(`found ${Object.keys(out).length} of ${todo.length} · cost $${spent().toFixed(2)}`);
+  if (ADDITIONS) saveSpend(spent());
 }
 
 // ---------- "· context" badges ----------
 async function contextStage() {
-  const src = (SOURCES as unknown as { words: Record<string, { badges?: string[] }> }).words;
-  const ev = (EVIDENCE as unknown as { words: Record<string, { main: { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: string }; agree: Record<string, string>; stz?: { explanation: string } }> }).words;
-  const lex = new Map((LEX as { words: Word[] }).words.map((w) => [String(w.n), w]));
+  const src = (SOURCESW as unknown as { words: Record<string, { badges?: string[] }> }).words;
+  const ev = (EVIDENCEW as unknown as { words: Record<string, { main: { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: string }; agree: Record<string, string>; stz?: { explanation: string } }> }).words;
+  const lex = new Map(LEXW.map((w) => [String(w.n), w]));
   const all: { n: string; source: string }[] = [];
   for (const [n, s] of Object.entries(src)) for (const b of s.badges ?? []) if (/· context/.test(b) && ev[n]?.agree?.[b.split(' · ')[0]]) all.push({ n, source: b.split(' · ')[0] });
   // ~50, spread over the list (every k-th), so all sources and levels are represented
@@ -240,8 +258,8 @@ Reply only with JSON: {"verdict": "yes" | "partly" | "no", "why": "one short sen
 // ---------- Steinsaltz HE "· context" badges whose explanation contains the word: explains it, or only repeats it? ----------
 async function repeatStage() {
   const only = new Set((process.env.LEX_WORDS || '').split(',').map((x) => x.trim()).filter(Boolean));
-  const ev = (EVIDENCE as unknown as { words: Record<string, { main: { he: string; hlStart: number; hlEnd: number; enHtml: string }; agree: Record<string, string> }> }).words;
-  const lex = new Map((LEX as { words: Word[] }).words.map((w) => [String(w.n), w]));
+  const ev = (EVIDENCEW as unknown as { words: Record<string, { main: { he: string; hlStart: number; hlEnd: number; enHtml: string }; agree: Record<string, string> }> }).words;
+  const lex = new Map(LEXW.map((w) => [String(w.n), w]));
   const results: { n: string; verdict: string; why: string }[] = [];
   await Promise.all([...only].map(async (n) => {
     const e = ev[n];

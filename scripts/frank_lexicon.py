@@ -20,8 +20,14 @@
 5. Missed entries: every "SEE: X" reference not found among the headwords, and breaks in alphabetical order.
 Output (private): results/lexicon-frank.json (per word + equivalence table + owner list), results/frank-anomalies.json.
 Env: ANTHROPIC_API_KEY, PRIVATE_DIR, CLAUDE_MODEL (Sonnet), JUDGE_MODEL (Opus).
+WORDLIST=additions (see scripts/wordlist.ts): the proposed additions (PRIVATE_DIR/additions/candidates-178.tsv, ids
+"add:w001"), linked by their listed form, else by their Bavli form; their sentences come from
+results/additions/lexicon-info.json (scripts/lexicon.ts); output in results/additions only. The Frank index is read
+but NOT rewritten (its re-reads are in the cache anyway), so the Core's inputs stay as they are. CAP_USD (default 130,
+shared with the next scripts of the run through SPEND_FILE) stops the run cleanly.
+DRY_RUN=1: no API call; prints what would be read and an estimated cost.
 """
-import json, os, re, sys, unicodedata, itertools
+import hashlib, json, os, re, sys, unicodedata, itertools
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
@@ -30,9 +36,34 @@ import frank_index as fi  # noqa: E402
 
 PRIVATE = fi.PRIVATE
 HERE = os.path.dirname(__file__)
-OUT = os.path.join(PRIVATE, 'results', 'lexicon-frank.json')
-LEX = json.load(open(os.path.join(HERE, '..', 'src', 'data', 'lexique-500.json')))['words']
-INFO = json.load(open(os.path.join(HERE, '..', 'public', 'data', 'lexicon.json')))['words']
+WORDLIST = os.environ.get('WORDLIST', 'core').strip() or 'core'
+if WORDLIST not in ('core', 'additions'):
+    sys.exit(f'WORDLIST must be "core" or "additions" (got "{WORDLIST}")')
+ADDITIONS = WORDLIST == 'additions'
+DRY_RUN = os.environ.get('DRY_RUN') == '1'
+RES = os.path.join(PRIVATE, 'results', 'additions') if ADDITIONS else os.path.join(PRIVATE, 'results')
+OUT = os.path.join(RES, 'lexicon-frank.json')
+
+
+def additions():
+    """the proposed additions (same file and ids as scripts/wordlist.ts)"""
+    f = os.environ.get('ADDITIONS_FILE') or os.path.join(PRIVATE, 'additions', 'candidates-178.tsv')
+    lines = [l for l in open(f, encoding='utf-8-sig').read().splitlines() if l.strip()]
+    head = [h.strip() for h in lines[0].split('\t')]
+    out = []
+    for l in lines[1:]:
+        c = dict(zip(head, [x.strip() for x in l.split('\t')]))
+        he = unicodedata.normalize('NFC', c['he'])
+        out.append({'n': 'add:' + c['id'], 'he': he, 'en': c.get('en', ''), 'search': unicodedata.normalize('NFC', c.get('bavli_form') or '') or he})
+    return out
+
+
+if ADDITIONS:
+    LEX = additions()
+    INFO = json.load(open(os.path.join(RES, 'lexicon-info.json')))['words']   # made by WORDLIST=additions scripts/lexicon.ts
+else:
+    LEX = json.load(open(os.path.join(HERE, '..', 'src', 'data', 'lexique-500.json')))['words']
+    INFO = json.load(open(os.path.join(HERE, '..', 'public', 'data', 'lexicon.json')))['words']
 INDEX = json.load(open(os.path.join(PRIVATE, 'frank', 'index.json')))['entries']
 PRE = 'ודהבלכמש'
 HEB = 'א-ת'
@@ -261,26 +292,64 @@ def meaning_check(n, word, cands):
     return out
 
 
+# ---------- spend cap (additions) ----------
+class CapReached(Exception):
+    pass
+
+
+CAP = float(os.environ.get('CAP_USD') or 130)
+SPEND_FILE = os.environ.get('SPEND_FILE') or ''
+SPENT_EARLIER = float(open(SPEND_FILE).read().strip() or 0) if SPEND_FILE and os.path.exists(SPEND_FILE) else 0.0
+
+
+def spent():
+    return sum(u['in'] / 1e6 * fi.PRICE.get(u['model'], (3, 15))[0] + u['out'] / 1e6 * fi.PRICE.get(u['model'], (3, 15))[1] for u in fi.usage.values())
+
+
+def save_spend():
+    if SPEND_FILE:
+        open(SPEND_FILE, 'w').write(f'{SPENT_EARLIER + spent():.4f}')
+
+
+if ADDITIONS:
+    _ask = fi.ask
+
+    def _capped_ask(content, max_tokens, step, model):
+        """fi.ask, but a call that is not in the cache is refused once the run's cap is reached (or in a dry run)"""
+        key = hashlib.sha1(json.dumps([model, max_tokens, content], sort_keys=True).encode()).hexdigest()
+        if not os.path.exists(os.path.join(fi.CACHE, key[:2], key + '.json')):
+            if DRY_RUN:
+                raise RuntimeError('DRY_RUN: no API call')
+            if SPENT_EARLIER + spent() >= CAP:
+                raise CapReached()
+        return _ask(content, max_tokens, step, model)
+    fi.ask = _capped_ask
+
+
 # ---------- main ----------
 def head_of(e):
     return e['head'] if e.get('agree') else (e.get('judge') or e.get('readE') or e.get('readC') or e.get('readA') or '')
 
 
 def main():
-    if not fi.KEY:
+    if not fi.KEY and not DRY_RUN:
         sys.exit('ANTHROPIC_API_KEY missing')
     # 1. every unconfirmed headword read again
     # FRANK_REREAD=all: every unconfirmed headword; default: only those that could be a Lexique word (same letters,
     # with or without a prefix, inside a longer expression) — the rest waits for the daf cards
     lex_cons = {cons(w['he'].replace('?', '').replace('!', '')) for w in LEX}
+    lex_cons |= {cons(w['search']) for w in LEX if w.get('search')}   # additions: their Bavli form too (Core: nothing)
     lex_cons |= {c[1:] for c in lex_cons if len(c) > 3 and c[0] in PRE} | {c[2:] for c in lex_cons if len(c) > 4 and c[0] in PRE and c[1] in PRE}
     def relevant(e):
         fs = {cons(f) for f in forms(head_of(e))}
         return any(f in lex_cons or any(f' {l} ' in f' {f} ' for l in lex_cons if len(l) > 2) for f in fs)
     todo = sorted((e for e in INDEX if not e.get('agree') and (os.environ.get('FRANK_REREAD') == 'all' or relevant(e))), key=lambda e: e['page'])
     fi.log(f'{len(todo)} unconfirmed headwords: read again')
-    with ThreadPoolExecutor(6) as ex:
-        rr = list(ex.map(reread, todo))
+    if DRY_RUN:   # no re-read: the links below are those of the headwords confirmed so far
+        rr = [(None, e.get('reread') or {}) for e in todo]
+    else:
+        with ThreadPoolExecutor(6) as ex:
+            rr = list(ex.map(reread, todo))
     newly = 0
     for e, (head, reads) in zip(todo, rr):
         e['reread'] = reads
@@ -326,26 +395,31 @@ def main():
         for tok in re.findall(f'[{HEB}ְ-ׇ]+(?: [{HEB}ְ-ׇ]+)?', e.get('grammar') or ''):
             for t in {tok, tok.split()[0]}:
                 gram.setdefault(dag(t), []).append(e)
-    links = {}
+    links, form_of = {}, {}
     for w in LEX:
-        t = vf(w['he'].replace('?', '').replace('!', ''))
-        d, c = dag(t), cons(t)
-        L = []
-        if byF.get(d):
-            L = [('exact', e) for e in byF[d]]
-        elif gram.get(d):
-            L = [('form', e) for e in gram[d]]
-        elif byS.get(snd(t)):
-            L = [('sound', e) for e in byS[snd(t)]]
-        else:
-            r = next((x for x in (strip_prefix(t, 1), strip_prefix(t, 2)) if x and byF.get(x)), None)
-            if r:
-                L = [('prefix', e) for e in byF[r]]
-            elif byB.get(bare(t)):
-                L = [('spelling', e) for e in byB[bare(t)]]
+        # the listed form; for an addition whose listed form links nothing, its Bavli form (Core: the listed form only)
+        for form in [w['he']] + ([w['search']] if w.get('search') and w['search'] != w['he'] else []):
+            form_of[w['n']] = form
+            t = vf(form.replace('?', '').replace('!', ''))
+            d, c = dag(t), cons(t)
+            L = []
+            if byF.get(d):
+                L = [('exact', e) for e in byF[d]]
+            elif gram.get(d):
+                L = [('form', e) for e in gram[d]]
+            elif byS.get(snd(t)):
+                L = [('sound', e) for e in byS[snd(t)]]
             else:
-                s = f' {c} '
-                L = [('inside', e) for k, lst in byC.items() if s in f' {k} ' and k != c for f, e in lst][:4]
+                r = next((x for x in (strip_prefix(t, 1), strip_prefix(t, 2)) if x and byF.get(x)), None)
+                if r:
+                    L = [('prefix', e) for e in byF[r]]
+                elif byB.get(bare(t)):
+                    L = [('spelling', e) for e in byB[bare(t)]]
+                else:
+                    s = f' {c} '
+                    L = [('inside', e) for k, lst in byC.items() if s in f' {k} ' and k != c for f, e in lst][:4]
+            if L:
+                break
         uniq, seen = [], set()
         for kind, e in L:
             if (e['page'], e['order']) not in seen:
@@ -355,12 +429,17 @@ def main():
 
     # 3. entries read in full twice more (senses, grammar, bold sub-expressions)
     need = dict(sorted({(e['page'], e['order']): e for L in links.values() for _, e in L}.items()))
+    if DRY_RUN:
+        return dry_run(todo, links, need)
     fi.log(f'{len(need)} entries read in full (two models)')
 
     def two_reads(e):
         return read_entry(e, fi.JUDGE, 'opus'), read_entry(e, fi.MODEL, 'sonnet')
-    with ThreadPoolExecutor(6) as ex:
-        full = dict(zip(need, ex.map(two_reads, need.values())))
+    try:
+        with ThreadPoolExecutor(6) as ex:
+            full = dict(zip(need, ex.map(two_reads, need.values())))
+    except CapReached:
+        return cap_stop('reading the entries')
     for k, e in need.items():
         r1, r2 = full[k]
         prev = {'senses': e.get('senses') or []}
@@ -371,7 +450,7 @@ def main():
         e['see2'] = r1.get('see') or e.get('see') or []
     # a verb form counts only if both new reads of the grammar note print it identically
     for n, L in links.items():
-        t = dag(next(w['he'] for w in LEX if w['n'] == n).replace('?', '').replace('!', ''))
+        t = dag(form_of[n].replace('?', '').replace('!', ''))   # the form that was linked (Core: the listed form)
         links[n] = [(k, e) for k, e in L if k != 'form' or all(t in {dag(x) for x in re.findall(f'[{HEB}ְ-ׇ]+', g or '')} for g in e['grammar2'])]
     # bold sub-expressions: candidates for Lexique words without a link yet
     subs = {}
@@ -402,8 +481,11 @@ def main():
         for i, (k, e) in enumerate(L):
             out.append((k, e) + v[i + 1])
         return w['n'], out
-    with ThreadPoolExecutor(6) as ex:
-        checked = dict(ex.map(check_word, LEX))
+    try:
+        with ThreadPoolExecutor(6) as ex:
+            checked = dict(ex.map(check_word, LEX))
+    except CapReached:
+        return cap_stop('the meaning check')
     for w in LEX:
         rows = checked[w['n']]
         same = [r for r in rows if r[2] == 'same']
@@ -435,10 +517,12 @@ def main():
             alpha.append({'page': b['page'], 'after': a['head'], 'head': b['head']})
     json.dump({'seeNotFound': [{'page': p, 'see': s} for p, s in missing_see], 'alphabetBreaks': alpha,
                'suspectHeadwords': [{'page': e['page'], 'head': head_of(e)} for e in INDEX if e.get('suspect')]},
-              open(os.path.join(PRIVATE, 'results', 'frank-anomalies.json'), 'w'), ensure_ascii=False, indent=1)
+              open(os.path.join(RES, 'frank-anomalies.json'), 'w'), ensure_ascii=False, indent=1)
 
-    # the index keeps the new confirmations (re-reads) for later use
-    json.dump({'entries': INDEX}, open(os.path.join(PRIVATE, 'frank', 'index.json'), 'w'), ensure_ascii=False)
+    # the index keeps the new confirmations (re-reads) for later use; not from an additions run (the Core's input stays
+    # as it is; the additions' re-reads are kept in the cache)
+    if not ADDITIONS:
+        json.dump({'entries': INDEX}, open(os.path.join(PRIVATE, 'frank', 'index.json'), 'w'), ensure_ascii=False)
     counts = {}
     for v in result.values():
         counts[v['status']] = counts.get(v['status'], 0) + 1
@@ -449,7 +533,45 @@ def main():
     json.dump({'counts': counts, 'linksByRule': by_kind, 'newlyConfirmed': newly, 'cost': cost, 'costTotal': round(sum(cost.values()), 2),
                'words': result, 'equivalences': table, 'owner': owner}, open(OUT, 'w'), ensure_ascii=False, indent=1)
     fi.log('Lexique words in Frank:', counts, 'links by rule:', by_kind, f'SEE not found {len(missing_see)}, alphabet breaks {len(alpha)}', f'cost ${sum(cost.values()):.2f}')
+    if ADDITIONS:
+        save_spend()
+
+
+def cap_stop(where):
+    """additions: the cap was reached; every answer paid is in the cache, the next run continues from there"""
+    save_spend()
+    fi.log(f'cap of ${CAP:.0f} reached during {where} (${SPENT_EARLIER + spent():.2f} spent in this run): stopped; '
+           'results/additions/lexicon-frank.json not written. Run again to continue (answers already paid come from the cache).')
+
+
+# DRY_RUN: price per call estimated from the Frank index run (frank/index-report.json: sonnet ≈ 1,000 tokens in and
+# 300 out per image read, opus the same) and from text prompts of the meaning check (≈ 1,500 in, 300 out)
+EST = {'reread': 0.006 + 0.03 + 0.03, 'entry': 0.06 + 0.012, 'check': 0.045 + 0.009}
+
+
+def dry_run(todo, links, need):
+    sure = sum(1 for L in links.values() if len(L) == 1 and L[0][0] in ('exact', 'form'))
+    check = sum(1 for L in links.values() if L and not (len(L) == 1 and L[0][0] in ('exact', 'form')))
+    old_rr = sum(1 for e in todo if e.get('reread'))
+    old_full = sum(1 for e in need.values() if e.get('senses_reads'))
+    kinds = {}
+    for L in links.values():
+        for k, _ in L:
+            kinds[k] = kinds.get(k, 0) + 1
+    new_rr, new_full = len(todo) - old_rr, len(need) - old_full
+    cost = new_rr * EST['reread'] + new_full * EST['entry'] + check * EST['check']
+    fi.log(f'DRY RUN ({WORDLIST}) - frank_lexicon.py, no API call')
+    fi.log(f'  words: {len(LEX)} · with a Gemara sentence for the meaning check: {sum(1 for w in LEX if (INFO.get(str(w["n"]), {}).get("contexts") or []))}')
+    fi.log(f'  unconfirmed headwords that could be these words: {len(todo)} to re-read (3 reads each), {old_rr} of them already re-read for the Core (cache)')
+    fi.log(f'  links by code (before the re-reads): {sum(1 for L in links.values() if L)} words linked, {sure} sure (one exact/form entry); by rule {kinds}')
+    fi.log(f'  entries read in full (2 reads): {len(need)}, {old_full} already read for the Core (cache) · meaning checks (2 reads): {check} words')
+    worst = len(todo) * EST['reread'] + len(need) * EST['entry'] + check * EST['check']
+    fi.log(f'  ESTIMATED COST frank_lexicon.py: about ${cost:.0f} (new re-reads {new_rr} x ${EST["reread"]:.3f}, new entries {new_full} x ${EST["entry"]:.3f}, checks {check} x ${EST["check"]:.3f}; more if the re-reads confirm more headwords)')
+    fi.log(f'  if the Core\'s image answers are not found in the cache (they are keyed by the exact image bytes, which can change with another Pillow version): about ${worst:.0f}')
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except CapReached:
+        cap_stop('the re-reads')
