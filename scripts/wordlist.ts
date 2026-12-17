@@ -27,7 +27,10 @@ export const DRY_RUN = process.env.DRY_RUN === '1';
 export type ListWord = { n: number | string; he: string; en: string; fr: string; search: string; id?: string };
 
 /** results folder of the list: PRIVATE_DIR/results (Core, unchanged) or PRIVATE_DIR/results/additions */
-export const resultsDir = (priv: string) => (ADDITIONS ? path.join(priv, 'results', 'additions') : path.join(priv, 'results'));
+// RESULTS_SUB (17 Dec, Handoff step 6): another list run through the additions' path — e.g. "options" = the new senses
+// found by the All places matching (PRIVATE_DIR/options/new-senses.tsv as ADDITIONS_FILE), results in results/options
+export const RESULTS_SUB = (process.env.RESULTS_SUB || 'additions').trim() || 'additions';
+export const resultsDir = (priv: string) => (ADDITIONS ? path.join(priv, 'results', RESULTS_SUB) : path.join(priv, 'results'));
 
 export const additionsFile = (priv: string) => process.env.ADDITIONS_FILE || path.join(priv, 'additions', 'candidates-178.tsv');
 

@@ -41,7 +41,7 @@ if WORDLIST not in ('core', 'additions'):
     sys.exit(f'WORDLIST must be "core" or "additions" (got "{WORDLIST}")')
 ADDITIONS = WORDLIST == 'additions'
 DRY_RUN = os.environ.get('DRY_RUN') == '1'
-RES = os.path.join(PRIVATE, 'results', 'additions') if ADDITIONS else os.path.join(PRIVATE, 'results')
+RES = os.path.join(PRIVATE, 'results', (os.environ.get('RESULTS_SUB') or 'additions').strip() or 'additions') if ADDITIONS else os.path.join(PRIVATE, 'results')  # RESULTS_SUB: see wordlist.ts
 OUT = os.path.join(RES, 'lexicon-frank.json')
 
 

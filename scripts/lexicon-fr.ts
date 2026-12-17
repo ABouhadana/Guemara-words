@@ -30,7 +30,7 @@ import { additionWords, ADDITIONS, DRY_RUN, readJSON } from './wordlist';
 const KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
 const STRONG = process.env.JUDGE1_MODEL || 'claude-opus-5-5';
-const RES = ADDITIONS ? path.join(PRIVATE, 'results', 'additions') : path.join(PRIVATE, 'results');
+const RES = ADDITIONS ? path.join(PRIVATE, 'results', (process.env.RESULTS_SUB || 'additions').trim() || 'additions') : path.join(PRIVATE, 'results'); // RESULTS_SUB: see wordlist.ts
 const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const spent = () => Object.values(stepCost()).reduce((a, b) => a + b, 0);
