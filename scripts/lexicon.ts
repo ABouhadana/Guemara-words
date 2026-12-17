@@ -14,7 +14,7 @@ import { normalize, normWord, stripHtml } from '../src/lib/hebrew';
 import LEX from '../src/data/lexique-500.json';
 import { buildAligner } from './aligner';
 import type { Occurrences } from './corpus';
-import { additionWords, ADDITIONS, inName, resultsDir } from './wordlist';
+import { additionWords, ADDITIONS, inName, resultsDir, selectRange } from './wordlist';
 
 type Word = { n: number | string; he: string; en: string; fr: string; search?: string };
 // gloss: the English word Sefaria's bold uses for the word here (statistical aligner); share: how often the word is
@@ -41,6 +41,10 @@ const PRIV = process.env.PRIVATE_DIR || '../guemara-private';
 const OUT = ADDITIONS ? path.join(resultsDir(PRIV), 'lexicon-info.json') : path.join('public', 'data', 'lexicon.json');
 // LEX_CANDIDATES_ONLY=3,137,…: only redo the candidate places of these words (both spellings, with and without
 // ו/י; up to 80 places, those with the Lexique's vowels first); lexicon.json is left as it is
+const CARD_PLACES: Record<string, [string, number][]> = (() => {
+  const f = path.join(resultsDir(PRIV), 'card-places.json');
+  return ADDITIONS && fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+})();
 const CAND_ONLY = new Set<number | string>((process.env.LEX_CANDIDATES_ONLY || '').split(',').filter(Boolean).map((x) => (ADDITIONS ? (x.startsWith('add:') ? x : `add:${x}`) : Number(x))));
 /** vowels compared without the ו/י that only mark a vowel (מֻקְצֶה = מוּקְצֶה, הֶקֵּשׁ = הֶיקֵּשׁ) */
 const plene = (s: string) =>
@@ -96,7 +100,10 @@ function loadSegs(): Seg[] {
 }
 
 function main() {
-  const words: Word[] = ADDITIONS ? additionWords(PRIV) : (LEX as { words: Word[] }).words;
+  // additions with LEX_WORDS (17 Dec): only the selected words are redone; every other addition keeps its passages and
+  // candidates exactly as they were (a new ArtScroll tractate must not silently move their card passages)
+  const PART = ADDITIONS ? (process.env.LEX_WORDS || '').trim() : '';
+  const words: Word[] = ADDITIONS ? (PART ? selectRange(additionWords(PRIV), PART) : additionWords(PRIV)) : (LEX as { words: Word[] }).words;
   const segs = loadSegs();
   console.log(`${segs.length.toLocaleString()} segments`);
   const occ: Occurrences = { tractates: [{ name: 'all', norm: '', segs }] };
@@ -191,6 +198,15 @@ function main() {
       chosen.push(h);
     }
     for (const h of cardPool) if (chosen.length < 3 && !chosen.includes(h)) chosen.push(h);
+    // Handoff step 5 (17 Dec 2026): an addition whose card passage turned out to be another sense of the word gets its
+    // passages from its main-meaning group of All places (results/additions/card-places.json: {"add:w022": [[ref, start], …]},
+    // chosen in amudim ArtScroll has read), so every source is compared where the word has the card's meaning
+    const fixed = CARD_PLACES[String(w.n)];
+    if (fixed) {
+      const pick = fixed.map(([ref, st]) => hits.filter((h) => h.s.ref === ref).sort((a, b) => Math.abs(a.start - st) - Math.abs(b.start - st))[0]).filter(Boolean);
+      if (pick.length) chosen.splice(0, chosen.length, ...pick);
+      else console.log(`${w.n}: card-places.json refs not found among its places — passages unchanged`);
+    }
     const top = [...forms.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
     const vowels: LexInfo['vowels'] = !hits.length ? 'unknown' : forms.has(listed) ? 'same' : 'differs';
     out[w.n] = {
@@ -207,12 +223,13 @@ function main() {
   }
   if (!CAND_ONLY.size) {
     fs.mkdirSync(path.dirname(OUT), { recursive: true });
-    fs.writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString(), words: out }));
+    const prevOut = PART && fs.existsSync(OUT) ? (JSON.parse(fs.readFileSync(OUT, 'utf8')) as { words: Record<string, unknown> }).words : {};
+    fs.writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString(), words: { ...prevOut, ...out } }));
   }
   // the candidates stay private (input of the lexicon stage)
   const CAND = path.join(ADDITIONS ? resultsDir(PRIV) : path.join(PRIV, 'results'), 'lexicon-candidates.json');
   fs.mkdirSync(path.dirname(CAND), { recursive: true });
-  const prevCand = CAND_ONLY.size && fs.existsSync(CAND) ? JSON.parse(fs.readFileSync(CAND, 'utf8')) : {};
+  const prevCand = (CAND_ONLY.size || PART) && fs.existsSync(CAND) ? JSON.parse(fs.readFileSync(CAND, 'utf8')) : {};
   fs.writeFileSync(CAND, JSON.stringify({ ...prevCand, ...candidates }));
   const v = Object.values(out);
   console.log(
