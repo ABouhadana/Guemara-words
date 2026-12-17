@@ -18,7 +18,7 @@ async function ask(model: string, prompt: string): Promise<string> {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model, max_tokens: 400, messages: [{ role: 'user', content: prompt }] }),
+      body: JSON.stringify({ model, max_tokens: 1500, messages: [{ role: 'user', content: prompt }] }),
     });
     if (r.ok) {
       const j = (await r.json()) as { content: { text?: string }[]; usage: { input_tokens: number; output_tokens: number } };
@@ -30,6 +30,11 @@ async function ask(model: string, prompt: string): Promise<string> {
     await new Promise((res) => setTimeout(res, 8000 * k));
   }
 }
+// a re-run keeps the reads that gave a verdict and asks again only where a read gave none (e.g. a cut-off answer)
+const OUTF = path.join(PRIVATE, 'results', 'options', 'soncino-reads.json');
+type Rd = { model: string; verdict: string | null; why: string };
+const PREV = new Map<string, Rd[]>();
+if (fs.existsSync(OUTF)) for (const s of (JSON.parse(fs.readFileSync(OUTF, 'utf8')) as { senses: { n: string; places: { ref: string; reads: Rd[] }[] }[] }).senses) for (const p of s.places) PREV.set(`${s.n}|${p.ref}`, p.reads);
 async function main() {
   const out: unknown[] = [];
   for (const s of IN) {
@@ -43,9 +48,11 @@ ${p.soncino!.filter((y) => y.text.trim()).map((y) => `- [${y.aramaic}] "${y.text
 
 Does Soncino's rendering of this word, here, express this meaning (the same sense; other wording is fine)?
 Answer AGREE, DIFFERS (another sense), or CANT-TELL (too loose to say), then one short reason.
-Reply only with JSON: {"verdict": "...", "why": "..."}`;
+Reply with this JSON first, nothing before it: {"verdict": "...", "why": "..."}`;
       const v = [];
       for (const m of READS) {
+        const old = PREV.get(`${s.n}|${p.ref}`)?.find((y) => y.model === m && y.verdict);
+        if (old) { v.push(old); continue; }
         const t = await ask(m, prompt);
         const x = /"verdict"\s*:\s*"([A-Z-]+)"[\s\S]*?"why"\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(t);
         v.push({ model: m, verdict: x?.[1] ?? null, why: x?.[2] ?? t.slice(0, 200) });
