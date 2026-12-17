@@ -21,11 +21,16 @@ import REVIEWS from '../public/data/lexicon-reviews.json';
 import { stripHtml } from '../src/lib/hebrew';
 import { cacheGet, cachePut, countStep, PRIVATE, stepCost } from './v4';
 import { STYLE } from './fr-style';
+import { additionWords, ADDITIONS, DRY_RUN, readJSON } from './wordlist';
+// WORDLIST=additions (Handoff step 3, owner 17 Dec 2026): the same translate + check for the 178 proposed additions, from
+// their own private results (results/additions: lexicon-sources.json, lexicon-info.json). They have no Lexique French, so
+// their main meaning is translated (not checked). Output results/additions/lexicon-fr.json; nothing in public/data.
+// FR_ONLY for the additions: "w001,w014". DRY_RUN=1: counts the items, no API call.
 
 const KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
 const STRONG = process.env.JUDGE1_MODEL || 'claude-opus-5-5';
-const RES = path.join(PRIVATE, 'results');
+const RES = ADDITIONS ? path.join(PRIVATE, 'results', 'additions') : path.join(PRIVATE, 'results');
 const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const spent = () => Object.values(stepCost()).reduce((a, b) => a + b, 0);
@@ -64,19 +69,20 @@ const jsonObj = <T,>(t: string): T | null => {
 const plain = (s: string) => stripHtml(s ?? '').replace(/\s+/g, ' ').trim();
 const short = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s);
 
-type LexW = { n: number; he: string; en: string; fr: string };
+type LexW = { n: number | string; he: string; en: string; fr: string };
 type Ctx = { ref?: string; he?: string; hlStart?: number; hlEnd?: number; enHtml?: string };
 type Item = { key: string; kind: 'main' | 'main-check' | 'alt' | 'nuance' | 'note'; en: string; fr?: string; ctx?: Ctx; of?: string };
-const WORDS = ((LEX as unknown as { words?: LexW[] }).words ?? (LEX as unknown as LexW[]));
-const SRC = (SOURCES as unknown as { words: Record<string, { other?: (Ctx & { text: string; note?: string })[]; same?: (Ctx & { text: string; note?: string })[] }> }).words;
-const INFO = (LEXICON as unknown as { words: Record<string, { contexts?: Ctx[]; nuances?: { text: string; ref?: string }[] }> }).words;
-const REV = (REVIEWS as unknown as { words: Record<string, { status: string; meaning?: string; note?: string; mainNote?: string; extras?: (Ctx & { text: string; note?: string })[] }> }).words;
+const WORDS: LexW[] = ADDITIONS ? additionWords(PRIVATE).map((w) => ({ n: w.n, he: w.he, en: w.en, fr: '' })) : ((LEX as unknown as { words?: LexW[] }).words ?? (LEX as unknown as LexW[]));
+const SRC = ((ADDITIONS ? readJSON(path.join(RES, 'lexicon-sources.json'), { words: {} }) : SOURCES) as unknown as { words: Record<string, { other?: (Ctx & { text: string; note?: string })[]; same?: (Ctx & { text: string; note?: string })[] }> }).words;
+const INFO = ((ADDITIONS ? readJSON(path.join(RES, 'lexicon-info.json'), { words: {} }) : LEXICON) as unknown as { words: Record<string, { contexts?: Ctx[]; nuances?: { text: string; ref?: string }[] }> }).words;
+const REV = ((ADDITIONS ? { words: {} } : REVIEWS) as unknown as { words: Record<string, { status: string; meaning?: string; note?: string; mainNote?: string; extras?: (Ctx & { text: string; note?: string })[] }> }).words;
 
 function items(w: LexW): Item[] {
-  const r = REV[w.n];
-  const main = INFO[w.n]?.contexts?.[0];
+  const r = REV[String(w.n)];
+  const main = INFO[String(w.n)]?.contexts?.[0];
   const out: Item[] = [];
   if (r?.status === 'changed' && r.meaning) out.push({ key: 'main', kind: 'main', en: r.meaning, ctx: main });
+  else if (!w.fr) out.push({ key: 'main', kind: 'main', en: w.en, ctx: main });
   else out.push({ key: 'main', kind: 'main-check', en: w.en, fr: w.fr, ctx: main });
   const mainEn = r?.status === 'changed' && r.meaning ? r.meaning : w.en;
   if (r?.mainNote) out.push({ key: 'note:main', kind: 'note', en: r.mainNote, of: mainEn });
@@ -88,9 +94,9 @@ function items(w: LexW): Item[] {
     if (a.note) out.push({ key: `note:${a.text}`, kind: 'note', en: a.note, of: a.text });
   };
   (r?.extras ?? []).forEach(alt);
-  (SRC[w.n]?.same ?? []).forEach(alt);
-  (SRC[w.n]?.other ?? []).forEach(alt);
-  for (const x of INFO[w.n]?.nuances ?? []) if (!seen.has(x.text)) seen.add(x.text), out.push({ key: `nuance:${x.text}`, kind: 'nuance', en: x.text });
+  (SRC[String(w.n)]?.same ?? []).forEach(alt);
+  (SRC[String(w.n)]?.other ?? []).forEach(alt);
+  for (const x of INFO[String(w.n)]?.nuances ?? []) if (!seen.has(x.text)) seen.add(x.text), out.push({ key: `nuance:${x.text}`, kind: 'nuance', en: x.text });
   return out;
 }
 
@@ -133,9 +139,18 @@ JSON only: {"items": {"0": {"ok": true}, "1": {"ok": false, "fr": "…", "why": 
 }
 
 async function run() {
+  const raw = (process.env.FR_ONLY || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const only = ADDITIONS ? raw.map((x) => `add:${x.replace(/^add:/, '')}`) : raw.map(Number).filter((x) => Number.isFinite(x) && x > 0);
+  const words = WORDS.filter((w) => !only.length || (only as (string | number)[]).includes(w.n));
+  if (DRY_RUN) {
+    const its = words.map((w) => items(w));
+    const chars = words.reduce((s, w, i) => s + list(w, its[i], () => undefined).length, 0);
+    // two calls per word (translate, check); ≈2.5 characters per token; Sonnet + Opus list prices
+    const est = (chars / 2.5) * (3 + 5) / 1e6 * 2 + its.flat().length * 60 * (15 + 25) / 1e6;
+    log(`DRY RUN (${ADDITIONS ? 'additions' : 'Core'}): ${words.length} words, ${its.flat().length} items to translate and check · estimated $${est.toFixed(2)}`);
+    return;
+  }
   if (!KEY) throw new Error('ANTHROPIC_API_KEY missing');
-  const only = (process.env.FR_ONLY || '').split(',').map((x) => x.trim()).map(Number).filter((x) => Number.isFinite(x) && x > 0);
-  const words = WORDS.filter((w) => !only.length || only.includes(w.n));
   const file = path.join(RES, 'lexicon-fr.json');
   const done: Record<string, unknown> = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
   log(`${words.length} words`);
