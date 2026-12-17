@@ -35,6 +35,36 @@ const ONLY = new Set((process.env.ONLY || '').split(',').map((x) => x.trim()).fi
 const FORMS = JSON.parse(process.env.FORMS || '{}') as Record<string, string[]>;
 // MAIN_FIRST = "395": the Lexique / reviewed main meaning was not in the word's old list (built from its few places): put it first.
 const MAIN_FIRST = new Set((process.env.MAIN_FIRST || '').split(',').map((x) => x.trim()).filter(Boolean).map(Number));
+// PREFIX = "237": the entry is a prefix joined to the next word (מִדְּ, owner 17 Dec): every word that begins with it, vowels
+//   included (מִדְּקָתָנֵי, וּמִדְּ…), is a place; the whole joined word is marked so the reader sees what follows.
+const PREFIX = new Set((process.env.PREFIX || '').split(',').map((x) => x.trim()).filter(Boolean).map(Number));
+const MARKS = /[\u0591-\u05C7]/g;
+const ACCENTS = /[\u0591-\u05AF\u05BD\u05BF\u05C0\u05C3-\u05C6]/g;
+/** the prefix's letters with their vowels in a stable order (accents and meteg left out) */
+const prefixKey = (s: string) => {
+  const out: string[] = [];
+  for (const ch of s.normalize('NFC').replace(ACCENTS, '')) {
+    if (/[\u05D0-\u05EA]/.test(ch)) out.push(ch);
+    else if (out.length) out[out.length - 1] += ch;
+  }
+  return out.map((x) => x[0] + [...x.slice(1)].sort().join(''));
+};
+function prefixPlaces(prefix: string): Place[] {
+  const want = prefixKey(prefix);
+  const out: Place[] = [];
+  for (const sg of segs) {
+    for (const m of sg.he.matchAll(/[\u05D0-\u05EA\u0591-\u05C7]+/g)) {
+      const k = prefixKey(m[0]);
+      // optional ו / וּ before the prefix; the word must go on after it
+      const at = k[0]?.[0] === 'ו' && k.length > want.length + 1 ? 1 : 0;
+      if (k.length <= want.length + at) continue;
+      if (!want.every((x, i) => k[at + i] === x)) continue;
+      out.push({ ref: sg.ref, he: sg.he, hlStart: m.index!, hlEnd: m.index! + m[0].length, enHtml: sg.enHtml });
+      // every occurrence is read; one place per passage is kept after the sort (see the output)
+    }
+  }
+  return out;
+}
 const BATCH = 40;
 const MAX_TOKENS = 3000;
 const OLD = path.join(PRIVATE, 'results', 'places-all');
@@ -152,9 +182,9 @@ for (const w of (LEX as { words: { n: number; he: string; en: string }[] }).word
   const old = fs.existsSync(oldFile) ? (JSON.parse(fs.readFileSync(oldFile, 'utf8')) as { meanings: string[]; refs: [string, number, number, number][] }) : null;
   if (ONLY.size && !ONLY.has(w.n)) continue;
   const forms = [...new Set([w.he.replace(/[?!.]/g, '').trim(), INFO[w.n]?.gemaraForm, ...(FORMS[w.n] ?? [])].filter((x): x is string => !!x))];
-  const all: Place[] = [];
-  const seen = new Set<string>();
-  for (const term of forms) {
+  const all: Place[] = PREFIX.has(w.n) ? prefixPlaces(w.he) : [];
+  const seen = new Set<string>(all.map((p) => p.ref));
+  for (const term of PREFIX.has(w.n) ? [] : forms) {
     const t = normWord(term);
     for (const sg of segs) {
       if (seen.has(sg.ref) || !sg.norm.includes(t)) continue;
@@ -278,10 +308,17 @@ async function main() {
     return;
   }
   for (const j of jobs) {
-    const refs = [...j.keep, ...(sorted.get(j.n) ?? [])];
+    let refs = [...j.keep, ...(sorted.get(j.n) ?? [])];
+    if (PREFIX.has(j.n)) {
+      // several joined words in one passage: keep the one read with the card's main meaning (index 0), else the first
+      const by = new Map<string, [string, number, number, number]>();
+      for (const r of refs) { const o = by.get(r[0]); if (!o || (o[3] !== 0 && r[3] === 0)) by.set(r[0], r); }
+      refs = [...by.values()];
+      j.total = new Set(j.places.map((p) => p.ref)).size;
+    }
     fs.writeFileSync(path.join(OUT, `${j.n}.json`), JSON.stringify({ he: j.he, meanings: [...j.meanings, 'another meaning or another word'], total: j.total, refs, why: j.why }));
   }
-  fs.writeFileSync(path.join(OUT, `_cost-${ONLY.size ? 'spelling' : WORDSET}.json`), JSON.stringify(summary));
+  fs.writeFileSync(path.join(OUT, `_cost-${PREFIX.size ? 'prefix' : ONLY.size ? 'spelling' : WORDSET}.json`), JSON.stringify(summary));
 }
 main().catch((e) => {
   console.error(e);
