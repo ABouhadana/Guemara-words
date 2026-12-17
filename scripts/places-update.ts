@@ -318,7 +318,7 @@ async function main() {
     }
     fs.writeFileSync(path.join(OUT, `${j.n}.json`), JSON.stringify({ he: j.he, meanings: [...j.meanings, 'another meaning or another word'], total: j.total, refs, why: j.why }));
   }
-  fs.writeFileSync(path.join(OUT, `_cost-${PREFIX.size ? 'prefix' : ONLY.size ? 'spelling' : WORDSET}.json`), JSON.stringify(summary));
+  fs.writeFileSync(path.join(OUT, `_cost-${process.env.COST_TAG || (PREFIX.size ? 'prefix' : ONLY.size ? 'spelling' : WORDSET)}.json`), JSON.stringify(summary));
 }
 main().catch((e) => {
   console.error(e);
