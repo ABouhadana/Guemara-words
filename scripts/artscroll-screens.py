@@ -42,7 +42,7 @@ def nb(d):
 
 def key(f):
     d, t = os.path.basename(f)[:-4].split('-')
-    return 'Berakhot' if t == 'Berachos' else 'Beitzah', d
+    return {'Berachos': 'Berakhot', 'Beitzah': 'Beitzah', 'Kiddushin': 'Kiddushin'}[t], d
 
 
 def one(f):
@@ -81,7 +81,7 @@ if __name__ == '__main__':
     gaps = json.load(open(GAPS)) if os.path.exists(GAPS) else {}
     texts = json.loads(gzip.open(TEXTS, 'rt').read()) if os.path.exists(TEXTS) else {}
     out = {k: v for k, v in out.items() if k in gaps}  # redo amudim checked before the reverse check existed
-    fs = [f for f in sorted(glob.glob(f'{PDF}/*-Berachos.pdf') + glob.glob(f'{PDF}/*-Beitzah.pdf'))
+    fs = [f for f in sorted(glob.glob(f'{PDF}/*-Berachos.pdf') + glob.glob(f'{PDF}/*-Beitzah.pdf') + glob.glob(f'{PDF}/*-Kiddushin.pdf'))
           if ' '.join(key(f)) not in out and os.path.exists(f'{ART}/{key(f)[0]}/{key(f)[1]}.json')]
     with Pool(2) as pool:
         for k, r in pool.imap_unordered(one, fs):
