@@ -423,7 +423,7 @@ function freeChecksOk(he: string, meaning: string): boolean {
 const FAMILY: Record<SourceName, string> = { Sefaria: 'Steinsaltz', 'Steinsaltz HE': 'Steinsaltz', ArtScroll: 'ArtScroll', Frank: 'Frank', Jastrow: 'Jastrow', Aligner: 'Steinsaltz' };
 
 // ---------- main ----------
-type Info = Record<string, { count: number; vowels: string; sefariaForm?: string; contexts: Ctx[] }>;
+type Info = Record<string, { count: number; vowels: string; sefariaForm?: string; gemaraForm?: string; contexts: Ctx[] }>;
 type FW = { status: string; entries: { page: number; head: string; kind: string; sense: number | null; senses: { n: number; en: string; he?: string | null }[]; grammar?: string | null }[]; near: { page: number; head: string; kind: string; why: string }[] };
 type Data = { info: Info; cands: Record<string, Ctx[]>; frank: Record<string, FW>; noLexSense: Set<N>; byAmud: Map<string, OccSeg[]>; al: ReturnType<typeof buildAligner> };
 const spentNow = () => Object.values(stepCost()).reduce((a, b) => a + b, 0);
@@ -437,7 +437,10 @@ async function main() {
   const cands: Record<string, Ctx[]> = fs.existsSync(candFile) ? JSON.parse(fs.readFileSync(candFile, 'utf8')) : {};
   const frankFile = path.join(RES, 'lexicon-frank.json');
   const frank: Record<string, FW> = fs.existsSync(frankFile) ? JSON.parse(fs.readFileSync(frankFile, 'utf8')).words : {};
-  let words: Word[] = ADDITIONS ? additionWords(PRIVATE) : (LEX as { words: Word[] }).words;
+  let words: Word[] = ADDITIONS
+    ? additionWords(PRIVATE)
+    : // Core: a card that shows the Gemara's form (gemaraForm, owner 17 Dec 2026) is compared under that form
+      (LEX as { words: Word[] }).words.map((w) => (info[w.n]?.gemaraForm ? { ...w, search: info[w.n].gemaraForm } : w));
   if (ADDITIONS && !Object.keys(info).length) throw new Error(`${path.join(RES, 'lexicon-info.json')} missing: run WORDLIST=additions scripts/lexicon.ts first`);
   if (ONLY) words = selectRange(words, ONLY);
   const prevAll = fs.existsSync(OUT) ? (JSON.parse(fs.readFileSync(OUT, 'utf8')) as { words: Record<string, LexSources> }).words : {};
