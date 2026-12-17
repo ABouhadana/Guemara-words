@@ -1,0 +1,265 @@
+// "All places" kept up to date for Core words (owner, 2026-12-16), with the Batch API (half price; results within 24 h).
+// Same reading as places-all.ts (40 places per call, the marked words in a short Aramaic phrase + the bold of the
+// Koren-Steinsaltz English, one number per place), for two sets the 13 Dec run did not cover:
+//   missing — the Core words with no sorted places at all: every place of the word (Lexique form + Gemara form);
+//   new     — words with a meaning not in their 13 Dec sort (an alternate with a sentence, kept or proposed, not linked
+//             to a sorted group; or a main meaning changed in review): EVERY place of the word is read again with the
+//             full, current list of meanings (precision first: a place with the new meaning may have been put in the
+//             main meaning or a neighbouring one in the 13 Dec sort, when the new meaning was not offered).
+// Env: ANTHROPIC_API_KEY, PRIVATE_DIR, CLAUDE_MODEL, WORDSET (missing | new | both), SAMPLE (places per word, to
+//      measure; 0 = all), CAP_USD (estimated before sending; nothing is sent above it), DRY (1 = count only, free).
+// Output: PRIVATE_DIR/results/places-update/<n>.json (same shape as places-all) — or, with SAMPLE, _sample-*.json only.
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import LEX from '../src/data/lexique-500.json';
+import LEXICON from '../public/data/lexicon.json';
+import SOURCES from '../public/data/lexicon-sources.json';
+import EVIDENCE from '../public/data/lexicon-evidence.json';
+import REVIEWS from '../public/data/lexicon-reviews.json';
+import { findWord, normalize, normWord, stripHtml } from '../src/lib/hebrew';
+import { boldRuns, markOccurrence, richText, shortPhrase } from '../src/lib/shared';
+import type { OccSeg } from './corpus';
+import { cacheGet, cachePut, PRIVATE } from './v4';
+
+const KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
+const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
+const WORDSET = (process.env.WORDSET || 'both').trim();
+const SAMPLE = Number(process.env.SAMPLE || 0);
+const CAP = Number(process.env.CAP_USD || 5);
+const DRY = process.env.DRY === '1';
+const BATCH = 40;
+const MAX_TOKENS = 3000;
+const OLD = path.join(PRIVATE, 'results', 'places-all');
+const OUT = path.join(PRIVATE, 'results', 'places-update');
+const API = 'https://api.anthropic.com/v1/messages/batches';
+const HEAD = { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' };
+const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...a);
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+fs.mkdirSync(OUT, { recursive: true });
+
+// batch price = half the normal price (per million tokens, input / output)
+const PRICE: Record<string, [number, number]> = { opus: [15, 75], sonnet: [3, 15], haiku: [1, 5] };
+const price = PRICE[Object.keys(PRICE).find((x) => MODEL.includes(x)) ?? 'sonnet'];
+const costOf = (inp: number, out: number) => 0.5 * ((inp * price[0] + out * price[1]) / 1e6);
+
+// ---------- corpus ----------
+const fl = (t: unknown): string[] => (typeof t === 'string' ? [t] : Array.isArray(t) ? t.flatMap(fl) : []);
+const DIR = path.join(PRIVATE, 'corpus', 'bavli');
+const segs: OccSeg[] = [];
+for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.he.json.gz')).sort()) {
+  const t = f.slice(0, -11);
+  const H = (JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DIR, f))).toString('utf8')) as { text: unknown[] }).text;
+  const E = (JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DIR, `${t}.en.json.gz`))).toString('utf8')) as { text: unknown[] }).text;
+  for (let a = 0; a < H.length; a++) {
+    const hs = fl(H[a]);
+    const es = fl(E[a]);
+    if (!hs.length || hs.length !== es.length) continue;
+    hs.forEach((h, k) => {
+      const he = stripHtml(h);
+      segs.push({ ref: `${t} ${Math.floor(a / 2) + 1}${a % 2 ? 'b' : 'a'}:${k + 1}`, he, enHtml: es[k], norm: ` ${normWord(he)} ` });
+    });
+  }
+}
+log(`${segs.length} segments`);
+
+type Place = { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: string };
+const boldText = (html: string) => {
+  const ch = richText(html);
+  return boldRuns(ch).map((r) => ch.slice(r.start, r.end).map((c) => c.c).join('')).join(' | ');
+};
+/** the same prompt as places-all.ts, so answers are comparable and the cache is shared */
+function promptOf(he: string, meanings: string[], batch: Place[]): string {
+  const items = batch.map((c, i) => {
+    const p = shortPhrase(c.he, c.hlStart, c.hlEnd, 6, 18);
+    return { id: i + 1, aramaic: markOccurrence(c.he.slice(p.start, p.end), c.hlStart - p.start, c.hlEnd - p.start), english_bold: boldText(c.enHtml).slice(0, 260) };
+  });
+  const other = meanings.length + 1;
+  return `The Talmud expression ${he} (marked ⟦ ⟧ below) has these meanings:
+${meanings.map((m, i) => `${i + 1}. ${m}`).join('\n')}
+${other}. another meaning, or the marked letters are another word (a name, a homograph)
+
+For each place, give the number of the meaning the marked words have there, judging from the Aramaic and the literal (bold) part of the Koren-Steinsaltz English. If you cannot tell, give 0.
+Reply only with JSON: [{"id": 1, "m": 2}, ...]
+
+${JSON.stringify(items)}`;
+}
+const parse = (t: string, n: number, nMeanings: number) => {
+  const by = new Map([...t.matchAll(/"id"\s*:\s*(\d+)\s*,\s*"m"\s*:\s*(\d+)/g)].map((x) => [Number(x[1]), Number(x[2])]));
+  return Array.from({ length: n }, (_, i) => {
+    const v = by.get(i + 1);
+    return v && v >= 1 && v <= nMeanings + 1 ? v - 1 : null;
+  });
+};
+
+/** The looser match of scripts/lexicon.ts (how the Lexique counts were made): ו/י optional in words of 3+ letters,
+ *  final ם/ן alike, a short prefix allowed. Used only when the exact form is never found (a Core word with no places). */
+function looseFind(term: string): Place[] {
+  const tokens = normWord(term).split(' ').filter(Boolean);
+  const glued = tokens.length > 1 && tokens[tokens.length - 1].length === 1;
+  const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const isLoose = (t: string) => t.replace(/[וי]/g, '').length >= 3;
+  const loose = tokens.some(isLoose);
+  const tokRe = (t: string) => {
+    if (!isLoose(t)) return esc(t);
+    const core = [...t.replace(/[וי]/g, '')].map((c, i, a) => (i === a.length - 1 && (c === 'מ' || c === 'נ') ? '[מנ]' : c));
+    return `[וי]?${core.join('[וי]?')}[וי]?`;
+  };
+  const body = tokens.map((t, i) => (glued && i === tokens.length - 1 ? esc(t) : tokRe(t))).join(' ');
+  const re = loose
+    ? new RegExp(`(?:^| )([ודהבלכמש]{0,2})(${body})${glued ? '(?=[^ ])' : '(?= |$)'}`)
+    : new RegExp(`(?:^| )([וד]{0,2})(${tokens.map(esc).join(' ')})${glued ? '(?=[^ ])' : '(?= |$)'}`);
+  const out: Place[] = [];
+  for (const sg of segs) {
+    if (!re.test(sg.norm)) continue;
+    const n = normalize(sg.he);
+    const m = re.exec(n.text);
+    if (!m) continue;
+    const startNorm = m.index + (m[0].length - m[2].length);
+    const start = n.map[startNorm];
+    let end = n.map[startNorm + m[2].length - 1] + 1;
+    while (end < sg.he.length && /[\u0591-\u05C7]/.test(sg.he[end])) end++;
+    out.push({ ref: sg.ref, he: sg.he, hlStart: start, hlEnd: end, enHtml: sg.enHtml });
+  }
+  return out;
+}
+
+// ---------- what to read ----------
+type Info = { gemaraForm?: string };
+type Other = { text: string; ref?: string };
+type Ev = { places?: { main?: { meaning: string }; alt?: Record<string, unknown> } };
+type Dec = { status: string; meaning?: string; extras?: { text: string }[] };
+const INFO = (LEXICON as unknown as { words: Record<string, Info> }).words;
+const SRC = (SOURCES as unknown as { words: Record<string, { other?: Other[] }> }).words;
+const EV = (EVIDENCE as unknown as { words: Record<string, Ev> }).words;
+const DEC = (REVIEWS as unknown as { words: Record<string, Dec> }).words;
+const norm = (s: string) => s.toLowerCase().trim();
+
+type Job = { n: number; he: string; meanings: string[]; places: Place[]; keep: [string, number, number, number][]; total: number; why: string };
+const jobs: Job[] = [];
+for (const w of (LEX as { words: { n: number; he: string; en: string }[] }).words) {
+  const d = DEC[w.n];
+  const main = d?.status === 'changed' && d.meaning ? d.meaning : w.en;
+  const alts = [...new Set([...(d?.extras ?? []).map((x) => x.text), ...(SRC[w.n]?.other ?? []).filter((o) => o.ref).map((o) => o.text)])].filter((x) => norm(x) !== norm(main));
+  const oldFile = path.join(OLD, `${w.n}.json`);
+  const old = fs.existsSync(oldFile) ? (JSON.parse(fs.readFileSync(oldFile, 'utf8')) as { meanings: string[]; refs: [string, number, number, number][] }) : null;
+  const forms = [...new Set([w.he.replace(/[?!.]/g, '').trim(), INFO[w.n]?.gemaraForm].filter((x): x is string => !!x))];
+  const all: Place[] = [];
+  const seen = new Set<string>();
+  for (const term of forms) {
+    const t = normWord(term);
+    for (const sg of segs) {
+      if (seen.has(sg.ref) || !sg.norm.includes(t)) continue;
+      const m = findWord(sg.he, term);
+      if (m) { all.push({ ref: sg.ref, he: sg.he, hlStart: m.start, hlEnd: m.end, enHtml: sg.enHtml }); seen.add(sg.ref); }
+    }
+  }
+  if (!old) {
+    if (WORDSET === 'new') continue;
+    if (!all.length) for (const term of forms) for (const p of looseFind(term)) if (!seen.has(p.ref)) { all.push(p); seen.add(p.ref); }
+    if (!all.length) continue;
+    jobs.push({ n: w.n, he: w.he, meanings: [main, ...alts], places: all, keep: [], total: all.length, why: 'missing' });
+    continue;
+  }
+  if (WORDSET === 'missing') continue;
+  const oldMeanings = old.meanings.slice(0, -1); // last = "another meaning or another word"
+  const linked = new Set(Object.keys(EV[w.n]?.places?.alt ?? {}).map(norm));
+  const newAlts = alts.filter((a) => !linked.has(norm(a)) && !oldMeanings.some((m) => norm(m) === norm(a)));
+  const mainOld = EV[w.n]?.places?.main?.meaning;
+  const mainChanged = d?.status === 'changed' && !!d.meaning && norm(d.meaning) !== norm(mainOld ?? '') && !oldMeanings.some((m) => norm(m) === norm(d.meaning!));
+  if (!newAlts.length && !mainChanged) continue;
+  // full current list: the old sorted meanings (the main one replaced when it changed) + the new ones
+  const mi = mainOld ? oldMeanings.findIndex((m) => norm(m) === norm(mainOld)) : 0;
+  const meanings = [...oldMeanings];
+  if (mainChanged) meanings.splice(Math.max(mi, 0), 1, d!.meaning!);
+  meanings.push(...newAlts);
+    jobs.push({ n: w.n, he: w.he, meanings, places: all, keep: [], total: all.length, why: mainChanged ? 'main changed' : `${newAlts.length} new meaning(s)` });
+}
+
+// ---------- requests ----------
+type Req = { id: string; n: number; prompt: string; places: Place[] };
+const reqs: Req[] = [];
+for (const j of jobs) {
+  const todo = SAMPLE ? j.places.slice(0, SAMPLE) : j.places;
+  for (let i = 0; i < todo.length; i += BATCH) {
+    const b = todo.slice(i, i + BATCH);
+    reqs.push({ id: `w${j.n}-${i / BATCH}`, n: j.n, prompt: promptOf(j.he, j.meanings, b), places: b });
+  }
+}
+const toRead = reqs.reduce((s, r) => s + r.places.length, 0);
+// estimate before sending (input ≈ prompt length / 2.5 chars per token; output ≈ 12 tokens per place)
+const est = reqs.reduce((s, r) => s + costOf(r.prompt.length / 2.5, r.places.length * 12), 0);
+log(`set ${WORDSET}${SAMPLE ? ` · sample ${SAMPLE}/word` : ''}: ${jobs.length} words, ${toRead} places, ${reqs.length} requests · estimated $${est.toFixed(2)} (batch price)`);
+for (const j of jobs) log(`  N° ${j.n} ${j.he}: ${j.why} · ${j.places.length} to read of ${j.total} · meanings: ${j.meanings.join(' | ')}`);
+if (DRY) process.exit(0);
+if (est > CAP) { log(`estimate above the cap of $${CAP}: nothing sent`); process.exit(1); }
+
+async function main() {
+  const answers = new Map<string, string>();
+  const send = reqs.filter((r) => {
+    const hit = cacheGet<{ text: string }>('claude', `${MODEL}|${MAX_TOKENS}|${r.prompt}`);
+    if (hit) answers.set(r.id, hit.text);
+    return !hit;
+  });
+  let inTok = 0, outTok = 0;
+  if (send.length) {
+    const res = await fetch(API, {
+      method: 'POST', headers: HEAD,
+      body: JSON.stringify({ requests: send.map((r) => ({ custom_id: r.id, params: { model: MODEL, max_tokens: MAX_TOKENS, messages: [{ role: 'user', content: r.prompt }] } })) }),
+    });
+    if (!res.ok) throw new Error(`batch create ${res.status} ${(await res.text()).slice(0, 300)}`);
+    let b = (await res.json()) as { id: string; processing_status: string; results_url?: string };
+    fs.writeFileSync(path.join(OUT, '_pending.json'), JSON.stringify({ id: b.id, set: WORDSET, sample: SAMPLE, sent: new Date().toISOString() }));
+    log(`batch ${b.id} sent (${send.length} requests); waiting…`);
+    for (let k = 0; b.processing_status !== 'ended'; k++) {
+      if (k > 320) throw new Error(`batch ${b.id} still running after ~5 h (its id is in _pending.json)`);
+      await sleep(60_000);
+      const g = await fetch(`${API}/${b.id}`, { headers: HEAD });
+      if (g.ok) b = await g.json();
+    }
+    const out = await fetch(b.results_url!, { headers: HEAD });
+    const byId = new Map(send.map((r) => [r.id, r]));
+    for (const line of (await out.text()).split('\n').filter(Boolean)) {
+      const x = JSON.parse(line) as { custom_id: string; result: { type: string; message?: { content: { text?: string }[]; stop_reason?: string; usage?: { input_tokens: number; output_tokens: number } } } };
+      if (x.result.type !== 'succeeded' || !x.result.message) { log(`${x.custom_id}: ${x.result.type}`); continue; }
+      const m = x.result.message;
+      const text = m.content.map((c) => c.text ?? '').join('');
+      inTok += m.usage?.input_tokens ?? 0;
+      outTok += m.usage?.output_tokens ?? 0;
+      answers.set(x.custom_id, text);
+      const r = byId.get(x.custom_id);
+      if (r && m.stop_reason !== 'max_tokens') cachePut('claude', `${MODEL}|${MAX_TOKENS}|${r.prompt}`, { text });
+    }
+    fs.rmSync(path.join(OUT, '_pending.json'), { force: true });
+  }
+  const cost = costOf(inTok, outTok);
+  const sorted = new Map<number, [string, number, number, number][]>();
+  let answered = 0;
+  for (const r of reqs) {
+    const j = jobs.find((x) => x.n === r.n)!;
+    const t = answers.get(r.id);
+    if (!t) continue;
+    parse(t, r.places.length, j.meanings.length).forEach((k, i) => {
+      if (k == null) return;
+      answered++;
+      const p = r.places[i];
+      (sorted.get(r.n) ?? sorted.set(r.n, []).get(r.n)!).push([p.ref, p.hlStart, p.hlEnd, k]);
+    });
+  }
+  const per1000 = toRead ? (1000 * cost) / toRead : 0;
+  const summary = { updated: new Date().toISOString(), set: WORDSET, sample: SAMPLE, model: MODEL, words: jobs.length, places: toRead, answered, inputTokens: inTok, outputTokens: outTok, costUSD: +cost.toFixed(4), per1000USD: +per1000.toFixed(4) };
+  log(JSON.stringify(summary));
+  if (SAMPLE) {
+    fs.writeFileSync(path.join(OUT, `_sample-${WORDSET}.json`), JSON.stringify({ ...summary, words: jobs.map((j) => ({ n: j.n, he: j.he, why: j.why, meanings: j.meanings, toRead: j.places.length, total: j.total, sample: sorted.get(j.n) ?? [] })) }, null, 1));
+    return;
+  }
+  for (const j of jobs) {
+    const refs = [...j.keep, ...(sorted.get(j.n) ?? [])];
+    fs.writeFileSync(path.join(OUT, `${j.n}.json`), JSON.stringify({ he: j.he, meanings: [...j.meanings, 'another meaning or another word'], total: j.total, refs, why: j.why }));
+  }
+  fs.writeFileSync(path.join(OUT, `_cost-${WORDSET}.json`), JSON.stringify(summary));
+}
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
