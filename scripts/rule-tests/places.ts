@@ -9,11 +9,26 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { normalize, normWord, stripHtml } from '../../src/lib/hebrew';
 import LEX from '../../src/data/lexique-500.json';
-import { additionWords } from '../wordlist';
+process.env.WORDLIST = 'additions'; // so wordlist.inName applies (it is only used for additions here)
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { additionWords, inName } = require('../wordlist') as typeof import('../wordlist');
+import LEXINFO from '../../public/data/lexicon.json';
 
 const PRIV = process.env.PRIVATE_DIR || '../guemara-private';
 const DIR = path.join(PRIV, 'corpus', 'bavli');
+// RULES: 'baseline' or 'baseline+rule+rule…' (cumulative), rules in the order they were added:
+//   forms      (17 Dec) Core: also the Gemara spelling saved in lexicon.json (gemaraForm: 11 words, then 170/240/363/418/480)
+//   prefix237  (17 Dec) card 237 מִדְּ: every word beginning with the prefix (with its vowels), optional ו before it
+//   addform    (17 Dec) additions searched in their Bavli form (bavli_form) instead of the listed form
+//   vowelsplit (17 Dec) an addition with the same letters as another card but other vowels keeps only places with its vowels
+//   names      (17 Dec) additions: a place inside a person's name is left out
+//   yv2        (17-18 Dec) the yud/vav pass with every combination (any number of י/ו at each spot), 3+ letters
+//   vowelsall  (tightening tested 18 Dec) the vowel rule for Core cards too: a card with the same letters as another card
+//              but other vowels keeps only the places with its own vowels (323 אִין / אֵין, 402 עֵד / עַד, 259 אִימָּא / אֵימָא)
+//   yvguard    (tightening tested 18 Dec) the yud/vav pass never takes a word spelt exactly as another card
+//              (332 מְיוּתָּר must not take מותר, card 127)
 const RULES = process.env.RULES || 'baseline';
+const ON = new Set(RULES.split('+').slice(1));
 const flatten = (x: unknown, out: string[] = []): string[] => {
   if (typeof x === 'string') out.push(x);
   else if (Array.isArray(x)) for (const y of x) flatten(y, out);
@@ -36,8 +51,9 @@ for (const t of fs.readdirSync(DIR).filter((f) => f.endsWith('.he.json.gz')).map
     });
   }
 }
+const BYREF = new Map(segs.map((s) => [s.ref, s.he]));
 const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-function baseline(term: string): { exact: RegExp; loose: RegExp | null } {
+function baseline(term: string, yv2 = false): { exact: RegExp; loose: RegExp | null } {
   const tokens = normWord(term).split(' ').filter(Boolean);
   const glued = tokens.length > 1 && tokens[tokens.length - 1].length === 1;
   const isLoose = (t: string) => t.replace(/[וי]/g, '').length >= 3;
@@ -45,7 +61,7 @@ function baseline(term: string): { exact: RegExp; loose: RegExp | null } {
   const tokRe = (t: string) => {
     if (!isLoose(t)) return esc(t);
     const core = [...t.replace(/[וי]/g, '')].map((c, i, a) => (i === a.length - 1 && (c === 'מ' || c === 'נ') ? '[מנ]' : c));
-    return `[וי]?${core.join('[וי]?')}[וי]?`;
+    return yv2 ? `[וי]*${core.join('[וי]*')}[וי]*` : `[וי]?${core.join('[וי]?')}[וי]?`;
   };
   const body = tokens.map((t, i) => (glued && i === tokens.length - 1 ? esc(t) : tokRe(t))).join(' ');
   const end = glued ? '(?=[^ ])' : '(?= |$)';
@@ -75,18 +91,96 @@ function scan(re: RegExp, pass: string): [string, number, number, string][] {
   }
   return out;
 }
-const cards: { card: string; he: string }[] = [
-  ...(LEX as { words: { n: number; he: string }[] }).words.map((w) => ({ card: String(w.n), he: w.he })),
-  ...additionWords(PRIV).map((w) => ({ card: String(w.n), he: w.he })),
+const INFO = (LEXINFO as unknown as { words: Record<string, { gemaraForm?: string }> }).words;
+const AW = additionWords(PRIV);
+const cards: { card: string; he: string; forms: string[]; add: boolean }[] = [
+  ...(LEX as { words: { n: number; he: string }[] }).words.map((w) => ({ card: String(w.n), he: w.he, add: false,
+    forms: ON.has('forms') && INFO[w.n]?.gemaraForm ? [INFO[w.n].gemaraForm!] : [] })),
+  ...AW.map((w) => ({ card: String(w.n), he: ON.has('addform') ? w.search : w.he, forms: [], add: true })),
 ];
+// vowels: as places-update.ts (prefixKey / vowelKey / sameVowels)
+const ACC = /[\u0591-\u05AF\u05BD\u05BF\u05C0\u05C3-\u05C6]/g;
+const prefixKey = (s: string) => {
+  const out: string[] = [];
+  for (const ch of s.normalize('NFC').replace(ACC, '')) {
+    if (/[\u05D0-\u05EA]/.test(ch)) out.push(ch);
+    else if (out.length) out[out.length - 1] += ch;
+  }
+  return out.map((x) => x[0] + [...x.slice(1)].sort().join(''));
+};
+const FIN: Record<string, string> = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+const vowelKey = (s: string) => {
+  const k = prefixKey(s.replace(/\u05C7/g, '\u05B8').replace(/[^\u05D0-\u05EA\u0591-\u05C7 ]/g, '')).map((x) => (FIN[x[0]] ?? x[0]) + x.slice(1));
+  if (k.length) k[0] = k[0].replace('\u05BC', '');
+  return k;
+};
+const sameVowels = (found: string, want: string) => {
+  const a = vowelKey(found), b = vowelKey(want);
+  for (let cut = 0; cut <= Math.min(2, a.length - b.length); cut++) {
+    const t = a.slice(cut);
+    if (t.length !== b.length || (cut && !t.length)) continue;
+    const t0 = [t[0].replace('\u05BC', ''), ...t.slice(1)];
+    if (t0.every((x, i) => x === b[i])) return true;
+  }
+  return false;
+};
+const split = new Set<string>();
+if (ON.has('vowelsplit')) {
+  const vk = (x: string) => vowelKey(x).join('|');
+  const all = [...AW.map((x) => ({ id: String(x.n), he: x.search })), ...(LEX as { words: { n: number; he: string }[] }).words.map((x) => ({ id: String(x.n), he: (INFO[x.n]?.gemaraForm || x.he).replace(/[?!.]/g, '') }))];
+  for (const a of AW) for (const c of all) if (c.id !== String(a.n) && normWord(c.he) === normWord(a.search) && vk(c.he) !== vk(a.search)) split.add(String(a.n));
+  if (ON.has('vowelsall'))
+    for (const a of all) for (const c of all) if (c.id !== a.id && normWord(c.he) === normWord(a.he) && vk(c.he) !== vk(a.he)) split.add(a.id);
+}
+// spellings of every card (listed form and Gemara form), for yvguard
+const SPELL = new Map<string, Set<string>>();
+for (const c of cards) for (const f of [c.he, ...c.forms]) {
+  const k = normWord(f.replace(/[?!.]/g, '').trim());
+  if (!SPELL.has(k)) SPELL.set(k, new Set());
+  SPELL.get(k)!.add(c.card);
+}
+function prefixPlaces(prefix: string): [string, number, number, string][] {
+  const want = prefixKey(prefix);
+  const out: [string, number, number, string][] = [];
+  for (const s of segs)
+    for (const m of s.he.matchAll(/[\u05D0-\u05EA\u0591-\u05C7]+/g)) {
+      const k = prefixKey(m[0]);
+      const at = k[0]?.[0] === 'ו' && k.length > want.length + 1 ? 1 : 0;
+      if (k.length <= want.length + at || !want.every((x, i) => k[at + i] === x)) continue;
+      out.push([s.ref, m.index!, m.index! + m[0].length, 'prefix237']);
+    }
+  return out;
+}
 const out: Record<string, [string, number, number, string][]> = {};
 let total = 0;
 for (const c of cards) {
   const term = c.he.replace(/[?!]/g, '').trim();
-  if (RULES !== 'baseline') throw new Error(`unknown RULES ${RULES}`);
-  const r = baseline(term);
-  let hits = scan(r.exact, 'exact');
-  if (!hits.length && r.loose) hits = scan(r.loose, 'yud-vav (old)');
+  if (!RULES.startsWith('baseline')) throw new Error(`unknown RULES ${RULES}`);
+  let hits: [string, number, number, string][];
+  if (ON.has('prefix237') && c.card === '237') hits = prefixPlaces(c.he);
+  else {
+    const r = baseline(term, ON.has('yv2'));
+    hits = scan(r.exact, 'exact');
+    const seen = new Set(hits.map((h) => `${h[0]}|${h[1]}`));
+    for (const f of c.forms) for (const h of scan(baseline(f.replace(/[?!.]/g, '').trim()).exact, 'forms')) if (!seen.has(`${h[0]}|${h[1]}`)) { hits.push(h); seen.add(`${h[0]}|${h[1]}`); }
+    if (!hits.length && r.loose) {
+      hits = scan(r.loose, ON.has('yv2') ? 'yud-vav (yv2)' : 'yud-vav (old)');
+      if (ON.has('yvguard'))
+        hits = hits.filter((h) => {
+          const k = normWord(BYREF.get(h[0])!.slice(h[1], h[2]));
+          const owners = SPELL.get(k);
+          return !owners || owners.has(c.card) || [...owners].every((o) => o === c.card);
+        });
+    }
+  }
+  if ((c.add && ON.has('names')) || split.has(c.card)) {
+    hits = hits.filter((h) => {
+      const he = BYREF.get(h[0])!;
+      if (c.add && ON.has('names') && inName(he.slice(h[1], h[2]), he.slice(h[2], h[2] + 40))) return false;
+      if (split.has(c.card) && !sameVowels(he.slice(h[1], h[2]), c.he)) return false;
+      return true;
+    });
+  }
   out[c.card] = hits;
   total += hits.length;
 }
