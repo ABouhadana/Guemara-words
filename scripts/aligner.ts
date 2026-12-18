@@ -6,6 +6,7 @@
 import { normWord } from '../src/lib/hebrew';
 import { boldRuns, phraseWords, richText } from '../src/lib/shared';
 import type { Occurrences, OccSeg } from './corpus';
+import { stem } from './stem';
 
 const STOP = new Set(
   ('a an the of to and or but in on at by for from with as is are was were be been it its this that these those he she they them his her their ' +
@@ -24,7 +25,7 @@ const tokens = (s: string) =>
     .split(/[^a-z']+/)
     .map((w) => w.replace(/^'+|'+$/g, ''))
     .filter((w) => w.length > 1);
-const content = (s: string) => tokens(s).filter((w) => !STOP.has(w));
+const contentRaw = (s: string) => tokens(s).filter((w) => !STOP.has(w));
 
 /** The agreed ✓✓ rule: is OUR reading of Sefaria's (Steinsaltz's) meaning confirmed by the counts? */
 export type Confirm = {
@@ -54,7 +55,10 @@ export type Aligner = {
   stats: { checked: number; agree: number; disagree: number; unknown: number };
 };
 
-export function buildAligner(occ: Occurrences, log: (m: string) => void): Aligner {
+/** opts.stem: English word forms count as one word ("permit" = "permitted"); default from ALIGNER_STEM (off until tested). */
+export function buildAligner(occ: Occurrences, log: (m: string) => void, opts: { stem?: boolean } = {}): Aligner {
+  const STEM = opts.stem ?? process.env.ALIGNER_STEM === '1';
+  const content = (s: string) => (STEM ? contentRaw(s).map(stem) : contentRaw(s));
   const segs: OccSeg[] = occ.tractates.flatMap((t) => t.segs);
   // English bold words of every segment, document frequencies, and an index Aramaic word → segments
   const bold: Set<string>[] = segs.map((s) => {
@@ -73,7 +77,7 @@ export function buildAligner(occ: Occurrences, log: (m: string) => void): Aligne
       l.push(i);
     }
   });
-  log(`Statistical aligner: ${segs.length.toLocaleString()} segments, ${df.size.toLocaleString()} English words (bold only), ${index.size.toLocaleString()} Aramaic word forms`);
+  log(`Statistical aligner${STEM ? ' (word forms grouped)' : ''}: ${segs.length.toLocaleString()} segments, ${df.size.toLocaleString()} English words (bold only), ${index.size.toLocaleString()} Aramaic word forms`);
 
   /** Segments containing an Aramaic term (one or several words, vowels ignored): all of them, and an even sample. */
   const segsOf = (term: string): { all: number; sample: number[] } => {

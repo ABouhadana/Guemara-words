@@ -31,7 +31,7 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.he.json.gz'))) {
   occ.tractates.push({ name: t, norm: segs.map((s) => s.norm).join(''), segs });
 }
 const byRef = new Map(occ.tractates.flatMap((t) => t.segs).map((s) => [s.ref, s]));
-const al = buildAligner(occ, console.log);
+const al = buildAligner(occ, console.log, { stem: process.env.ALIGNER_STEM === '1' });
 const rows = (JSON.parse(fs.readFileSync(path.join(PRIVATE, 'results', 'calibration.json'), 'utf8')) as { rows: { ref: string; he: string; meaning: string; gold: string }[] }).rows;
 
 type R = { gold: string; status: string; k: number; n: number; he: string; meaning: string; ref: string; freq: number | null; reasons: string[] };
@@ -60,4 +60,4 @@ const bad = out.filter((x) => x.status === 'confirmed' && x.gold !== '✓');
 console.log('✓✓ but graded ≈/✗:', bad.map((x) => `${x.ref} ${x.he} = "${x.meaning}" (${x.gold})`));
 const caught = out.filter((x) => x.status === 'disagree');
 console.log('disagree:', tally(caught), caught.filter((x) => x.gold !== '✓').map((x) => `${x.he} = "${x.meaning}"`).slice(0, 15));
-fs.writeFileSync('/home/claude/chk/aligner-calibration.json', JSON.stringify(out, null, 1));
+fs.writeFileSync(process.env.OUT || path.join(PRIVATE, 'results', 'aligner-calibration.json'), JSON.stringify(out, null, 1));
