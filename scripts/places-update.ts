@@ -75,7 +75,11 @@ function prefixPlaces(prefix: string): Place[] {
 const BATCH = 40;
 const MAX_TOKENS = 3000;
 const OLD = path.join(PRIVATE, 'results', 'places-all');
-const OUT = ADDITIONS ? path.join(PRIVATE, 'results', 'additions', 'places-update') : path.join(PRIVATE, 'results', 'places-update');
+// PLACES_FILE (rule tests, 18 Dec): a JSON file in PRIVATE_DIR, {"<card>": {"he", "meanings": [...], "places": [[ref, st,
+//   en], ...]}}: exactly these places are read, with these meanings (the card's current reading list), for Core and
+//   additions alike; OUT_DIR (in PRIVATE_DIR) then receives the readings, so the existing files are never overwritten.
+const PLACES_FILE = (process.env.PLACES_FILE || '').trim();
+const OUT = process.env.OUT_DIR ? path.join(PRIVATE, process.env.OUT_DIR) : ADDITIONS ? path.join(PRIVATE, 'results', 'additions', 'places-update') : path.join(PRIVATE, 'results', 'places-update');
 const MEANINGS = (JSON.parse(process.env.MEANINGS || '{}') ?? {}) as Record<string, string[]>;
 const API = 'https://api.anthropic.com/v1/messages/batches';
 const HEAD = { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' };
@@ -201,7 +205,19 @@ function sameVowels(found: string, want: string): boolean {
   return false;
 }
 const jobs: Job[] = [];
-if (ADDITIONS) {
+if (PLACES_FILE) {
+  const byRef = new Map(segs.map((x) => [x.ref, x]));
+  const want = JSON.parse(fs.readFileSync(path.join(PRIVATE, PLACES_FILE), 'utf8')) as Record<string, { he: string; meanings: string[]; places: [string, number, number][] }>;
+  for (const [card, w] of Object.entries(want)) {
+    const all: Place[] = [];
+    for (const [ref, st, en] of w.places) {
+      const sg = byRef.get(ref);
+      if (sg) all.push({ ref, he: sg.he, hlStart: st, hlEnd: en, enHtml: sg.enHtml });
+    }
+    if (all.length) jobs.push({ n: card, he: w.he, meanings: w.meanings, places: all, keep: [], total: all.length, why: `rule test: ${PLACES_FILE}` });
+  }
+}
+if (ADDITIONS && !PLACES_FILE) {
   const RES = path.join(PRIVATE, 'results', 'additions');
   const ASRC = readJSON<{ words: Record<string, { other?: Other[] }> }>(path.join(RES, 'lexicon-sources.json'), { words: {} }).words;
   // the vowel rule is applied only where the same letters are ANOTHER card with other vowels (another addition or a Core
@@ -235,7 +251,7 @@ if (ADDITIONS) {
     jobs.push({ n: id, he: w.search, meanings, places: all, keep: [], total: all.length, why: `addition · ${otherVowels} with other vowels left out${names ? ` · ${names} name places not read` : ''}` });
   }
 }
-for (const w of (ADDITIONS ? [] : (LEX as { words: { n: number; he: string; en: string }[] }).words)) {
+for (const w of (ADDITIONS || PLACES_FILE ? [] : (LEX as { words: { n: number; he: string; en: string }[] }).words)) {
   const d = DEC[w.n];
   const main = d?.status === 'changed' && d.meaning ? d.meaning : w.en;
   const alts = [...new Set([...(d?.extras ?? []).map((x) => x.text), ...(SRC[w.n]?.other ?? []).filter((o) => o.ref).map((o) => o.text)])].filter((x) => norm(x) !== norm(main));
