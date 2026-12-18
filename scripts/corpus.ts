@@ -3,7 +3,7 @@
 // Used only to COUNT terms: in the tractate being studied, in the whole Bavli, and in Rashi/Tosafot.
 import fs from 'node:fs';
 import path from 'node:path';
-import { normWord, stripHtml, yvLooseSource } from '../src/lib/hebrew';
+import { normWord, stripHtml, yvAllowed, yvLooseSource } from '../src/lib/hebrew';
 
 const INDEX_URL = process.env.EXPORT_INDEX || 'https://raw.githubusercontent.com/Sefaria/Sefaria-Export/master/books.json';
 const DIR = process.env.CORPUS_DIR || '.corpus';
@@ -88,7 +88,7 @@ export function countIn(text: string, term: string, label: string): number {
   const re = new RegExp(` [ודבלהמכש]?${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?= )`, 'g');
   let n = (text.match(re) ?? []).length;
   // owner rule 17 Dec: only if the exact spelling is not found, every combination with/without yud and vav
-  if (!n) n = (text.match(new RegExp(` [ודבלהמכש]?${yvLooseSource(t)}(?= )`, 'g')) ?? []).length;
+  if (!n && yvAllowed(t)) n = (text.match(new RegExp(` [ודבלהמכש]?${yvLooseSource(t)}(?= )`, 'g')) ?? []).length;
   cache.set(k, n);
   return n;
 }
@@ -231,6 +231,6 @@ export function findOccurrences(o: Occurrences, term: string, exclude: string, m
   const out: OccSeg[] = [];
   for (let k = 0; out.length < max && per.some((h) => k < h.length); k++) for (const h of per) if (h[k] && out.length < max) out.push(h[k]);
   // owner rule 17 Dec: only if the exact spelling is not found, every combination with/without yud and vav
-  if (!out.length && !loose) return findOccurrences(o, term, exclude, max, true);
+  if (!out.length && !loose && yvAllowed(t)) return findOccurrences(o, term, exclude, max, true);
   return out;
 }

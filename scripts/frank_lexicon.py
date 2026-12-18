@@ -107,8 +107,13 @@ def bare(s):
 
 
 def noyv(s):
-    """owner rule 17 Dec 2026: letters with every yud and vav removed = every combination with/without yud and vav."""
-    return re.sub(r'[וי]', '', cons(s))
+    """owner rule 17 Dec 2026: every combination with/without yud and vav. Frank is voweled, so the other letters keep
+    their vowels (same sound: kamatz = patach, segol = tsere; dagesh ignored); yud and vav are dropped with their marks.
+    Test 18 Dec: with letters only, 108 links and many were other words (מְעִילָה -> מַעֲלֶה, שְׁבוּת -> שַׁבָּת)."""
+    t = snd(s).replace('\u05bc', '')                      # dagesh / shuruk dot
+    t = re.sub('[\u05d5\u05d9][\u05b0-\u05c7]*', '', t)  # yud/vav with their marks (holam, a vowel on the yud...)
+    t = re.sub('\u05b0(?= |$)', '', t)                     # a final sheva
+    return t.translate(str.maketrans('ךםןףץ', 'כמנפצ'))
 
 
 def forms(head):
@@ -430,13 +435,11 @@ def main():
                     L = [('prefix', e) for e in byF[r]]
                 elif byB.get(bare(t)):
                     L = [('spelling', e) for e in byB[bare(t)]]
-                # owner rule 17 Dec: only if still not found, every combination with/without yud and vav, then the
-                # same after one or two prefix letters
-                elif byY.get(noyv(t)):
+                # owner rule 17 Dec: only if still not found, every combination with/without yud and vav (vowels of the
+                # other letters kept, see noyv). Not combined with removing a prefix: test 18 Dec, that linked other
+                # words (מַשְׁמָעוּת -> מָעוֹת, מַעֲשֵׂר -> עַשֵּׂר). Every such link still goes through the meaning check below.
+                elif len(re.sub('[וי ]', '', cons(t))) >= 3 and byY.get(noyv(t)):
                     L = [('yud-vav', e) for e in byY[noyv(t)]]
-                elif any(x and byY.get(noyv(x)) for x in (strip_prefix(t, 1), strip_prefix(t, 2))):
-                    x = next(x for x in (strip_prefix(t, 1), strip_prefix(t, 2)) if x and byY.get(noyv(x)))
-                    L = [('yud-vav', e) for e in byY[noyv(x)]]
                 else:
                     s = f' {c} '
                     L = [('inside', e) for k, lst in byC.items() if s in f' {k} ' and k != c for f, e in lst][:4]

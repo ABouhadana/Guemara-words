@@ -143,7 +143,7 @@ function looseFind(term: string): Place[] {
   const tokens = normWord(term).split(' ').filter(Boolean);
   const glued = tokens.length > 1 && tokens[tokens.length - 1].length === 1;
   const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const isLoose = (t: string) => t.replace(/[וי]/g, '').length >= 1; // owner rule 17 Dec: any word not found (was 3+ letters)
+  const isLoose = (t: string) => t.replace(/[וי]/g, '').length >= 3; // 3+ letters left (test 18 Dec: shorter words matched other words)
   const loose = tokens.some(isLoose);
   const tokRe = (t: string) => {
     if (!isLoose(t)) return esc(t);

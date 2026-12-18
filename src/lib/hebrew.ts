@@ -75,6 +75,9 @@ export function normWord(w: string): string {
  * every י and ו removed is exactly "all combinations" (any י/ו may be present or absent anywhere).
  */
 export const noYV = (s: string) => s.replace(/[יו]/g, '');
+/** The yud/vav pass is only for words with 3+ letters left once yud and vav are removed: tested 18 Dec, every wrong
+ *  match came from 1-2 letters (רַבִּי -> רב, בּוֹר -> בר, מִדְּ -> מיד, גּוֹי -> גלוי). */
+export const yvAllowed = (term: string) => noYV(normWord(term)).replace(/ /g, '').length >= 3;
 /** Regex source matching a normalized term with any yud/vav added or left out anywhere (spaces kept). */
 export function yvLooseSource(normTerm: string): string {
   return normTerm

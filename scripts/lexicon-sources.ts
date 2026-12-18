@@ -26,7 +26,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import LEX from '../src/data/lexique-500.json';
 import INFO from '../public/data/lexicon.json';
-import { noYV, normWord, stripHtml, yvLooseSource, yvVariants } from '../src/lib/hebrew';
+import { noYV, normWord, stripHtml, yvAllowed, yvLooseSource, yvVariants } from '../src/lib/hebrew';
 import { boldRuns, markOccurrence, richText, shortPhrase } from '../src/lib/shared';
 import type { LexContext, LexSources, Proposal, SourceName } from '../src/lib/lexicon';
 import { buildAligner } from './aligner';
@@ -236,8 +236,7 @@ async function steinsaltzAt(c: Ctx, term: string): Promise<Stz | null> {
     pairs.find((p) => lettersOf(p.aramaic).includes(want) && want.length >= 2) ??
     pairs.find((p) => want.includes(lettersOf(p.aramaic)) && lettersOf(p.aramaic).length >= 2) ??
     // owner rule 17 Dec: only if not found, every combination with/without yud and vav
-    pairs.find((p) => noYV(lettersOf(p.aramaic)) === noYV(want)) ??
-    pairs.find((p) => noYV(lettersOf(p.aramaic)).includes(noYV(want)) && noYV(want).length >= 2) ??
+    (noYV(want).length >= 3 ? pairs.find((p) => noYV(lettersOf(p.aramaic)) === noYV(want)) ?? pairs.find((p) => noYV(lettersOf(p.aramaic)).includes(noYV(want))) : undefined) ??
     null;
   return { pair, explanation: stripHtml(html).slice(0, 1500) };
 }
@@ -270,7 +269,7 @@ async function jastrowEntries(term: string, ref: string): Promise<JEntry[]> {
   };
   for (const t of words) await look(t);
   // owner rule 17 Dec: only if Jastrow has nothing for the exact spelling, try it with/without yud and vav
-  if (!raw.length) for (const t of words) for (const v of yvVariants(t)) await look(v);
+  if (!raw.length) for (const t of words) if (yvAllowed(t)) for (const v of yvVariants(t)) await look(v);
   const out = raw.map(parseJastrow);
   // "v. X": the entry it points to (one level)
   for (const e of [...out]) {
@@ -356,7 +355,7 @@ async function artscrollStep(items: { key: string; c: Ctx; term: string }[], byA
           if (s.ref === c.ref) break;
         }
         // owner rule 17 Dec: only if the exact spelling is not found, count it with/without yud and vav
-        if (!nth) {
+        if (!nth && yvAllowed(term)) {
           const re = new RegExp(` ${yvLooseSource(normWord(term))}(?= )`, 'g');
           for (const s of segs) {
             const before = s.ref === c.ref ? ` ${normWord(c.he.slice(0, c.hlEnd))} ` : s.norm;

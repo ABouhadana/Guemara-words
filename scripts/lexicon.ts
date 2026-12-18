@@ -120,7 +120,7 @@ function main() {
     // Spelling may differ from Sefaria's (with or without ו/י, final ם/ן): in a word of 3 letters or more (ו/י not
     // counted), every ו/י is optional and one may be added between letters. Shorter words must match exactly.
     const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const isLoose = (t: string) => t.replace(/[וי]/g, '').length >= 1; // owner rule 17 Dec: any word not found (was 3+ letters)
+    const isLoose = (t: string) => t.replace(/[וי]/g, '').length >= 3; // 3+ letters left (test 18 Dec: shorter words matched other words)
     const loose = tokens.some(isLoose);
     const tokRe = (t: string) => {
       if (!isLoose(t)) return esc(t);
