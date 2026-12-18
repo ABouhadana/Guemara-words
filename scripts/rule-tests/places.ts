@@ -17,7 +17,8 @@ import LEXINFO from '../../public/data/lexicon.json';
 const PRIV = process.env.PRIVATE_DIR || '../guemara-private';
 const DIR = path.join(PRIV, 'corpus', 'bavli');
 // RULES: 'baseline' or 'baseline+rule+rule…' (cumulative), rules in the order they were added:
-//   forms      (17 Dec) Core: also the Gemara spelling saved in lexicon.json (gemaraForm: 11 words, then 170/240/363/418/480)
+//   forms      (17 Dec) Core: also the Gemara spellings: those read in the 17 Dec All-places run (results/places-update/<n>.json
+//              "why": "spelling (a / b / c)", 22 words incl. 127 מוּתָּר) and gemaraForm in lexicon.json (170/240/363/418/480)
 //   prefix237  (17 Dec) card 237 מִדְּ: every word beginning with the prefix (with its vowels), optional ו before it
 //   addform    (17 Dec) additions searched in their Bavli form (bavli_form) instead of the listed form
 //   vowelsplit (17 Dec) an addition with the same letters as another card but other vowels keeps only places with its vowels
@@ -92,10 +93,17 @@ function scan(re: RegExp, pass: string): [string, number, number, string][] {
   return out;
 }
 const INFO = (LEXINFO as unknown as { words: Record<string, { gemaraForm?: string }> }).words;
+const FORMS: Record<string, string[]> = {};
+for (const f of fs.readdirSync(path.join(PRIV, 'results', 'places-update'))) {
+  if (!f.endsWith('.json') || f.startsWith('_')) continue;
+  const why = (JSON.parse(fs.readFileSync(path.join(PRIV, 'results', 'places-update', f), 'utf8')) as { why?: string }).why ?? '';
+  const m = /^spelling \((.*)\)$/.exec(why);
+  if (m) FORMS[f.slice(0, -5)] = m[1].split(' / ').map((x) => x.trim()).filter(Boolean);
+}
 const AW = additionWords(PRIV);
 const cards: { card: string; he: string; forms: string[]; add: boolean }[] = [
   ...(LEX as { words: { n: number; he: string }[] }).words.map((w) => ({ card: String(w.n), he: w.he, add: false,
-    forms: ON.has('forms') && INFO[w.n]?.gemaraForm ? [INFO[w.n].gemaraForm!] : [] })),
+    forms: ON.has('forms') ? [...new Set([...(FORMS[String(w.n)] ?? []), ...(INFO[w.n]?.gemaraForm ? [INFO[w.n].gemaraForm!] : [])])].filter((x) => x !== w.he) : [] })),
   ...AW.map((w) => ({ card: String(w.n), he: ON.has('addform') ? w.search : w.he, forms: [], add: true })),
 ];
 // vowels: as places-update.ts (prefixKey / vowelKey / sameVowels)
@@ -129,8 +137,13 @@ if (ON.has('vowelsplit')) {
   const vk = (x: string) => vowelKey(x).join('|');
   const all = [...AW.map((x) => ({ id: String(x.n), he: x.search })), ...(LEX as { words: { n: number; he: string }[] }).words.map((x) => ({ id: String(x.n), he: (INFO[x.n]?.gemaraForm || x.he).replace(/[?!.]/g, '') }))];
   for (const a of AW) for (const c of all) if (c.id !== String(a.n) && normWord(c.he) === normWord(a.search) && vk(c.he) !== vk(a.search)) split.add(String(a.n));
-  if (ON.has('vowelsall'))
-    for (const a of all) for (const c of all) if (c.id !== a.id && normWord(c.he) === normWord(a.he) && vk(c.he) !== vk(a.he)) split.add(a.id);
+  if (ON.has('vowelsall')) {
+    // only between two different words: the meanings share no word (23 קַשְׁיָא / 24 קֻשְׁיָא are one word listed twice)
+    const EN = new Map<string, Set<string>>([...(LEX as { words: { n: number; en: string }[] }).words.map((w) => [String(w.n), w.en] as [string, string]), ...AW.map((w) => [String(w.n), w.en] as [string, string])]
+      .map(([k, e]) => [k, new Set(e.toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^a-z]+/).filter((x) => x.length > 2 && !['the', 'and', 'for', 'from', 'that', 'this', 'with'].includes(x)))]));
+    const disjoint = (a: string, b: string) => ![...(EN.get(a) ?? [])].some((x) => EN.get(b)?.has(x));
+    for (const a of all) for (const c of all) if (c.id !== a.id && normWord(c.he) === normWord(a.he) && vk(c.he) !== vk(a.he) && disjoint(a.id, c.id)) split.add(a.id);
+  }
 }
 // spellings of every card (listed form and Gemara form), for yvguard
 const SPELL = new Map<string, Set<string>>();

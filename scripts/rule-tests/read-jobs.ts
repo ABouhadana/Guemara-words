@@ -1,0 +1,77 @@
+// Rule test, paid reads (owner, 18 Dec 2026; METHOD.md): where the free checks cannot decide a place that a rule adds or
+// removes, two models read Soncino's English at that place, blind to each other, like the earlier Soncino reads.
+// Input : PRIVATE_DIR/results/rule-tests/read-jobs.json  { jobs: [{ id, card, meanings: [..], items: [{ k, ref, aramaic, soncino }] }] }
+//         (prepared without cost by scripts/rule-tests/read_jobs.py in the private repo: one job = one card, up to 25 places)
+// Output: PRIVATE_DIR/results/rule-tests/read-answers.json  { model_a, model_b, costUSD, answers: { "<k>": [a, b] } }
+//         a, b = "SAME" (one of the card's meanings), "OTHER" (another meaning or another word), "CANT" (cannot tell)
+// Env: ANTHROPIC_API_KEY, PRIVATE_DIR, READ_A, READ_B (models), CAP_USD (stops cleanly before spending more).
+import fs from 'node:fs';
+import path from 'node:path';
+
+const PRIV = process.env.PRIVATE_DIR || '../guemara-private';
+const KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
+const A = process.env.READ_A || 'claude-sonnet-5-5';
+const B = process.env.READ_B || 'claude-opus-5-5';
+const CAP = Number(process.env.CAP_USD || 400);
+const PRICE: Record<string, [number, number]> = { opus: [15, 75], sonnet: [3, 15], haiku: [1, 5] };
+const price = (m: string) => PRICE[Object.keys(PRICE).find((x) => m.includes(x)) ?? 'sonnet'];
+const IN = path.join(PRIV, 'results', 'rule-tests', 'read-jobs.json');
+const OUT = path.join(PRIV, 'results', 'rule-tests', 'read-answers.json');
+type Job = { id: string; card: string; word: string; meanings: string[]; items: { k: string; ref: string; aramaic: string; soncino: string }[] };
+const jobs = (JSON.parse(fs.readFileSync(IN, 'utf8')) as { jobs: Job[] }).jobs;
+const prev = fs.existsSync(OUT) ? (JSON.parse(fs.readFileSync(OUT, 'utf8')) as { answers: Record<string, [string | null, string | null]>; costUSD: number }) : { answers: {}, costUSD: 0 };
+const answers = prev.answers;
+let cost = prev.costUSD;
+
+async function ask(model: string, prompt: string): Promise<string> {
+  for (let t = 1; ; t++) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model, max_tokens: 1500, messages: [{ role: 'user', content: prompt }] }),
+    });
+    if (r.ok) {
+      const j = (await r.json()) as { content: { text?: string }[]; usage: { input_tokens: number; output_tokens: number } };
+      const p = price(model);
+      cost += (j.usage.input_tokens * p[0] + j.usage.output_tokens * p[1]) / 1e6;
+      return j.content.map((c) => c.text ?? '').join('');
+    }
+    if (t >= 5 || (r.status < 500 && r.status !== 429)) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
+    await new Promise((s) => setTimeout(s, 5000 * t));
+  }
+}
+const promptOf = (j: Job) => `A vocabulary card gives the Talmud word ${j.word} these meanings:
+${j.meanings.map((m, i) => `${i + 1}. ${m}`).join('\n')}
+
+At each place below, the word is marked ⟦ ⟧ in the Aramaic, and the Soncino translation of the words around it is given.
+Judging from the Soncino English, is the marked word here the card's word in one of the card's meanings?
+- SAME: yes, one of the meanings above (a nuance of it counts);
+- OTHER: another meaning, or the marked letters are another word (a name, a homograph);
+- CANT: the English is too loose or does not cover the word.
+Reply only with JSON: [{"k": "...", "v": "SAME|OTHER|CANT"}, ...]
+
+${JSON.stringify(j.items.map((x) => ({ k: x.k, ref: x.ref, aramaic: x.aramaic, soncino: x.soncino })))}`;
+const parse = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], m[2]]));
+
+async function main() {
+  const todo = jobs.filter((j) => j.items.some((x) => !answers[x.k]));
+  console.log(`${jobs.length} jobs, ${todo.length} to read, ${todo.reduce((n, j) => n + j.items.length, 0)} places; models ${A} + ${B}; cap $${CAP}`);
+  let i = 0;
+  const worker = async () => {
+    while (i < todo.length) {
+      if (cost >= CAP) return;
+      const j = todo[i++];
+      const p = promptOf(j);
+      const [ta, tb] = await Promise.all([ask(A, p), ask(B, p)]).catch((e) => { console.log(j.id, String(e)); return ['', '']; });
+      const ma = parse(ta), mb = parse(tb);
+      for (const x of j.items) answers[x.k] = [ma.get(x.k) ?? null, mb.get(x.k) ?? null];
+    }
+  };
+  const save = () => fs.writeFileSync(OUT, JSON.stringify({ model_a: A, model_b: B, costUSD: +cost.toFixed(4), answers }));
+  const timer = setInterval(save, 30000);
+  await Promise.all(Array.from({ length: 8 }, worker));
+  clearInterval(timer);
+  save();
+  console.log(`done: ${Object.keys(answers).length} places read, cost $${cost.toFixed(2)}${cost >= CAP ? ' (cap reached)' : ''}`);
+}
+main().catch((e) => { console.error(e); process.exit(1); });
