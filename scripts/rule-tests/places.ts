@@ -28,6 +28,11 @@ const DIR = path.join(PRIV, 'corpus', 'bavli');
 //              but other vowels keeps only the places with its own vowels (323 אִין / אֵין, 402 עֵד / עַד, 259 אִימָּא / אֵימָא)
 //   yvguard    (tightening tested 18 Dec) the yud/vav pass never takes a word spelt exactly as another card
 //              (332 מְיוּתָּר must not take מותר, card 127)
+//   pfxphrase  (tested 18 Dec) cards of 2+ words: the exact pass also takes the prefixes ה ב ל כ מ ש (מָה לְהַצַּד הַשָּׁוֶה, 250;
+//              מֵעֵדִים זוֹמְמִין, 413), as the old yud/vav pass did; never when the whole word is another card's spelling
+//   pfxall     (tested 18 Dec) the same for every card
+//   yes323     (tested 18 Dec) Sefaria often vowels "yes" as אֵין: אֵין followed by a comma or dash, or by הָכִי נָמֵי, is
+//              card 323 אִין "yes" (and not w002 אֵין "there is no") whatever its vowels
 const RULES = process.env.RULES || 'baseline';
 const ON = new Set(RULES.split('+').slice(1));
 const flatten = (x: unknown, out: string[] = []): string[] => {
@@ -54,7 +59,7 @@ for (const t of fs.readdirSync(DIR).filter((f) => f.endsWith('.he.json.gz')).map
 }
 const BYREF = new Map(segs.map((s) => [s.ref, s.he]));
 const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-function baseline(term: string, yv2 = false): { exact: RegExp; loose: RegExp | null } {
+function baseline(term: string, yv2 = false, pfx = false): { exact: RegExp; loose: RegExp | null } {
   const tokens = normWord(term).split(' ').filter(Boolean);
   const glued = tokens.length > 1 && tokens[tokens.length - 1].length === 1;
   const isLoose = (t: string) => t.replace(/[וי]/g, '').length >= 3;
@@ -67,7 +72,7 @@ function baseline(term: string, yv2 = false): { exact: RegExp; loose: RegExp | n
   const body = tokens.map((t, i) => (glued && i === tokens.length - 1 ? esc(t) : tokRe(t))).join(' ');
   const end = glued ? '(?=[^ ])' : '(?= |$)';
   return {
-    exact: new RegExp(`(?:^| )([וד]{0,2})(${tokens.map(esc).join(' ')})${end}`, 'g'),
+    exact: new RegExp(`(?:^| )(${pfx ? '[ודהבלכמש]' : '[וד]'}{0,2})(${tokens.map(esc).join(' ')})${end}`, 'g'),
     loose: loose ? new RegExp(`(?:^| )([ודהבלכמש]{0,2})(${body})${end}`, 'g') : null,
   };
 }
@@ -152,6 +157,10 @@ for (const c of cards) for (const f of [c.he, ...c.forms]) {
   if (!SPELL.has(k)) SPELL.set(k, new Set());
   SPELL.get(k)!.add(c.card);
 }
+function isYes(he: string, end: number) {
+  const t = he.slice(end, end + 20).replace(/[\u0591-\u05C7]/g, '');
+  return /^\s*[,–—\-:;.?]/.test(t) || /^\s*הכי נמי/.test(t);
+}
 function prefixPlaces(prefix: string): [string, number, number, string][] {
   const want = prefixKey(prefix);
   const out: [string, number, number, string][] = [];
@@ -172,10 +181,11 @@ for (const c of cards) {
   let hits: [string, number, number, string][];
   if (ON.has('prefix237') && c.card === '237') hits = prefixPlaces(c.he);
   else {
-    const r = baseline(term, ON.has('yv2'));
+    const pfx = ON.has('pfxall') || (ON.has('pfxphrase') && normWord(term).trim().includes(' '));
+    const r = baseline(term, ON.has('yv2'), pfx);
     hits = scan(r.exact, 'exact');
     const seen = new Set(hits.map((h) => `${h[0]}|${h[1]}`));
-    for (const f of c.forms) for (const h of scan(baseline(f.replace(/[?!.]/g, '').trim()).exact, 'forms')) if (!seen.has(`${h[0]}|${h[1]}`)) { hits.push(h); seen.add(`${h[0]}|${h[1]}`); }
+    for (const f of c.forms) for (const h of scan(baseline(f.replace(/[?!.]/g, '').trim(), false, pfx).exact, 'forms')) if (!seen.has(`${h[0]}|${h[1]}`)) { hits.push(h); seen.add(`${h[0]}|${h[1]}`); }
     if (!hits.length && r.loose) {
       hits = scan(r.loose, ON.has('yv2') ? 'yud-vav (yv2)' : 'yud-vav (old)');
       if (ON.has('yvguard'))
@@ -186,11 +196,28 @@ for (const c of cards) {
         });
     }
   }
+  if (ON.has('pfxphrase') || ON.has('pfxall'))
+    hits = hits.filter((h) => {
+      const he = BYREF.get(h[0])!;
+      const st = he.lastIndexOf(' ', h[1] - 1) + 1;
+      if (st === h[1]) return true;
+      const pre = normWord(he.slice(st, h[1]));
+      if (/^[וד]*$/.test(pre)) return true;
+      const whole = normWord(he.slice(st, h[2]));
+      const owners = SPELL.get(whole);
+      return !owners || owners.has(c.card);
+    });
+  if (ON.has('yes323') && (c.card === '323' || c.card === 'add:w002')) {
+    if (c.card === '323') {
+      const seen = new Set(hits.map((h) => `${h[0]}|${h[1]}`));
+      for (const h of scan(baseline('אין').exact, 'yes323')) if (!seen.has(`${h[0]}|${h[1]}`) && isYes(BYREF.get(h[0])!, h[2])) hits.push(h);
+    } else hits = hits.filter((h) => !isYes(BYREF.get(h[0])!, h[2]));
+  }
   if ((c.add && ON.has('names')) || split.has(c.card)) {
     hits = hits.filter((h) => {
       const he = BYREF.get(h[0])!;
       if (c.add && ON.has('names') && inName(he.slice(h[1], h[2]), he.slice(h[2], h[2] + 40))) return false;
-      if (split.has(c.card) && !sameVowels(he.slice(h[1], h[2]), c.he)) return false;
+      if (split.has(c.card) && !sameVowels(he.slice(h[1], h[2]), c.he) && !(ON.has('yes323') && c.card === '323' && isYes(he, h[2]))) return false;
       return true;
     });
   }
