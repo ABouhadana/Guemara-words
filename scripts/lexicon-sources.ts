@@ -263,13 +263,18 @@ async function jastrowEntries(term: string, ref: string): Promise<JEntry[]> {
   type Raw = { headword?: string; parent_lexicon?: string; content?: unknown };
   const words = [term, ...(term.includes(' ') ? term.split(' ') : [])];
   const raw: Raw[] = [];
-  const look = async (t: string) => {
+  const look = async (t: string, keep: (e: Raw) => boolean = () => true) => {
     const list = await sefaria<Raw[]>(`/api/words/${encodeURIComponent(t.replace(/[?!.,:;]/g, ''))}?lookup_ref=${encodeURIComponent(ref)}`);
-    for (const e of Array.isArray(list) ? list : []) if ((e.parent_lexicon ?? '').includes('Jastrow') && !raw.some((r) => r.headword === e.headword)) raw.push(e);
+    for (const e of Array.isArray(list) ? list : []) if ((e.parent_lexicon ?? '').includes('Jastrow') && !raw.some((r) => r.headword === e.headword) && keep(e)) raw.push(e);
   };
   for (const t of words) await look(t);
-  // owner rule 17 Dec: only if Jastrow has nothing for the exact spelling, try it with/without yud and vav
-  if (!raw.length) for (const t of words) if (yvAllowed(t)) for (const v of yvVariants(t)) await look(v);
+  // owner rule 17 Dec: only if Jastrow has nothing for the exact spelling, try it with/without yud and vav. Sefaria's
+  // lookup also removes prefixes, so an entry found this way is kept only if its headword has exactly our word's
+  // letters apart from yud/vav (test 18 Dec: מִשּׁוּם -> שֵׁם, שָׁאנֵי -> אֵינִי without this check).
+  const skel = (s: string) => noYV(normWord(s.replace(/[^\u0590-\u05FF ]/g, ''))).replace(/ /g, '');
+  if (!raw.length)
+    for (const t of words)
+      if (yvAllowed(t)) for (const v of yvVariants(t)) await look(v, (e) => skel(e.headword ?? '') === skel(t));
   const out = raw.map(parseJastrow);
   // "v. X": the entry it points to (one level)
   for (const e of [...out]) {
