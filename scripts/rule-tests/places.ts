@@ -31,6 +31,9 @@ const DIR = path.join(PRIV, 'corpus', 'bavli');
 //   pfxphrase  (tested 18 Dec) cards of 2+ words: the exact pass also takes the prefixes ה ב ל כ מ ש (מָה לְהַצַּד הַשָּׁוֶה, 250;
 //              מֵעֵדִים זוֹמְמִין, 413), as the old yud/vav pass did; never when the whole word is another card's spelling
 //   pfxall     (tested 18 Dec) the same for every card
+//   names81    (owner 19 Dec) a personal name does not count for a card like w081 רָמֵי "he raises a contradiction":
+//              רמי followed by בר / בריה (Rami bar Chama, Rami son of Rav Yeiva) is left out. Unlike "names", בְּרֵיהּ
+//              "son of" (w098) keeps its patronymic places: there it is the word's own meaning
 //   yes323     (tested 18 Dec) Sefaria often vowels "yes" as אֵין: אֵין followed by a comma or dash, or by הָכִי נָמֵי, is
 //              card 323 אִין "yes" (and not w002 אֵין "there is no") whatever its vowels
 const RULES = process.env.RULES || 'baseline';
@@ -213,6 +216,8 @@ for (const c of cards) {
       for (const h of scan(baseline('אין').exact, 'yes323')) if (!seen.has(`${h[0]}|${h[1]}`) && isYes(BYREF.get(h[0])!, h[2])) hits.push(h);
     } else hits = hits.filter((h) => !isYes(BYREF.get(h[0])!, h[2]));
   }
+  if (ON.has('names81') && normWord(c.he).replace(/ /g, '') === normWord('רמי'))
+    hits = hits.filter((h) => !/^(בר|בריה)( |$)/.test(normWord(BYREF.get(h[0])!.slice(h[2], h[2] + 40)).trim()));
   if ((c.add && ON.has('names')) || split.has(c.card)) {
     hits = hits.filter((h) => {
       const he = BYREF.get(h[0])!;
