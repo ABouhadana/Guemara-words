@@ -69,6 +69,18 @@ At each place below, a word is marked ⟦ ⟧ in the Aramaic/Hebrew text of the 
 Reply only with JSON: [{"k": "...", "v": "SAME|OTHER|CANT"}, ...]
 
 ${JSON.stringify(j.items.map((x) => ({ k: x.k, ref: x.ref, aramaic: x.aramaic })))}`;
+// READ_MODE=sameword (owner 20 Dec 2026): an alternate meaning stays on a card only if it is the SAME word as the card's
+// word (another form or sense of it); a different word with the same letters (another root or vocalization) needs its own card.
+const promptSameWord = (j: Job) => `A vocabulary card teaches the Talmud word ${j.word}, main meaning: "${j.meanings[0]}".
+The card also lists the alternate meanings below, each with one passage where the word (marked ⟦ ⟧) has that meaning.
+For each alternate meaning decide:
+- SAME: it is the same word as the card's word (same root and word; another form, construction or sense of it counts);
+- OTHER: it is a different word that only shares the letters (another root, another vocalization giving another word,
+  a name, or the card's letters inside another word);
+- CANT: cannot tell.
+Reply only with JSON: [{"k": "...", "v": "SAME|OTHER|CANT"}, ...]
+
+${JSON.stringify(j.items.map((x) => ({ k: x.k, passage: x.aramaic, ref: x.ref, info: x.soncino })))}`;
 const parse = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], m[2]]));
 
 async function main() {
@@ -79,7 +91,7 @@ async function main() {
     while (i < todo.length) {
       if (cost >= CAP) return;
       const j = todo[i++];
-      const p = MODE === 'aramaic' ? promptAramaic(j) : promptOf(j);
+      const p = MODE === 'aramaic' ? promptAramaic(j) : MODE === 'sameword' ? promptSameWord(j) : promptOf(j);
       const [ta, tb] = await Promise.all([ask(A, p, EFF_A), ask(B, p, EFF_B)]).catch((e) => { console.log(j.id, String(e)); return ['', '']; });
       const ma = parse(ta), mb = parse(tb);
       for (const x of j.items) answers[x.k] = [ma.get(x.k) ?? null, mb.get(x.k) ?? null];
