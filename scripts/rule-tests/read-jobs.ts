@@ -18,20 +18,24 @@ const PRICE: Record<string, [number, number]> = { 'opus-5-5': [4, 20], 'sonnet-5
 const price = (m: string) => PRICE[Object.keys(PRICE).find((x) => m.includes(x)) ?? 'sonnet'];
 // READ_MODE=aramaic (owner 20 Dec 2026, AI reliability test): no translation is given; the model reads the Aramaic itself.
 const MODE = process.env.READ_MODE || 'soncino';
-const IN = path.join(PRIV, 'results', 'rule-tests', MODE === 'aramaic' ? 'ai-read-jobs.json' : 'read-jobs.json');
-const OUT = path.join(PRIV, 'results', 'rule-tests', MODE === 'aramaic' ? 'ai-read-answers.json' : 'read-answers.json');
+// READ_FILES = "<jobs file>,<answers file>" in results/rule-tests (empty = the defaults below).
+// READ_EFFORT = "<effort A>,<effort B>" (low | medium | high; empty = the model's default).
+const [RF_IN, RF_OUT] = (process.env.READ_FILES || '').split(',').map((x) => x.trim());
+const [EFF_A, EFF_B] = (process.env.READ_EFFORT || '').split(',').map((x) => x.trim());
+const IN = path.join(PRIV, 'results', 'rule-tests', RF_IN || (MODE === 'aramaic' ? 'ai-read-jobs.json' : 'read-jobs.json'));
+const OUT = path.join(PRIV, 'results', 'rule-tests', RF_OUT || (MODE === 'aramaic' ? 'ai-read-answers.json' : 'read-answers.json'));
 type Job = { id: string; card: string; word: string; meanings: string[]; items: { k: string; ref: string; aramaic: string; soncino?: string }[] };
 const jobs = (JSON.parse(fs.readFileSync(IN, 'utf8')) as { jobs: Job[] }).jobs;
 const prev = fs.existsSync(OUT) ? (JSON.parse(fs.readFileSync(OUT, 'utf8')) as { answers: Record<string, [string | null, string | null]>; costUSD: number }) : { answers: {}, costUSD: 0 };
 const answers = prev.answers;
 let cost = prev.costUSD;
 
-async function ask(model: string, prompt: string): Promise<string> {
+async function ask(model: string, prompt: string, effort?: string): Promise<string> {
   for (let t = 1; ; t++) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model, max_tokens: MODE === 'aramaic' ? 8000 : 1500, messages: [{ role: 'user', content: prompt }] }),
+      body: JSON.stringify({ model, max_tokens: MODE === 'aramaic' ? 8000 : 1500, messages: [{ role: 'user', content: prompt }], ...(effort ? { output_config: { effort } } : {}) }),
     });
     if (r.ok) {
       const j = (await r.json()) as { content: { text?: string }[]; usage: { input_tokens: number; output_tokens: number } };
@@ -76,12 +80,12 @@ async function main() {
       if (cost >= CAP) return;
       const j = todo[i++];
       const p = MODE === 'aramaic' ? promptAramaic(j) : promptOf(j);
-      const [ta, tb] = await Promise.all([ask(A, p), ask(B, p)]).catch((e) => { console.log(j.id, String(e)); return ['', '']; });
+      const [ta, tb] = await Promise.all([ask(A, p, EFF_A), ask(B, p, EFF_B)]).catch((e) => { console.log(j.id, String(e)); return ['', '']; });
       const ma = parse(ta), mb = parse(tb);
       for (const x of j.items) answers[x.k] = [ma.get(x.k) ?? null, mb.get(x.k) ?? null];
     }
   };
-  const save = () => fs.writeFileSync(OUT, JSON.stringify({ model_a: A, model_b: B, costUSD: +cost.toFixed(4), answers }));
+  const save = () => fs.writeFileSync(OUT, JSON.stringify({ model_a: A, model_b: B, effort: [EFF_A || null, EFF_B || null], costUSD: +cost.toFixed(4), answers }));
   const timer = setInterval(save, 30000);
   await Promise.all(Array.from({ length: 8 }, worker));
   clearInterval(timer);
