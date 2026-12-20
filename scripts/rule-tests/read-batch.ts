@@ -19,7 +19,7 @@ const IN = path.join(DIR, RF_IN), OUT = path.join(DIR, RF_OUT), STATE = OUT.repl
 const PRICE: Record<string, [number, number]> = { 'opus-5-5': [4, 20], 'sonnet-5-5': [2, 10], 'haiku-5-5': [0.1, 0.5] };
 const price = PRICE[Object.keys(PRICE).find((x) => MODEL.includes(x)) ?? 'opus-5-5'];
 const H = { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' };
-type Job = { id: string; card: string; word: string; meanings: string[]; items: { k: string; ref: string; aramaic: string }[] };
+type Job = { id: string; card: string; word: string; meanings: string[]; notMeanings?: string[]; note?: string; items: { k: string; ref: string; aramaic: string }[] };
 const raw = fs.readFileSync(IN);
 const jobs = (JSON.parse((IN.endsWith('.gz') ? zlib.gunzipSync(raw) : raw).toString('utf8')) as { jobs: Job[] }).jobs;
 const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { answers: {}, costUSD: 0 };
@@ -27,7 +27,7 @@ const answers: Record<string, [string | null, string | null]> = prev.answers;
 
 const promptAramaic = (j: Job) => `A vocabulary card gives the Talmud word ${j.word} these meanings:
 ${j.meanings.map((m, i) => `${i + 1}. ${m}`).join('\n')}
-
+${j.notMeanings?.length ? `These are NOT this card's meanings (another word with the same letters, or not kept): ${j.notMeanings.join('; ')}. A place with one of them is OTHER.\n` : ''}${j.note ? j.note + '\n' : ''}
 At each place below, a word is marked ⟦ ⟧ in the Aramaic/Hebrew text of the Babylonian Talmud. Read the passage yourself
 (no translation is given) and decide: is the marked word here the card's word, used in one of the card's meanings?
 - SAME: yes, one of the meanings above (a nuance of it counts);
