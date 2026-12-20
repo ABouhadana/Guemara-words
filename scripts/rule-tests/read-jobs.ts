@@ -81,6 +81,19 @@ For each alternate meaning decide:
 Reply only with JSON: [{"k": "...", "v": "SAME|OTHER|CANT"}, ...]
 
 ${JSON.stringify(j.items.map((x) => ({ k: x.k, passage: x.aramaic, ref: x.ref, info: x.soncino })))}`;
+// READ_MODE=prefixword (owner 20 Dec 2026): is a prefixed form (ב כ ל מ ה ש + the card word) just the card word with the
+// prefix's ordinary sense, or a fixed word a student learns on its own (like לָמָּה "why" from מָה, כַּמָּה "how much")?
+const promptPrefixWord = (j: Job) => `A vocabulary card teaches the Talmud word ${j.word}, meaning: "${j.meanings[0]}".
+Below are forms of this word with a prefix letter (ב in/with, כ as/like, ל to/for, מ from, ה the, ש that). Each item gives
+the form and a few passages where it occurs (marked ⟦ ⟧). For each item decide:
+- SAME: the form is simply the card's word plus the ordinary sense of the prefix; a student who knows the card's word and the
+  prefix understands it (e.g. בַּתּוֹרָה "in the Torah", שֶׁלֹּא "that ... not", לְרַבִּי "to Rabbi");
+- OTHER: the form is a fixed word or expression with its own meaning that a student learns as a separate vocabulary item,
+  not obvious from the parts (e.g. לָמָּה "why" from מָה, כַּמָּה "how much" from מָה);
+- CANT: cannot tell.
+Reply only with JSON: [{"k": "...", "v": "SAME|OTHER|CANT"}, ...]
+
+${JSON.stringify(j.items.map((x) => ({ k: x.k, form: x.ref, passages: x.aramaic })))}`;
 const parse = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], m[2]]));
 
 async function main() {
@@ -91,7 +104,7 @@ async function main() {
     while (i < todo.length) {
       if (cost >= CAP) return;
       const j = todo[i++];
-      const p = MODE === 'aramaic' ? promptAramaic(j) : MODE === 'sameword' ? promptSameWord(j) : promptOf(j);
+      const p = MODE === 'aramaic' ? promptAramaic(j) : MODE === 'sameword' ? promptSameWord(j) : MODE === 'prefixword' ? promptPrefixWord(j) : promptOf(j);
       const [ta, tb] = await Promise.all([ask(A, p, EFF_A), ask(B, p, EFF_B)]).catch((e) => { console.log(j.id, String(e)); return ['', '']; });
       const ma = parse(ta), mb = parse(tb);
       for (const x of j.items) answers[x.k] = [ma.get(x.k) ?? null, mb.get(x.k) ?? null];
