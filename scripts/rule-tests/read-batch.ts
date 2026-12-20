@@ -1,0 +1,91 @@
+// AI reading of all problem places with the Message Batches API (owner, 20 Dec 2026: "Run the AI reading on all 135k places
+// with batch"). One model (READ_B, default Opus) at READ_EFFORT (default low) reads the Aramaic itself, same prompt as
+// read-jobs.ts READ_MODE=aramaic. Batch price = half the normal price.
+// READ_BATCH=submit : send every job not yet answered as one batch; writes <answers>.batch.json { id, submitted, custom ids }
+// READ_BATCH=collect: if the batch has ended, download the results into the answers file (same shape as read-jobs.ts, answers [null, v])
+// Files: READ_FILES="<jobs .json or .json.gz>,<answers .json>" in PRIVATE_DIR/results/rule-tests.
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+
+const PRIV = process.env.PRIVATE_DIR || '../guemara-private';
+const KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
+const MODEL = process.env.READ_B || 'claude-opus-5-5';
+const EFFORT = (process.env.READ_EFFORT || 'low').split(',').pop()!.trim() || 'low';
+const ACT = process.env.READ_BATCH || 'collect';
+const [RF_IN, RF_OUT] = (process.env.READ_FILES || 'ai-read-jobs-all.json.gz,ai-read-all-answers.json').split(',').map((x) => x.trim());
+const DIR = path.join(PRIV, 'results', 'rule-tests');
+const IN = path.join(DIR, RF_IN), OUT = path.join(DIR, RF_OUT), STATE = OUT.replace(/\.json$/, '.batch.json');
+const PRICE: Record<string, [number, number]> = { 'opus-5-5': [4, 20], 'sonnet-5-5': [2, 10], 'haiku-5-5': [0.1, 0.5] };
+const price = PRICE[Object.keys(PRICE).find((x) => MODEL.includes(x)) ?? 'opus-5-5'];
+const H = { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' };
+type Job = { id: string; card: string; word: string; meanings: string[]; items: { k: string; ref: string; aramaic: string }[] };
+const raw = fs.readFileSync(IN);
+const jobs = (JSON.parse((IN.endsWith('.gz') ? zlib.gunzipSync(raw) : raw).toString('utf8')) as { jobs: Job[] }).jobs;
+const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { answers: {}, costUSD: 0 };
+const answers: Record<string, [string | null, string | null]> = prev.answers;
+
+const promptAramaic = (j: Job) => `A vocabulary card gives the Talmud word ${j.word} these meanings:
+${j.meanings.map((m, i) => `${i + 1}. ${m}`).join('\n')}
+
+At each place below, a word is marked ⟦ ⟧ in the Aramaic/Hebrew text of the Babylonian Talmud. Read the passage yourself
+(no translation is given) and decide: is the marked word here the card's word, used in one of the card's meanings?
+- SAME: yes, one of the meanings above (a nuance of it counts);
+- OTHER: another meaning, or the marked letters are another word (a personal or place name, a homograph, another form with another sense);
+- CANT: the passage is too short or too unclear to decide.
+Reply only with JSON: [{"k": "...", "v": "SAME|OTHER|CANT"}, ...]
+
+${JSON.stringify(j.items.map((x) => ({ k: x.k, ref: x.ref, aramaic: x.aramaic })))}`;
+const parse = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], m[2]]));
+const save = (cost: number, extra = {}) =>
+  fs.writeFileSync(OUT, JSON.stringify({ model_a: null, model_b: MODEL, effort: [null, EFFORT], batch: true, costUSD: +cost.toFixed(4), ...extra, answers }));
+
+async function api(url: string, init: RequestInit = {}) {
+  for (let t = 1; ; t++) {
+    const r = await fetch(url, { ...init, headers: H });
+    if (r.ok) return r;
+    if (t >= 5 || (r.status < 500 && r.status !== 429)) throw new Error(`${r.status} ${(await r.text()).slice(0, 300)}`);
+    await new Promise((s) => setTimeout(s, 5000 * t));
+  }
+}
+
+async function submit() {
+  if (fs.existsSync(STATE)) throw new Error(`a batch was already submitted (${STATE}); run collect`);
+  const todo = jobs.map((j, i) => ({ j, cid: `j${i}` })).filter(({ j }) => j.items.some((x) => !answers[x.k]));
+  const places = todo.reduce((n, { j }) => n + j.items.length, 0);
+  console.log(`${jobs.length} jobs, ${todo.length} to read, ${places} places; ${MODEL} effort ${EFFORT}; estimate about $${((places / 1000) * 2.6 * 0.5).toFixed(0)} at batch price`);
+  const requests = todo.map(({ j, cid }) => ({
+    custom_id: cid,
+    params: { model: MODEL, max_tokens: 8000, output_config: { effort: EFFORT }, messages: [{ role: 'user', content: promptAramaic(j) }] },
+  }));
+  const r = await api('https://api.anthropic.com/v1/messages/batches', { method: 'POST', body: JSON.stringify({ requests }) });
+  const b = (await r.json()) as { id: string; processing_status: string };
+  fs.writeFileSync(STATE, JSON.stringify({ id: b.id, submitted: new Date().toISOString(), model: MODEL, effort: EFFORT, jobs: todo.length, places }));
+  console.log(`submitted batch ${b.id} (${b.processing_status})`);
+}
+
+async function collect() {
+  const st = JSON.parse(fs.readFileSync(STATE, 'utf8'));
+  const b = (await (await api(`https://api.anthropic.com/v1/messages/batches/${st.id}`)).json()) as {
+    processing_status: string; request_counts: Record<string, number>; results_url: string | null };
+  console.log(`batch ${st.id}: ${b.processing_status}`, JSON.stringify(b.request_counts));
+  if (b.processing_status !== 'ended' || !b.results_url) return;
+  const text = await (await api(b.results_url)).text();
+  let cost = prev.costUSD || 0, ok = 0, bad = 0;
+  for (const line of text.split('\n')) {
+    if (!line.trim()) continue;
+    const r = JSON.parse(line) as { custom_id: string; result: { type: string; message?: { content: { text?: string }[]; usage: { input_tokens: number; output_tokens: number } } } };
+    const j = jobs[Number(r.custom_id.slice(1))];
+    if (r.result.type !== 'succeeded' || !r.result.message) { bad++; continue; }
+    const m = r.result.message;
+    cost += ((m.usage.input_tokens * price[0] + m.usage.output_tokens * price[1]) / 1e6) * 0.5;
+    const got = parse(m.content.map((c) => c.text ?? '').join(''));
+    for (const x of j.items) answers[x.k] = [null, got.get(x.k) ?? null];
+    ok++;
+  }
+  save(cost, { batch_id: st.id });
+  fs.writeFileSync(STATE, JSON.stringify({ ...st, collected: new Date().toISOString(), succeeded: ok, failed: bad }));
+  console.log(`collected: ${ok} jobs ok, ${bad} failed, ${Object.keys(answers).length} places answered, cost $${cost.toFixed(2)}`);
+}
+
+(ACT === 'submit' ? submit() : collect()).catch((e) => { console.error(e); process.exit(1); });
