@@ -13,11 +13,14 @@ const KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
 const A = process.env.READ_A || 'claude-sonnet-5-5';
 const B = process.env.READ_B || 'claude-opus-5-5';
 const CAP = Number(process.env.CAP_USD || 400);
-const PRICE: Record<string, [number, number]> = { opus: [15, 75], sonnet: [3, 15], haiku: [1, 5] };
+// Prices per million tokens (input, output): current models first (checked 20 Dec 2026), older ones as before.
+const PRICE: Record<string, [number, number]> = { 'opus-5-5': [4, 20], 'sonnet-5-5': [2, 10], 'haiku-5-5': [0.1, 0.5], opus: [15, 75], sonnet: [3, 15], haiku: [1, 5] };
 const price = (m: string) => PRICE[Object.keys(PRICE).find((x) => m.includes(x)) ?? 'sonnet'];
-const IN = path.join(PRIV, 'results', 'rule-tests', 'read-jobs.json');
-const OUT = path.join(PRIV, 'results', 'rule-tests', 'read-answers.json');
-type Job = { id: string; card: string; word: string; meanings: string[]; items: { k: string; ref: string; aramaic: string; soncino: string }[] };
+// READ_MODE=aramaic (owner 20 Dec 2026, AI reliability test): no translation is given; the model reads the Aramaic itself.
+const MODE = process.env.READ_MODE || 'soncino';
+const IN = path.join(PRIV, 'results', 'rule-tests', MODE === 'aramaic' ? 'ai-read-jobs.json' : 'read-jobs.json');
+const OUT = path.join(PRIV, 'results', 'rule-tests', MODE === 'aramaic' ? 'ai-read-answers.json' : 'read-answers.json');
+type Job = { id: string; card: string; word: string; meanings: string[]; items: { k: string; ref: string; aramaic: string; soncino?: string }[] };
 const jobs = (JSON.parse(fs.readFileSync(IN, 'utf8')) as { jobs: Job[] }).jobs;
 const prev = fs.existsSync(OUT) ? (JSON.parse(fs.readFileSync(OUT, 'utf8')) as { answers: Record<string, [string | null, string | null]>; costUSD: number }) : { answers: {}, costUSD: 0 };
 const answers = prev.answers;
@@ -28,7 +31,7 @@ async function ask(model: string, prompt: string): Promise<string> {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model, max_tokens: 1500, messages: [{ role: 'user', content: prompt }] }),
+      body: JSON.stringify({ model, max_tokens: MODE === 'aramaic' ? 8000 : 1500, messages: [{ role: 'user', content: prompt }] }),
     });
     if (r.ok) {
       const j = (await r.json()) as { content: { text?: string }[]; usage: { input_tokens: number; output_tokens: number } };
@@ -51,6 +54,17 @@ Judging from the Soncino English, is the marked word here the card's word in one
 Reply only with JSON: [{"k": "...", "v": "SAME|OTHER|CANT"}, ...]
 
 ${JSON.stringify(j.items.map((x) => ({ k: x.k, ref: x.ref, aramaic: x.aramaic, soncino: x.soncino })))}`;
+const promptAramaic = (j: Job) => `A vocabulary card gives the Talmud word ${j.word} these meanings:
+${j.meanings.map((m, i) => `${i + 1}. ${m}`).join('\n')}
+
+At each place below, a word is marked ⟦ ⟧ in the Aramaic/Hebrew text of the Babylonian Talmud. Read the passage yourself
+(no translation is given) and decide: is the marked word here the card's word, used in one of the card's meanings?
+- SAME: yes, one of the meanings above (a nuance of it counts);
+- OTHER: another meaning, or the marked letters are another word (a personal or place name, a homograph, another form with another sense);
+- CANT: the passage is too short or too unclear to decide.
+Reply only with JSON: [{"k": "...", "v": "SAME|OTHER|CANT"}, ...]
+
+${JSON.stringify(j.items.map((x) => ({ k: x.k, ref: x.ref, aramaic: x.aramaic })))}`;
 const parse = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], m[2]]));
 
 async function main() {
@@ -61,7 +75,7 @@ async function main() {
     while (i < todo.length) {
       if (cost >= CAP) return;
       const j = todo[i++];
-      const p = promptOf(j);
+      const p = MODE === 'aramaic' ? promptAramaic(j) : promptOf(j);
       const [ta, tb] = await Promise.all([ask(A, p), ask(B, p)]).catch((e) => { console.log(j.id, String(e)); return ['', '']; });
       const ma = parse(ta), mb = parse(tb);
       for (const x of j.items) answers[x.k] = [ma.get(x.k) ?? null, mb.get(x.k) ?? null];
