@@ -24,7 +24,7 @@ const [RF_IN, RF_OUT] = (process.env.READ_FILES || '').split(',').map((x) => x.t
 const [EFF_A, EFF_B] = (process.env.READ_EFFORT || '').split(',').map((x) => x.trim());
 const IN = path.join(PRIV, 'results', 'rule-tests', RF_IN || (MODE === 'aramaic' ? 'ai-read-jobs.json' : 'read-jobs.json'));
 const OUT = path.join(PRIV, 'results', 'rule-tests', RF_OUT || (MODE === 'aramaic' ? 'ai-read-answers.json' : 'read-answers.json'));
-type Job = { id: string; card: string; word: string; meanings: string[]; items: { k: string; ref: string; aramaic: string; soncino?: string }[] };
+type Job = { id: string; card: string; word: string; meanings: string[]; items: { k: string; ref: string; aramaic: string; soncino?: string; steinsaltz?: string }[] };
 const jobs = (JSON.parse(fs.readFileSync(IN, 'utf8')) as { jobs: Job[] }).jobs;
 const prev = fs.existsSync(OUT) ? (JSON.parse(fs.readFileSync(OUT, 'utf8')) as { answers: Record<string, [string | null, string | null]>; costUSD: number }) : { answers: {}, costUSD: 0 };
 const answers = prev.answers;
@@ -35,7 +35,7 @@ async function ask(model: string, prompt: string, effort?: string): Promise<stri
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model, max_tokens: MODE === 'aramaic' ? 8000 : 1500, messages: [{ role: 'user', content: prompt }], ...(effort ? { output_config: { effort } } : {}) }),
+      body: JSON.stringify({ model, max_tokens: MODE === 'aramaic' || MODE === 'wording' ? 8000 : 1500, messages: [{ role: 'user', content: prompt }], ...(effort ? { output_config: { effort } } : {}) }),
     });
     if (r.ok) {
       const j = (await r.json()) as { content: { text?: string }[]; usage: { input_tokens: number; output_tokens: number } };
@@ -94,6 +94,22 @@ the form and a few passages where it occurs (marked ⟦ ⟧). For each item deci
 Reply only with JSON: [{"k": "...", "v": "SAME|OTHER|CANT"}, ...]
 
 ${JSON.stringify(j.items.map((x) => ({ k: x.k, form: x.ref, passages: x.aramaic })))}`;
+// READ_MODE=wording (owner 21 Dec 2026): is the card's main meaning, AS WORDED, the right English for the word at its
+// main-meaning places, and what English would be most precise there? Answer per place: "<EXACT|CLOSE|OTHER|CANT>|<wording>".
+// READ_B=none reads with one model only.
+const promptWording = (j: Job) => `A vocabulary card for students of the Babylonian Talmud gives the word ${j.word} the main English meaning: "${j.meanings[0]}".
+At each place below the word is marked ⟦ ⟧ in the Aramaic/Hebrew, with the Steinsaltz and/or Soncino English of the passage when available.
+Read the passage and decide how well the card's English, exactly as worded, translates the marked word HERE:
+- EXACT: the card's wording is a precise translation here;
+- CLOSE: same sense, but another short English wording would be clearly more precise here (e.g. "even if" vs "even though",
+  "our Mishna" vs "the Mishna");
+- OTHER: the word here has another sense (or is another word);
+- CANT: cannot tell.
+Also give "w": the most precise short English (1-4 words) for the marked word at this place.
+Reply only with JSON: [{"k": "...", "v": "EXACT|CLOSE|OTHER|CANT", "w": "..."}, ...]
+
+${JSON.stringify(j.items.map((x) => ({ k: x.k, aramaic: x.aramaic, steinsaltz: x.steinsaltz, soncino: x.soncino })))}`;
+const parseWording = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(EXACT|CLOSE|OTHER|CANT)"\s*,\s*"w"\s*:\s*"([^"]*)"/g)].map((m) => [m[1], `${m[2]}|${m[3]}`]));
 const parse = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], m[2]]));
 
 async function main() {
@@ -104,9 +120,10 @@ async function main() {
     while (i < todo.length) {
       if (cost >= CAP) return;
       const j = todo[i++];
-      const p = MODE === 'aramaic' ? promptAramaic(j) : MODE === 'sameword' ? promptSameWord(j) : MODE === 'prefixword' ? promptPrefixWord(j) : promptOf(j);
-      const [ta, tb] = await Promise.all([ask(A, p, EFF_A), ask(B, p, EFF_B)]).catch((e) => { console.log(j.id, String(e)); return ['', '']; });
-      const ma = parse(ta), mb = parse(tb);
+      const p = MODE === 'aramaic' ? promptAramaic(j) : MODE === 'sameword' ? promptSameWord(j) : MODE === 'prefixword' ? promptPrefixWord(j) : MODE === 'wording' ? promptWording(j) : promptOf(j);
+      const [ta, tb] = await Promise.all([ask(A, p, EFF_A), B === 'none' ? Promise.resolve('') : ask(B, p, EFF_B)]).catch((e) => { console.log(j.id, String(e)); return ['', '']; });
+      const pf = MODE === 'wording' ? parseWording : parse;
+      const ma = pf(ta), mb = pf(tb);
       for (const x of j.items) answers[x.k] = [ma.get(x.k) ?? null, mb.get(x.k) ?? null];
     }
   };
