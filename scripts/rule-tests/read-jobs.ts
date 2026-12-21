@@ -35,7 +35,7 @@ async function ask(model: string, prompt: string, effort?: string): Promise<stri
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model, max_tokens: MODE === 'aramaic' || MODE === 'wording' ? 8000 : 1500, messages: [{ role: 'user', content: prompt }], ...(effort ? { output_config: { effort } } : {}) }),
+      body: JSON.stringify({ model, max_tokens: MODE === 'aramaic' || MODE === 'wording' || MODE === 'wording2' ? 8000 : 1500, messages: [{ role: 'user', content: prompt }], ...(effort ? { output_config: { effort } } : {}) }),
     });
     if (r.ok) {
       const j = (await r.json()) as { content: { text?: string }[]; usage: { input_tokens: number; output_tokens: number } };
@@ -109,6 +109,9 @@ Also give "w": the most precise short English (1-4 words) for the marked word at
 Reply only with JSON: [{"k": "...", "v": "EXACT|CLOSE|OTHER|CANT", "w": "..."}, ...]
 
 ${JSON.stringify(j.items.map((x) => ({ k: x.k, aramaic: x.aramaic, steinsaltz: x.steinsaltz, soncino: x.soncino })))}`;
+// READ_MODE=wording2 (owner 21 Dec 2026): the wording prompt without any example from our cards (the first prompt used
+// cards 59 and 33 as its examples, so those two catches were not independent). Same answers and parser as wording.
+const promptWording2 = (j: Job) => promptWording(j).replace(/ \(e\.g\. "even if" vs "even though",\n  "our Mishna" vs "the Mishna"\)/, '');
 const parseWording = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(EXACT|CLOSE|OTHER|CANT)"\s*,\s*"w"\s*:\s*"([^"]*)"/g)].map((m) => [m[1], `${m[2]}|${m[3]}`]));
 // READ_MODE=synonym (owner 21 Dec 2026): for a card whose wording check found another wording B at 30%+ of its places,
 // can B replace the card's wording A at those places without changing what the passage says? Blind: no example from our
@@ -136,9 +139,9 @@ async function main() {
     while (i < todo.length) {
       if (cost >= CAP) return;
       const j = todo[i++];
-      const p = MODE === 'aramaic' ? promptAramaic(j) : MODE === 'sameword' ? promptSameWord(j) : MODE === 'prefixword' ? promptPrefixWord(j) : MODE === 'wording' ? promptWording(j) : MODE === 'synonym' ? promptSynonym(j) : promptOf(j);
+      const p = MODE === 'aramaic' ? promptAramaic(j) : MODE === 'sameword' ? promptSameWord(j) : MODE === 'prefixword' ? promptPrefixWord(j) : MODE === 'wording' ? promptWording(j) : MODE === 'wording2' ? promptWording2(j) : MODE === 'synonym' ? promptSynonym(j) : promptOf(j);
       const [ta, tb] = await Promise.all([ask(A, p, EFF_A), B === 'none' ? Promise.resolve('') : ask(B, p, EFF_B)]).catch((e) => { console.log(j.id, String(e)); return ['', '']; });
-      const pf = MODE === 'wording' ? parseWording : MODE === 'synonym' ? parseSynonym : parse;
+      const pf = MODE === 'wording' || MODE === 'wording2' ? parseWording : MODE === 'synonym' ? parseSynonym : parse;
       const ma = pf(ta), mb = pf(tb);
       for (const x of j.items) answers[x.k] = [ma.get(x.k) ?? null, mb.get(x.k) ?? null];
     }
