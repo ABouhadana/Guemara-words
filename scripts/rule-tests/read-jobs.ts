@@ -110,6 +110,22 @@ Reply only with JSON: [{"k": "...", "v": "EXACT|CLOSE|OTHER|CANT", "w": "..."}, 
 
 ${JSON.stringify(j.items.map((x) => ({ k: x.k, aramaic: x.aramaic, steinsaltz: x.steinsaltz, soncino: x.soncino })))}`;
 const parseWording = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(EXACT|CLOSE|OTHER|CANT)"\s*,\s*"w"\s*:\s*"([^"]*)"/g)].map((m) => [m[1], `${m[2]}|${m[3]}`]));
+// READ_MODE=synonym (owner 21 Dec 2026): for a card whose wording check found another wording B at 30%+ of its places,
+// can B replace the card's wording A at those places without changing what the passage says? Blind: no example from our
+// cards. One item per card; "aramaic" holds the places as JSON. Answer: "<SAME|OTHER|CANT>|<reason>" (SAME = same meaning).
+const promptSynonym = (j: Job) => `A vocabulary card for students of the Babylonian Talmud gives the word ${j.word} the English meaning A: "${j.meanings[0]}".
+At the places below, a reader suggested wording B instead: "${j.meanings[1]}". The word is marked ⟦ ⟧ in the Aramaic/Hebrew,
+with the Steinsaltz and/or Soncino English when available.
+Question: at these places, can wording B replace wording A without changing what the passage says, in law or in logic?
+Judge the meaning, not the style. If a student who learned A would understand these passages differently, in any way,
+from a student who learned B, the meanings are different.
+- SAME: A and B have the same meaning here; B is only another wording;
+- OTHER: A and B have different meanings here;
+- CANT: cannot tell.
+Reply only with JSON: [{"k": "...", "v": "SAME|OTHER|CANT", "r": "<one short sentence: why>"}]
+
+${JSON.stringify(j.items.map((x) => ({ k: x.k, places: JSON.parse(x.aramaic) })))}`;
+const parseSynonym = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"\s*,\s*"r"\s*:\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => [m[1], `${m[2]}|${m[3]}`]));
 const parse = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], m[2]]));
 
 async function main() {
@@ -120,9 +136,9 @@ async function main() {
     while (i < todo.length) {
       if (cost >= CAP) return;
       const j = todo[i++];
-      const p = MODE === 'aramaic' ? promptAramaic(j) : MODE === 'sameword' ? promptSameWord(j) : MODE === 'prefixword' ? promptPrefixWord(j) : MODE === 'wording' ? promptWording(j) : promptOf(j);
+      const p = MODE === 'aramaic' ? promptAramaic(j) : MODE === 'sameword' ? promptSameWord(j) : MODE === 'prefixword' ? promptPrefixWord(j) : MODE === 'wording' ? promptWording(j) : MODE === 'synonym' ? promptSynonym(j) : promptOf(j);
       const [ta, tb] = await Promise.all([ask(A, p, EFF_A), B === 'none' ? Promise.resolve('') : ask(B, p, EFF_B)]).catch((e) => { console.log(j.id, String(e)); return ['', '']; });
-      const pf = MODE === 'wording' ? parseWording : parse;
+      const pf = MODE === 'wording' ? parseWording : MODE === 'synonym' ? parseSynonym : parse;
       const ma = pf(ta), mb = pf(tb);
       for (const x of j.items) answers[x.k] = [ma.get(x.k) ?? null, mb.get(x.k) ?? null];
     }
