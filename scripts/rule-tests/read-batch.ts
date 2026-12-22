@@ -36,7 +36,31 @@ At each place below, a word is marked ⟦ ⟧ in the Aramaic/Hebrew text of the 
 Reply only with JSON: [{"k": "...", "v": "SAME|OTHER|CANT"}, ...]
 
 ${JSON.stringify(j.items.map((x) => ({ k: x.k, ref: x.ref, aramaic: x.aramaic })))}`;
-const parse = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], m[2]]));
+// READ_MODE=gtrans (owner 22 Dec 2026, Goldschmidt judge): each item is the German that an automatic aligner linked to the
+// card's word in Goldschmidt's German Talmud (item.aramaic holds the German). The model translates it into English ITSELF
+// (no Steinsaltz/Koren English is given) and judges it against the card's meanings. Answer: "<SAME|OTHER|CANT>|<English>".
+const MODE = process.env.READ_MODE || 'aramaic';
+const promptGtrans = (j: Job) => `A vocabulary card teaches the Talmud word ${j.word} with these meanings:
+${j.meanings.map((m, i) => `${i + 1}. ${m}`).join('\n')}
+
+Lazarus Goldschmidt's German translation of the Talmud was linked word by word to the Aramaic/Hebrew text by a computer.
+Each item below is the German the computer linked to this word at some places. The links are not perfect: an item may hold
+stray words from nearby, or miss the word.
+For each item:
+1. "e": translate the German into English yourself, literally (1-5 words).
+2. "v": is this German the card's word used in one of the card's meanings above?
+- SAME: the German translates the word in one of the meanings above (a nuance counts; ignore articles, pronouns,
+  auxiliary or subjunctive verb forms and stray words that are not part of the translation of this word);
+- OTHER: the German translates the word in a clearly different meaning, or as a different word with the same letters
+  (a name, another root), or as part of a fixed expression that as a whole means something that is not one of the
+  meanings above;
+- CANT: the German does not clearly translate the word (only stray words, too vague, a small word that could fit many
+  meanings). When in doubt, CANT.
+Reply only with JSON: [{"k": "...", "e": "...", "v": "SAME|OTHER|CANT"}, ...]
+
+${JSON.stringify(j.items.map((x) => ({ k: x.k, de: x.aramaic })))}`;
+const parseGtrans = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"e"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], `${m[3]}|${m[2]}`]));
+const parse = (t: string) => (MODE === 'gtrans' ? parseGtrans(t) : new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], m[2]])));
 const save = (cost: number, extra = {}) =>
   fs.writeFileSync(OUT, JSON.stringify({ model_a: null, model_b: MODEL, effort: [null, EFFORT], batch: true, costUSD: +cost.toFixed(4), ...extra, answers }));
 
@@ -56,7 +80,7 @@ async function submit() {
   console.log(`${jobs.length} jobs, ${todo.length} to read, ${places} places; ${MODEL} effort ${EFFORT}; estimate about $${((places / 1000) * 2.6 * 0.5).toFixed(0)} at batch price`);
   const requests = todo.map(({ j, cid }) => ({
     custom_id: cid,
-    params: { model: MODEL, max_tokens: 8000, output_config: { effort: EFFORT }, messages: [{ role: 'user', content: promptAramaic(j) }] },
+    params: { model: MODEL, max_tokens: MODE === 'gtrans' ? 16000 : 8000, output_config: { effort: EFFORT }, messages: [{ role: 'user', content: MODE === 'gtrans' ? promptGtrans(j) : promptAramaic(j) }] },
   }));
   const r = await api('https://api.anthropic.com/v1/messages/batches', { method: 'POST', body: JSON.stringify({ requests }) });
   const b = (await r.json()) as { id: string; processing_status: string };
