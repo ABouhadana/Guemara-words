@@ -93,6 +93,17 @@ For each item: is this English a translation of the card's word in one of the ca
 Reply only with JSON: [{"k": "...", "v": "SAME|OTHER|CANT"}, ...]
 
 ${JSON.stringify(j.items.map((x) => ({ k: x.k, english: x.aramaic })))}`;
+// READ_MODE=example (step 10): would this sentence alone teach the meaning?
+const promptExample = (j: Job) => `A vocabulary card for beginners in Talmud teaches the word ${j.word} with this meaning: ${j.meanings.join('; ')}
+${j.notMeanings?.length ? `Its other meanings (each has its own examples) are: ${j.notMeanings.join('; ')}.\n` : ''}
+Each item is a candidate example sentence: the Aramaic/Hebrew with the word marked ⟦ ⟧, and the published English.
+- SAME: the marked word has exactly this meaning here, AND the English shows it with a clear word or phrase, AND a beginner can understand
+  the sentence's point without reading the lines around it;
+- OTHER: the marked word has another meaning here, is part of a fixed expression with its own meaning, or is part of a name;
+- CANT: the meaning is right but the sentence is a poor example (the English hides the word, or it cannot be followed alone).
+Reply only with JSON: [{"k": "...", "v": "SAME|OTHER|CANT"}, ...]
+
+${JSON.stringify(j.items.map((x) => ({ k: x.k, aramaic: x.aramaic, english: x.english })))}`;
 const parseGtrans = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"e"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], `${m[3]}|${m[2]}`]));
 const parse = (t: string) => (MODE === 'gtrans' ? parseGtrans(t) : new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], m[2]])));
 const save = (cost: number, extra = {}) =>
@@ -110,7 +121,7 @@ async function api(url: string, init: RequestInit = {}) {
 const CAP = Number(process.env.CAP_USD || 80);
 type State = { id: string; submitted: string; model: string; effort: string; jobs: number; places: number; collected?: string; cost?: number; earlier?: State[] };
 const MAXTOK = MODE === 'gtrans' ? 16000 : 8000;
-const PROMPTS: Record<string, (j: Job) => string> = { aramaic: promptAramaic, gtrans: promptGtrans, source: promptSource, rendering: promptRendering };
+const PROMPTS: Record<string, (j: Job) => string> = { aramaic: promptAramaic, gtrans: promptGtrans, source: promptSource, rendering: promptRendering, example: promptExample };
 if (!PROMPTS[MODE]) throw new Error(`READ_MODE ${MODE} is not a batch mode`);
 const promptOf = PROMPTS[MODE];
 // the most one job can cost: one token for every byte of the prompt, and the whole answer limit
