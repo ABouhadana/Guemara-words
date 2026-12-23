@@ -3,6 +3,11 @@
 // read-jobs.ts READ_MODE=aramaic. Batch price = half the normal price.
 // READ_BATCH=submit : send every job not yet answered as one batch; writes <answers>.batch.json { id, submitted, custom ids }
 // READ_BATCH=collect: if the batch has ended, download the results into the answers file (same shape as read-jobs.ts, answers [null, v])
+// COST CAP (22 Dec 2026): CAP_USD (default 80) is a real cap on the whole answers file, all batches together.
+//   The first submit is only a pilot (at most 5% of the jobs, 200 jobs, and its worst case must fit under the cap); after
+//   collect, its REAL cost per place is known; the next submit sends only as many jobs as fit under the cap at that
+//   price + 15%. So a run is: submit (pilot), collect, submit (rest), collect. A price that differs from the estimate is
+//   seen after the pilot, not after the whole run.
 // Files: READ_FILES="<jobs .json or .json.gz>,<answers .json>" in PRIVATE_DIR/results/rule-tests.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -73,23 +78,48 @@ async function api(url: string, init: RequestInit = {}) {
   }
 }
 
+const CAP = Number(process.env.CAP_USD || 80);
+type State = { id: string; submitted: string; model: string; effort: string; jobs: number; places: number; collected?: string; cost?: number; earlier?: State[] };
+const MAXTOK = MODE === 'gtrans' ? 16000 : 8000;
+const promptOf = (j: Job) => (MODE === 'gtrans' ? promptGtrans(j) : promptAramaic(j));
+// the most one job can cost: one token for every byte of the prompt, and the whole answer limit
+const worst = (j: Job) => ((Buffer.byteLength(promptOf(j)) * price[0] + MAXTOK * price[1]) / 1e6) * 0.5;
+
 async function submit() {
-  if (fs.existsSync(STATE)) throw new Error(`a batch was already submitted (${STATE}); run collect`);
-  const todo = jobs.map((j, i) => ({ j, cid: `j${i}` })).filter(({ j }) => j.items.some((x) => !answers[x.k]));
+  const last: State | null = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : null;
+  if (last && !last.collected) throw new Error(`batch ${last.id} is not collected yet (${STATE}); run collect first`);
+  if (!Number.isFinite(CAP) || CAP <= 0) throw new Error(`CAP_USD is not a positive number: ${process.env.CAP_USD}`);
+  const all = jobs.map((j, i) => ({ j, cid: `j${i}` })).filter(({ j }) => j.items.some((x) => !answers[x.k]));
+  if (!all.length) { console.log('nothing left to read'); return; }
+  const spent = prev.costUSD || 0, room = CAP - spent;
+  const done = [last, ...(last?.earlier ?? [])].filter((b): b is State => !!b && b.cost !== undefined && b.model === MODEL && b.effort === EFFORT);
+  const donePlaces = done.reduce((n, b) => n + b.places, 0), rate = donePlaces ? (done.reduce((n, b) => n + b.cost!, 0) / donePlaces) * 1.15 : 0;
+  const limit = rate ? Infinity : Math.min(200, Math.max(1, Math.ceil(all.length * 0.05)));
+  const todo: typeof all = []; let expect = 0;
+  for (const x of all) {
+    const c = rate ? rate * x.j.items.length : worst(x.j);
+    if (todo.length >= limit || expect + c > room) break;
+    todo.push(x); expect += c;
+  }
   const places = todo.reduce((n, { j }) => n + j.items.length, 0);
-  console.log(`${jobs.length} jobs, ${todo.length} to read, ${places} places; ${MODEL} effort ${EFFORT}; estimate about $${((places / 1000) * 2.6 * 0.5).toFixed(0)} at batch price`);
+  const left = all.reduce((n, { j }) => n + j.items.length, 0);
+  console.log(`${jobs.length} jobs, ${all.length} unread (${left} places); ${MODEL} effort ${EFFORT}; spent $${spent.toFixed(2)} of cap $${CAP}`);
+  console.log(rate ? `real price so far +15%: $${(rate * 1000).toFixed(3)} per 1,000 places; everything left would cost about $${(rate * left).toFixed(2)}` : 'pilot: no real price known yet');
+  if (!todo.length) throw new Error('the cap leaves no room for another job: nothing sent');
+  console.log(`sending ${todo.length} jobs, ${places} places, at most about $${expect.toFixed(2)}${todo.length < all.length ? ` (${all.length - todo.length} jobs wait: collect, then submit again)` : ''}`);
   const requests = todo.map(({ j, cid }) => ({
     custom_id: cid,
-    params: { model: MODEL, max_tokens: MODE === 'gtrans' ? 16000 : 8000, output_config: { effort: EFFORT }, messages: [{ role: 'user', content: MODE === 'gtrans' ? promptGtrans(j) : promptAramaic(j) }] },
+    params: { model: MODEL, max_tokens: MAXTOK, output_config: { effort: EFFORT }, messages: [{ role: 'user', content: promptOf(j) }] },
   }));
   const r = await api('https://api.anthropic.com/v1/messages/batches', { method: 'POST', body: JSON.stringify({ requests }) });
   const b = (await r.json()) as { id: string; processing_status: string };
-  fs.writeFileSync(STATE, JSON.stringify({ id: b.id, submitted: new Date().toISOString(), model: MODEL, effort: EFFORT, jobs: todo.length, places }));
+  fs.writeFileSync(STATE, JSON.stringify({ id: b.id, submitted: new Date().toISOString(), model: MODEL, effort: EFFORT, jobs: todo.length, places, earlier: last ? [{ ...last, earlier: undefined }, ...(last.earlier ?? [])] : [] }));
   console.log(`submitted batch ${b.id} (${b.processing_status})`);
 }
 
 async function collect() {
-  const st = JSON.parse(fs.readFileSync(STATE, 'utf8'));
+  const st = JSON.parse(fs.readFileSync(STATE, 'utf8')) as State;
+  if (st.collected) { console.log(`batch ${st.id} was already collected`); return; }   // never count its cost twice
   const b = (await (await api(`https://api.anthropic.com/v1/messages/batches/${st.id}`)).json()) as {
     processing_status: string; request_counts: Record<string, number>; results_url: string | null };
   console.log(`batch ${st.id}: ${b.processing_status}`, JSON.stringify(b.request_counts));
@@ -108,7 +138,7 @@ async function collect() {
     ok++;
   }
   save(cost, { batch_id: st.id });
-  fs.writeFileSync(STATE, JSON.stringify({ ...st, collected: new Date().toISOString(), succeeded: ok, failed: bad }));
+  fs.writeFileSync(STATE, JSON.stringify({ ...st, collected: new Date().toISOString(), cost: +(cost - (prev.costUSD || 0)).toFixed(4), succeeded: ok, failed: bad }));
   console.log(`collected: ${ok} jobs ok, ${bad} failed, ${Object.keys(answers).length} places answered, cost $${cost.toFixed(2)}`);
 }
 
