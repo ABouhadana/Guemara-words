@@ -24,7 +24,7 @@ const IN = path.join(DIR, RF_IN), OUT = path.join(DIR, RF_OUT), STATE = OUT.repl
 const PRICE: Record<string, [number, number]> = { 'opus-5-5': [4, 20], 'sonnet-5-5': [2, 10], 'haiku-5-5': [0.1, 0.5] };
 const price = PRICE[Object.keys(PRICE).find((x) => MODEL.includes(x)) ?? 'opus-5-5'];
 const H = { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' };
-type Job = { id: string; card: string; word: string; meanings: string[]; notMeanings?: string[]; note?: string; items: { k: string; ref: string; aramaic: string }[] };
+type Job = { id: string; card: string; word: string; meanings: string[]; notMeanings?: string[]; note?: string; source?: string; items: { k: string; ref: string; aramaic: string; english?: string }[] };
 const raw = fs.readFileSync(IN);
 const jobs = (JSON.parse((IN.endsWith('.gz') ? zlib.gunzipSync(raw) : raw).toString('utf8')) as { jobs: Job[] }).jobs;
 const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { answers: {}, costUSD: 0 };
@@ -64,6 +64,35 @@ For each item:
 Reply only with JSON: [{"k": "...", "e": "...", "v": "SAME|OTHER|CANT"}, ...]
 
 ${JSON.stringify(j.items.map((x) => ({ k: x.k, de: x.aramaic })))}`;
+// READ_MODE=source (step 3, 23 Dec 2026): a published English translation of the words around the marked word is given; the
+// model judges from that English. Some items are controls whose right answer is OTHER (measured in the private repo).
+const promptSource = (j: Job) => `A vocabulary card gives the Talmud word ${j.word} this meaning:
+${j.meanings.map((m, i) => `${i + 1}. ${m}`).join('\n')}
+${j.notMeanings?.length ? `Its other meanings, or other words with the same letters, are NOT asked about here: ${j.notMeanings.join('; ')}. A place with one of them is OTHER.\n` : ''}
+At each place below, the word is marked ⟦ ⟧ in the Aramaic/Hebrew, and ${j.source}'s English translation of the words around it is given.
+Judging from ${j.source}'s English, not from your own translation: does it translate the marked word in the meaning asked about?
+- SAME: yes, its English has that meaning at the marked word (another wording of the same meaning counts);
+- OTHER: its English gives the marked word another meaning, or another word;
+- CANT: its English leaves the word out, is too free, or does not cover the word. When in doubt, CANT.
+Reply only with JSON: [{"k": "...", "v": "SAME|OTHER|CANT"}, ...]
+
+${JSON.stringify(j.items.map((x) => ({ k: x.k, aramaic: x.aramaic, english: x.english })))}`;
+// READ_MODE=rendering (step 3): each item is the English a computer linked to the card's word in a published translation.
+const promptRendering = (j: Job) => `A vocabulary card teaches the Talmud word ${j.word} with these meanings:
+${j.meanings.map((m, i) => `${i + 1}. ${m}`).join('\n')}
+
+A published English translation was linked word by word to the Aramaic/Hebrew text by a computer. Each item below is the
+English the computer linked to this word at some places. The links are not perfect: an item may hold stray words from
+nearby, or miss the word.
+For each item: is this English a translation of the card's word in one of the card's meanings above?
+- SAME: the item clearly holds a translation of the word in one of these meanings (a nuance or another wording counts;
+  ignore stray words);
+- OTHER: the item clearly translates the word in a different meaning, or as a different word;
+- CANT: the item does not clearly translate the word (only stray words, too vague, or a small word that could belong to
+  any other word). When in doubt, CANT.
+Reply only with JSON: [{"k": "...", "v": "SAME|OTHER|CANT"}, ...]
+
+${JSON.stringify(j.items.map((x) => ({ k: x.k, english: x.aramaic })))}`;
 const parseGtrans = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"e"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], `${m[3]}|${m[2]}`]));
 const parse = (t: string) => (MODE === 'gtrans' ? parseGtrans(t) : new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], m[2]])));
 const save = (cost: number, extra = {}) =>
@@ -81,7 +110,9 @@ async function api(url: string, init: RequestInit = {}) {
 const CAP = Number(process.env.CAP_USD || 80);
 type State = { id: string; submitted: string; model: string; effort: string; jobs: number; places: number; collected?: string; cost?: number; earlier?: State[] };
 const MAXTOK = MODE === 'gtrans' ? 16000 : 8000;
-const promptOf = (j: Job) => (MODE === 'gtrans' ? promptGtrans(j) : promptAramaic(j));
+const PROMPTS: Record<string, (j: Job) => string> = { aramaic: promptAramaic, gtrans: promptGtrans, source: promptSource, rendering: promptRendering };
+if (!PROMPTS[MODE]) throw new Error(`READ_MODE ${MODE} is not a batch mode`);
+const promptOf = PROMPTS[MODE];
 // the most one job can cost: one token for every byte of the prompt, and the whole answer limit
 const worst = (j: Job) => ((Buffer.byteLength(promptOf(j)) * price[0] + MAXTOK * price[1]) / 1e6) * 0.5;
 
