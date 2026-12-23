@@ -10,6 +10,7 @@
 //   seen after the pilot, not after the whole run.
 // Files: READ_FILES="<jobs .json or .json.gz>,<answers .json>" in PRIVATE_DIR/results/rule-tests.
 import fs from 'node:fs';
+import { STYLE } from '../fr-style';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
@@ -104,8 +105,16 @@ Each item is a candidate example sentence: the Aramaic/Hebrew with the word mark
 Reply only with JSON: [{"k": "...", "v": "SAME|OTHER|CANT"}, ...]
 
 ${JSON.stringify(j.items.map((x) => ({ k: x.k, aramaic: x.aramaic, english: x.english })))}`;
+// READ_MODE=french (step 11): is this French right for the meaning, in its sentence? "e" = a better French when it is not.
+const promptFrench = (j: Job) => `You check the French of a Talmud vocabulary card. Each item: the word, its English meaning, the proposed French, and one sentence with the word marked ⟦ ⟧.
+${STYLE}
+- SAME: the French says exactly what the English meaning says, fits the sentence, and is correct, natural French in that style;
+- OTHER: it does not; then "e" is the French you would write instead.
+Reply only with JSON: [{"k": "...", "e": "better French, or empty", "v": "SAME|OTHER"}, ...]
+
+${JSON.stringify(j.items)}`;
 const parseGtrans = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"e"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], `${m[3]}|${m[2]}`]));
-const parse = (t: string) => (MODE === 'gtrans' ? parseGtrans(t) : new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], m[2]])));
+const parse = (t: string) => (MODE === 'gtrans' || MODE === 'french' ? parseGtrans(t) : new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], m[2]])));
 const save = (cost: number, extra = {}) =>
   fs.writeFileSync(OUT, JSON.stringify({ model_a: null, model_b: MODEL, effort: [null, EFFORT], batch: true, costUSD: +cost.toFixed(4), ...extra, answers }));
 
@@ -121,7 +130,7 @@ async function api(url: string, init: RequestInit = {}) {
 const CAP = Number(process.env.CAP_USD || 80);
 type State = { id: string; submitted: string; model: string; effort: string; jobs: number; places: number; collected?: string; cost?: number; earlier?: State[] };
 const MAXTOK = MODE === 'gtrans' ? 16000 : 8000;
-const PROMPTS: Record<string, (j: Job) => string> = { aramaic: promptAramaic, gtrans: promptGtrans, source: promptSource, rendering: promptRendering, example: promptExample };
+const PROMPTS: Record<string, (j: Job) => string> = { aramaic: promptAramaic, gtrans: promptGtrans, source: promptSource, rendering: promptRendering, example: promptExample, french: promptFrench };
 if (!PROMPTS[MODE]) throw new Error(`READ_MODE ${MODE} is not a batch mode`);
 const promptOf = PROMPTS[MODE];
 // the most one job can cost: one token for every byte of the prompt, and the whole answer limit
