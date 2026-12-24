@@ -123,8 +123,20 @@ The word is marked ⟦ ⟧. Read the passage yourself (no translation is given) 
 Reply only with JSON: [{"k": "...", "v": "SAME|OTHER|CANT"}, ...]
 
 ${JSON.stringify(j.items.map((x) => ({ k: x.k, ref: x.ref, aramaic: x.aramaic })))}`;
+// READ_MODE=which (24 Dec 2026): places that an earlier sort put aside: which meaning of the card is it, if any? Answer: the number, NONE or CANT.
+const promptWhich = (j: Job) => `A student taps the word ${j.word} in the Babylonian Talmud. The card can show one of these meanings:
+${j.meanings.map((m, i) => `${i + 1}. ${m}`).join('\n')}
+
+At each place below the word is marked ⟦ ⟧. Read the passage yourself (no translation is given) and decide which ONE of these meanings, if any, would teach the student the right thing here.
+- the number of the meaning: the word has this meaning here. Person, tense, number, attached prefixes and a different English wording of the same idea do not matter;
+- NONE: none of them is right here: the word has another meaning, is another word with the same letters or part of a name, or belongs to a fixed expression in which it means none of these;
+- CANT: the passage is too short or too unclear to decide. When in doubt between a number and NONE, CANT.
+Reply only with JSON: [{"k": "...", "v": "<number>|NONE|CANT"}, ...]
+
+${JSON.stringify(j.items.map((x) => ({ k: x.k, ref: x.ref, aramaic: x.aramaic })))}`;
+const parseWhich = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"?(\d+|NONE|CANT)"?/g)].map((m) => [m[1], m[2]]));
 const parseGtrans = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"e"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], `${m[3]}|${m[2]}`]));
-const parse = (t: string) => (MODE === 'gtrans' || MODE === 'french' ? parseGtrans(t) : new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], m[2]])));
+const parse = (t: string) => (MODE === 'which' ? parseWhich(t) : MODE === 'gtrans' || MODE === 'french' ? parseGtrans(t) : new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], m[2]])));
 const save = (cost: number, extra = {}) =>
   fs.writeFileSync(OUT, JSON.stringify({ model_a: null, model_b: MODEL, effort: [null, EFFORT], batch: true, costUSD: +cost.toFixed(4), ...extra, answers }));
 
@@ -140,7 +152,7 @@ async function api(url: string, init: RequestInit = {}) {
 const CAP = Number(process.env.CAP_USD || 80);
 type State = { id: string; submitted: string; model: string; effort: string; jobs: number; places: number; collected?: string; cost?: number; earlier?: State[] };
 const MAXTOK = MODE === 'gtrans' ? 16000 : 8000;
-const PROMPTS: Record<string, (j: Job) => string> = { aramaic: promptAramaic, gtrans: promptGtrans, source: promptSource, rendering: promptRendering, example: promptExample, french: promptFrench, meaning: promptMeaning };
+const PROMPTS: Record<string, (j: Job) => string> = { aramaic: promptAramaic, gtrans: promptGtrans, source: promptSource, rendering: promptRendering, example: promptExample, french: promptFrench, meaning: promptMeaning, which: promptWhich };
 if (!PROMPTS[MODE]) throw new Error(`READ_MODE ${MODE} is not a batch mode`);
 const promptOf = PROMPTS[MODE];
 // the most one job can cost: one token for every byte of the prompt, and the whole answer limit
