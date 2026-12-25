@@ -25,7 +25,7 @@ const IN = path.join(DIR, RF_IN), OUT = path.join(DIR, RF_OUT), STATE = OUT.repl
 const PRICE: Record<string, [number, number]> = { 'opus-5-5': [4, 20], 'sonnet-5-5': [2, 10], 'haiku-5-5': [0.1, 0.5] };
 const price = PRICE[Object.keys(PRICE).find((x) => MODEL.includes(x)) ?? 'opus-5-5'];
 const H = { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' };
-type Job = { id: string; card: string; word: string; meanings: string[]; notMeanings?: string[]; note?: string; source?: string; items: { k: string; ref: string; aramaic: string; english?: string }[] };
+type Job = { prompt?: string; id: string; card: string; word: string; meanings: string[]; notMeanings?: string[]; note?: string; source?: string; items: { k: string; ref: string; aramaic: string; english?: string }[] };
 const raw = fs.readFileSync(IN);
 const jobs = (JSON.parse((IN.endsWith('.gz') ? zlib.gunzipSync(raw) : raw).toString('utf8')) as { jobs: Job[] }).jobs;
 const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { answers: {}, costUSD: 0 };
@@ -134,9 +134,17 @@ At each place below the word is marked ⟦ ⟧. Read the passage yourself (no tr
 Reply only with JSON: [{"k": "...", "v": "<number>|NONE|CANT"}, ...]
 
 ${JSON.stringify(j.items.map((x) => ({ k: x.k, ref: x.ref, aramaic: x.aramaic })))}`;
+// READ_MODE=free (25 Dec 2026): the whole question is in the job itself (written in the private repo); the reply is a JSON list of objects with "k". Answer kept: the object without k, as JSON text.
+const promptFree = (j: Job) => `${j.prompt}\nReply only with the JSON list, nothing before or after it.\n\n${JSON.stringify(j.items)}`;
+const parseFree = (t: string) => {
+  const a = t.indexOf('['), z = t.lastIndexOf(']');
+  let l: Record<string, unknown>[] = [];
+  try { l = JSON.parse(t.slice(a, z + 1)); } catch { for (const m of t.matchAll(/\{[^{}]*\}/g)) { try { l.push(JSON.parse(m[0])); } catch { /* unreadable: asked again */ } } }
+  return new Map((Array.isArray(l) ? l : []).filter((o) => o && typeof o.k === 'string').map((o) => { const { k, ...rest } = o; return [k as string, JSON.stringify(rest)]; }));
+};
 const parseWhich = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"?(\d+|NONE|CANT)"?/g)].map((m) => [m[1], m[2]]));
 const parseGtrans = (t: string) => new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"e"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], `${m[3]}|${m[2]}`]));
-const parse = (t: string) => (MODE === 'which' ? parseWhich(t) : MODE === 'gtrans' || MODE === 'french' ? parseGtrans(t) : new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], m[2]])));
+const parse = (t: string) => (MODE === 'free' ? parseFree(t) : MODE === 'which' ? parseWhich(t) : MODE === 'gtrans' || MODE === 'french' ? parseGtrans(t) : new Map([...t.matchAll(/"k"\s*:\s*"([^"]+)"\s*,\s*"v"\s*:\s*"(SAME|OTHER|CANT)"/g)].map((m) => [m[1], m[2]])));
 const save = (cost: number, extra = {}) =>
   fs.writeFileSync(OUT, JSON.stringify({ model_a: null, model_b: MODEL, effort: [null, EFFORT], batch: true, costUSD: +cost.toFixed(4), ...extra, answers }));
 
@@ -151,8 +159,8 @@ async function api(url: string, init: RequestInit = {}) {
 
 const CAP = Number(process.env.CAP_USD || 80);
 type State = { id: string; submitted: string; model: string; effort: string; jobs: number; places: number; collected?: string; cost?: number; earlier?: State[] };
-const MAXTOK = MODE === 'gtrans' ? 16000 : 8000;
-const PROMPTS: Record<string, (j: Job) => string> = { aramaic: promptAramaic, gtrans: promptGtrans, source: promptSource, rendering: promptRendering, example: promptExample, french: promptFrench, meaning: promptMeaning, which: promptWhich };
+const MAXTOK = MODE === 'gtrans' || MODE === 'free' ? 16000 : 8000;
+const PROMPTS: Record<string, (j: Job) => string> = { aramaic: promptAramaic, gtrans: promptGtrans, source: promptSource, rendering: promptRendering, example: promptExample, french: promptFrench, meaning: promptMeaning, which: promptWhich, free: promptFree };
 if (!PROMPTS[MODE]) throw new Error(`READ_MODE ${MODE} is not a batch mode`);
 const promptOf = PROMPTS[MODE];
 // the most one job can cost: one token for every byte of the prompt, and the whole answer limit
