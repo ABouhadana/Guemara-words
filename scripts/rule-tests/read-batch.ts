@@ -223,4 +223,43 @@ async function collect() {
   console.log(`collected: ${ok} jobs ok, ${bad} failed, ${Object.keys(answers).length} places answered, cost $${cost.toFixed(2)}`);
 }
 
-(ACT === 'submit' ? submit() : collect()).catch((e) => { console.error(e); process.exit(1); });
+// READ_BATCH=direct (owner 28 Dec 2026, when the batch queue is too slow): cancels the waiting batch, keeps every answer it already gave (they are paid),
+// then reads the rest with the normal service at the normal price (twice the batch price). Same prompts, same cap.
+async function direct() {
+  const last: State | null = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : null;
+  if (last && !last.collected) {
+    const url = `https://api.anthropic.com/v1/messages/batches/${last.id}`;
+    let b = (await (await api(url)).json()) as { processing_status: string };
+    if (b.processing_status === 'in_progress') { await api(`${url}/cancel`, { method: 'POST' }); console.log(`batch ${last.id}: cancel asked`); }
+    for (let t = 0; t < 40 && b.processing_status !== 'ended'; t++) { await new Promise((s) => setTimeout(s, 10000)); b = (await (await api(url)).json()) as { processing_status: string }; }
+    if (b.processing_status !== 'ended') throw new Error(`batch ${last.id} is still ${b.processing_status}: nothing sent`);
+    await collect();
+  }
+  const now: { costUSD: number } = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { costUSD: 0 };
+  const start = now.costUSD || 0, todo = jobs.filter((j) => j.items.some((x) => !answers[x.k]));
+  let cost = start, ok = 0, bad = 0, next = 0, busy = 0;
+  console.log(`direct: ${todo.length} jobs to read, spent $${start.toFixed(2)} of cap $${CAP}`);
+  const worker = async () => {
+    while (next < todo.length) {
+      const j = todo[next++], w = worst(j) * 2;
+      if (cost + busy + w > CAP) { bad++; continue; }
+      busy += w;
+      try {
+        const m = (await (await api('https://api.anthropic.com/v1/messages', { method: 'POST', body: JSON.stringify({ model: MODEL, max_tokens: MAXTOK, output_config: { effort: EFFORT }, messages: [{ role: 'user', content: promptOf(j) }] }) })).json()) as { content: { text?: string }[]; usage: { input_tokens: number; output_tokens: number } };
+        cost += (m.usage.input_tokens * price[0] + m.usage.output_tokens * price[1]) / 1e6;
+        const got = parse(m.content.map((c) => c.text ?? '').join(''));
+        for (const x of j.items) answers[x.k] = [null, got.get(x.k) ?? null];
+        ok++;
+      } catch (e) { bad++; console.log(`job ${j.id}: ${(e as Error).message.slice(0, 200)}`); }
+      busy -= w;
+    }
+  };
+  const at = new Date().toISOString();
+  await Promise.all(Array.from({ length: 6 }, worker));
+  save(cost, { direct: true });
+  const before: State | null = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : null;
+  fs.writeFileSync(STATE, JSON.stringify({ id: 'direct', submitted: at, model: MODEL, effort: EFFORT, jobs: ok, places: todo.reduce((n, j) => n + j.items.length, 0), collected: new Date().toISOString(), cost: +(cost - start).toFixed(4), succeeded: ok, failed: bad, earlier: before ? [{ ...before, earlier: undefined }, ...(before.earlier ?? [])] : [] }));
+  console.log(`direct: ${ok} jobs ok, ${bad} not read, cost $${(cost - start).toFixed(4)}`);
+}
+
+(ACT === 'submit' ? submit() : ACT === 'direct' ? direct() : collect()).catch((e) => { console.error(e); process.exit(1); });
