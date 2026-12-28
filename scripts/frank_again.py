@@ -11,15 +11,20 @@ Env: ANTHROPIC_API_KEY, PRIVATE_DIR, FRANK_PAGES ("again:1-266"), JUDGE_MODEL, C
 import base64, io, json, os, re, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 os.environ['FRANK_PAGES'] = os.environ.get('FRANK_PAGES', '1-266').replace('again:', '')
-DIRECT = os.environ['FRANK_PAGES'].startswith('direct:') or bool(os.environ.get('FRANK_DIRECT')); os.environ['FRANK_PAGES'] = os.environ['FRANK_PAGES'].replace('direct:', '')
+THIRD = os.environ['FRANK_PAGES'] == 'third'      # another model reads, blind, the columns listed in results/process/frank-third.txt
+if THIRD:
+    os.environ['FRANK_PAGES'] = '1-266'
+DIRECT = os.environ['FRANK_PAGES'].startswith('direct:') or bool(os.environ.get('FRANK_DIRECT')) or THIRD; os.environ['FRANK_PAGES'] = os.environ['FRANK_PAGES'].replace('direct:', '')
 import frank_index as F
 from PIL import Image
 
-OUT = os.path.join(F.PRIVATE, 'frank', 'again.json')
+OUT = os.path.join(F.PRIVATE, 'frank', 'again-c.json' if THIRD else 'again.json')
+MODEL = F.MODEL if THIRD else F.JUDGE
+ONLY = set(open(os.path.join(F.PRIVATE, 'results', 'process', 'frank-third.txt')).read().split(',')) if THIRD else None
 CAP = float(os.environ.get('CAP_USD') or 30)
 API = 'https://api.anthropic.com/v1/messages'
 HEAD = {'x-api-key': F.KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json'}
-IN, OUTP = 4 / 1e6, 20 / 1e6          # Opus 5.5, normal price; a batch costs half
+IN, OUTP = (2 / 1e6, 10 / 1e6) if 'sonnet' in MODEL else (4 / 1e6, 20 / 1e6)          # normal price; a batch costs half
 WIDTH, STRIP, LAP = 900, 1150, 170    # pixels after scaling
 
 PROMPT = """These images are ONE printed column of Frank, "The Practical Talmud Dictionary", cut into strips from top to bottom. The strips overlap a little, so a few lines appear twice.
@@ -52,7 +57,7 @@ def parts(p, col):
 
 
 def params(p, col):
-    return {'model': F.JUDGE, 'max_tokens': 16000, 'output_config': {'effort': 'low'}, 'messages': [{'role': 'user', 'content': parts(p, col)}]}
+    return {'model': MODEL, 'max_tokens': 16000, 'output_config': {'effort': 'low'}, 'messages': [{'role': 'user', 'content': parts(p, col)}]}
 
 
 def call(url, body=None, raw=False):
@@ -104,7 +109,7 @@ def main():
 
     collect(1)
     wait = {k for b in S['batches'] if not b.get('done') for k in b['keys']}
-    todo = [(p, c) for p in F.page_range() for c in (0, 1) if os.path.exists(os.path.join(F.HIRES_DIR, f'p{p:03d}.png')) and f'{p}|{c}' not in S['pages'] and f'{p}|{c}' not in wait]
+    todo = [(p, c) for p in F.page_range() for c in (0, 1) if os.path.exists(os.path.join(F.HIRES_DIR, f'p{p:03d}.png')) and f'{p}|{c}' not in S['pages'] and f'{p}|{c}' not in wait and (ONLY is None or f'{p}|{c}' in ONLY)]
     F.log('columns to read', len(todo), 'cost so far', S['costUSD'])
     if DIRECT:
         with ThreadPoolExecutor(8) as ex:
