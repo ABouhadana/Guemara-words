@@ -237,14 +237,14 @@ async function direct() {
   }
   const now: { costUSD: number } = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { costUSD: 0 };
   const start = now.costUSD || 0, todo = jobs.filter((j) => j.items.some((x) => !answers[x.k]));
-  let cost = start, ok = 0, bad = 0, next = 0, busy = 0;
+  let cost = start, ok = 0, bad = 0, next = 0, busy = 0, run = 0;
   console.log(`direct: ${todo.length} jobs to read, spent $${start.toFixed(2)} of cap $${CAP}`);
   const worker = async () => {
     while (next < todo.length) {
       const j = todo[next++], w = worst(j) * 2;
-      while (busy > 0 && cost + busy + w > CAP) await new Promise((s) => setTimeout(s, 300));   // 29 Dec: wait for the reserve of the running jobs, do not skip
+      while (run > 0 && cost + busy + w > CAP) await new Promise((s) => setTimeout(s, 300));   // 29 Dec: wait for the reserve of the running jobs, do not skip
       if (cost + busy + w > CAP) { bad++; continue; }
-      busy += w;
+      busy += w; run++;
       try {
         const m = (await (await api('https://api.anthropic.com/v1/messages', { method: 'POST', body: JSON.stringify({ model: MODEL, max_tokens: MAXTOK, output_config: { effort: EFFORT }, messages: [{ role: 'user', content: promptOf(j) }] }) })).json()) as { content: { text?: string }[]; usage: { input_tokens: number; output_tokens: number } };
         cost += (m.usage.input_tokens * price[0] + m.usage.output_tokens * price[1]) / 1e6;
@@ -252,7 +252,7 @@ async function direct() {
         for (const x of j.items) answers[x.k] = [null, got.get(x.k) ?? null];
         ok++;
       } catch (e) { bad++; console.log(`job ${j.id}: ${(e as Error).message.slice(0, 200)}`); }
-      busy -= w;
+      busy = --run ? busy - w : 0;
     }
   };
   const at = new Date().toISOString();
