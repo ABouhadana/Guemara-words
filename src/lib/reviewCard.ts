@@ -13,7 +13,7 @@ export type RSentence = { he: [string, string, string]; en: [string, string, str
 export type Meaning = {
   id: string; en: string; fr?: string; count: number; found?: number; role: 'main' | 'kept' | 'off'; why?: string;
   sen: string[]; // the sentences students see, the first one first
-  words?: { en: string; by: string[] }[]; // other words proposed for the main meaning
+  words?: { en: string; by: string | string[] }[]; // other words proposed for the main meaning
   dict?: [string, string][]; // dictionaries: name, what it says
   unsure?: boolean; // no confirmed sentence: `sen` is only what was found, students do not see it
   note?: string; own?: boolean;
@@ -44,7 +44,7 @@ export type RCard = {
   n: string; he: string; lang?: Lang; rashi?: boolean; also?: string[]; example?: boolean;
   today?: string; // the main meaning on the card of today (his words)
   meanings: Meaning[]; sent: Record<string, RSentence>; boxes: Box[]; info: InfoLine[]; links?: Link[];
-  spelling?: { before: Piece[]; beforeN: number | string; now: Piece[]; nowN: number | string; why: string }; result?: Block[];
+  spelling?: { before: Piece[] | string; beforeN: number | string; now: Piece[] | string; nowN: number | string; why: string }; result?: Block[];
   places: Record<string, number>;
 };
 export type PlacesFile = { m: Record<string, string[]>; t: Record<string, RSentence> };

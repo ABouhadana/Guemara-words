@@ -23,6 +23,11 @@ type Props = {
   onConfirm: (final: unknown, edit: Edit) => void; onNext: () => void; onOpen: (n: string) => void; onGeneral: () => void;
 };
 
+type Piece = import('../lib/general').Piece;
+const SOURCES = ['Steinsaltz', 'Soncino', 'ArtScroll', 'Goldschmidt', 'Jastrow', 'CAL', 'Frank'];
+/** Who writes the word: a list, or one text "Steinsaltz, Soncino" (a sentence, such as "A suggestion of the AI ...", stays whole). */
+const bySources = (by: string | string[]) => { const l = Array.isArray(by) ? by : by.split(', '); return l.every((x) => SOURCES.includes(x)) ? l : [Array.isArray(by) ? by.join(', ') : by]; };
+
 export default function ReviewCard({ row, answer, readOnly, top, after, notkept, onConfirm, onNext, onOpen, onGeneral, reviewed }: Props) {
   const [card, setCard_] = useState<RCard | null | undefined>(undefined);
   const [err, setErr] = useState('');
@@ -62,6 +67,7 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
   const [places, setPlaces] = useState<string | null>(null);
   const [passage, setPassage] = useState<{ id: string; i: number } | null>(null);
   const [source, setSource] = useState<{ src: SourceWords | ['dict', string, string]; p: string } | null>(null);
+  const [allWords, setAllWords] = useState(false); // the long list of other words is closed at first
   const [legend, setLegend] = useState(false);
   const [adding, setAdding] = useState(false);
   const [links, setLinks] = useState(false);
@@ -166,7 +172,7 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
           {!!c.spelling && (
             <View style={r.blue}>
               <Text style={{ fontSize: 15, lineHeight: 21, fontWeight: '700', color: C.accent }}>{e.oldSpelling ? 'The old spelling is back' : 'We changed the spelling of this word'}</Text>
-              {([['Before', c.spelling.before, c.spelling.beforeN], ['Now', c.spelling.now, c.spelling.nowN]] as const).map(([t, x, n]) => (
+              {([['Before', [c.spelling.before].flat() as Piece[], c.spelling.beforeN], ['Now', [c.spelling.now].flat() as Piece[], c.spelling.nowN]] as const).map(([t, x, n]) => (
                 <View key={t} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={r.t}><Text style={{ fontWeight: '700' }}>{t}</Text> · {typeof n === 'string' ? n : plural(n, 'time')} in the Gemara</Text><Pieces t={x} rtl style={{ fontSize: 22, lineHeight: 32 }} /></View>
               ))}
               <Text style={r.t}>{e.oldSpelling ? 'We prepare the card again with it. It then comes back to you.' : c.spelling.why}</Text>
@@ -221,9 +227,14 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
                   </Choice>
                 );
               })()}
-              {(cur?.words ?? []).filter((x) => x.en !== m.en || e.word === x.en).map((x) => (
+              {(cur?.words ?? []).filter((x) => x.en !== m.en).length > 2 && !e.word && (
+                <Pressable onPress={() => setAllWords(!allWords)} accessibilityRole="button" accessibilityState={{ expanded: allWords }} style={{ minHeight: 44, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
+                  <Text style={{ fontSize: 14, fontWeight: '600', color: C.accent, flexShrink: 1 }}>Other words in the translations ({cur!.words!.filter((x) => x.en !== m.en).length})</Text><Text style={{ fontSize: 14, color: C.accent }}>{allWords ? '▴' : '▾'}</Text>
+                </Pressable>
+              )}
+              {(cur?.words ?? []).filter((x) => x.en !== m.en || e.word === x.en).filter((x, _, l) => l.length <= 2 || allWords || e.word === x.en).map((x) => (
                 <Choice key={x.en} on={!e.ownOn && e.word === x.en} disabled={readOnly} name={x.en} onPress={() => { put({ ownOn: false, word: x.en, fits: {} }); setAt(0); }}>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>{x.by.map((y) => <SrcBadge key={y} name={y} tone="alt" />)}</View>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>{bySources(x.by).map((y) => SOURCES.includes(y) ? <SrcBadge key={y} name={y} tone="alt" /> : <Text key={y} style={{ fontSize: 13, color: C.muted, flexShrink: 1 }}>{y}</Text>)}</View>
                   <Text style={{ fontSize: 17, lineHeight: 23, fontWeight: '700', color: C.inkSoft }}>{x.en}</Text>
                 </Choice>
               ))}
