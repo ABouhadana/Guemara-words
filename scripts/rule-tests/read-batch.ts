@@ -242,6 +242,7 @@ async function direct() {
   const worker = async () => {
     while (next < todo.length) {
       const j = todo[next++], w = worst(j) * 2;
+      while (busy > 0 && cost + busy + w > CAP) await new Promise((s) => setTimeout(s, 300));   // 29 Dec: wait for the reserve of the running jobs, do not skip
       if (cost + busy + w > CAP) { bad++; continue; }
       busy += w;
       try {
