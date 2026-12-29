@@ -12,6 +12,7 @@ import type { WordEntry } from './words';
 import type { Source } from './sefaria';
 import { altOf, type AltMeaning } from './meanings';
 export { altOf, type AltMeaning } from './meanings';
+import { hiddenCard, hiddenOther, isRav, loadStudentCards, studentNow, type StudentCard } from './studentCards';
 
 export type LexWord = { n: number; level: number; series: number; theme: string; he: string; en: string; fr: string };
 export const LEXICON: LexWord[] = (LEX as { words: LexWord[] }).words;
@@ -27,7 +28,7 @@ export const lexN = (id: string) => Number(id.slice(3));
 export const lexTerm = (w: LexWord) => w.he.replace(/[?!]/g, '').trim();
 
 // ---------- places in the Bavli (prepared once) ----------
-export type LexContext = { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: string; gloss?: string | null; share?: number };
+export type LexContext = { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: string; gloss?: string | null; share?: number; meaning?: string };
 export type LexInfo = {
   count: number; tractates: number; vowels: 'same' | 'differs' | 'unknown'; sefariaForm?: string; contexts: LexContext[];
   gemaraForm?: string; // the Lexique word is not in the Bavli as written: the form the Gemara uses (owner, 2026-12-14)
@@ -55,6 +56,7 @@ let infoP: Promise<Record<string, LexInfo>> | null = null;
 export function lexInfo(): Promise<Record<string, LexInfo>> {
   if (!infoP) {
     infoP = (async () => {
+      await loadStudentCards();
       const fresh = await fetchJSON<{ updated: string; words: Record<string, LexInfo> }>(`${PREPARED_BASE}/lexicon.json`, 30000);
       if (fresh?.words) {
         await setJSON('prep:lexicon', fresh.words);
@@ -312,12 +314,16 @@ export function validatedMeanings(w: LexWord, d?: LexDecision): string[] {
  * 2026-12-13): null otherwise. The confirmed meaning is the meaning; kept alternate meanings come with their sentence.
  */
 export function lexEntry(w: LexWord, info: LexInfo | undefined, d?: LexDecision): WordEntry | null {
+  if (hiddenCard(w.n, d?.date)) return null; // until the Rav answers
+  const by = d && isDecided(w, d) ? { by: d.by, date: d.date, ...(d.status === 'changed' ? { set: true, was: w.en } : {}) } : undefined;
+  const fresh = studentNow(w.n, by);
+  if (fresh !== undefined) return fresh && studentEntry(lexId(w.n), fresh, w.n);
   const c = info?.contexts[0];
   if (!c || !isDecided(w, d)) return null;
   const changed = d!.status === 'changed' && !!d!.meaning;
   const meaningEn = changed ? d!.meaning! : w.en;
   const F = info?.fr;
-  const alts = (d!.extras ?? []).map(altOf).filter((x): x is AltMeaning => !!x).slice(0, 2)
+  const alts = (d!.extras ?? []).map(altOf).filter((x): x is AltMeaning => !!x && !hiddenOther(w.n, x.text, d!.date)) // no limit of 2 (item C2)
     .map((a) => ({ ...a, fr: a.fr || F?.alt?.[a.text], ...(a.note && F?.note?.[a.text] ? { noteFr: F.note[a.text] } : {}) }));
   const mainFr = changed ? d!.mainFr || F?.main || '' : d?.mainFr || w.fr; // reviewer may take the French check's suggestion
   const noteFr = mainNoteFrOf(d!.mainNote, info);
@@ -341,10 +347,33 @@ export function lexEntry(w: LexWord, info: LexInfo | undefined, d?: LexDecision)
     reviewed: 'right' as const,
     mark: 'reviewed',
     coreN: w.n,
+    ...(isRav(by?.by) ? { rav: by } : {}),
+    ...(sameMeaning(info!.contexts)),
     ...(alts.length ? { alts } : {}),
     // the card's own note is private to reviewers (owner, 2026-12-14): not passed to the Learn/Test cards
     ...(mainNoteOf(d!.mainNote, info) ? { mainNote: mainNoteOf(d!.mainNote, info) } : {}),
     ...(noteFr ? { mainNoteFr: noteFr } : {}),
+  };
+}
+
+/** The other prepared places with exactly the meaning of the card's own sentence (a place of another meaning is never shown under it). */
+function sameMeaning(list: LexContext[]): { examples?: WordEntry['examples'] } {
+  const own = list[0];
+  const same = list.filter((x, i) => !i || (!!own.meaning && x.meaning === own.meaning && !!x.he));
+  return same.length > 1 ? { examples: same.map((x) => ({ ref: x.ref, he: x.he, hlStart: x.hlStart, hlEnd: x.hlEnd, enHtml: x.enHtml })) } : {};
+}
+
+/** A new card (after the new process) in the form every screen uses: Learn, Test, search. */
+export function studentEntry(id: string, c: StudentCard, coreN?: number): WordEntry {
+  const [m, ...others] = c.meanings;
+  const x = m.sen[0];
+  return {
+    id, kind: 'master', he: c.he, lang: c.lang,
+    ref: x.ref, sentenceHe: x.he, hlStart: x.hlStart, hlEnd: x.hlEnd, sentenceEnHtml: x.enHtml, sentenceEn: x.enHtml.replace(/<[^>]+>/g, ''), line: x.line,
+    meaningEn: m.en, meaningFr: m.fr ?? '', sentenceFr: '', acceptedEn: variants(m.en), acceptedFr: m.fr ? variants(m.fr) : [],
+    source: SOURCE, v: 4, reviewed: 'right', mark: 'reviewed', ...(coreN != null ? { coreN } : {}),
+    examples: m.sen, mainNote: m.note, info: c.info, links: c.links, rav: c.rav, rashi: c.rashi, alsoWritten: c.also, abbr: c.abbr, daf: c.daf, frNotChecked: c.frNotChecked,
+    ...(others.length ? { alts: others.map((a) => ({ text: a.en, fr: a.fr, note: a.note, ref: a.sen[0].ref, he: a.sen[0].he, hlStart: a.sen[0].hlStart, hlEnd: a.sen[0].hlEnd, enHtml: a.sen[0].enHtml, examples: a.sen })) } : {}),
   };
 }
 

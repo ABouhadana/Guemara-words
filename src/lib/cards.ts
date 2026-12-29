@@ -154,3 +154,7 @@ export function choose(s: Pick<Store, 'answers' | 'skipped' | 'view'>, list: Car
     countM: (k: Mark) => pool.filter((c) => isM(k, c) && okF(c)).length,
   };
 }
+
+/** What is known now, for the students' cards (src/lib/studentCards.ts). */
+export const answersNow = () => store.answers;
+export const rowNow = () => store.list ?? [];

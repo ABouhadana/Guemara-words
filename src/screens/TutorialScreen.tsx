@@ -42,7 +42,7 @@ const STEPS: Step[] = [
     'If none fits, type your own. When the meaning changes, “Why was it wrong?” (private) helps improve the app.'] },
   { img: '11-other', title: 'Other meanings', text: [
     'Meanings the word has elsewhere in the Bavli. Tap the reference to see that sentence.',
-    'Keep up to 2. A kept meaning is taught and tested, in its own sentence.'] },
+    'A kept meaning is taught and tested, in its own sentence.'] },
   { img: '12-add-meaning', title: '+ Add another meaning', text: [
     'Type the meaning, then choose its sentence: a suggested place, or any daf where the word appears.',
     'A sentence is required, so learners always see the meaning in context.'] },

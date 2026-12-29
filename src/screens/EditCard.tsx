@@ -21,7 +21,6 @@ type Pick = { kind: 'proposed' } | { kind: 'same'; i: number } | { kind: 'own' }
 export type Saved = { decisions?: LexDecisions; reviews?: Reviews };
 
 const label = { fontSize: 12, textTransform: 'uppercase' as const, letterSpacing: 0.6, color: C.muted };
-const MAX_KEPT = 2;
 
 export function EditCard({ target, token, decisions, reviews, validated, info, src, ev, top, nextText, modal, onSaved, onSkip, onConfirmed }: {
   target: Target; token: string; decisions: LexDecisions; reviews: Reviews; validated: Validated;
@@ -63,7 +62,6 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
   const [places, setPlaces] = useState<{ summary: PlacesSummary; kind: 'main' | 'alt' } | null>(null);
   const [panel, setPanel] = useState<Proposal | null>(null);
   const [adding, setAdding] = useState(false);
-  const [limitMsg, setLimitMsg] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -80,8 +78,6 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
 
   const keep = (p: Proposal) => {
     if (kept.some((x) => x.text === p.text)) return setKept(kept.filter((x) => x.text !== p.text));
-    if (kept.length >= MAX_KEPT) return setLimitMsg(true);
-    setLimitMsg(false);
     setKept([...kept, p]);
   };
 
@@ -267,13 +263,12 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
           )}
         </View>
 
-        {/* other meanings: keep up to 2 (kept = tested), each with its sentence */}
+        {/* other meanings: kept = tested, each with its sentence */}
         <View style={{ backgroundColor: C.sand, borderRadius: 14, padding: 12, gap: 8 }}>
           <View style={[s.row, { justifyContent: 'space-between' }]}>
-            <Text style={[label, { color: C.sandInk, fontWeight: '700' }]}>Other meanings · keep up to 2</Text>
-            <Text style={[s.muted, { fontSize: 12 }]}>{kept.length} / {MAX_KEPT} kept · kept = tested</Text>
+            <Text style={[label, { color: C.sandInk, fontWeight: '700' }]}>Other meanings</Text>
+            <Text style={[s.muted, { fontSize: 12 }]}>{kept.length} kept · kept = tested</Text>
           </View>
-          {limitMsg && <View style={s.warnBox}><Text style={s.warnText}>Up to 2 other meanings per word. Remove one to keep this one.</Text></View>}
           {[...others, ...customs].map((p, i) => {
             const on = kept.some((x) => x.text === p.text);
             const canKeep = !!(p.ref && p.he);
@@ -316,7 +311,7 @@ export function EditCard({ target, token, decisions, reviews, validated, info, s
               </View>
             );
           })}
-          <Pressable onPress={() => (kept.length >= MAX_KEPT ? setLimitMsg(true) : setAdding(true))} style={{ alignSelf: 'flex-start', borderWidth: 1, borderStyle: 'dashed', borderColor: C.sandInk, borderRadius: 10, paddingHorizontal: 12, minHeight: 40, justifyContent: 'center' }}>
+          <Pressable onPress={() => setAdding(true)} style={{ alignSelf: 'flex-start', borderWidth: 1, borderStyle: 'dashed', borderColor: C.sandInk, borderRadius: 10, paddingHorizontal: 12, minHeight: 40, justifyContent: 'center' }}>
             <Text style={{ color: C.sandInk, fontSize: 14, fontWeight: '700' }}>+ Add another meaning</Text>
           </Pressable>
         </View>

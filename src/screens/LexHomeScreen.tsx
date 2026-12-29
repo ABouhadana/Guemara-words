@@ -32,7 +32,7 @@ type Item = {
 const appWarn = (e: WordEntry) => (e.warn ?? []).some((w) => w !== 'ctx' && w !== 'phrase');
 
 /** Verify home: search any word, progress that follows the filters, a review list built from filters, and Continue. */
-export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords, onCard }: { onReview: () => void; onOpen: (id: string) => void; onGeneral: () => void; onWords: () => void; onCard: () => void }) {
+export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords, onCard, onStudent }: { onStudent?: () => void; onReview: () => void; onOpen: (id: string) => void; onGeneral: () => void; onWords: () => void; onCard: () => void }) {
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [decisions, setDecisions] = useState<LexDecisions | null>(null);
   const [reviews, setReviews] = useState<Reviews>({});
@@ -248,6 +248,7 @@ export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords, on
           )}
         </View>
 
+        {!!onStudent && <Pressable onPress={onStudent} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#B26A00', borderRadius: 10, backgroundColor: '#FFF8EA' }}><Text style={{ fontSize: 14, fontWeight: '600', color: '#7A4A00' }}>For Alexandre: the student’s card</Text></Pressable>}
         {/* the three steps of the review: general questions, proposed words, then the cards */}
         <SaveLine state={review.state} error={review.error} />
         {review.ready && !review.data ? (

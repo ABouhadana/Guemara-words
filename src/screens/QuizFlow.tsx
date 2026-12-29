@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { AltSentence, Button, C, Card, ContextBox, EditPill, InfoDot, Loading, Phrase, StageLine, WordCard, WordTags, s } from '../components/ui';
+import { AltSentence, Button, C, Card, ContextBox, EditPill, InfoDot, Loading, Phrase, StageLine, WordTags, s } from '../components/ui';
+import { WordCard } from '../components/StudentCard';
 import {
   addHistory, Answer, getProgress, getSession, recordWith, Profile, QuizSession, QuizType, saveSession, WordProgress,
 } from '../lib/progress';
@@ -17,13 +18,12 @@ import { Target, dafView, pageOfRef, validatedIndex } from '../lib/edit';
 import { preparedPage } from '../lib/prepared';
 import type { WordEntry } from '../lib/words';
 import { EditCard, Saved } from './EditCard';
-import { DictionarySheet } from './LexPanels';
 
 type Phase = 'loading' | 'error' | 'lesson' | 'question' | 'feedback' | 'results';
 type Last = Answer & { other?: string | null; part: number };
 type EditData = { decisions: LexDecisions; reviews: Reviews; info: Record<string, LexInfo>; sources: Record<string, LexSources>; evidence: Record<string, LexEvidence> };
 
-const LETTERS = ['A', 'B', 'C'];
+const LETTERS = 'ABCDEFGHIJKLMNOP'.split(''); // no limit of 2 other meanings
 
 export default function QuizFlow({ profile, type, onExit }: { profile: Profile; type: QuizType; onExit: () => void }) {
   const [phase, setPhase] = useState<Phase>('loading');
@@ -34,8 +34,6 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
   const [study, setStudy] = useState<Study | null>(null);
   const [progress, setProgress] = useState<Record<string, WordProgress>>({});
   const [editor, setEditor] = useState<string | null>(null);
-  const [evidence, setEvidence] = useState<Record<string, LexEvidence>>({});
-  const [dict, setDict] = useState<WordEntry | null>(null);
   const [lessonIdx, setLessonIdx] = useState(0);
   const [qIdx, setQIdx] = useState(0);
   const [typed, setTyped] = useState('');
@@ -52,7 +50,6 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
       setStudy(st);
       setProgress(prog);
       setEditor(ed);
-      if (type === 'core') lexEvidence().then(setEvidence).catch(() => undefined);
       let sess = forceNew ? null : await getSession(profile.id, type);
       if (sess && sess.pageRef !== `${profile.page.tractate} ${profile.page.daf}` && !sess.answers.length) sess = null;
       if (sess && (!sess.modes || !sess.asks)) sess = null; // prepared before the new rules
@@ -94,10 +91,6 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
   const askOf = (e: WordEntry): Ask => sess.asks?.[e.id] ?? { part: 0 };
   const modeOf = (e: WordEntry): Mode => sess.modes?.[e.id] ?? 'mcq';
   const title = type === 'daf' ? `This daf · ${sess.pageRef}` : 'Core vocabulary';
-  const dictFor = (e: WordEntry) => {
-    const ev = e.coreN != null && e.kind === 'master' ? evidence[e.coreN] : undefined;
-    return ev && (ev.frank?.length || ev.jas) ? () => setDict(e) : undefined;
-  };
 
   // ---------- ✎ Edit (editor mode): the same edit card, then back to the same place ----------
   const openEdit = async (e: WordEntry) => {
@@ -159,7 +152,6 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
       </View>
     </Modal>
   ) : null;
-  const dictSheet = dict && dict.coreN != null && evidence[dict.coreN] ? <DictionarySheet ev={evidence[dict.coreN]} word={dict.he} onClose={() => setDict(null)} /> : null;
 
   // ---------- lesson: only the new words ----------
   if (phase === 'lesson') {
@@ -177,7 +169,7 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
         <Text style={s.muted}>
           Lesson · new word {lessonIdx + 1} / {lesson.length} · {e.kind === 'master' ? '★ Core' : 'daf term'}
         </Text>
-        <WordCard key={e.id} e={e} frDefault={!!profile.showFr} onEdit={editor ? () => openEdit(e) : undefined} dictionary={dictFor(e)} />
+        <WordCard key={e.id} e={e} frDefault={!!profile.showFr} onEdit={editor ? () => openEdit(e) : undefined} />
         <View style={[s.row, { gap: 8 }]}>
           <Button title="‹ Previous" kind="secondary" disabled={lessonIdx === 0} onPress={() => go(lessonIdx - 1)} style={{ flex: 1 }} />
           <Button
@@ -199,7 +191,6 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
           </Text>
         )}
         {editModal}
-        {dictSheet}
       </ScrollView>
     );
   }
@@ -403,7 +394,7 @@ export default function QuizFlow({ profile, type, onExit }: { profile: Profile; 
         {isCheck ? (
           (last.parts ?? []).map((v, k) => {
             const x = partEntry(e, k);
-            const answered = last.answer.split(' · ')[k]?.replace(/^[A-C]: /, '') ?? '';
+            const answered = last.answer.split(' · ')[k]?.replace(/^[A-P]: /, '') ?? '';
             return (
               <Card key={k}>
                 <View style={[s.row, { alignItems: 'flex-start', gap: 8 }]}>

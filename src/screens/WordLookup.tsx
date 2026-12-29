@@ -2,7 +2,9 @@
 // a result opens on the learning card, alone, without counting as a test. Editors get the ✎ Edit pill on the card.
 import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { C, Card, WordCard, cap, s } from '../components/ui';
+import { C, Card, cap, s } from '../components/ui';
+import { WordCard } from '../components/StudentCard';
+import { hiddenCard } from '../lib/studentCards';
 import {
   LEXICON, LEX_BY_N, LexDecisions, LexEvidence, LexInfo, LexSources, isDecided, lexEntry, lexEvidence, lexInfo, lexSources, loadDecisions,
 } from '../lib/lexicon';
@@ -12,7 +14,6 @@ import { preparedPage } from '../lib/prepared';
 import { normWord } from '../lib/hebrew';
 import type { WordEntry } from '../lib/words';
 import { EditCard, Saved } from './EditCard';
-import { DictionarySheet } from './LexPanels';
 
 type Data = { decisions: LexDecisions; reviews: Reviews; info: Record<string, LexInfo> };
 type Hit = { id: string; kind: 'core' | 'daf'; he: string; en: string; reviewed: boolean; n?: number; ref?: string; raw?: WordEntry };
@@ -27,7 +28,7 @@ function coreCard(n: number, d: Data): WordEntry | null {
   const done = lexEntry(w, d.info[n], d.decisions[n]);
   if (done) return done;
   const raw = lexEntry(w, d.info[n], { status: 'confirmed', checked: w.en, date: '' });
-  return raw ? { ...raw, reviewed: undefined, mark: 'unreviewed', alts: undefined } : null;
+  return raw ? { ...raw, reviewed: undefined, mark: 'unreviewed', alts: undefined, rav: undefined } : null;
 }
 
 export default function WordLookup() {
@@ -36,9 +37,7 @@ export default function WordLookup() {
   const [data, setData] = useState<Data | null>(null);
   const [catalog, setCatalog] = useState<DafTerm[] | null>(null);
   const [editor, setEditor] = useState<string | null>(null);
-  const [evidence, setEvidence] = useState<Record<string, LexEvidence>>({});
   const [card, setCard] = useState<{ hit: Hit; e: WordEntry } | null>(null);
-  const [dict, setDict] = useState(false);
   const [editing, setEditing] = useState<{ target: Target; data: EditData } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -47,13 +46,12 @@ export default function WordLookup() {
     if (!want || data) return;
     Promise.all([loadDecisions(), loadReviews(), lexInfo()]).then(([decisions, reviews, info]) => setData({ decisions, reviews, info })).catch(() => undefined);
     dafCatalog().then(setCatalog).catch(() => setCatalog([]));
-    lexEvidence().then(setEvidence).catch(() => undefined);
   }, [want, data]);
 
   const validated = useMemo(() => (data ? validatedIndex(data.decisions, data.reviews) : new Map()), [data]);
   const hits: Hit[] = useMemo(() => {
     if (!data) return [];
-    const core = LEXICON.map((w) => {
+    const core = LEXICON.filter((w) => !hiddenCard(w.n, data.decisions[w.n]?.date)).map((w) => {
       const d = data.decisions[w.n];
       const reviewed = isDecided(w, d);
       return { id: `lx:${w.n}`, kind: 'core' as const, he: w.he, en: reviewed && d!.status === 'changed' && d!.meaning ? d!.meaning : w.en, reviewed, n: w.n };
@@ -146,11 +144,9 @@ export default function WordLookup() {
               {card.hit.kind === 'core' && !card.hit.reviewed && (
                 <Text style={[s.muted, { fontSize: 13, marginBottom: 8 }]}>Not reviewed yet: the meaning is the Lexique’s.</Text>
               )}
-              <WordCard key={card.e.id + card.e.meaningEn} e={card.e} onEdit={editor ? openEdit : undefined}
-                dictionary={card.e.coreN != null && card.hit.kind === 'core' && (evidence[card.e.coreN]?.frank?.length || evidence[card.e.coreN]?.jas) ? () => setDict(true) : undefined} />
+              <WordCard key={card.e.id + card.e.meaningEn} e={card.e} onEdit={editor ? openEdit : undefined} />
               {busy && <Text style={[s.muted, { textAlign: 'center' }]}>Opening the edit card…</Text>}
             </ScrollView>
-            {dict && card.e.coreN != null && evidence[card.e.coreN] && <DictionarySheet ev={evidence[card.e.coreN]} word={card.e.he} onClose={() => setDict(false)} />}
             {editing && editor && (
               <Modal visible animationType="slide" onRequestClose={closeEdit}>
                 <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: Platform.OS === 'ios' ? 44 : 0 }}>

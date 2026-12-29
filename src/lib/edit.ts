@@ -9,6 +9,7 @@ import {
 } from './lexicon';
 import { ReviewEntry, Reviews, applyReview, reviewKey, saveReview, stillValid } from './corrections';
 import { preparedIndex, preparedPage } from './prepared';
+import { isRav } from './settings';
 import type { WordEntry } from './words';
 
 /** What is being edited. */
@@ -102,7 +103,7 @@ export type Confirmation = {
 };
 
 export async function confirmCard(token: string, t: Target, c: Confirmation): Promise<{ decisions?: LexDecisions; reviews?: Reviews }> {
-  const extras = c.extras.slice(0, 2).map((p) => clean({ ...p }));
+  const extras = c.extras.map((p) => clean({ ...p }));
   if (t.kind === 'core') {
     const w = LEX_BY_N.get(t.n)!;
     const same = c.chosen === w.en;
@@ -164,18 +165,18 @@ const sameMeaning = (a: string, b: string) => {
 };
 
 /** Validated meanings by word (normalized letters), from Core and from reviewed daf terms. */
-export type Validated = Map<string, { meanings: string[]; via: string; coreN?: number }[]>;
+export type Validated = Map<string, { meanings: string[]; via: string; coreN?: number; rav?: boolean }[]>;
 export function validatedIndex(decisions: LexDecisions, reviews: Reviews): Validated {
   const idx: Validated = new Map();
-  const add = (k: string, v: { meanings: string[]; via: string; coreN?: number }) => {
+  const add = (k: string, v: { meanings: string[]; via: string; coreN?: number; rav?: boolean }) => {
     if (!k || !v.meanings.length) return;
     idx.set(k, [...(idx.get(k) ?? []), v]);
   };
-  for (const w of LEXICON) add(normWord(lexTerm(w)), { meanings: validatedMeanings(w, decisions[w.n]), via: `Core N° ${w.n}`, coreN: w.n });
+  for (const w of LEXICON) add(normWord(lexTerm(w)), { meanings: validatedMeanings(w, decisions[w.n]), via: `Core N° ${w.n}`, coreN: w.n, rav: isRav(decisions[w.n]?.by) });
   for (const [key, r] of Object.entries(reviews)) {
     if (r.verdict === 'draft' || !r.he) continue;
     const ref = key.split('@')[1] ?? r.ref;
-    add(normWord(r.he), { meanings: [r.verdict === 'right' || !r.meaning ? r.checked : r.meaning, ...(r.extras ?? []).map((x) => x.text)], via: pageOfRef(ref) });
+    add(normWord(r.he), { meanings: [r.verdict === 'right' || !r.meaning ? r.checked : r.meaning, ...(r.extras ?? []).map((x) => x.text)], via: pageOfRef(ref), rav: isRav(r.by) });
   }
   return idx;
 }
@@ -195,7 +196,7 @@ export function dafView(e: WordEntry, reviews: Reviews, validated: Validated): W
   for (const v of validated.get(normWord(e.he)) ?? []) {
     if (v.via === here) continue;
     const m = v.meanings.find((x) => sameMeaning(x, e.meaningEn));
-    if (m) return { ...e, meaningEn: m, sefariaEn: e.meaningEn, mark: 'reviewed', via: v.via, ...(v.coreN ? { coreN: v.coreN } : {}) };
+    if (m) return { ...e, meaningEn: m, sefariaEn: e.meaningEn, mark: 'reviewed', via: v.via, ...(v.rav ? { rav: {} } : {}), ...(v.coreN ? { coreN: v.coreN } : {}) };
   }
   return { ...e, mark: 'unreviewed' };
 }

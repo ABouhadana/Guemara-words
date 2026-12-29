@@ -65,7 +65,15 @@ export type WordEntry = {
   coreN?: number; // the Core word (Lexique N°) this card is, or matches on the daf
   abbr?: string; // abbreviation of the word (מ״ט), shown in a quiet line under the word
   alsoWritten?: string; // another spelling, shown in the same quiet line
-  more?: { label: string; he?: string; text: string }[]; // rows of the card's More sheet (same meaning, don't confuse, root…)
+  // the student's card of 29 Dec 2026 (src/components/StudentCard.tsx)
+  examples?: import('./studentCards').StudentSentence[]; // every sentence of this meaning, the card's own sentence first
+  info?: import('../components/MoreSheet').MoreLine[]; // the lines behind the i
+  links?: import('./studentCards').StudentLink[]; // linked cards
+  rav?: import('./studentCards').RavMark; // R. Jessurun confirmed or set this meaning
+  line?: string; // "In the context of this phrase: …"
+  daf?: string; // the daf this card is learned on
+  rashi?: boolean; // used mostly in Rashi and Tosafot
+  frNotChecked?: boolean; // its French was never checked: not shown
 };
 
 export type Located = { segment: Segment; match: Match; source: Source };

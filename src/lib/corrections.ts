@@ -2,7 +2,7 @@
 // authoritative for every user. They live in the repository (public/data/corrections.json): everyone reads them,
 // only the editor (a GitHub token with write access to the repository, entered on each of his devices) writes them.
 import { getJSON, setJSON } from './storage';
-import { PREVIEW, loadSettings, reviewerName } from './settings';
+import { PREVIEW, isRav, loadSettings, reviewerName } from './settings';
 import type { WordEntry } from './words';
 import { altOf, type AltMeaning } from './meanings';
 
@@ -90,10 +90,11 @@ export const isReviewed = (e: WordEntry, r?: ReviewEntry) => stillValid(e, r);
 export function applyReview(e: WordEntry, r?: ReviewEntry): WordEntry {
   if (!r || !stillValid(e, r)) return e;
   const keepWarn = e.warn?.filter((w) => w === 'phrase' || w === 'ctx');
-  const alts = (r.extras ?? []).map(altOf).filter((x): x is AltMeaning => !!x).slice(0, 2);
+  const alts = (r.extras ?? []).map(altOf).filter((x): x is AltMeaning => !!x);
   const extra = {
     mark: 'reviewed' as const,
     ...(alts.length ? { alts } : {}),
+    ...(isRav(r.by) ? { rav: { date: r.date, ...(r.verdict !== 'right' && r.meaning && r.meaning !== e.meaningEn ? { set: true, was: e.meaningEn } : {}) } } : {}),
     // the card's own note is private to reviewers (owner, 2026-12-14): not passed to the Learn/Test cards
     ...(r.mainNote ? { mainNote: r.mainNote } : {}),
   };

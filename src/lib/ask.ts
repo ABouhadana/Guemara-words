@@ -17,7 +17,7 @@ export function partEntry(e: WordEntry, part: number): WordEntry {
     ref: a.ref, sentenceHe: a.he, hlStart: a.hlStart, hlEnd: a.hlEnd, sentenceEnHtml: a.enHtml, sentenceEn: a.enHtml.replace(/<[^>]+>/g, ''),
     sentenceFr: '', sentenceFrHtml: undefined, phraseStart: undefined, phraseEnd: undefined, phraseEnHtml: undefined, phraseFrHtml: undefined,
     meaningEn: a.text, meaningFr: a.fr ?? '', acceptedEn: variants(a.text), acceptedFr: a.fr ? variants(a.fr) : [],
-    mainNote: a.note, alts: undefined, warn: undefined, alsoEn: undefined, altEn: undefined,
+    mainNote: a.note, alts: undefined, examples: a.examples, line: a.examples?.[0]?.line, warn: undefined, alsoEn: undefined, altEn: undefined,
   };
 }
 

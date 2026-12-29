@@ -20,6 +20,7 @@ import LexHomeScreen from './src/screens/LexHomeScreen';
 import LexReviewScreen from './src/screens/LexReviewScreen';
 import GeneralQuestionsScreen from './src/screens/GeneralQuestionsScreen';
 import ReviewCardScreen from './src/screens/ReviewCardScreen';
+import StudentSamplesScreen from './src/screens/StudentSamplesScreen';
 import ProposedWordsScreen from './src/screens/ProposedWordsScreen';
 import OpeningScreen from './src/screens/OpeningScreen';
 import { archiveDaf, warmUp } from './src/lib/prepare';
@@ -31,7 +32,7 @@ import { resetAllOnce } from './src/lib/progress';
 loadCountedTags();
 loadReviews();
 
-type Route = 'profiles' | 'home' | 'lexReview' | 'method' | 'tutorial' | 'general' | 'words' | 'card' | Exclude<Go, 'profiles'>;
+type Route = 'profiles' | 'home' | 'lexReview' | 'method' | 'tutorial' | 'general' | 'words' | 'card' | 'student' | Exclude<Go, 'profiles'>;
 
 const TITLES: Record<Route, string> = {
   profiles: '',
@@ -53,6 +54,7 @@ const TITLES: Record<Route, string> = {
   general: '',
   words: '',
   card: '',
+  student: '',
 };
 
 export default function App() {
@@ -97,7 +99,9 @@ export default function App() {
     screen = <RulesScreen profile={profile} />;
   } else if (route === 'lexHome' || route === 'verify') {
     screen = <LexHomeScreen key={homeKey} onReview={() => { setSingle(null); setRoute('lexReview'); }} onOpen={(id) => { setSingle(id); setRoute('lexReview'); }}
-      onGeneral={() => setRoute('general')} onWords={() => setRoute('words')} onCard={() => setRoute('card')} />;
+      onGeneral={() => setRoute('general')} onWords={() => setRoute('words')} onCard={() => setRoute('card')} onStudent={PREVIEW ? () => setRoute('student') : undefined} />;
+  } else if (route === 'student') {
+    screen = <StudentSamplesScreen onBack={() => setRoute('lexHome')} />;
   } else if (route === 'card') {
     screen = <ReviewCardScreen onPause={toReview} onGeneral={() => { setFromCard(true); setRoute('general'); }} />;
   } else if (route === 'general') {
@@ -113,7 +117,7 @@ export default function App() {
   }
 
   const ofReview = ['method', 'tutorial', 'general', 'words'].includes(route); // pages opened from the reviewer's first page
-  const showHeader = route !== 'profiles' && route !== 'home' && route !== 'lexReview' && route !== 'card' && profile;
+  const showHeader = route !== 'profiles' && route !== 'home' && route !== 'lexReview' && route !== 'card' && route !== 'student' && profile;
 
   return (
     <SafeAreaProvider>

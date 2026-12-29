@@ -60,3 +60,6 @@ export async function reviewerName(): Promise<string> {
   if (!activeProfileName) throw new Error('Choose your profile before reviewing: its name is saved with each review.');
   return activeProfileName;
 }
+
+/** Only the Rav confirms (owner, 2026-12-29); his name was written in several ways in December. */
+export const isRav = (by?: string) => /jessurun|yeshurun/i.test(by ?? '');
