@@ -3,7 +3,7 @@
 // Preview copy (EXPO_PUBLIC_PREVIEW=1): the same files stand beside the page and the answers stay in this browser.
 import { getJSON, setJSON } from './storage';
 import { editorToken } from './corrections';
-import { PREVIEW } from './settings';
+import { PREVIEW, reviewerName } from './settings';
 
 const API = 'https://api.github.com/repos/ABouhadana/Guemara-private/contents/review-app';
 
@@ -76,4 +76,11 @@ export async function updatePrivate<T>(file: string, change: (old: T | null) => 
     if ((put.status === 409 || put.status === 422) && attempt < 4) continue; // someone saved in between: read again
     throw new Error(`GitHub ${put.status} while saving ${file}`);
   }
+}
+
+/** Only the Rav confirms (owner, 2026-12-29): what another profile does on the review screens goes to a test file of its own. */
+export async function answersFile(file: string): Promise<string> {
+  if (PREVIEW) return file;
+  const name = await reviewerName().catch(() => '');
+  return /jessurun/i.test(name) ? file : `test-${file}`;
 }

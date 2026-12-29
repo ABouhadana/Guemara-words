@@ -54,7 +54,7 @@ export function Sheet({ onClose, children, tall }: { onClose: () => void; childr
   );
 }
 
-function SheetHead({ title, sub, left, onClose }: { title: string; sub?: string; left?: React.ReactNode; onClose: () => void }) {
+export function SheetHead({ title, sub, left, onClose }: { title: string; sub?: string; left?: React.ReactNode; onClose: () => void }) {
   return (
     <View style={[s.row, { justifyContent: 'space-between', gap: 8 }]}>
       <View style={{ flex: 1, gap: 2 }}>
@@ -66,7 +66,7 @@ function SheetHead({ title, sub, left, onClose }: { title: string; sub?: string;
   );
 }
 
-function BigBtn({ title, onPress, kind = 'soft', flex = 1 }: { title: string; onPress: () => void; kind?: 'soft' | 'strong'; flex?: number }) {
+export function BigBtn({ title, onPress, kind = 'soft', flex = 1 }: { title: string; onPress: () => void; kind?: 'soft' | 'strong'; flex?: number }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => ({ flex, minHeight: 50, borderRadius: 12, backgroundColor: kind === 'strong' ? C.accent : C.accentSoft, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
       <Text style={{ color: kind === 'strong' ? '#fff' : C.accent, fontSize: 16, fontWeight: '600' }}>{title}</Text>
@@ -411,7 +411,7 @@ export function PlacesSheet({ n, summary, kind, hereRef, onClose }: { n: number;
 }
 
 /** The sentences before and after a place (Sefaria's page, fetched on demand), the place itself highlighted. */
-function FullContext({ place }: { place: LexPlace }) {
+export function FullContext({ place }: { place: LexPlace }) {
   const r = splitRef(place.ref);
   const [segs, setSegs] = useState<{ ref: string; he: string; enHtml: string }[] | null | undefined>(undefined);
   useEffect(() => {

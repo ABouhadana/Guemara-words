@@ -60,6 +60,7 @@ export default function App() {
   setActiveProfileName(profile?.name); // reviews are saved under this profile's name
   const [route, setRoute] = useState<Route>(PREVIEW ? 'lexHome' : 'profiles'); // the owner's test copy opens on the reviewer's first page
   const [homeKey, setHomeKey] = useState(0);
+  const [fromCard, setFromCard] = useState(false); // the general questions opened from a card: back to that card
   const [opening, setOpening] = useState(!PREVIEW);
   const [single, setSingle] = useState<string | null>(null); // a word opened from the Verify search
   // new rules of 2026-12-13: everyone's learning history starts again once (profiles are kept)
@@ -98,9 +99,9 @@ export default function App() {
     screen = <LexHomeScreen key={homeKey} onReview={() => { setSingle(null); setRoute('lexReview'); }} onOpen={(id) => { setSingle(id); setRoute('lexReview'); }}
       onGeneral={() => setRoute('general')} onWords={() => setRoute('words')} onCard={() => setRoute('card')} />;
   } else if (route === 'card') {
-    screen = <ReviewCardScreen onPause={toReview} />;
+    screen = <ReviewCardScreen onPause={toReview} onGeneral={() => { setFromCard(true); setRoute('general'); }} />;
   } else if (route === 'general') {
-    screen = <GeneralQuestionsScreen onDone={() => setRoute('lexHome')} />;
+    screen = <GeneralQuestionsScreen onDone={() => { setRoute(fromCard ? 'card' : 'lexHome'); setFromCard(false); }} />;
   } else if (route === 'words') {
     screen = <ProposedWordsScreen onDone={() => setRoute('lexHome')} />;
   } else if (route === 'method') {
@@ -120,7 +121,7 @@ export default function App() {
         <StatusBar style="dark" />
         {showHeader && (
           <View style={[s.header, { borderBottomWidth: 1, borderBottomColor: C.border }]}>
-            <Pressable onPress={ofReview ? () => setRoute('lexHome') : goHome} hitSlop={12} style={{ padding: 8 }}>
+            <Pressable onPress={ofReview ? () => { setRoute(fromCard ? 'card' : 'lexHome'); setFromCard(false); } : goHome} hitSlop={12} style={{ padding: 8 }}>
               <Text style={{ color: C.accent, fontSize: 17 }}>{ofReview ? '‹ Back' : '‹ Home'}</Text>
             </Pressable>
             <Text style={{ flex: 1, textAlign: 'center', fontWeight: '600', fontSize: 16, color: C.ink, marginRight: 70 }}>

@@ -2,7 +2,7 @@
 // The texts come from the private repository; the answers are kept on the device at once, then saved in the private repository.
 import { getJSON, setJSON } from './storage';
 import { reviewerName } from './settings';
-import { readPrivate, updatePrivate } from './privateData';
+import { answersFile, readPrivate, updatePrivate } from './privateData';
 
 /** A piece of text: plain, or [style, ...pieces]: b bold, s small, m marked, he Hebrew, red, blue, pill, pillw, card (a card's number). */
 export type Piece = string | [string, ...Piece[]];
@@ -48,7 +48,7 @@ export const loadProposed = () => readPrivate<ProposedWord[]>('proposed-words.js
 /** The answers of this device and of the private repository together. */
 export async function loadAnswers(): Promise<Answers> {
   const mine = (await getJSON<Answers>(LOCAL)) ?? EMPTY;
-  const saved = await readPrivate<Answers>(FILE);
+  const saved = await readPrivate<Answers>(await answersFile(FILE));
   const all = saved ? mergeAnswers(mine, saved) : mine;
   await setJSON(LOCAL, all);
   return all;
@@ -60,7 +60,7 @@ export async function saveAnswers(a: Answers): Promise<Answers> {
   const by = await reviewerName();
   const sign = (r: Record<string, Answer>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v.by ? v : { ...v, by }]));
   const mine = { ...a, general: sign(a.general), words: sign(a.words) };
-  const all = await updatePrivate<Answers>(FILE, (old) => mergeAnswers(old ?? EMPTY, mine), `Review: general answers by ${by}`);
+  const all = await updatePrivate<Answers>(await answersFile(FILE), (old) => mergeAnswers(old ?? EMPTY, mine), `Review: general answers by ${by}`);
   await setJSON(LOCAL, mergeAnswers(((await getJSON<Answers>(LOCAL)) ?? EMPTY), all));
   return all;
 }

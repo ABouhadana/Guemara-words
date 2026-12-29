@@ -393,7 +393,7 @@ function SmallBtn({ title, onPress }: { title: string; onPress: () => void }) {
  * A note: closed by default. "✎ Note" when there is none, its text in short with ✎ in front when there is one.
  * Saved when the field is left (✓ Saved).
  */
-function NoteField({ title, who, value, onChange, onSave, max, multiline }: {
+export function NoteField({ title, who, value, onChange, onSave, max, multiline }: {
   title: string; who: 'learners' | 'private'; value: string; onChange: (v: string) => void; onSave: (v: string) => Promise<void>; max?: number; multiline?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -524,7 +524,7 @@ type Sent = { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: s
  * "+ Add another meaning": the meaning in English and its sentence (required) — a place already sorted by meaning
  * ("Suggested"), or any sentence of a chosen daf where the word appears. Optional note.
  */
-function AddMeaningSheet({ n, term, mainText, onClose, onKeep }: {
+export function AddMeaningSheet({ n, term, mainText, onClose, onKeep }: {
   n: number | null; term: string; mainText: string; onClose: () => void; onKeep: (p: Proposal, note: string) => void;
 }) {
   const [text, setText] = useState('');

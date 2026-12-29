@@ -1,8 +1,9 @@
 // "Cards to review": the list of all the cards (made in the private repository when a card has gone through the process)
 // and what the reviewer decided on each one (card-answers.json, private). Owner, 2026-12-29.
 import { useEffect, useState } from 'react';
+import type { Edit } from './reviewCard';
 import { newer } from './general';
-import { readPrivate, updatePrivate } from './privateData';
+import { answersFile, readPrivate, updatePrivate } from './privateData';
 import { reviewerName } from './settings';
 import { getJSON, setJSON } from './storage';
 import type { SaveState } from './useAnswers';
@@ -11,11 +12,12 @@ export type CardRow = {
   n: string; he: string; en: string; level?: number;
   processed?: boolean; version?: string; // version: changes each time the card is processed again; his answer counts for one version only
   kind?: 'changed' | 'same' | 'new'; why?: string;
+  example?: boolean; // the owner's test copy: a card that did not go through the process yet
   doubt?: boolean; note?: string; // his marks from before this review
 };
 export type CardsFile = { made: string; test?: boolean; cards: CardRow[] };
 /** What he decided on a card. done: confirmed, or "Do not keep this card"; null = opened again. */
-export type CardAnswer = { date: string; by?: string; version?: string; done?: 'confirmed' | 'notkept' | null; doubt?: boolean; note?: string };
+export type CardAnswer = { date: string; by?: string; version?: string; done?: 'confirmed' | 'notkept' | null; doubt?: boolean; doubtWhy?: string; note?: string; edit?: Edit; final?: unknown }; // final: the card as he confirmed it
 type AnswersFile = { cards: Record<string, CardAnswer> };
 
 export type Filter = 'changed' | 'same' | 'new' | 'confirmed';
@@ -24,7 +26,6 @@ export type View = { tab: 'yes' | 'no' | 'words'; only: Filter[]; marks: Mark[];
 export type Queue = { ids: string[]; at: number; label: string };
 type Store = { list: CardRow[] | null; test: boolean; answers: Record<string, CardAnswer>; skipped: string[]; view: View; queue: Queue | null; ready: boolean; state: SaveState; error: string };
 
-const FILE = 'card-answers.json';
 const LOCAL = 'review-card-answers';
 const SKIPPED = 'review-card-skipped';
 let store: Store = { list: null, test: false, answers: {}, skipped: [], view: { tab: 'yes', only: [], marks: [], level: 0 }, queue: null, ready: false, state: 'saved', error: '' };
@@ -38,7 +39,7 @@ const dirty = new Set<string>();
 export function loadCards(): Promise<void> {
   loading ??= (async () => {
     try {
-      const [f, mine, saved, skipped] = await Promise.all([readPrivate<CardsFile>('cards.json'), getJSON<Record<string, CardAnswer>>(LOCAL), readPrivate<AnswersFile>(FILE), getJSON<string[]>(SKIPPED)]);
+      const [f, mine, saved, skipped] = await Promise.all([readPrivate<CardsFile>('cards.json'), getJSON<Record<string, CardAnswer>>(LOCAL), answersFile('card-answers.json').then((x) => readPrivate<AnswersFile>(x)), getJSON<string[]>(SKIPPED)]);
       for (const [n, a] of Object.entries(mine ?? {})) if (!saved?.cards[n] || a.date > saved.cards[n].date) dirty.add(n); // decided while the connection was missing
       put({ list: f?.cards ?? [], test: !!f?.test, answers: newer(newer(mine ?? {}, saved?.cards), store.answers), skipped: skipped ?? [], ready: true, error: '' });
       if (dirty.size) flushCards();
@@ -62,7 +63,7 @@ export async function flushCards(): Promise<void> {
     const by = await reviewerName();
     const mine = Object.fromEntries(ids.map((n) => [n, { ...store.answers[n], by }]));
     const names = ids.length > 4 ? `${ids.length} cards` : `card ${ids.join(', ')}`;
-    const all = await updatePrivate<AnswersFile>(FILE, (old) => ({ cards: newer(old?.cards, mine) }), `Review: ${names} by ${by}`);
+    const all = await updatePrivate<AnswersFile>(await answersFile('card-answers.json'), (old) => ({ cards: newer(old?.cards, mine) }), `Review: ${names} by ${by}`);
     const answers = newer(all.cards, store.answers);
     put({ answers, state: dirty.size ? 'waiting' : 'saved', error: '' });
     setJSON(LOCAL, answers);
@@ -78,13 +79,22 @@ export async function flushCards(): Promise<void> {
 export function setCard(n: string, x: Partial<CardAnswer>, now = false) {
   const { by: _by, ...old } = store.answers[n] ?? { date: '' };
   const c = store.list?.find((y) => y.n === n);
-  const answers = { ...store.answers, [n]: { ...old, ...x, ...(x.done ? { version: c?.version } : {}), date: new Date().toISOString() } };
+  const again = x.edit && !x.done && old.done === 'confirmed' ? { done: null } : {}; // a card he changes again must be confirmed again
+  const answers = { ...store.answers, [n]: { ...old, ...again, ...x, ...(x.done ? { version: c?.version } : {}), date: new Date().toISOString() } };
   dirty.add(n);
   put({ answers, state: 'waiting', skipped: x.done ? store.skipped.filter((y) => y !== n) : store.skipped });
   setJSON(LOCAL, answers); // on the device at once
   if (x.done) setJSON(SKIPPED, store.skipped);
   if (timer) clearTimeout(timer);
   timer = setTimeout(flushCards, now ? 0 : 3000);
+}
+/** "Yes, and change card N too": that card comes next. */
+export function bringNext(n: string) {
+  const q = store.queue;
+  if (!q || !store.list?.some((x) => x.n === n && x.processed)) return;
+  const ids = q.ids.filter((x, i) => x !== n || i <= q.at);
+  ids.splice(q.at + 1, 0, n);
+  put({ queue: { ...q, ids } });
 }
 export const setView = (v: Partial<View>) => put({ view: { ...store.view, ...v } });
 export const openQueue = (ids: string[], at: number, label: string) => put({ queue: { ids, at, label } });

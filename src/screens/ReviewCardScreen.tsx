@@ -1,20 +1,23 @@
-// One card of "Cards to review". The top bar and the end of the card are final; the card itself is being built (2026-12-29).
+// One card of "Cards to review": the top bar, the review card, and the end of the card (doubt, note, "Do not keep this card").
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { LEX_BY_N } from '../lib/lexicon';
 import { C, Loading } from '../components/ui';
 import { SaveLine } from '../components/SaveLine';
-import { doneOf, doubtOf, flushCards, nameOf, noteOf, setCard, step, useCards } from '../lib/cards';
+import ReviewCard from './ReviewCard';
+import { bringNext, doneOf, doubtOf, flushCards, nameOf, noteOf, setCard, step, useCards } from '../lib/cards';
 
-export default function ReviewCardScreen({ onPause }: { onPause: () => void }) {
+export default function ReviewCardScreen({ onPause, onGeneral }: { onPause: () => void; onGeneral: () => void }) {
   const st = useCards();
   const q = st.queue;
   const c = q ? st.list?.find((x) => x.n === q.ids[q.at]) : undefined;
   const [asking, setAsking] = useState(false);
+  const [other, setOther] = useState<string[]>([]); // cards opened from this one, only to look at
   useEffect(() => () => { flushCards(); }, []);
-  useEffect(() => { setAsking(false); if (q && !c) onPause(); }, [q, c, onPause]); // after the last card: back to the list
+  useEffect(() => { setAsking(false); setOther([]); if (q && !c) onPause(); }, [q, c, onPause]); // after the last card: back to the list
   if (!q || !c) return <Loading message="Loading the card…" />;
   const done = doneOf(c, st.answers);
-  const end = (x: 'confirmed' | 'notkept') => { setCard(c.n, { done: x }, true); step(1); };
+  const end = (x: 'notkept') => { setCard(c.n, { done: x }, true); step(1); };
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={v.nav}>
@@ -25,18 +28,21 @@ export default function ReviewCardScreen({ onPause }: { onPause: () => void }) {
           <Pressable onPress={() => step(1, true)} accessibilityRole="button" accessibilityLabel="Next card" style={v.arrow}><Text style={v.arrowText}>›</Text></Pressable>
         </View>
       </View>
-      <ScrollView key={c.n} contentContainerStyle={{ padding: 16, paddingTop: 6, gap: 12 }} keyboardShouldPersistTaps="handled">
-        {!!q.label && <Text style={{ fontSize: 14, color: C.inkSoft }}>Only: {q.label}</Text>}
-        <SaveLine state={st.state} error={st.error} />
-        <Text accessibilityRole="header" style={{ fontSize: 24, fontWeight: '700', color: C.ink }}>{nameOf(c)}</Text>
-        <View style={v.box}>
-          <Text style={{ fontSize: 34, lineHeight: 46, textAlign: 'center', color: C.ink, writingDirection: 'rtl' }}>{c.he}</Text>
-          <Text style={{ fontSize: 17, fontWeight: '700', textAlign: 'center', color: C.ink }}>{c.en}</Text>
-        </View>
-        {st.test && <View style={v.todo}><Text style={{ fontSize: 14, lineHeight: 20, color: '#7A4A00' }}><Text style={{ fontWeight: '700' }}>For Alexandre: the review card opens here.</Text> It is the next screen to build. The doubt, the note and the buttons below already work.</Text></View>}
-        <View style={[v.box, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
+      <ReviewCard key={c.n} row={c} answer={st.answers[c.n]} notkept={done === 'notkept'} reviewed={done === 'confirmed' ? '✓ Confirmed' : ''}
+        onNext={() => step(1)} onOpen={(n) => setOther([n])} onGeneral={() => { flushCards(); onGeneral(); }}
+        onConfirm={(final, edit) => { setCard(c.n, { done: 'confirmed', final }, true); const next = Object.entries(edit.links ?? {}).filter(([, x]) => x === 'edit').map(([n]) => n); next.reverse().forEach(bringNext); step(1); }}
+        top={<>
+          {!!q.label && <Text style={{ fontSize: 14, color: C.inkSoft }}>Only: {q.label}</Text>}
+          <SaveLine state={st.state} error={st.error} />
+          <Text accessibilityRole="header" style={{ fontSize: 24, fontWeight: '700', color: C.ink }}>{nameOf(c)}</Text>
+          {!!c.example && <View style={v.todo}><Text style={{ fontSize: 14, lineHeight: 20, color: '#7A4A00' }}><Text style={{ fontWeight: '700' }}>For Alexandre: an example, not a result.</Text> This card did not go through the new process yet. It is here only to show this kind of question.</Text></View>}
+        </>}
+        after={<>
+        <View style={[v.box, { gap: 6 }]}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={v.b}>⚑ Doubt</Text>
           <Switch value={doubtOf(c, st.answers)} onValueChange={(x) => setCard(c.n, { doubt: x })} accessibilityLabel="Doubt" trackColor={{ true: C.accent, false: '#D3D3D3' }} thumbColor="#fff" />
+        </View>
+          {doubtOf(c, st.answers) && <TextInput value={st.answers[c.n]?.doubtWhy ?? ''} onChangeText={(x) => setCard(c.n, { doubtWhy: x })} multiline accessibilityLabel="What is the doubt?" placeholder="What is the doubt? (you may leave it empty)" placeholderTextColor={C.muted} style={v.area} />}
         </View>
         <View style={[v.box, { gap: 6 }]}>
           <Text style={v.b}>✎ Note for the card</Text>
@@ -57,12 +63,27 @@ export default function ReviewCardScreen({ onPause }: { onPause: () => void }) {
         ) : (
           <Pressable onPress={() => setAsking(true)} accessibilityRole="button" style={[v.white, { flex: undefined, alignSelf: 'flex-start', borderColor: '#C9C3B4' }]}><Text style={{ fontSize: 14, fontWeight: '600', color: '#5A5E69' }}>Do not keep this card</Text></Pressable>
         ))}
-      </ScrollView>
-      <View style={v.bar}>
-        {done === 'confirmed' && <Text style={{ fontSize: 14, fontWeight: '600', color: C.goodInk, textAlign: 'center', marginBottom: 6 }}>✓ Confirmed</Text>}
-        <Pressable onPress={() => (done === 'notkept' ? step(1) : end('confirmed'))} accessibilityRole="button" style={({ pressed }) => [v.ok, pressed && { opacity: 0.6 }]}><Text style={{ fontSize: 16, fontWeight: '700', color: '#fff' }}>{done === 'notkept' ? 'Next card' : '✓ Confirm'}</Text></Pressable>
-      </View>
+        </>} />
+      {other.length > 0 && <OtherCard key={other.join()} n={other[other.length - 1]} back={other.length > 1 ? `card ${other[other.length - 2]}` : nameOf(c).replace(/^./, (x) => x.toLowerCase())} onBack={() => setOther(other.slice(0, -1))} onOpen={(n) => setOther([...other, n])} />}
     </View>
+  );
+}
+
+/** Another card, opened from a link ("Open card 283 ›"): the whole card, only to look at. */
+export function OtherCard({ n, back, onBack, onOpen }: { n: string; back: string; onBack: () => void; onOpen: (n: string) => void }) {
+  const st = useCards();
+  const w = LEX_BY_N.get(Number(n));
+  const row = st.list?.find((x) => x.n === n) ?? { n, he: w?.he ?? '', en: '' };
+  return (
+    <Modal visible animationType="slide" onRequestClose={onBack}>
+      <View style={{ flex: 1, backgroundColor: C.bg, alignItems: 'center' }}>
+        <View style={{ flex: 1, width: '100%', maxWidth: 560 }}>
+          <View style={[v.nav, { justifyContent: 'flex-start', paddingTop: 10 }]}><Pressable onPress={onBack} accessibilityRole="button" style={v.pause}><Text style={{ fontSize: 14, fontWeight: '600', color: C.accent }}>‹ Back to {back}</Text></Pressable></View>
+          <ReviewCard row={row} answer={st.answers[n]} readOnly onConfirm={() => undefined} onNext={() => undefined} onGeneral={() => undefined} onOpen={onOpen}
+            top={<><Text accessibilityRole="header" style={{ fontSize: 24, fontWeight: '700', color: C.ink }}>{nameOf(row)}</Text><Text style={{ fontSize: 14, color: C.muted }}>Only to look at: nothing changes here.{row.processed && !row.example ? "" : " This card did not go through the new check yet."}</Text></>} />
+        </View>
+      </View>
+    </Modal>
   );
 }
 

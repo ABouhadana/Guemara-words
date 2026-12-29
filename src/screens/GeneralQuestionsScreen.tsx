@@ -3,6 +3,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { C, Loading, s } from '../components/ui';
 import { Blocks, Pieces } from '../components/Blocks';
+import { useCards } from '../lib/cards';
+import { OtherCard } from './ReviewCardScreen';
 import { SaveLine } from '../components/SaveLine';
 import { Option, Question, ShortCard, answered, plain } from '../lib/general';
 import { confirmGeneral, flush, setAnswer, useAnswers } from '../lib/useAnswers';
@@ -29,6 +31,9 @@ export default function GeneralQuestionsScreen({ onDone }: { onDone: () => void 
     return () => clearTimeout(t);
   }, [go]);
 
+  const { list: cards } = useCards();
+  const [sub, setSub] = useState<string[]>([]); // cards opened from that card
+
   if (!ready) return <Loading message="Loading the questions…" />;
   if (!data) return <View style={s.center}><Text style={[s.body, { textAlign: 'center' }]}>{error}</Text></View>;
 
@@ -51,6 +56,7 @@ export default function GeneralQuestionsScreen({ onDone }: { onDone: () => void 
 
   if (card != null) {
     const back = () => { setCard(null); setGo(open); };
+    if (cards?.some((x) => x.n === String(card) && x.processed)) return <OtherCard key={sub.join()} n={sub[sub.length - 1] ?? String(card)} back={sub.length > 1 ? `card ${sub[sub.length - 2]}` : sub.length ? `card ${card}` : 'the question'} onBack={() => (sub.length ? setSub(sub.slice(0, -1)) : back())} onOpen={(n) => setSub([...sub, n])} />;
     return <CardView n={card} c={data.cards[card]} onBack={back} />;
   }
 
@@ -162,7 +168,7 @@ function Fold({ label, color, on, onPress }: { label: string; color: string; on:
   );
 }
 
-/** A card named in an example: a short view for now; the full review card, to read only, replaces it when that screen is built. */
+/** A card named in an example that did not go through the process yet: a short view. (The others open in full, to look at.) */
 function CardView({ n, c, onBack }: { n: number; c?: ShortCard; onBack: () => void }) {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, gap: 10 }}>

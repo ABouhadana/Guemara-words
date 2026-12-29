@@ -406,11 +406,11 @@ export function InfoDot({ open, onPress }: { open: boolean; onPress: () => void 
 export const cap = (x: string) => (x ? x.charAt(0).toUpperCase() + x.slice(1) : x);
 
 /** Language pill of the card's top row: same height as the FR switch. */
-function LangPill({ lang }: { lang: Lang }) {
+export function LangPill({ lang, edit }: { lang: Lang; edit?: boolean }) {
   const st = LANG_STYLE[lang];
   return (
     <View style={{ height: 28, justifyContent: 'center', backgroundColor: st.bg, borderRadius: 999, paddingHorizontal: 12 }}>
-      <Text style={{ color: st.fg, fontSize: 13, fontWeight: '700' }}>{st.label}</Text>
+      <Text style={{ color: st.fg, fontSize: 13, fontWeight: '700' }}>{st.label}{edit ? '  ✎' : ''}</Text>
     </View>
   );
 }
