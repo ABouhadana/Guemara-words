@@ -142,6 +142,7 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
     if (!fr) return null;
     const b = c.boxes.find((y) => y.fr && y.at === x.id);
     if (b && v.left.includes(b.id)) return <Text style={{ fontSize: size, color: RED, fontWeight: '600' }}>French: please choose</Text>;
+    if (x.open) return <Text style={{ fontSize: size - 1, color: C.muted }}>French: after your choice</Text>;
     return <Text style={{ fontSize: size, color: C.accent, fontStyle: 'italic' }}>{x.fr ? cap(x.fr) : 'French: we make it from your words'}</Text>;
   };
 
@@ -216,10 +217,10 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
                 <Pressable onPress={() => setLegend(true)} accessibilityRole="button" accessibilityLabel="What the badge colours mean" style={{ minHeight: 32, justifyContent: 'center', borderWidth: 1, borderColor: C.accent, backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 10 }}><Text style={{ color: C.accent, fontSize: 13, fontWeight: '700' }}>ⓘ Badges</Text></Pressable>
               </View>
               {(() => {
-                const on = !e.ownOn && !e.word, wait = v.asked.has(m.id);
+                const on = !e.ownOn && !e.word && !m.open, wait = v.asked.has(m.id);
                 const base = e.ownOn || e.word ? viewCard(c, { ...e, ownOn: false, word: undefined }, texts).main : m;
                 return (
-                  <Choice on={on} disabled={readOnly} name={base.en} onPress={() => { put({ ownOn: false, word: undefined, fits: {} }); setAt(0); }}>
+                  <Choice on={on} disabled={readOnly} name={base.en} onPress={() => { if (m.open) { const y = c.boxes.find((z) => v.left.includes(z.id) && z.options.some((o) => o.do?.en?.[m.id])); if (y) { setOpen(y.id); jump(`box-${y.id}`); } return; } put({ ownOn: false, word: undefined, fits: {} }); setAt(0); }}>
                     {badges(base, c.meanings.find((x) => x.id === base.id)?.sen[0] ?? base.sen[0])}
                     <Text style={{ fontSize: 17, lineHeight: 23, fontWeight: '700', color: wait ? RED : on ? C.ink : C.inkSoft }}>{base.en}</Text>
                     <Text style={{ fontSize: 12, color: C.muted }}>{v.count(m) ? plural(v.count(m), 'confirmed place') : c.example ? 'Places: not checked yet' : `${plural(cur?.found ?? 0, 'place')} found, none confirmed`}</Text>
@@ -227,12 +228,12 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
                   </Choice>
                 );
               })()}
-              {(cur?.words ?? []).filter((x) => x.en !== m.en).length > 2 && !e.word && (
+              {(cur?.words ?? []).filter((x) => x.en !== m.en).length > 2 && !e.word && !m.open && (
                 <Pressable onPress={() => setAllWords(!allWords)} accessibilityRole="button" accessibilityState={{ expanded: allWords }} style={{ minHeight: 44, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
                   <Text style={{ fontSize: 14, fontWeight: '600', color: C.accent, flexShrink: 1 }}>Other words in the translations ({cur!.words!.filter((x) => x.en !== m.en).length})</Text><Text style={{ fontSize: 14, color: C.accent }}>{allWords ? '▴' : '▾'}</Text>
                 </Pressable>
               )}
-              {(cur?.words ?? []).filter((x) => x.en !== m.en || e.word === x.en).filter((x, _, l) => l.length <= 2 || allWords || e.word === x.en).map((x) => (
+              {(m.open ? [] : cur?.words ?? []).filter((x) => x.en !== m.en || e.word === x.en).filter((x, _, l) => l.length <= 2 || allWords || e.word === x.en).map((x) => (
                 <Choice key={x.en} on={!e.ownOn && e.word === x.en} disabled={readOnly} name={x.en} onPress={() => { put({ ownOn: false, word: x.en, fits: {} }); setAt(0); }}>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>{bySources(x.by).map((y) => SOURCES.includes(y) ? <SrcBadge key={y} name={y} tone="alt" /> : <Text key={y} style={{ fontSize: 13, color: C.muted, flexShrink: 1 }}>{y}</Text>)}</View>
                   <Text style={{ fontSize: 17, lineHeight: 23, fontWeight: '700', color: C.inkSoft }}>{x.en}</Text>

@@ -4,6 +4,10 @@ import { Platform } from 'react-native';
 /** The owner's private test copy: private files beside the page, nothing is sent or saved online. */
 export const PREVIEW = process.env.EXPO_PUBLIC_PREVIEW === '1';
 
+/** The students' screens (home, tests, page, progress, search). Off while the Rav goes through the cards (owner, 2026-12-29):
+ *  the app then opens on the reviewer's pages. Nothing is deleted; `true` puts everything back. */
+export const STUDENTS: boolean = false;
+
 const WEB = Platform.OS === 'web';
 const store = {
   get: async (k: string) => (WEB ? globalThis.localStorage?.getItem(k) ?? null : SecureStore.getItemAsync(k)),

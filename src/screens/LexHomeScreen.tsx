@@ -10,7 +10,7 @@ import { DafTerm, dafCatalog, pageOrder, validatedIndex, viaOf } from '../lib/ed
 import { answered, isConfirmed } from '../lib/general';
 import { reloadReview, useAnswers } from '../lib/useAnswers';
 import { useCards } from '../lib/cards';
-import { PREVIEW } from '../lib/settings';
+import { PREVIEW, STUDENTS } from '../lib/settings';
 import CardsToReview from './CardsToReview';
 import { SaveLine } from '../components/SaveLine';
 import { normWord } from '../lib/hebrew';
@@ -32,7 +32,7 @@ type Item = {
 const appWarn = (e: WordEntry) => (e.warn ?? []).some((w) => w !== 'ctx' && w !== 'phrase');
 
 /** Verify home: search any word, progress that follows the filters, a review list built from filters, and Continue. */
-export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords, onCard, onStudent }: { onStudent?: () => void; onReview: () => void; onOpen: (id: string) => void; onGeneral: () => void; onWords: () => void; onCard: () => void }) {
+export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords, onCard, onStudent, onSettings }: { onStudent?: () => void; onSettings?: () => void; onReview: () => void; onOpen: (id: string) => void; onGeneral: () => void; onWords: () => void; onCard: () => void }) {
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [decisions, setDecisions] = useState<LexDecisions | null>(null);
   const [reviews, setReviews] = useState<Reviews>({});
@@ -152,7 +152,8 @@ export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords, on
   if (!token) {
     return (
       <View style={s.center}>
-        <Text style={[s.body, { textAlign: 'center' }]}>Editor mode is off on this device. Enter your GitHub token in Settings → Editor mode.</Text>
+        <Text style={[s.body, { textAlign: 'center' }]}>{STUDENTS ? 'Editor mode is off on this device. Enter your GitHub token in Settings → Editor mode.' : 'The words are being reviewed. The students’ pages will come back later.\n\nReviewers: enter your key to continue.'}</Text>
+        {!!onSettings && <Pressable onPress={onSettings} accessibilityRole="button" style={{ marginTop: 14, minHeight: 48, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 12, backgroundColor: C.accent }}><Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>Enter the reviewer’s key</Text></Pressable>}
       </View>
     );
   }
@@ -227,8 +228,8 @@ export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords, on
           </View>
         </View>
 
-        {/* search: any word, Core or daf term */}
-        <View style={{ gap: 6 }}>
+        {/* search: any word, Core or daf term. It opens the old review page, so it is off with the students' screens */}
+        {STUDENTS && <View style={{ gap: 6 }}>
           <TextInput value={q} onChangeText={(v) => { lastQuery = v; setQ(v); }} placeholder="Search: Aramaic, English or N°" placeholderTextColor={C.muted}
             onFocus={() => setWantCatalog(true)} style={[s.input, { marginVertical: 0, backgroundColor: '#fff' }]} autoCorrect={false} />
           {!!q.trim() && (
@@ -246,7 +247,7 @@ export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords, on
               {catalog && !results.length && <Text style={[s.muted, { padding: 12 }]}>No word found.</Text>}
             </View>
           )}
-        </View>
+        </View>}
 
         {!!onStudent && <Pressable onPress={onStudent} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#B26A00', borderRadius: 10, backgroundColor: '#FFF8EA' }}><Text style={{ fontSize: 14, fontWeight: '600', color: '#7A4A00' }}>For Alexandre: the student’s card</Text></Pressable>}
         {/* the three steps of the review: general questions, proposed words, then the cards */}
@@ -273,10 +274,10 @@ export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords, on
           <Text style={{ fontSize: 13, color: C.muted }}>{qDone ? 'We are preparing the cards. They will be here when they are ready.' : 'We prepare the cards after your answers.'}</Text>
           {PREVIEW && !!cards.list?.length && <Pressable onPress={() => setPeek(true)} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', marginTop: 8, paddingHorizontal: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#B26A00', borderRadius: 10, backgroundColor: '#FFF8EA' }}><Text style={{ fontSize: 14, fontWeight: '600', color: '#7A4A00' }}>For Alexandre: open the cards now</Text></Pressable>}
         </View>
-        <Pressable onPress={() => setStats(!stats)} accessibilityRole="button" accessibilityState={{ expanded: stats }} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48, borderWidth: 2, borderColor: C.sandLine, borderRadius: 14, backgroundColor: C.sandPale, paddingHorizontal: 10 }}>
+        {STUDENTS && <Pressable onPress={() => setStats(!stats)} accessibilityRole="button" accessibilityState={{ expanded: stats }} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48, borderWidth: 2, borderColor: C.sandLine, borderRadius: 14, backgroundColor: C.sandPale, paddingHorizontal: 10 }}>
           <Text style={{ fontSize: 14, fontWeight: '700', color: C.sandInk }}>Statistics and other lists</Text>
           <Text style={{ fontSize: 16, color: C.accent }}>{stats ? '▴' : '▾'}</Text>
-        </Pressable>
+        </Pressable>}
 
         </>)}
 
@@ -391,6 +392,7 @@ export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords, on
           </Field>
         </View>
         </>)}
+        {!!onSettings && !PREVIEW && <Pressable onPress={onSettings} accessibilityRole="button" style={{ alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }}><Text style={s.link}>⚙ Reviewer’s key</Text></Pressable>}
       </ScrollView>
 
       {stats && !showCards && <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 18, borderTopWidth: 1, borderTopColor: C.border, backgroundColor: C.bg }}>

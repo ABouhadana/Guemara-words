@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Button, C, Card, s } from '../components/ui';
 import { createProfile, deleteProfile, listProfiles, Profile, resetProfileData } from '../lib/progress';
+import { STUDENTS } from '../lib/settings';
 
 type Ask = { id: string; what: 'reset' | 'delete' } | null;
 
@@ -70,7 +71,7 @@ export default function ProfilesScreen({ onSelect }: { onSelect: (p: Profile) =>
         ),
       )}
 
-      {profiles.length > 0 && (
+      {STUDENTS && profiles.length > 0 && (
         <Pressable onPress={() => { setManage(!manage); setAsk(null); setDone(''); }} hitSlop={10} style={{ alignSelf: 'center', padding: 10 }}>
           <Text style={s.link}>{manage ? 'Done' : 'Manage profiles'}</Text>
         </Pressable>

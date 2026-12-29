@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { C, s } from './src/components/ui';
 import type { Profile } from './src/lib/progress';
-import { PREVIEW, setActiveProfileName } from './src/lib/settings';
+import { PREVIEW, STUDENTS, setActiveProfileName } from './src/lib/settings';
 import ProfilesScreen from './src/screens/ProfilesScreen';
 import HomeScreen, { Go } from './src/screens/HomeScreen';
 import PagePickerScreen from './src/screens/PagePickerScreen';
@@ -66,19 +66,19 @@ export default function App() {
   const [opening, setOpening] = useState(!PREVIEW);
   const [single, setSingle] = useState<string | null>(null); // a word opened from the Verify search
   // new rules of 2026-12-13: everyone's learning history starts again once (profiles are kept)
-  const endOpening = useCallback(() => { resetAllOnce().finally(() => setOpening(false)); }, []);
+  const endOpening = useCallback(() => { (STUDENTS ? resetAllOnce() : Promise.resolve()).finally(() => setOpening(false)); }, []);
 
   const toReview = useCallback(() => setRoute('lexHome'), []);
   const goHome = () => {
     setHomeKey((k) => k + 1); // recharge les statistiques
-    setRoute('home');
+    setRoute(STUDENTS ? 'home' : 'lexHome');
   };
 
   let screen: React.ReactNode = null;
   if (opening) {
     screen = <OpeningScreen onDone={endOpening} />;
   } else if (route === 'profiles' || !profile) {
-    screen = <ProfilesScreen onSelect={(p) => { setProfile(p); goHome(); warmUp(p); }} />;
+    screen = <ProfilesScreen onSelect={(p) => { setProfile(p); goHome(); if (STUDENTS) warmUp(p); }} />;
   } else if (route === 'home') {
     screen = <HomeScreen key={homeKey} profile={profile} onProfile={setProfile} go={(r) => setRoute(r === 'profiles' ? 'profiles' : r)} />;
   } else if (route === 'pagePicker') {
@@ -99,7 +99,7 @@ export default function App() {
     screen = <RulesScreen profile={profile} />;
   } else if (route === 'lexHome' || route === 'verify') {
     screen = <LexHomeScreen key={homeKey} onReview={() => { setSingle(null); setRoute('lexReview'); }} onOpen={(id) => { setSingle(id); setRoute('lexReview'); }}
-      onGeneral={() => setRoute('general')} onWords={() => setRoute('words')} onCard={() => setRoute('card')} onStudent={PREVIEW ? () => setRoute('student') : undefined} />;
+      onGeneral={() => setRoute('general')} onWords={() => setRoute('words')} onCard={() => setRoute('card')} onStudent={PREVIEW ? () => setRoute('student') : undefined} onSettings={STUDENTS ? undefined : () => setRoute('settings')} />;
   } else if (route === 'student') {
     screen = <StudentSamplesScreen onBack={() => setRoute('lexHome')} />;
   } else if (route === 'card') {
@@ -116,7 +116,7 @@ export default function App() {
     screen = <LexReviewScreen key={single ?? 'list'} single={single} onPause={() => { setSingle(null); setHomeKey((k) => k + 1); setRoute('lexHome'); }} />;
   }
 
-  const ofReview = ['method', 'tutorial', 'general', 'words'].includes(route); // pages opened from the reviewer's first page
+  const ofReview = ['method', 'tutorial', 'general', 'words'].includes(route) || (!STUDENTS && route === 'settings'); // pages opened from the reviewer's first page
   const showHeader = route !== 'profiles' && route !== 'home' && route !== 'lexReview' && route !== 'card' && route !== 'student' && profile;
 
   return (
@@ -125,8 +125,8 @@ export default function App() {
         <StatusBar style="dark" />
         {showHeader && (
           <View style={[s.header, { borderBottomWidth: 1, borderBottomColor: C.border }]}>
-            <Pressable onPress={ofReview ? () => { setRoute(fromCard ? 'card' : 'lexHome'); setFromCard(false); } : goHome} hitSlop={12} style={{ padding: 8 }}>
-              <Text style={{ color: C.accent, fontSize: 17 }}>{ofReview ? '‹ Back' : '‹ Home'}</Text>
+            <Pressable onPress={!STUDENTS && route === 'lexHome' ? () => setRoute('profiles') : ofReview ? () => { setRoute(fromCard ? 'card' : 'lexHome'); setFromCard(false); } : goHome} hitSlop={12} style={{ padding: 8 }}>
+              <Text style={{ color: C.accent, fontSize: 17 }}>{!STUDENTS && route === 'lexHome' ? '‹ Profiles' : ofReview ? '‹ Back' : '‹ Home'}</Text>
             </Pressable>
             <Text style={{ flex: 1, textAlign: 'center', fontWeight: '600', fontSize: 16, color: C.ink, marginRight: 70 }}>
               {route === 'quiz' ? `This daf · ${pageRefOf(profile)}` : TITLES[route]}

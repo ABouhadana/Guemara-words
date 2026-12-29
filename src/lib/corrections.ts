@@ -2,7 +2,7 @@
 // authoritative for every user. They live in the repository (public/data/corrections.json): everyone reads them,
 // only the editor (a GitHub token with write access to the repository, entered on each of his devices) writes them.
 import { getJSON, setJSON } from './storage';
-import { PREVIEW, isRav, loadSettings, reviewerName } from './settings';
+import { PREVIEW, STUDENTS, isRav, loadSettings, reviewerName } from './settings';
 import type { WordEntry } from './words';
 import { altOf, type AltMeaning } from './meanings';
 
@@ -138,6 +138,32 @@ export async function checkEditor(token: string): Promise<{ ok: boolean; message
   }
 }
 
+const PRIVATE = 'https://api.github.com/repos/ABouhadana/Guemara-private';
+/** Can this key open the reviewer's private files? */
+async function openPrivate(token: string): Promise<{ ok: boolean; lost?: boolean; message: string }> {
+  try {
+    const res = await fetch(`${PRIVATE}/contents/review-app/cards.json?t=${Date.now()}`, { headers: { ...headers(token), Accept: 'application/vnd.github.raw+json' } });
+    if (res.ok) return { ok: true, message: '' };
+    return { ok: false, message: res.status === 401 ? 'GitHub refused this key (expired or mistyped).' : res.status === 404 || res.status === 403 ? 'This key cannot open the cards. Please tell Alexandre.' : `GitHub answered ${res.status}. Please try again.` };
+  } catch {
+    return { ok: false, lost: true, message: 'No connection to GitHub. Please try again.' };
+  }
+}
+/** Opens the cards and saves one small private file with this key: the only sure way to know that the answers will be saved. */
+export async function checkReviewer(token: string): Promise<{ ok: boolean; message: string }> {
+  const x = await openPrivate(token);
+  if (!x.ok) return x;
+  try {
+    const url = `${PRIVATE}/contents/review-app/key-check.json`;
+    const old = await fetch(`${url}?t=${Date.now()}`, { headers: headers(token) });
+    const sha = old.ok ? ((await old.json()) as { sha: string }).sha : undefined;
+    const put = await fetch(url, { method: 'PUT', headers: { ...headers(token), 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Review: key checked', branch: 'main', content: toB64(JSON.stringify({ checked: new Date().toISOString() })), ...(sha ? { sha } : {}) }) });
+    return put.ok ? { ok: true, message: 'This key opens the cards and saves the answers.' } : { ok: false, message: `This key opens the cards but cannot save (GitHub ${put.status}). Please tell Alexandre.` };
+  } catch {
+    return { ok: false, message: 'No connection to GitHub. Please try again.' };
+  }
+}
+
 /**
  * Saves (or, with null, removes) one review in the repository. The file is read again just before writing, so two
  * devices saving at the same time never erase each other's reviews (on a conflict, it reads and tries again).
@@ -184,7 +210,11 @@ export function editorToken(): Promise<string | null> {
     editorP = (async () => {
       if (PREVIEW) return 'preview'; // the owner's test copy: opens without a key; GitHub refuses this word, so nothing can be saved online
       const t = (await loadSettings()).githubToken?.trim();
-      return t && (await checkEditor(t)).ok ? t : null;
+      if (!t) return null;
+      if (STUDENTS) return (await checkEditor(t)).ok ? t : null;
+      const x = await openPrivate(t); // the reviewer's pages need the private repository only
+      if (x.lost) editorP = null; // no connection: asked again next time
+      return x.ok ? t : null;
     })();
   }
   return editorP;

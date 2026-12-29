@@ -82,7 +82,7 @@ const stem = (t: string) => low(t).split(/\s+/).map((w) => (w.length > 4 && !w.e
 const pieces = (t: string) => t.split(/[?!;,/.]/).map(stem).filter(Boolean);
 const min = (m: Meaning, main: boolean) => (main ? 5 : 2);
 
-export type Shown = Meaning & { state: 'main' | 'kept' | 'off'; asked?: Box };
+export type Shown = Meaning & { state: 'main' | 'kept' | 'off'; asked?: Box; open?: boolean };
 export type CardView = {
   main: Shown; others: Shown[]; off: Shown[]; asked: Set<string>; lang?: Lang; rashi: boolean; away: boolean; form?: string; he?: string;
   sentences: (m: Meaning) => string[]; line: (p: string) => { text: string; wait: boolean } | null; blue: (p: string) => boolean; state: (p: string, m: Meaning) => PlaceState;
@@ -128,10 +128,16 @@ export function viewCard(c: RCard, e: Edit, more?: Record<string, RSentence>): C
   const typed = e.ownOn ? (e.own ?? '').trim() : '';
   const asked = new Set<string>(), hidden = new Set<string>();
   c.boxes.forEach((b) => { if (!answered(b)) { if (!b.fr && !b.sentences && all.some((m) => m.id === b.at)) asked.add(b.at); [...(b.rows ?? []), ...(b.hides ?? [])].forEach((x) => hidden.add(x)); } });
+  // "Which English is better?" not answered yet: every choice is shown, in the order of the box, so nothing says which one is ours or his (owner, 2026-12-29)
+  const choices = (id: string) => {
+    const b = c.boxes.find((x) => !answered(x) && x.options.filter((o) => o.do?.en?.[id]).length > 1);
+    return b ? b.options.map((o) => o.do?.en?.[id]).filter(Boolean).join(' / ') : '';
+  };
   const list: Shown[] = all.filter((m) => !gone.has(m.id) && !hidden.has(m.id)).map((m) => {
     const isMain = m.id === mainId, kept = e.kept?.[m.id] ?? keep[m.id] ?? (m.role !== 'off');
     const own = isMain ? typed || e.word : '';
-    return { ...m, en: own || en[m.id] || m.en, fr: own ? '' : fr[m.id] ?? m.fr, note: e.notes?.[m.id] ?? m.note, state: isMain ? 'main' : kept || asked.has(m.id) ? 'kept' : 'off' };
+    const open = own ? '' : choices(m.id);
+    return { ...m, en: own || open || en[m.id] || m.en, open: !!open, fr: own || open ? '' : fr[m.id] ?? m.fr, note: e.notes?.[m.id] ?? m.note, state: isMain ? 'main' : kept || asked.has(m.id) ? 'kept' : 'off' };
   });
   const main = list.find((m) => m.state === 'main')!;
   const base0 = c.meanings.find((m) => m.id === mainId) ?? main;

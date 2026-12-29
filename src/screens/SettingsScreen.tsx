@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { Button, C, Card, s } from '../components/ui';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, Settings } from '../lib/settings';
+import { DEFAULT_SETTINGS, STUDENTS, loadSettings, saveSettings, Settings } from '../lib/settings';
 import { clearCache } from '../lib/storage';
-import { checkEditor, REPO, resetEditor } from '../lib/corrections';
+import { checkEditor, checkReviewer, REPO, resetEditor } from '../lib/corrections';
 
 export default function SettingsScreen() {
   const [st, setSt] = useState<Settings>(DEFAULT_SETTINGS);
+  const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [cleared, setCleared] = useState('');
@@ -15,7 +16,7 @@ export default function SettingsScreen() {
   useEffect(() => {
     loadSettings().then((x) => {
       setSt(x);
-      if (x.githubToken) checkEditor(x.githubToken).then(setEditorMsg);
+      if (STUDENTS && x.githubToken) checkEditor(x.githubToken).then(setEditorMsg);
     });
   }, []);
 
@@ -23,6 +24,17 @@ export default function SettingsScreen() {
     setSt({ ...st, ...patch });
     setSaved(false);
   };
+
+  if (!STUDENTS) return ( // only the reviewer's key while the students' screens are off
+    <ScrollView style={s.screen} contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
+      <Text style={s.h1}>Reviewer’s key</Text>
+      <Text style={[s.muted, { marginBottom: 12 }]}>Enter it once on each device. It stays on this device.</Text>
+      <TextInput style={s.input} accessibilityLabel="Reviewer’s key" placeholder="Key (github_pat_…)" value={st.githubToken ?? ''} onChangeText={(v) => { set({ githubToken: v }); setEditorMsg(null); }} autoCapitalize="none" autoCorrect={false} secureTextEntry />
+      <Button title={busy ? 'Checking…' : 'Save and check'} disabled={busy || !st.githubToken?.trim()} onPress={async () => { setBusy(true); await saveSettings(st); resetEditor(); setEditorMsg(await checkReviewer(st.githubToken!)); setBusy(false); }} />
+      {!!editorMsg?.message && <Text style={{ color: editorMsg.ok ? C.good : C.bad, marginTop: 6, fontSize: 15 }}>{editorMsg.ok ? '✓ ' : ''}{editorMsg.message}</Text>}
+      {!!st.githubToken && <Button title="Remove the key from this device" kind="secondary" onPress={async () => { const next = { ...st, githubToken: '' }; setSt(next); await saveSettings(next); resetEditor(); setEditorMsg(null); }} />}
+    </ScrollView>
+  );
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
