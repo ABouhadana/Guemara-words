@@ -1,0 +1,74 @@
+// The reviewer's private data: it lives in the PRIVATE repository, is read with the reviewer's key only, and is never part
+// of the public app. The reviewer's answers are saved there too (owner, 2026-12-29).
+// Preview copy (EXPO_PUBLIC_PREVIEW=1): the same files stand beside the page and the answers stay in this browser.
+import { getJSON, setJSON } from './storage';
+import { editorToken } from './corrections';
+import { PREVIEW } from './settings';
+
+const API = 'https://api.github.com/repos/ABouhadana/Guemara-private/contents/review-app';
+
+const headers = (token: string) => ({ Authorization: `Bearer ${token.trim()}` });
+const toB64 = (s: string) => {
+  let b = '';
+  for (const x of new TextEncoder().encode(s)) b += String.fromCharCode(x);
+  return btoa(b);
+};
+
+async function call(url: string, init?: RequestInit): Promise<Response> {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    return await fetch(url, { ...init, signal: ctrl.signal });
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function key(): Promise<string> {
+  const t = await editorToken();
+  if (!t) throw new Error('The reviewer’s key is not on this device (Settings → Editor mode).');
+  return t;
+}
+
+/** Reads one private file; null if it does not exist yet. */
+export async function readPrivate<T>(file: string): Promise<T | null> {
+  if (PREVIEW) {
+    const r = await call(`private/${file}`);
+    return r.ok ? ((await r.json()) as T) : null;
+  }
+  const r = await call(`${API}/${file}?t=${Date.now()}`, { headers: { ...headers(await key()), Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' });
+  // GitHub answers 404 both for a missing file and for a key that cannot see the private repository
+  if (r.status === 404) {
+    const repo = await call(API.replace('/contents/review-app', ''), { headers: headers(await key()) });
+    if (repo.ok) return null;
+    throw new Error('This key cannot open the private repository. Please tell Alexandre.');
+  }
+  if (!r.ok) throw new Error(`GitHub ${r.status} while reading ${file}`);
+  return (await r.json()) as T;
+}
+
+/** Changes one private file: it is read again just before writing, so two devices never erase each other's answers. */
+export async function updatePrivate<T>(file: string, change: (old: T | null) => T, message: string): Promise<T> {
+  if (PREVIEW) {
+    const next = change(await getJSON<T>(`preview:${file}`));
+    await setJSON(`preview:${file}`, next);
+    return next;
+  }
+  const token = await key();
+  for (let attempt = 1; ; attempt++) {
+    const get = await call(`${API}/${file}?t=${Date.now()}`, { headers: { ...headers(token), Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+    if (!get.ok && get.status !== 404) throw new Error(`GitHub ${get.status} while reading ${file}`);
+    const now = get.ok ? ((await get.json()) as { sha: string; content: string }) : null;
+    const old = now ? (JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(now.content.replace(/\s/g, '')), (c) => c.charCodeAt(0)))) as T) : null;
+    const next = change(old);
+    if (old && JSON.stringify(old) === JSON.stringify(next)) return old;
+    const put = await call(`${API}/${file}`, {
+      method: 'PUT',
+      headers: { ...headers(token), Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, content: toB64(JSON.stringify(next, null, 1)), ...(now ? { sha: now.sha } : {}), branch: 'main' }),
+    });
+    if (put.ok) return next;
+    if ((put.status === 409 || put.status === 422) && attempt < 4) continue; // someone saved in between: read again
+    throw new Error(`GitHub ${put.status} while saving ${file}`);
+  }
+}

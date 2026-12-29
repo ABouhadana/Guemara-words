@@ -7,6 +7,9 @@ import {
 } from '../lib/lexicon';
 import { Reviews, editorToken, loadReviews, stillValid } from '../lib/corrections';
 import { DafTerm, dafCatalog, pageOrder, validatedIndex, viaOf } from '../lib/edit';
+import { answered, isConfirmed } from '../lib/general';
+import { reloadReview, useAnswers } from '../lib/useAnswers';
+import { SaveLine } from '../components/SaveLine';
 import { normWord } from '../lib/hebrew';
 import type { WordEntry } from '../lib/words';
 
@@ -25,7 +28,7 @@ type Item = {
 const appWarn = (e: WordEntry) => (e.warn ?? []).some((w) => w !== 'ctx' && w !== 'phrase');
 
 /** Verify home: search any word, progress that follows the filters, a review list built from filters, and Continue. */
-export default function LexHomeScreen({ onReview, onOpen, onMethod, onTutorial }: { onReview: () => void; onOpen: (id: string) => void; onMethod: () => void; onTutorial: () => void }) {
+export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords }: { onReview: () => void; onOpen: (id: string) => void; onGeneral: () => void; onWords: () => void }) {
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [decisions, setDecisions] = useState<LexDecisions | null>(null);
   const [reviews, setReviews] = useState<Reviews>({});
@@ -38,6 +41,8 @@ export default function LexHomeScreen({ onReview, onOpen, onMethod, onTutorial }
   const [q, setQ] = useState(lastQuery);
   const [catalog, setCatalog] = useState<DafTerm[] | null>(null);
   const [wantCatalog, setWantCatalog] = useState(false);
+  const [stats, setStats] = useState(false); // "Statistics and other lists": the page as it was before the general questions
+  const review = useAnswers();
 
   useEffect(() => {
     editorToken().then(setToken);
@@ -145,6 +150,12 @@ export default function LexHomeScreen({ onReview, onOpen, onMethod, onTutorial }
     );
   }
 
+  const qs = review.data?.parts.flatMap((p) => p.questions) ?? [];
+  const qN = qs.filter((x) => answered(x, review.answers.general[x.id])).length;
+  const qDone = !!review.data && isConfirmed(review.data, review.answers);
+  const ws = review.words ?? [];
+  const wN = ws.filter((w) => review.answers.words[w.id]?.choice).length;
+
   // ---------- progress of the scope ----------
   const own = scope.filter((it) => it.reviewed);
   const via = scope.filter((it) => !it.reviewed && it.via);
@@ -197,12 +208,13 @@ export default function LexHomeScreen({ onReview, onOpen, onMethod, onTutorial }
           <Text style={s.h1}>Verify · Core & daf terms</Text>
           <Text style={s.muted}>Check each word's meaning against the sources.</Text>
           <View style={[s.row, { gap: 8, marginTop: 8, flexWrap: 'wrap' }]}>
-            <Pressable onPress={onTutorial} style={({ pressed }) => ({ minHeight: 34, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 999, backgroundColor: C.accent, opacity: pressed ? 0.7 : 1 })}>
+            {/* grey, not clickable, until both pages are redone for the new process (owner, 2026-12-29) */}
+            <View accessibilityRole="button" aria-disabled style={{ minHeight: 34, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#A3A3A3' }}>
               <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>▶ Tutorial</Text>
-            </Pressable>
-            <Pressable onPress={onMethod} style={({ pressed }) => ({ minHeight: 34, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: C.accent, backgroundColor: '#fff', opacity: pressed ? 0.7 : 1 })}>
-              <Text style={{ color: C.accent, fontSize: 14, fontWeight: '700' }}>How meanings are checked</Text>
-            </Pressable>
+            </View>
+            <View accessibilityRole="button" aria-disabled style={{ minHeight: 34, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: '#B5B5B5' }}>
+              <Text style={{ color: '#A3A3A3', fontSize: 14, fontWeight: '700' }}>How meanings are checked</Text>
+            </View>
           </View>
         </View>
 
@@ -227,6 +239,29 @@ export default function LexHomeScreen({ onReview, onOpen, onMethod, onTutorial }
           )}
         </View>
 
+        {/* the three steps of the review: general questions, proposed words, then the cards */}
+        <SaveLine state={review.state} error={review.error} />
+        {review.ready && !review.data ? (
+          <View style={[s.card, { marginBottom: 0, gap: 8 }]}>
+            <Text style={s.body}>{review.error}</Text>
+            <Pressable onPress={() => reloadReview()} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: 40, justifyContent: 'center' }}><Text style={s.link}>Try again</Text></Pressable>
+          </View>
+        ) : (
+          <>
+            <Step title="GENERAL QUESTIONS" onPress={onGeneral} done={qDone} sub={!review.data ? 'Loading…' : qDone ? '✓ All answered' : !qN ? `${qs.length} questions` : qN < qs.length ? `${qN} of ${qs.length} answered` : 'All answered. Tap to confirm.'} />
+            <Step title="PROPOSED WORDS" onPress={onWords} done={!!ws.length && wN === ws.length} sub={!review.words ? 'Loading…' : wN === ws.length ? '✓ All answered' : wN ? `${wN} of ${ws.length} answered` : `${ws.length} words`} />
+          </>
+        )}
+        <View style={{ backgroundColor: C.sandPale, borderWidth: 1, borderColor: C.border, borderRadius: 14, padding: 14 }}>
+          <Text style={{ fontSize: 18, fontWeight: '700', color: C.ink }}>CARDS TO REVIEW</Text>
+          <Text style={{ fontSize: 13, color: C.muted }}>{qDone ? 'We are preparing the cards. They will be here when they are ready.' : 'We prepare the cards after your answers.'}</Text>
+        </View>
+        <Pressable onPress={() => setStats(!stats)} accessibilityRole="button" accessibilityState={{ expanded: stats }} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48, borderWidth: 2, borderColor: C.sandLine, borderRadius: 14, backgroundColor: C.sandPale, paddingHorizontal: 10 }}>
+          <Text style={{ fontSize: 14, fontWeight: '700', color: C.sandInk }}>Statistics and other lists</Text>
+          <Text style={{ fontSize: 16, color: C.accent }}>{stats ? '▴' : '▾'}</Text>
+        </Pressable>
+
+        {stats && (<>
         {where && (
           <Pressable onPress={onReview} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderWidth: 2, borderColor: C.accent, borderRadius: 14, padding: 14 }}>
             <View style={{ flex: 1, gap: 2 }}>
@@ -336,9 +371,10 @@ export default function LexHomeScreen({ onReview, onOpen, onMethod, onTutorial }
             <Segmented value={f.order} options={[['num', 'By N° / daf'], ['differ', 'Sources differ first']]} onChange={(v) => setF({ ...f, order: v as 'num' | 'differ' })} />
           </Field>
         </View>
+        </>)}
       </ScrollView>
 
-      <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 18, borderTopWidth: 1, borderTopColor: C.border, backgroundColor: C.bg }}>
+      {stats && <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 18, borderTopWidth: 1, borderTopColor: C.border, backgroundColor: C.bg }}>
         <Pressable onPress={start} disabled={!list.length || loadingScope}
           style={({ pressed }) => ({ minHeight: 56, borderRadius: 12, backgroundColor: C.accent, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, opacity: !list.length || loadingScope || pressed ? 0.6 : 1 })}>
           <View>
@@ -347,8 +383,21 @@ export default function LexHomeScreen({ onReview, onOpen, onMethod, onTutorial }
           </View>
           <Text style={{ color: '#fff', fontSize: 22, fontWeight: '700' }}>→</Text>
         </Pressable>
-      </View>
+      </View>}
     </View>
+  );
+}
+
+/** One of the big boxes of the first page. */
+function Step({ title, sub, done, onPress }: { title: string; sub: string; done: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 14, padding: 14, borderWidth: done ? 1 : 2, borderColor: done ? '#BFD9C9' : C.accent, backgroundColor: done ? '#F0F8F3' : '#fff', opacity: pressed ? 0.7 : 1 })}>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 18, fontWeight: '700', color: C.ink }}>{title}</Text>
+        <Text style={{ fontSize: 13, color: C.muted }}>{sub}</Text>
+      </View>
+      <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? 'transparent' : C.accent }}><Text style={{ color: done ? C.accent : '#fff', fontSize: 20, fontWeight: '700' }}>{done ? '›' : '→'}</Text></View>
+    </Pressable>
   );
 }
 

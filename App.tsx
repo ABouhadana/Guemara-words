@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { C, s } from './src/components/ui';
 import type { Profile } from './src/lib/progress';
-import { setActiveProfileName } from './src/lib/settings';
+import { PREVIEW, setActiveProfileName } from './src/lib/settings';
 import ProfilesScreen from './src/screens/ProfilesScreen';
 import HomeScreen, { Go } from './src/screens/HomeScreen';
 import PagePickerScreen from './src/screens/PagePickerScreen';
@@ -18,6 +18,8 @@ import MethodScreen from './src/screens/MethodScreen';
 import TutorialScreen from './src/screens/TutorialScreen';
 import LexHomeScreen from './src/screens/LexHomeScreen';
 import LexReviewScreen from './src/screens/LexReviewScreen';
+import GeneralQuestionsScreen from './src/screens/GeneralQuestionsScreen';
+import ProposedWordsScreen from './src/screens/ProposedWordsScreen';
 import OpeningScreen from './src/screens/OpeningScreen';
 import { archiveDaf, warmUp } from './src/lib/prepare';
 import { pageRefOf } from './src/lib/prepare';
@@ -28,7 +30,7 @@ import { resetAllOnce } from './src/lib/progress';
 loadCountedTags();
 loadReviews();
 
-type Route = 'profiles' | 'home' | 'lexReview' | 'method' | 'tutorial' | Exclude<Go, 'profiles'>;
+type Route = 'profiles' | 'home' | 'lexReview' | 'method' | 'tutorial' | 'general' | 'words' | Exclude<Go, 'profiles'>;
 
 const TITLES: Record<Route, string> = {
   profiles: '',
@@ -47,14 +49,16 @@ const TITLES: Record<Route, string> = {
   lexReview: 'Verify',
   method: 'How meanings are checked',
   tutorial: 'Reviewer tutorial',
+  general: '',
+  words: '',
 };
 
 export default function App() {
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(PREVIEW ? { id: 'preview', name: 'Test', createdAt: '2026-12-29', page: { tractate: 'Beitzah', daf: '14a' } } : null);
   setActiveProfileName(profile?.name); // reviews are saved under this profile's name
-  const [route, setRoute] = useState<Route>('profiles');
+  const [route, setRoute] = useState<Route>(PREVIEW ? 'lexHome' : 'profiles'); // the owner's test copy opens on the reviewer's first page
   const [homeKey, setHomeKey] = useState(0);
-  const [opening, setOpening] = useState(true);
+  const [opening, setOpening] = useState(!PREVIEW);
   const [single, setSingle] = useState<string | null>(null); // a word opened from the Verify search
   // new rules of 2026-12-13: everyone's learning history starts again once (profiles are kept)
   const endOpening = useCallback(() => { resetAllOnce().finally(() => setOpening(false)); }, []);
@@ -89,7 +93,11 @@ export default function App() {
     screen = <RulesScreen profile={profile} />;
   } else if (route === 'lexHome' || route === 'verify') {
     screen = <LexHomeScreen key={homeKey} onReview={() => { setSingle(null); setRoute('lexReview'); }} onOpen={(id) => { setSingle(id); setRoute('lexReview'); }}
-      onMethod={() => setRoute('method')} onTutorial={() => setRoute('tutorial')} />;
+      onGeneral={() => setRoute('general')} onWords={() => setRoute('words')} />;
+  } else if (route === 'general') {
+    screen = <GeneralQuestionsScreen onDone={() => setRoute('lexHome')} />;
+  } else if (route === 'words') {
+    screen = <ProposedWordsScreen onDone={() => setRoute('lexHome')} />;
   } else if (route === 'method') {
     screen = <MethodScreen />;
   } else if (route === 'tutorial') {
@@ -98,6 +106,7 @@ export default function App() {
     screen = <LexReviewScreen key={single ?? 'list'} single={single} onPause={() => { setSingle(null); setHomeKey((k) => k + 1); setRoute('lexHome'); }} />;
   }
 
+  const ofReview = ['method', 'tutorial', 'general', 'words'].includes(route); // pages opened from the reviewer's first page
   const showHeader = route !== 'profiles' && route !== 'home' && route !== 'lexReview' && profile;
 
   return (
@@ -106,8 +115,8 @@ export default function App() {
         <StatusBar style="dark" />
         {showHeader && (
           <View style={[s.header, { borderBottomWidth: 1, borderBottomColor: C.border }]}>
-            <Pressable onPress={route === 'method' || route === 'tutorial' ? () => setRoute('lexHome') : goHome} hitSlop={12} style={{ padding: 8 }}>
-              <Text style={{ color: C.accent, fontSize: 17 }}>{route === 'method' || route === 'tutorial' ? '‹ Verify' : '‹ Home'}</Text>
+            <Pressable onPress={ofReview ? () => setRoute('lexHome') : goHome} hitSlop={12} style={{ padding: 8 }}>
+              <Text style={{ color: C.accent, fontSize: 17 }}>{ofReview ? '‹ Back' : '‹ Home'}</Text>
             </Pressable>
             <Text style={{ flex: 1, textAlign: 'center', fontWeight: '600', fontSize: 16, color: C.ink, marginRight: 70 }}>
               {route === 'quiz' ? `This daf · ${pageRefOf(profile)}` : TITLES[route]}

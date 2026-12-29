@@ -2,7 +2,7 @@
 // authoritative for every user. They live in the repository (public/data/corrections.json): everyone reads them,
 // only the editor (a GitHub token with write access to the repository, entered on each of his devices) writes them.
 import { getJSON, setJSON } from './storage';
-import { loadSettings, reviewerName } from './settings';
+import { PREVIEW, loadSettings, reviewerName } from './settings';
 import type { WordEntry } from './words';
 import { altOf, type AltMeaning } from './meanings';
 
@@ -181,6 +181,7 @@ let editorP: Promise<string | null> | null = null;
 export function editorToken(): Promise<string | null> {
   if (!editorP) {
     editorP = (async () => {
+      if (PREVIEW) return 'preview'; // the owner's test copy: opens without a key; GitHub refuses this word, so nothing can be saved online
       const t = (await loadSettings()).githubToken?.trim();
       return t && (await checkEditor(t)).ok ? t : null;
     })();

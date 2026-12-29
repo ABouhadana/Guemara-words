@@ -1,6 +1,9 @@
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
+/** The owner's private test copy: private files beside the page, nothing is sent or saved online. */
+export const PREVIEW = process.env.EXPO_PUBLIC_PREVIEW === '1';
+
 const WEB = Platform.OS === 'web';
 const store = {
   get: async (k: string) => (WEB ? globalThis.localStorage?.getItem(k) ?? null : SecureStore.getItemAsync(k)),

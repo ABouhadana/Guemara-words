@@ -812,5 +812,5 @@ export const pageWordId = (pageRef: string, aramaic: string) => `p:${pageRef}:${
 export const masterId = (n: number) => `m:${n}`;
 
 /** Adresse publique des pages préparées à l'avance (servies par GitHub Pages). */
-export const PREPARED_BASE = 'https://abouhadana.github.io/Guemara-words/data';
+export const PREPARED_BASE = process.env.EXPO_PUBLIC_PREVIEW === '1' ? 'data' : 'https://abouhadana.github.io/Guemara-words/data'; // the owner's test copy has its data beside the page
 export const preparedPath = (tractate: string, daf: string) => `${tractate.replace(/ /g, '_')}/${daf}.json`;
