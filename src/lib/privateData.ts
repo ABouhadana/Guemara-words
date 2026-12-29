@@ -59,7 +59,12 @@ export async function updatePrivate<T>(file: string, change: (old: T | null) => 
     const get = await call(`${API}/${file}?t=${Date.now()}`, { headers: { ...headers(token), Accept: 'application/vnd.github+json' }, cache: 'no-store' });
     if (!get.ok && get.status !== 404) throw new Error(`GitHub ${get.status} while reading ${file}`);
     const now = get.ok ? ((await get.json()) as { sha: string; content: string }) : null;
-    const old = now ? (JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(now.content.replace(/\s/g, '')), (c) => c.charCodeAt(0)))) as T) : null;
+    let old: T | null = null;
+    if (now?.content) old = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(now.content.replace(/\s/g, '')), (c) => c.charCodeAt(0)))) as T;
+    else if (now) { // above 1 MB GitHub sends the text only this way
+      old = await readPrivate<T>(file);
+      if (!old) throw new Error(`${file} could not be read again before saving`);
+    }
     const next = change(old);
     if (old && JSON.stringify(old) === JSON.stringify(next)) return old;
     const put = await call(`${API}/${file}`, {

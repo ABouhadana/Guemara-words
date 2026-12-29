@@ -30,7 +30,7 @@ const EMPTY: Answers = { general: {}, words: {} };
 const FILE = 'answers.json';
 const LOCAL = 'review-answers';
 
-const newer = (a: Record<string, Answer> = {}, b: Record<string, Answer> = {}) => {
+export const newer = <A extends { date: string }>(a: Record<string, A> = {}, b: Record<string, A> = {}): Record<string, A> => {
   const o = { ...a };
   for (const [k, v] of Object.entries(b)) if (!o[k] || v.date > o[k].date) o[k] = v;
   return o;

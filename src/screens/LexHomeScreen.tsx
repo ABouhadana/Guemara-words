@@ -9,6 +9,9 @@ import { Reviews, editorToken, loadReviews, stillValid } from '../lib/correction
 import { DafTerm, dafCatalog, pageOrder, validatedIndex, viaOf } from '../lib/edit';
 import { answered, isConfirmed } from '../lib/general';
 import { reloadReview, useAnswers } from '../lib/useAnswers';
+import { useCards } from '../lib/cards';
+import { PREVIEW } from '../lib/settings';
+import CardsToReview from './CardsToReview';
 import { SaveLine } from '../components/SaveLine';
 import { normWord } from '../lib/hebrew';
 import type { WordEntry } from '../lib/words';
@@ -16,6 +19,7 @@ import type { WordEntry } from '../lib/words';
 const STATUS: [string, string][] = [
   ['todo', 'To review'], ['differ', 'Sources differ'], ['agree', 'All agree'], ['doubt', '⚑ Doubts'], ['done', 'Reviewed'], ['note', 'Has a note'],
 ];
+let peeked = false;
 let lastQuery = ''; // the search is kept when coming back from a word
 const DEFAULT: LexFilters = { levels: [1], series: null, status: ['todo'], order: 'differ', type: 'core', tractate: null, daf: null };
 
@@ -28,7 +32,7 @@ type Item = {
 const appWarn = (e: WordEntry) => (e.warn ?? []).some((w) => w !== 'ctx' && w !== 'phrase');
 
 /** Verify home: search any word, progress that follows the filters, a review list built from filters, and Continue. */
-export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords }: { onReview: () => void; onOpen: (id: string) => void; onGeneral: () => void; onWords: () => void }) {
+export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords, onCard }: { onReview: () => void; onOpen: (id: string) => void; onGeneral: () => void; onWords: () => void; onCard: () => void }) {
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [decisions, setDecisions] = useState<LexDecisions | null>(null);
   const [reviews, setReviews] = useState<Reviews>({});
@@ -43,6 +47,9 @@ export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords }: 
   const [wantCatalog, setWantCatalog] = useState(false);
   const [stats, setStats] = useState(false); // "Statistics and other lists": the page as it was before the general questions
   const review = useAnswers();
+  const cards = useCards();
+  const [peek, setPeek] = useState(peeked); // the owner's test copy: the cards without answering the questions first
+  peeked = peek;
 
   useEffect(() => {
     editorToken().then(setToken);
@@ -154,6 +161,8 @@ export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords }: 
   const qN = qs.filter((x) => answered(x, review.answers.general[x.id])).length;
   const qDone = !!review.data && isConfirmed(review.data, review.answers);
   const ws = review.words ?? [];
+  // the cards come when the general questions are confirmed and the first cards are ready
+  const showCards = (qDone || peek) && !!cards.list?.some((c) => c.processed);
   const wN = ws.filter((w) => review.answers.words[w.id]?.choice).length;
 
   // ---------- progress of the scope ----------
@@ -246,22 +255,31 @@ export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords }: 
             <Text style={s.body}>{review.error}</Text>
             <Pressable onPress={() => reloadReview()} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: 40, justifyContent: 'center' }}><Text style={s.link}>Try again</Text></Pressable>
           </View>
+        ) : showCards ? (
+          <>
+            <CardsToReview onOpen={onCard} />
+            <Step title="GENERAL QUESTIONS" onPress={onGeneral} done={qDone} sub={!review.data ? 'Loading…' : qDone ? '✓ All answered' : !qN ? `${qs.length} questions` : qN < qs.length ? `${qN} of ${qs.length} answered` : 'All answered. Tap to confirm.'} />
+          </>
         ) : (
           <>
             <Step title="GENERAL QUESTIONS" onPress={onGeneral} done={qDone} sub={!review.data ? 'Loading…' : qDone ? '✓ All answered' : !qN ? `${qs.length} questions` : qN < qs.length ? `${qN} of ${qs.length} answered` : 'All answered. Tap to confirm.'} />
             <Step title="PROPOSED WORDS" onPress={onWords} done={!!ws.length && wN === ws.length} sub={!review.words ? 'Loading…' : wN === ws.length ? '✓ All answered' : wN ? `${wN} of ${ws.length} answered` : `${ws.length} words`} />
           </>
         )}
+        {!showCards && (<>
         <View style={{ backgroundColor: C.sandPale, borderWidth: 1, borderColor: C.border, borderRadius: 14, padding: 14 }}>
           <Text style={{ fontSize: 18, fontWeight: '700', color: C.ink }}>CARDS TO REVIEW</Text>
           <Text style={{ fontSize: 13, color: C.muted }}>{qDone ? 'We are preparing the cards. They will be here when they are ready.' : 'We prepare the cards after your answers.'}</Text>
+          {PREVIEW && !!cards.list?.length && <Pressable onPress={() => setPeek(true)} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', marginTop: 8, paddingHorizontal: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#B26A00', borderRadius: 10, backgroundColor: '#FFF8EA' }}><Text style={{ fontSize: 14, fontWeight: '600', color: '#7A4A00' }}>For Alexandre: open the cards now</Text></Pressable>}
         </View>
         <Pressable onPress={() => setStats(!stats)} accessibilityRole="button" accessibilityState={{ expanded: stats }} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48, borderWidth: 2, borderColor: C.sandLine, borderRadius: 14, backgroundColor: C.sandPale, paddingHorizontal: 10 }}>
           <Text style={{ fontSize: 14, fontWeight: '700', color: C.sandInk }}>Statistics and other lists</Text>
           <Text style={{ fontSize: 16, color: C.accent }}>{stats ? '▴' : '▾'}</Text>
         </Pressable>
 
-        {stats && (<>
+        </>)}
+
+        {stats && !showCards && (<>
         {where && (
           <Pressable onPress={onReview} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderWidth: 2, borderColor: C.accent, borderRadius: 14, padding: 14 }}>
             <View style={{ flex: 1, gap: 2 }}>
@@ -374,7 +392,7 @@ export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords }: 
         </>)}
       </ScrollView>
 
-      {stats && <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 18, borderTopWidth: 1, borderTopColor: C.border, backgroundColor: C.bg }}>
+      {stats && !showCards && <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 18, borderTopWidth: 1, borderTopColor: C.border, backgroundColor: C.bg }}>
         <Pressable onPress={start} disabled={!list.length || loadingScope}
           style={({ pressed }) => ({ minHeight: 56, borderRadius: 12, backgroundColor: C.accent, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, opacity: !list.length || loadingScope || pressed ? 0.6 : 1 })}>
           <View>

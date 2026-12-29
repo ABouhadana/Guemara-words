@@ -19,6 +19,7 @@ import TutorialScreen from './src/screens/TutorialScreen';
 import LexHomeScreen from './src/screens/LexHomeScreen';
 import LexReviewScreen from './src/screens/LexReviewScreen';
 import GeneralQuestionsScreen from './src/screens/GeneralQuestionsScreen';
+import ReviewCardScreen from './src/screens/ReviewCardScreen';
 import ProposedWordsScreen from './src/screens/ProposedWordsScreen';
 import OpeningScreen from './src/screens/OpeningScreen';
 import { archiveDaf, warmUp } from './src/lib/prepare';
@@ -30,7 +31,7 @@ import { resetAllOnce } from './src/lib/progress';
 loadCountedTags();
 loadReviews();
 
-type Route = 'profiles' | 'home' | 'lexReview' | 'method' | 'tutorial' | 'general' | 'words' | Exclude<Go, 'profiles'>;
+type Route = 'profiles' | 'home' | 'lexReview' | 'method' | 'tutorial' | 'general' | 'words' | 'card' | Exclude<Go, 'profiles'>;
 
 const TITLES: Record<Route, string> = {
   profiles: '',
@@ -51,6 +52,7 @@ const TITLES: Record<Route, string> = {
   tutorial: 'Reviewer tutorial',
   general: '',
   words: '',
+  card: '',
 };
 
 export default function App() {
@@ -63,6 +65,7 @@ export default function App() {
   // new rules of 2026-12-13: everyone's learning history starts again once (profiles are kept)
   const endOpening = useCallback(() => { resetAllOnce().finally(() => setOpening(false)); }, []);
 
+  const toReview = useCallback(() => setRoute('lexHome'), []);
   const goHome = () => {
     setHomeKey((k) => k + 1); // recharge les statistiques
     setRoute('home');
@@ -93,7 +96,9 @@ export default function App() {
     screen = <RulesScreen profile={profile} />;
   } else if (route === 'lexHome' || route === 'verify') {
     screen = <LexHomeScreen key={homeKey} onReview={() => { setSingle(null); setRoute('lexReview'); }} onOpen={(id) => { setSingle(id); setRoute('lexReview'); }}
-      onGeneral={() => setRoute('general')} onWords={() => setRoute('words')} />;
+      onGeneral={() => setRoute('general')} onWords={() => setRoute('words')} onCard={() => setRoute('card')} />;
+  } else if (route === 'card') {
+    screen = <ReviewCardScreen onPause={toReview} />;
   } else if (route === 'general') {
     screen = <GeneralQuestionsScreen onDone={() => setRoute('lexHome')} />;
   } else if (route === 'words') {
@@ -107,7 +112,7 @@ export default function App() {
   }
 
   const ofReview = ['method', 'tutorial', 'general', 'words'].includes(route); // pages opened from the reviewer's first page
-  const showHeader = route !== 'profiles' && route !== 'home' && route !== 'lexReview' && profile;
+  const showHeader = route !== 'profiles' && route !== 'home' && route !== 'lexReview' && route !== 'card' && profile;
 
   return (
     <SafeAreaProvider>
