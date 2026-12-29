@@ -30,9 +30,16 @@ async function key(): Promise<string> {
   return t;
 }
 
+const packs: Record<string, Promise<Record<string, unknown>>> = {};
 /** Reads one private file; null if it does not exist yet. */
 export async function readPrivate<T>(file: string): Promise<T | null> {
   if (PREVIEW) {
+    const m = file.match(/^cards\/(.*?(\d))(-places)?\.json$/);
+    if (m) { // the test copy has the cards in a few packs (scripts/design/preview_app.sh)
+      const pack = m[3] ? `places-${m[2]}` : 'cards-all';
+      packs[pack] ??= call(`private/${pack}.json`).then((x) => x.json()).catch((e) => { delete packs[pack]; throw e; });
+      return ((await packs[pack])[m[1]] as T) ?? null;
+    }
     const r = await call(`private/${file}`);
     return r.ok ? ((await r.json()) as T) : null;
   }
