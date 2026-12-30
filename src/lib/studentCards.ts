@@ -4,7 +4,7 @@
 import type { Lang } from '../data/word-tags';
 import type { MoreLine } from '../components/MoreSheet';
 import { answersNow, loadCards, rowNow } from './cards';
-import { loadCard, viewCard, refOf, type Meaning, type RCard, type CardView } from './reviewCard';
+import { loadCard, viewCard, refOf, type Edit, type Meaning, type RCard, type CardView } from './reviewCard';
 import { readPrivate } from './privateData';
 import { PREVIEW, isRav } from './settings';
 
@@ -60,9 +60,9 @@ export function studentNow(n: string | number, live?: { by?: string; date?: stri
   const c = cards.get(String(n));
   if (!c) return undefined;
   const a = answersNow()[c.n];
-  const v = viewCard(c, a?.edit ?? {});
+  const e: Edit = a?.edit && a.edit.version === rowNow().find((x) => x.n === c.n)?.version ? a.edit : {}; // changes made on an older version of the card no longer count
+  const v = viewCard(c, e);
   if (v.away || a?.done === 'notkept') return null;
-  const e = a?.edit ?? {};
   const sen = (m: Meaning, max: number): StudentSentence[] => v.sentences(m).slice(0, max).map((p) => {
     const t = texts[`${c.n}/${p}`], s = v.text(p), l = v.line(p);
     const line = l && !l.wait ? { line: l.text } : {};
