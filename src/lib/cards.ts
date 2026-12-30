@@ -1,6 +1,7 @@
 // "Cards to review": the list of all the cards (made in the private repository when a card has gone through the process)
 // and what the reviewer decided on each one (card-answers.json, private). Owner, 2026-12-29.
 import { useEffect, useState } from 'react';
+import { LEXICON } from './lexicon';
 import type { Edit } from './reviewCard';
 import { newer } from './general';
 import { answersFile, readPrivate, updatePrivate } from './privateData';
@@ -14,6 +15,7 @@ export type CardRow = {
   kind?: 'changed' | 'same' | 'new'; why?: string;
   example?: boolean; // the owner's test copy: a card that did not go through the process yet
   doubt?: boolean; note?: string; // his marks from before this review
+  find?: [string[], string[], string[]]; // for the search: other spellings, English and French of every meaning
 };
 export type CardsFile = { made: string; test?: boolean; cards: CardRow[] };
 /** What he decided on a card. done: confirmed, or "Do not keep this card"; null = opened again. */
@@ -154,6 +156,40 @@ export function choose(s: Pick<Store, 'answers' | 'skipped' | 'view'>, list: Car
     countM: (k: Mark) => pool.filter((c) => isM(k, c) && okF(c)).length,
   };
 }
+
+// ---------- the search (owner, 2026-12-30): card number, Hebrew or Aramaic, English or French ----------
+const FINAL: Record<string, string> = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
+const heb = (x: string) => x.normalize('NFD').replace(/[\u05BE\s]+/g, ' ').replace(/[^\u05D0-\u05EA ]/g, '').replace(/[ךםןףץ]/g, (l) => FINAL[l]).trim();
+const latin = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim();
+const short = (x: string) => x.replace(/[וי]/g, ''); // with or without a vav or a yud: the same word
+type Words = { he: string[]; la: string[] };
+const made = new WeakMap<CardRow, Words>();
+let core: Map<string, string> | null = null; // the French of the word list; made at the first search (lexicon.ts and this file load each other)
+function wordsOf(c: CardRow): Words {
+  let w = made.get(c);
+  if (!w) {
+    core ??= new Map(LEXICON.map((x) => [String(x.n), x.fr]));
+    const [also, en, fr] = c.find ?? [[], [], []];
+    const parts = [c.en, ...en, ...(c.find ? fr : [core.get(c.n) ?? ''])].flatMap((x) => [x, ...x.split(/[;/,?]/)]);
+    made.set(c, (w = { he: [c.he, ...also].map(heb).filter(Boolean), la: [...new Set(parts.map(latin).filter(Boolean))] }));
+  }
+  return w;
+}
+/** 0 = the best; null = not found. */
+function rank(c: CardRow, q: string): number | null {
+  const num = q.trim().toLowerCase().replace(/^(card|carte|n°|n|no|#)[\s.°]*(?=\d)/, '');
+  if (/^w?\d+$/.test(num)) return c.n === num ? 0 : c.n.startsWith(num) ? 1 : null;
+  const { he, la } = wordsOf(c);
+  const best = (r: (number | null)[]) => { const x = r.filter((y): y is number => y !== null); return x.length ? Math.min(...x) : null; };
+  const h = heb(q);
+  if (h) return best(he.map((x) => (x === h ? 0 : x.startsWith(h) ? 1 : x.includes(h) ? 2 : short(h).length > 1 && short(x).startsWith(short(h)) ? 3 : null)));
+  const l = latin(q);
+  if (!l) return null;
+  return best(la.map((x) => (x === l ? 0 : x.startsWith(`${l} `) ? 1 : x.startsWith(l) ? 2 : l.split(' ').every((p) => ` ${x}`.includes(` ${p}`)) ? 3 : null)));
+}
+/** The cards of the search, the best first. It looks in all the cards, whatever the filters. */
+export const search = (list: CardRow[], q: string) =>
+  list.map((c) => [rank(c, q), c] as const).filter((x): x is readonly [number, CardRow] => x[0] !== null).sort((a, b) => a[0] - b[0]).map(([, c]) => c);
 
 /** What is known now, for the students' cards (src/lib/studentCards.ts). */
 export const answersNow = () => store.answers;
