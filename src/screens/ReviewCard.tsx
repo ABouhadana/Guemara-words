@@ -48,7 +48,8 @@ export default function ReviewCard({ row, answer, readOnly, top, after, notkept,
 
 function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNext, onOpen, onGeneral, reviewed }: Props & { c: RCard }) {
   const version = row.version;
-  const e: Edit = answer?.edit && answer.edit.version === version ? answer.edit : {};
+  const saved: Edit = answer?.edit && answer.edit.version === version ? answer.edit : {};
+  const e: Edit = saved.ownOn && !saved.own?.trim() ? { ...saved, ownOn: false, own: undefined } : saved; // his own words, erased: our suggestion is chosen again
   const now = useRef(e);
   now.current = e;
   const put = (x: Partial<Edit>) => { if (readOnly) return; const n = { ...now.current, ...x, version }; now.current = n; setCard(row.n, { edit: n }); };
@@ -218,9 +219,11 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
               </View>
               {(() => {
                 const on = !e.ownOn && !e.word && !m.open, wait = v.asked.has(m.id);
+                // he chose it: a tap on it, "Make this the main meaning", an answer that says which meaning or which words, or the card is confirmed
+                const his = !!e.picked || !!e.main || !!reviewed || c.boxes.some((b) => { const o = b.options.find((z) => z.id === e.box?.[b.id]?.a); return !!o && (!!o.do?.main || !!o.do?.en?.[m.id] || (o.own?.what === 'en' && o.own.id === m.id)); });
                 const base = e.ownOn || e.word ? viewCard(c, { ...e, ownOn: false, word: undefined }, texts).main : m;
                 return (
-                  <Choice on={on} disabled={readOnly} name={base.en} onPress={() => { if (m.open) { const y = c.boxes.find((z) => v.left.includes(z.id) && z.options.some((o) => o.do?.en?.[m.id])); if (y) { setOpen(y.id); jump(`box-${y.id}`); } return; } put({ ownOn: false, word: undefined, fits: {} }); setAt(0); }}>
+                  <Choice on={on} tag={!on || readOnly ? '' : his ? 'Chosen' : 'Our suggestion'} disabled={readOnly} name={base.en} onPress={() => { if (m.open) { const y = c.boxes.find((z) => v.left.includes(z.id) && z.options.some((o) => o.do?.en?.[m.id])); if (y) { setOpen(y.id); jump(`box-${y.id}`); } return; } put({ ownOn: false, word: undefined, fits: {}, picked: true }); setAt(0); }}>
                     {badges(base, c.meanings.find((x) => x.id === base.id)?.sen[0] ?? base.sen[0])}
                     <Text style={{ fontSize: 17, lineHeight: 23, fontWeight: '700', color: wait ? RED : on ? C.ink : C.inkSoft }}>{base.en}</Text>
                     <Text style={{ fontSize: 12, color: C.muted }}>{v.count(m) ? plural(v.count(m), 'confirmed place') : c.example ? 'Places: not checked yet' : `${plural(cur?.found ?? 0, 'place')} found, none confirmed`}</Text>
@@ -234,16 +237,17 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
                 </Pressable>
               )}
               {(m.open ? [] : cur?.words ?? []).filter((x) => x.en !== m.en || e.word === x.en).filter((x, _, l) => l.length <= 2 || allWords || e.word === x.en).map((x) => (
-                <Choice key={x.en} on={!e.ownOn && e.word === x.en} disabled={readOnly} name={x.en} onPress={() => { put({ ownOn: false, word: x.en, fits: {} }); setAt(0); }}>
+                <Choice key={x.en} on={!e.ownOn && e.word === x.en} tag={!e.ownOn && e.word === x.en && !readOnly ? 'Chosen' : ''} disabled={readOnly} name={x.en} onPress={() => { put({ ownOn: false, word: x.en, fits: {} }); setAt(0); }}>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>{bySources(x.by).map((y) => SOURCES.includes(y) ? <SrcBadge key={y} name={y} tone="alt" /> : <Text key={y} style={{ fontSize: 13, color: C.muted, flexShrink: 1 }}>{y}</Text>)}</View>
                   <Text style={{ fontSize: 17, lineHeight: 23, fontWeight: '700', color: C.inkSoft }}>{x.en}</Text>
                 </Choice>
               ))}
               {!readOnly && [...new Set([orig.id, m.id])].flatMap(boxes).filter((b) => b.at === m.id || b.options.some((o) => o.do?.main)).map(box)}
               {!readOnly && (
-                <View ref={spot('own')} style={{ backgroundColor: e.ownOn ? '#fff' : C.accentPale, borderColor: e.ownOn ? C.accent : C.accentLine, borderWidth: 2, borderRadius: 14, padding: 10, gap: 4 }}>
+                <View ref={spot('own')} style={{ backgroundColor: e.ownOn ? '#fff' : C.accentPale, borderColor: e.ownOn ? C.accent : C.accentLine, borderWidth: 2, borderRadius: 14, padding: 10, gap: 4, ...(e.ownOn ? tagged : {}) }}>
+                  {e.ownOn && <EdgeTag text="Chosen" />}
                   <Text style={{ fontSize: 13, fontWeight: '600', color: C.ink }}>Not right? Type your own meaning</Text>
-                  <TextInput value={own} onChangeText={(t) => { setOwn(t); put({ own: t, ownOn: true, word: undefined, fits: {} }); setAt(0); setOpen('own'); }} onFocus={() => { if (own.trim() && !now.current.ownOn) put({ ownOn: true, word: undefined }); }}
+                  <TextInput value={own} onChangeText={(t) => { setOwn(t); put({ own: t, ownOn: !!t.trim(), word: undefined, fits: {} }); setAt(0); setOpen(t.trim() ? 'own' : null); }} onFocus={() => { if (own.trim() && !now.current.ownOn) put({ ownOn: true, word: undefined }); }}
                     accessibilityLabel="Your own meaning" placeholder="Meaning in English" placeholderTextColor={C.muted} style={[q.input, e.ownOn && { fontWeight: '700' }]} />
                 </View>
               )}
@@ -439,9 +443,18 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
 /** A card we propose to take away shows its meanings only after "No, keep this card". */
 const hold = (c: RCard, v: ReturnType<typeof viewCard>) => c.boxes.some((b) => b.at === 'word' && !v.answered(b) && b.options.some((o) => o.do?.away));
 
-function Choice({ on, onPress, children, disabled, name }: { on: boolean; onPress: () => void; children: React.ReactNode; disabled?: boolean; name: string }) {
+/** The dark label on the edge of the chosen meaning (owner, 2026-12-30): not like the badges of the sources. */
+const tagged = { marginTop: 12, paddingTop: 20 };
+const EdgeTag = ({ text }: { text: string }) => (
+  <View style={{ position: 'absolute', top: -13, left: 14, backgroundColor: C.accent, borderRadius: 4, paddingHorizontal: 10 }}>
+    <Text style={{ fontSize: 12, lineHeight: 22, letterSpacing: 0.6, fontWeight: '700', color: '#fff', textTransform: 'uppercase' }}>{text}</Text>
+  </View>
+);
+
+function Choice({ on, onPress, children, disabled, name, tag }: { tag?: string; on: boolean; onPress: () => void; children: React.ReactNode; disabled?: boolean; name: string }) {
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="radio" accessibilityLabel={name} accessibilityState={{ checked: on }} style={{ backgroundColor: on ? '#fff' : C.accentPale, borderColor: on ? C.accent : C.accentLine, borderWidth: 2, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, flexDirection: 'row', gap: 10 }}>
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="radio" accessibilityLabel={tag ? `${name}. ${tag}` : name} accessibilityState={{ checked: on }} style={{ backgroundColor: on ? '#fff' : C.accentPale, borderColor: on ? C.accent : C.accentLine, borderWidth: 2, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, flexDirection: 'row', gap: 10, ...(tag ? tagged : {}) }}>
+      {!!tag && <EdgeTag text={tag} />}
       <View style={[q.ring, { marginTop: 2 }]}>{on && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: C.accent }} />}</View>
       <View style={{ flex: 1, gap: 5 }}>{children}</View>
     </Pressable>

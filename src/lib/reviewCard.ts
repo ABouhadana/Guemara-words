@@ -55,6 +55,7 @@ export type PlaceState = 'show' | 'hide' | 'rem' | `move:${string}`;
 export type Edit = {
   version?: string;
   box?: Record<string, { a: string; own?: string }>; sen?: Record<string, 'yes' | 'no'>; // key of sen: the place
+  picked?: boolean; // he tapped the main meaning we suggest
   main?: string; own?: string; ownOn?: boolean; word?: string; fits?: Record<string, 'yes' | 'no'>; whyWrong?: string;
   kept?: Record<string, boolean>; added?: { m: Meaning; s: RSentence }[]; notes?: Record<string, string>;
   first?: Record<string, string>; places?: Record<string, PlaceState>; info?: Record<string, string | null>;
