@@ -9,6 +9,7 @@ import { flush, reloadReview } from '../lib/useAnswers';
 import { RavSaved, readRav, saveRav, useOnline } from '../lib/previewDb';
 
 const RAV = 'R. Jessurun';
+const SAVE_ON = false; // turned off by the owner, 30 Dec 2026: he makes tests that must not become the Rav's answers
 export default function RavAnswers({ answers }: { answers: Answers }) {
   const { answers: cards, ready } = useCards();
   const online = useOnline();
@@ -30,6 +31,11 @@ export default function RavAnswers({ answers }: { answers: Answers }) {
       </>
     );
   }
+  if (!SAVE_ON) return (
+    <View style={box}>
+      <Text style={{ fontSize: 15, lineHeight: 21, color: C.ink }}><Text style={{ fontWeight: '700' }}>Test mode.</Text> “Save as the Rav’s” is turned off. Nothing you confirm now becomes an answer of the Rav.</Text>
+    </View>
+  );
   if (!ready || !rav) return null;
   const isNew = (k: string, date: string) => !rav[k] || date > (rav[k].confirmed ?? rav[k].date);
   const todo = Object.keys(cards).filter((n) => cards[n].done && isNew(`card-${n}`, cards[n].date)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
