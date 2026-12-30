@@ -5,6 +5,7 @@ import { LEX_BY_N } from '../lib/lexicon';
 import { C, Loading } from '../components/ui';
 import { SaveLine } from '../components/SaveLine';
 import ReviewCard from './ReviewCard';
+import LookCard from './LookCard';
 import { bringNext, doneOf, doubtOf, flushCards, nameOf, noteOf, setCard, step, useCards } from '../lib/cards';
 
 export default function ReviewCardScreen({ onPause, onGeneral }: { onPause: () => void; onGeneral: () => void }) {
@@ -79,8 +80,8 @@ export function OtherCard({ n, back, onBack, onOpen }: { n: string; back: string
       <View style={{ flex: 1, backgroundColor: C.bg, alignItems: 'center' }}>
         <View style={{ flex: 1, width: '100%', maxWidth: 560 }}>
           <View style={[v.nav, { justifyContent: 'flex-start', paddingTop: 10 }]}><Pressable onPress={onBack} accessibilityRole="button" style={v.pause}><Text style={{ fontSize: 14, fontWeight: '600', color: C.accent }}>‹ Back to {back}</Text></Pressable></View>
-          <ReviewCard row={row} answer={st.answers[n]} readOnly onConfirm={() => undefined} onNext={() => undefined} onGeneral={() => undefined} onOpen={onOpen}
-            top={<><Text accessibilityRole="header" style={{ fontSize: 24, fontWeight: '700', color: C.ink }}>{nameOf(row)}</Text><Text style={{ fontSize: 14, color: C.muted }}>Only to look at: nothing changes here.{row.processed && !row.example ? "" : " This card did not go through the new check yet."}</Text></>} />
+          {!row.processed ? <LookCard row={row} /> : <ReviewCard row={row} answer={st.answers[n]} readOnly onConfirm={() => undefined} onNext={() => undefined} onGeneral={() => undefined} onOpen={onOpen}
+            top={<><Text accessibilityRole="header" style={{ fontSize: 24, fontWeight: '700', color: C.ink }}>{nameOf(row)}</Text><Text style={{ fontSize: 14, color: C.muted }}>Only to look at: nothing changes here.{row.processed && !row.example ? "" : " This card did not go through the new check yet."}</Text></>} />}
         </View>
       </View>
     </Modal>

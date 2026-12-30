@@ -313,8 +313,8 @@ export function validatedMeanings(w: LexWord, d?: LexDecision): string[] {
  * The card of a lexicon word for the core test. Only words the editor has reviewed are given to learners (owner,
  * 2026-12-13): null otherwise. The confirmed meaning is the meaning; kept alternate meanings come with their sentence.
  */
-export function lexEntry(w: LexWord, info: LexInfo | undefined, d?: LexDecision): WordEntry | null {
-  if (hiddenCard(w.n, d?.date)) return null; // until the Rav answers
+export function lexEntry(w: LexWord, info: LexInfo | undefined, d?: LexDecision, reviewer = false): WordEntry | null { // reviewer: also what is hidden from students
+  if (!reviewer && hiddenCard(w.n, d?.date)) return null; // until the Rav answers
   const by = d && isDecided(w, d) ? { by: d.by, date: d.date, ...(d.status === 'changed' ? { set: true, was: w.en } : {}) } : undefined;
   const fresh = studentNow(w.n, by);
   if (fresh !== undefined) return fresh && studentEntry(lexId(w.n), fresh, w.n);
@@ -323,7 +323,7 @@ export function lexEntry(w: LexWord, info: LexInfo | undefined, d?: LexDecision)
   const changed = d!.status === 'changed' && !!d!.meaning;
   const meaningEn = changed ? d!.meaning! : w.en;
   const F = info?.fr;
-  const alts = (d!.extras ?? []).map(altOf).filter((x): x is AltMeaning => !!x && !hiddenOther(w.n, x.text, d!.date)) // no limit of 2 (item C2)
+  const alts = (d!.extras ?? []).map(altOf).filter((x): x is AltMeaning => !!x && (reviewer || !hiddenOther(w.n, x.text, d!.date))) // no limit of 2 (item C2)
     .map((a) => ({ ...a, fr: a.fr || F?.alt?.[a.text], ...(a.note && F?.note?.[a.text] ? { noteFr: F.note[a.text] } : {}) }));
   const mainFr = changed ? d!.mainFr || F?.main || '' : d?.mainFr || w.fr; // reviewer may take the French check's suggestion
   const noteFr = mainNoteFrOf(d!.mainNote, info);

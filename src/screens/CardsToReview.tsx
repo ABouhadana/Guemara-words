@@ -6,6 +6,7 @@ import { SaveLine } from '../components/SaveLine';
 import { CardRow, FILTERS, MARKS, View as Page, choose, doneOf, doubtOf, nameOf, noteOf, openQueue, search, setView, useCards } from '../lib/cards';
 import { useAnswers } from '../lib/useAnswers';
 import { ProposedWordsList } from './ProposedWordsScreen';
+import { OtherCard } from './ReviewCardScreen';
 
 let lastSearch = ''; // the search is kept when he comes back from a card
 const cards = (n: number) => `${n} card${n === 1 ? '' : 's'}`;
@@ -17,6 +18,7 @@ export default function CardsToReview({ onOpen }: { onOpen: () => void }) {
   const [help, setHelp] = useState(false);
   const [many, setMany] = useState(40); // the long lists are drawn little by little
   const [q, setQ] = useState(lastSearch);
+  const [look, setLook] = useState<string[]>([]); // a card not processed yet, opened only to look at
   const { list, answers, view: v } = st;
   if (!list) return null;
   const go = (x: Partial<Page>) => { setMany(40); setView(x); };
@@ -28,7 +30,7 @@ export default function CardsToReview({ onOpen }: { onOpen: () => void }) {
   const open = (i: number) => { openQueue(shown.map((c) => c.n), i, names); onOpen(); };
   const type = (x: string) => { lastSearch = x; setQ(x); setMany(40); };
   const hits = q.trim() ? search(list, q) : null;
-  const openHit = (c: CardRow) => { const ids = hits!.filter((x) => x.processed).map((x) => x.n); openQueue(ids, ids.indexOf(c.n), `“${q.trim()}”`); onOpen(); };
+  const openHit = (c: CardRow) => { if (!c.processed) { setLook([c.n]); return; } const ids = hits!.filter((x) => x.processed).map((x) => x.n); openQueue(ids, ids.indexOf(c.n), `“${q.trim()}”`); onOpen(); };
   const onlyDone = v.only.length === 1 && v.only[0] === 'confirmed';
   const pct = ready.length ? (100 * done) / ready.length : 0;
 
@@ -97,7 +99,7 @@ export default function CardsToReview({ onOpen }: { onOpen: () => void }) {
               </View>
             )}
           </View>
-          {v.tab === 'no' ? <Text style={k.info}>We are still working on these cards. Each one opens for you when it is processed.</Text> : shown.length > 0 && (
+          {v.tab === 'no' ? <Text style={k.info}>We are still working on these cards. You can open a card to look at it. You can change it when it is processed.</Text> : shown.length > 0 && (
             <Pressable onPress={() => open(0)} accessibilityRole="button" style={({ pressed }) => [k.start, pressed && { opacity: 0.7 }]}>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 12, fontWeight: '700', letterSpacing: 0.5, color: C.accent }}>{done && !chosen ? 'CONTINUE' : 'START HERE'}</Text>
@@ -108,7 +110,7 @@ export default function CardsToReview({ onOpen }: { onOpen: () => void }) {
             </Pressable>
           )}
           <View style={{ gap: 6 }}>
-            {shown.slice(0, many).map((c, i) => <Row key={c.n} c={c} st={st} onPress={() => open(i)} />)}
+            {shown.slice(0, many).map((c, i) => <Row key={c.n} c={c} st={st} onPress={() => (c.processed ? open(i) : setLook([c.n]))} />)}
             {shown.length > many && <Pressable onPress={() => setMany(many + 60)} accessibilityRole="button" style={k.more}><Text style={{ fontSize: 14, fontWeight: '600', color: C.accent }}>Show more ({shown.length - many})</Text></Pressable>}
             {!shown.length && <Text style={k.info}>{!chosen && v.tab === 'yes' && !!ready.length && done === ready.length ? '✓ All the processed cards are confirmed. Thank you.' : onlyDone && !v.marks.length ? 'No card is confirmed yet. Only a card you confirm now, after the new process, counts.' : 'No card here with this choice.'}</Text>}
           </View>
@@ -116,6 +118,7 @@ export default function CardsToReview({ onOpen }: { onOpen: () => void }) {
       )}
       </>)}
       {help && <Help onClose={() => setHelp(false)} />}
+      {look.length > 0 && <OtherCard key={look.join()} n={look[look.length - 1]} back={look.length > 1 ? `card ${look[look.length - 2]}` : 'the list'} onBack={() => setLook(look.slice(0, -1))} onOpen={(n) => setLook([...look, n])} />}
     </View>
   );
 }
@@ -152,7 +155,7 @@ function Row({ c, st, onPress }: { c: CardRow; st: ReturnType<typeof useCards>; 
   const why = c.processed && !doneOf(c, st.answers) ? `${c.why ?? ''}${st.skipped.includes(c.n) ? ' · Skipped' : ''}` : '';
   const note = noteOf(c, st.answers).trim();
   return (
-    <Pressable onPress={onPress} disabled={!c.processed} accessibilityRole={c.processed ? 'button' : undefined} style={({ pressed }) => [k.row, !c.processed && { backgroundColor: '#F3EFE5' }, pressed && { opacity: 0.6 }]}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [k.row, !c.processed && { backgroundColor: '#F3EFE5' }, pressed && { opacity: 0.6 }]}>
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: 14, lineHeight: 19, color: C.ink }}>{nameOf(c)}</Text>
         <Text style={{ fontSize: 15, lineHeight: 20, fontWeight: '700', color: C.ink }}>{c.en}</Text>
@@ -160,8 +163,8 @@ function Row({ c, st, onPress }: { c: CardRow; st: ReturnType<typeof useCards>; 
         {st.view.marks.includes('note') && !!note && <Text style={k.y}>“{note}”</Text>}
         <Flags c={c} st={st} />
       </View>
-      <Text style={{ fontSize: 22, lineHeight: 32, color: C.ink, writingDirection: 'rtl', opacity: c.processed ? 1 : 0.6, flexShrink: 1 }}>{c.he}</Text>
-      <Text accessibilityLabel={c.processed ? undefined : 'Not open yet'} style={{ fontSize: 14, color: C.ink }}>{c.processed ? '›' : '🔒'}</Text>
+      <Text style={{ fontSize: 22, lineHeight: 32, color: C.ink, writingDirection: 'rtl', flexShrink: 1 }}>{c.he}</Text>
+      <Text accessibilityLabel={c.processed ? undefined : 'Only to look at'} style={{ fontSize: 14, color: C.ink }}>{c.processed ? '›' : '🔒 ›'}</Text>
     </Pressable>
   );
 }
@@ -169,7 +172,7 @@ function Row({ c, st, onPress }: { c: CardRow; st: ReturnType<typeof useCards>; 
 const HELP: [string, [string, string, string?][]][] = [
   ['The three lists', [
     ['Processed', 'We checked this card with the new process. It is ready for you.'],
-    ['Not processed', 'We are still working on this card. You cannot open it yet.'],
+    ['Not processed', 'We are still working on this card. You can open it, only to look at. You can change it when it is processed.'],
     ['Proposed words', 'These expressions have no card yet. You choose which ones should have a card.', '“Twilight”. Word for word, it is “between the suns”. So we propose a card.'],
   ]],
   ['Show only: each card is in one of these', [
