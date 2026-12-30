@@ -15,8 +15,9 @@ export async function setJSON(key: string, value: unknown): Promise<void> {
   try {
     await AsyncStorage.setItem(key, raw);
   } catch {
+    if (key.startsWith('prep:')) return; // une liste préparée ne prend jamais la place d'autre chose
     try {
-      const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith('http:'));
+      const keys = (await AsyncStorage.getAllKeys()).filter((k) => /^(http:|prep:)/.test(k) && k !== key); // les listes préparées aussi : elles se relisent, une réponse non
       await AsyncStorage.multiRemove(keys);
       await AsyncStorage.setItem(key, raw);
     } catch {
