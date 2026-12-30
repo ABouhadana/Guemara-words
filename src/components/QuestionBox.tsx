@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { C } from './ui';
 import { Blocks } from './Blocks';
+import { BookLinks } from './BookPage';
 import type { Box, RSentence } from '../lib/reviewCard';
 import { refOf } from '../lib/reviewCard';
 
@@ -52,6 +53,7 @@ export function Sentence({ p, x, blue, line, size = 18, head }: { p: string; x?:
       <Text style={{ fontSize: size, lineHeight: size * 1.6, color: C.ink, textAlign: 'right', writingDirection: 'rtl' }}>{x.he[0]}<Text style={{ backgroundColor: C.hl, fontWeight: '700' }}>{x.he[1]}</Text>{x.he[2]}</Text>
       <Text style={{ fontSize: 14, lineHeight: 20, color: C.ink, marginTop: 2 }}><Literal t={x.en[0]} b={x.b} />{!!x.en[1] && <Text style={mark}>{x.en[1]}</Text>}<Literal t={x.en[2]} b={x.b} at={x.en[0].length + x.en[1].length} /></Text>
       {!!line && <Text style={{ fontSize: 14, lineHeight: 20, color: line.wait ? RED : C.ink, marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderTopColor: C.border }}><Text style={{ fontWeight: '700' }}>In the context of this phrase:</Text> {line.text}</Text>}
+      <BookLinks p={p} />
     </View>
   );
 }
