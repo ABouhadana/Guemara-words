@@ -14,7 +14,7 @@ export type Block =
   | { k: 'scroll'; b: Block[] }
   | { k: 'kept'; h: string; t: Piece[]; a: string }
   | { k: 'sen'; ref: string; he: Piece[]; en: Piece[] }
-  | { k: 'words'; h: Piece[]; w: [Piece[], Piece[]][] };
+  | { k: 'words'; right?: boolean; h: Piece[]; w: [Piece[], Piece[]][] };
 export type Option = { id: string; text: Piece[]; now?: boolean; effect?: string; tone?: 'w' | 'g'; change?: Block[]; number?: string };
 export type Question = { id: string; title: string; text: Block[]; example: Block[]; ask: string; options: Option[] };
 export type ShortCard = { he: string; en?: string; count?: number; first?: Block };

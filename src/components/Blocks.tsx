@@ -6,7 +6,7 @@ import type { Block, Piece } from '../lib/general';
 import { PREVIEW } from '../lib/settings';
 
 const STYLE: Record<string, object> = {
-  b: { fontWeight: '700' }, s: { fontSize: 12, color: C.muted }, m: { backgroundColor: C.hl, fontWeight: '700' }, he: {}, red: { color: C.bad }, g: { fontSize: 18, color: C.muted }, blue: { color: '#0B5FD7' },
+  b: { fontWeight: '700' }, s: { fontSize: 12, color: C.muted }, m: { backgroundColor: C.hl, fontWeight: '700' }, he: {}, red: { color: C.bad }, g: { fontSize: 15, lineHeight: 26, color: C.muted }, blue: { color: '#0B5FD7' },
   pill: { fontSize: 12, fontWeight: '700', color: '#fff', backgroundColor: C.goodInk, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 },
   pillw: { fontSize: 12, fontWeight: '700', color: '#8A4B00', backgroundColor: '#FFF1DA', borderWidth: 1, borderColor: '#D9A441', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 },
 };
@@ -70,7 +70,7 @@ function One({ x, onCard }: { x: Block; onCard: (n: number) => void }) {
           {x.h.length > 0 && <Line t={x.h} style={b.ref} onCard={onCard} />}
           <View style={{ flexDirection: 'row-reverse', flexWrap: 'wrap', columnGap: 16, marginVertical: 4 }}>
             {x.w.map(([he, en], i) => (
-              <View key={i} style={{ alignItems: 'center' }}>
+              <View key={i} style={{ alignItems: x.right ? 'flex-end' : 'center' }}>
                 <Pieces t={he} rtl style={{ fontSize: 22, lineHeight: 32, textAlign: 'center' }} />
                 <Line t={en} style={{ fontSize: 12, lineHeight: 17, color: C.muted, textAlign: 'center' }} onCard={onCard} />
               </View>
