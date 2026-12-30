@@ -13,7 +13,7 @@ import { useCards } from '../lib/cards';
 import { PREVIEW, STUDENTS } from '../lib/settings';
 import CardsToReview from './CardsToReview';
 import { SaveLine } from '../components/SaveLine';
-import CopyAnswers from '../components/CopyAnswers';
+import RavAnswers from '../components/RavAnswers';
 import { normWord } from '../lib/hebrew';
 import type { WordEntry } from '../lib/words';
 
@@ -253,7 +253,7 @@ export default function LexHomeScreen({ onReview, onOpen, onGeneral, onWords, on
         {!!onStudent && <Pressable onPress={onStudent} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#B26A00', borderRadius: 10, backgroundColor: '#FFF8EA' }}><Text style={{ fontSize: 14, fontWeight: '600', color: '#7A4A00' }}>For Alexandre: the student’s card</Text></Pressable>}
         {/* the three steps of the review: general questions, proposed words, then the cards */}
         <SaveLine state={review.state} error={review.error} />
-        {PREVIEW && review.ready && <CopyAnswers answers={review.answers} />}
+        {PREVIEW && review.ready && <RavAnswers answers={review.answers} />}
         {review.ready && !review.data ? (
           <View style={[s.card, { marginBottom: 0, gap: 8 }]}>
             <Text style={s.body}>{review.error}</Text>

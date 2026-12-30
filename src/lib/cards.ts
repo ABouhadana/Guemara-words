@@ -53,6 +53,8 @@ export function loadCards(): Promise<void> {
   return loading;
 }
 
+export const reloadCards = () => { loading = null; return loadCards(); };
+
 export async function flushCards(): Promise<void> {
   if (timer) { clearTimeout(timer); timer = null; }
   if (busy) { timer = setTimeout(flushCards, 1500); return; }

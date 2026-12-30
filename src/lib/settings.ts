@@ -1,7 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
-/** The owner's private test copy: private files beside the page, nothing is sent or saved online. */
+/** The owner's private test copy: private files beside the page, only his answers are saved online, with the page (previewDb.ts). */
 export const PREVIEW = process.env.EXPO_PUBLIC_PREVIEW === '1';
 
 /** The students' screens (home, tests, page, progress, search). Off while the Rav goes through the cards (owner, 2026-12-29):

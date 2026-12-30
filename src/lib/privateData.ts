@@ -1,9 +1,10 @@
 // The reviewer's private data: it lives in the PRIVATE repository, is read with the reviewer's key only, and is never part
 // of the public app. The reviewer's answers are saved there too (owner, 2026-12-29).
-// Preview copy (EXPO_PUBLIC_PREVIEW=1): the same files stand beside the page and the answers stay in this browser.
+// Preview copy (EXPO_PUBLIC_PREVIEW=1): the same files stand beside the page; the answers are saved online with the page (previewDb.ts) and in this browser.
 import { getJSON, setJSON } from './storage';
 import { editorToken } from './corrections';
 import { PREVIEW, reviewerName } from './settings';
+import { isAnswers, readOnline, updateOnline } from './previewDb';
 
 const API = 'https://api.github.com/repos/ABouhadana/Guemara-private/contents/review-app';
 
@@ -34,6 +35,7 @@ const packs: Record<string, Promise<Record<string, unknown>>> = {};
 /** Reads one private file; null if it does not exist yet. */
 export async function readPrivate<T>(file: string): Promise<T | null> {
   if (PREVIEW) {
+    if (isAnswers(file)) return readOnline<T>(file).catch(() => getJSON<T>(`preview:${file}`)); // not reached: what this device has; the page says so
     const m = file.match(/^cards\/(.*?(\d))(-places)?\.json$/);
     if (m) { // the test copy has the cards in a few packs (scripts/design/preview_app.sh)
       const pack = m[3] ? `places-${m[2]}` : 'cards-all';
@@ -57,7 +59,7 @@ export async function readPrivate<T>(file: string): Promise<T | null> {
 /** Changes one private file: it is read again just before writing, so two devices never erase each other's answers. */
 export async function updatePrivate<T>(file: string, change: (old: T | null) => T, message: string): Promise<T> {
   if (PREVIEW) {
-    const next = change(await getJSON<T>(`preview:${file}`));
+    const next = await updateOnline<T>(file, change);
     await setJSON(`preview:${file}`, next);
     return next;
   }

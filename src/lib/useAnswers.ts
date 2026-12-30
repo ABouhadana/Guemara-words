@@ -11,7 +11,8 @@ let busy = false;
 const subs = new Set<(s: Store) => void>();
 const put = (x: Partial<Store>) => { store = { ...store, ...x }; subs.forEach((f) => f(store)); };
 
-export function reloadReview(): Promise<void> {
+export function reloadReview(again = false): Promise<void> {
+  if (again) loading = null;
   loading ??= (async () => {
     try {
       const [data, words, answers] = await Promise.all([loadGeneral(), loadProposed(), loadAnswers()]);
