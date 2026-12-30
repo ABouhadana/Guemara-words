@@ -4,7 +4,7 @@
 import type { Lang } from '../data/word-tags';
 import type { MoreLine } from '../components/MoreSheet';
 import { answersNow, loadCards, rowNow } from './cards';
-import { loadCard, viewCard, refOf, type Edit, type Meaning, type RCard, type CardView } from './reviewCard';
+import { loadCard, loadPlaces, viewCard, refOf, type Edit, type Meaning, type RSentence, type RCard, type CardView } from './reviewCard';
 import { readPrivate } from './privateData';
 import { PREVIEW, isRav } from './settings';
 
@@ -38,8 +38,18 @@ export function loadStudentCards(): Promise<void> {
     samples = s ?? {};
     for (const n of testCards()) { const c = await loadCard(n); if (c) cards.set(n, c); }
   })().catch(() => { loading = null; });
-  return loading;
+  return loading.then(moreSentences);
 }
+/** Sentences he added from "See all places": their text stands in the file of the places. */
+const more = new Map<string, Record<string, RSentence>>();
+const moreSentences = async () => {
+  await Promise.all([...cards.values()].map(async (c) => {
+    const e = answersNow()[c.n]?.edit;
+    if (more.has(c.n) || !Object.keys(e?.places ?? {}).some((k) => !c.sent[k.slice(k.indexOf('/') + 1)])) return;
+    const x = await loadPlaces(c.n).catch(() => null);
+    if (x) more.set(c.n, x.t);
+  }));
+};
 export const sampleCard = (n: string): StudentCard | undefined => samples[n];
 const testCards = () => rowNow().filter((c) => c.processed && !c.example).map((c) => c.n);
 export const newCards = () => testCards().filter((n) => cards.has(n));
@@ -61,14 +71,16 @@ export function studentNow(n: string | number, live?: { by?: string; date?: stri
   if (!c) return undefined;
   const a = answersNow()[c.n];
   const e: Edit = a?.edit && a.edit.version === rowNow().find((x) => x.n === c.n)?.version ? a.edit : {}; // changes made on an older version of the card no longer count
-  const v = viewCard(c, e);
+  const v = viewCard(c, e, more.get(c.n));
   if (v.away || a?.done === 'notkept') return null;
-  const sen = (m: Meaning, max: number): StudentSentence[] => v.sentences(m).slice(0, max).map((p) => {
+  const sen = (m: Meaning, max: number): StudentSentence[] => v.sentences(m).filter((p) => texts[`${c.n}/${p}`] || v.text(p)).slice(0, max).map((p) => {
     const t = texts[`${c.n}/${p}`], s = v.text(p), l = v.line(p);
     const line = l && !l.wait ? { line: l.text } : {};
     if (t) return { ref: refOf(p), he: t[0], hlStart: t[1], hlEnd: t[2], enHtml: t[3], ...line };
     const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    return { ref: refOf(p), he: s!.he.join(''), hlStart: s!.he[0].length, hlEnd: s!.he[0].length + s!.he[1].length, enHtml: `${esc(s!.en[0])}${s!.en[1] ? `<mark>${esc(s!.en[1])}</mark>` : ''}${esc(s!.en[2])}`, ...line };
+    const bold = (x: string, at: number) => { let o = '', q = 0; (s!.b ?? []).forEach(([a, b]) => { const i = Math.max(a - at, q), j = Math.min(b - at, x.length); if (i < j) { o += `${esc(x.slice(q, i))}<b>${esc(x.slice(i, j))}</b>`; q = j; } }); return o + esc(x.slice(q)); };
+    const [a, w, z] = s!.en;
+    return { ref: refOf(p), he: s!.he.join(''), hlStart: s!.he[0].length, hlEnd: s!.he[0].length + s!.he[1].length, enHtml: `${bold(a, 0)}${w ? `<mark>${esc(w)}</mark>` : ''}${bold(z, a.length + w.length)}`, ...line };
   });
   // a meaning that waits for an answer, or has no confirmed sentence, is not shown to students
   const others = v.others.filter((m) => !v.asked.has(m.id)).map((m) => ({ en: m.en, fr: m.fr, note: m.note, sen: sen(m, OTHER_SENTENCES) })).filter((m) => m.sen.length);
