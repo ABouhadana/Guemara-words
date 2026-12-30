@@ -225,7 +225,7 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
                 return (
                   <Choice on={on} tag={!on || readOnly ? '' : his ? 'Chosen' : 'Our suggestion'} disabled={readOnly} name={base.en} onPress={() => { if (m.open) { const y = c.boxes.find((z) => v.left.includes(z.id) && z.options.some((o) => o.do?.en?.[m.id])); if (y) { setOpen(y.id); jump(`box-${y.id}`); } return; } put({ ownOn: false, word: undefined, fits: {}, picked: true }); setAt(0); }}>
                     {badges(base, c.meanings.find((x) => x.id === base.id)?.sen[0] ?? base.sen[0])}
-                    <Text style={{ fontSize: 17, lineHeight: 23, fontWeight: '700', color: wait ? RED : on ? C.ink : C.inkSoft }}>{base.en}</Text>
+                    <Text style={{ fontSize: 17, lineHeight: 23, fontWeight: '700', color: wait ? RED : on ? C.ink : C.inkSoft }}>{base.en}{!readOnly && !!c.today && c.today.trim().toLowerCase() !== base.en.trim().toLowerCase() && <Text style={{ fontSize: 14, fontWeight: '400', color: C.muted }}>{`  (currently: ${c.today})`}</Text>}</Text>
                     <Text style={{ fontSize: 12, color: C.muted }}>{v.count(m) ? plural(v.count(m), 'confirmed place') : c.example ? 'Places: not checked yet' : `${plural(cur?.found ?? 0, 'place')} found, none confirmed`}</Text>
                     {french(base)}
                   </Choice>
