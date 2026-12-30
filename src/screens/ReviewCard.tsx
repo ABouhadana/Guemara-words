@@ -173,12 +173,12 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
           {!!c.also?.length && !v.form && <Text style={{ fontSize: 13, color: C.muted, textAlign: 'center' }}>also written: {c.also.join(', ')}</Text>}
           {!!c.spelling && (
             <View style={r.blue}>
-              <Text style={{ fontSize: 15, lineHeight: 21, fontWeight: '700', color: C.accent }}>{e.oldSpelling ? 'The old spelling is back' : 'We changed the spelling of this word'}</Text>
+              <Text style={{ fontSize: 15, lineHeight: 21, fontWeight: '700', color: C.accent }}>{c.spelling.rule ?? (e.oldSpelling ? 'The old spelling is back' : 'We changed the spelling of this word')}</Text>
               {([['Before', [c.spelling.before].flat() as Piece[], c.spelling.beforeN], ['Now', [c.spelling.now].flat() as Piece[], c.spelling.nowN]] as const).map(([t, x, n]) => (
-                <View key={t} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={r.t}><Text style={{ fontWeight: '700' }}>{t}</Text> · {typeof n === 'string' ? n : plural(n, 'time')} in the Gemara</Text><Pieces t={x} rtl style={{ fontSize: 22, lineHeight: 32 }} /></View>
+                <View key={t} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={r.t}><Text style={{ fontWeight: '700' }}>{t}</Text>{c.spelling!.rule ? '' : ` · ${typeof n === 'string' ? n : plural(n, 'time')} in the Gemara`}</Text><Pieces t={x} rtl style={{ fontSize: 22, lineHeight: 32 }} /></View>
               ))}
               <Text style={r.t}>{e.oldSpelling ? 'We prepare the card again with it. It then comes back to you.' : c.spelling.why}</Text>
-              {!readOnly && <Act title={e.oldSpelling ? 'Undo' : 'Put the old spelling back'} onPress={() => put({ oldSpelling: !e.oldSpelling })} />}
+              {!readOnly && !c.spelling.rule && <Act title={e.oldSpelling ? 'Undo' : 'Put the old spelling back'} onPress={() => put({ oldSpelling: !e.oldSpelling })} />}
             </View>
           )}
           {!readOnly && boxes('word').map((b) => <View key={b.id} style={{ marginVertical: 6 }}>{box(b)}</View>)}

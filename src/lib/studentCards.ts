@@ -21,7 +21,8 @@ export type StudentCard = {
 };
 type Text = [string, number, number, string];
 
-export const MAIN_SENTENCES = 20, OTHER_SENTENCES = 5;
+export const MAIN_SENTENCES = 10, // R. Jessurun, general question 15, 30 Dec 2026
+  OTHER_SENTENCES = 5;
 export { isRav };
 
 let texts: Record<string, Text> = {};
@@ -73,7 +74,7 @@ export function studentNow(n: string | number, live?: { by?: string; date?: stri
   const e: Edit = a?.edit && a.edit.version === rowNow().find((x) => x.n === c.n)?.version ? a.edit : {}; // changes made on an older version of the card no longer count
   const v = viewCard(c, e, more.get(c.n));
   if (v.away || a?.done === 'notkept') return null;
-  const sen = (m: Meaning, max: number): StudentSentence[] => v.sentences(m).filter((p) => texts[`${c.n}/${p}`] || v.text(p)).slice(0, max).map((p) => {
+  const sen = (m: Meaning, max: number): StudentSentence[] => v.sentences(m).filter((p) => texts[`${c.n}/${p}`] || v.text(p)).slice(0, max + v.sentences(m).filter((p) => !m.sen.includes(p)).length).map((p) => {
     const t = texts[`${c.n}/${p}`], s = v.text(p), l = v.line(p);
     const line = l && !l.wait ? { line: l.text } : {};
     if (t) return { ref: refOf(p), he: t[0], hlStart: t[1], hlEnd: t[2], enHtml: t[3], ...line };

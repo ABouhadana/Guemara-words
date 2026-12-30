@@ -45,7 +45,7 @@ export type RCard = {
   n: string; he: string; lang?: Lang; rashi?: boolean; also?: string[]; example?: boolean;
   today?: string; // the main meaning on the card of today (his words)
   meanings: Meaning[]; sent: Record<string, RSentence>; boxes: Box[]; info: InfoLine[]; links?: Link[];
-  spelling?: { before: Piece[] | string; beforeN: number | string; now: Piece[] | string; nowN: number | string; why: string }; result?: Block[];
+  spelling?: { before: Piece[] | string; beforeN: number | string; now: Piece[] | string; nowN: number | string; why: string; rule?: string }; result?: Block[];
   places: Record<string, number>;
 };
 export type PlacesFile = { m: Record<string, string[]>; t: Record<string, RSentence> };
