@@ -172,7 +172,7 @@ export function viewCard(c: RCard, e: Edit, more?: Record<string, RSentence>): C
     const extra = [...placed.filter((x) => x.s === 'show' && x.m === m.id).map((x) => x.p), ...c.boxes.filter((b) => b.of === m.id).flatMap((b) => b.sentences!.filter((p) => place(p) === 'show'))];
     const off = new Set(m.id === mainId ? words?.groups.filter(([k]) => e.fits?.[k] === 'no').flatMap(([, v]) => v) : []);
     let l = [...new Set([...m.sen, ...extra])].filter((p) => (place(p) ?? (m.unsure ? 'hide' : 'show')) === 'show' && !off.has(p));
-    if (extra.some((p) => !m.sen.includes(p))) l = l.sort(byTalmud);
+    if (extra.some((p) => !m.sen.includes(p))) l = l.sort((x, y) => Number(y === m.sen[0]) - Number(x === m.sen[0]) || byTalmud(x, y)); // the first one stays the first one
     const f = e.first?.[m.id];
     return f && l.includes(f) ? [f, ...l.filter((p) => p !== f)] : l;
   };
