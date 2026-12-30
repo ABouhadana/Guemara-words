@@ -199,3 +199,11 @@ export const isLive = (c: RCard, v: CardView, b: Box) => {
   if (c.boxes.some((x) => x.at === 'word' && !v.answered(x) && x.options.some((o) => o.do?.away))) return b.at === 'word';
   return v.live(b);
 };
+
+/** The other meaning of this card that already has these words (as scripts/process/other_words.py): his own words must not make the same meaning twice. */
+const stemOf = (w: string) => (w.length > 4 ? w.replace(/(er|est|ing|ed|es|s|d|e)$/, '') : w);
+const keyOf = (t: string) => t.toLowerCase().replace(/’/g, "'").replace(/\([^)]*\)/g, ' ').replace(/[^a-z' ]/g, ' ').split(' ').filter((w) => w && !['a', 'an', 'the', 'he', 'it', 'they', 'she'].includes(w)).map(stemOf).join(' ');
+export const alreadyOn = (text: string, meanings: Meaning[], id: string): Meaning | undefined => {
+  const mine = text.replace(/\([^)]*\)/g, ' ').split(/[;,/?]| or /).map(keyOf).filter(Boolean);
+  return meanings.find((m) => m.id !== id && m.en.replace(/\([^)]*\)/g, ' ').split(/[;,/?]| or /).some((x) => mine.includes(keyOf(x))));
+};

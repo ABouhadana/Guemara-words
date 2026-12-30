@@ -8,7 +8,7 @@ import { MoreSheet } from '../components/MoreSheet';
 import { Act, BoxHead, QuestionBox, RED, RadioRow, Sentence, q } from '../components/QuestionBox';
 import type { Lang } from '../data/word-tags';
 import { LEVEL_NAMES, LEX_BY_N, LexEvidence, lexEvidence } from '../lib/lexicon';
-import { Box, Edit, Link, RCard, RSentence, Shown, SourceWords, isLive, loadCard, loadPlaces, refOf, viewCard } from '../lib/reviewCard';
+import { Box, Edit, Link, RCard, RSentence, Shown, SourceWords, alreadyOn, isLive, loadCard, loadPlaces, refOf, viewCard } from '../lib/reviewCard';
 import { CardAnswer, CardRow, setCard } from '../lib/cards';
 import { useAnswers } from '../lib/useAnswers';
 import { AddMeaningSheet, NoteField } from './EditCard';
@@ -247,6 +247,16 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
                     accessibilityLabel="Your own meaning" placeholder="Meaning in English" placeholderTextColor={C.muted} style={[q.input, e.ownOn && { fontWeight: '700' }]} />
                 </View>
               )}
+              {!readOnly && !!e.ownOn && !!own.trim() && (() => {
+                const x = alreadyOn(own, [...c.meanings, ...(e.added ?? []).map((y) => y.m)], m.id);
+                return x && (
+                  <View style={r.orange}>
+                    <Text style={{ fontSize: 14, lineHeight: 20, fontWeight: '700', color: C.ink }}>“{x.en}” is already a meaning on this card.</Text>
+                    <Text style={r.t}>To teach it first, use this button. Its own sentences come with it.</Text>
+                    {!x.own && <Act title={`↑ Make “${x.en}” the main meaning`} onPress={() => { setOwn(''); put({ main: x.id, own: '', ownOn: false, word: undefined, fits: {}, kept: { ...now.current.kept, [x.id]: true, [m.id]: true } }); setAt(0); setOpen(null); setEndMsg(false); }} />}
+                  </View>
+                );
+              })()}
               {!readOnly && !!v.words?.groups.length && <OwnWords v={v} fits={e.fits ?? {}} open={open === 'own'} onOpen={() => { setOpen(open === 'own' ? null : 'own'); }} onFits={(f) => { put({ fits: f }); if (v.words!.groups.every(([k]) => f[k])) { setOpen(null); jump('own'); } setAt(0); }} hidden={(x) => v.state(x, m) !== 'show'} onHide={(x, h) => setPlace(m.id, x, h ? 'hide' : 'show')} />}
               {!readOnly && switched && (
                 <View style={r.green}>
@@ -495,6 +505,7 @@ const r = StyleSheet.create({
   t: { fontSize: 14, lineHeight: 20, color: C.ink },
   white: { backgroundColor: '#fff', borderWidth: 1, borderColor: C.border, borderRadius: 12, padding: 10 },
   green: { backgroundColor: C.goodPale, borderWidth: 1, borderColor: C.goodLine, borderRadius: 12, padding: 12, gap: 6 },
+  orange: { backgroundColor: C.sand, borderWidth: 1, borderColor: C.sandInk, borderRadius: 12, padding: 12, gap: 6 },
   blue: { backgroundColor: C.accentPale, borderWidth: 1, borderColor: C.accentLine, borderRadius: 10, padding: 10, gap: 6, marginVertical: 8 },
   panel: { backgroundColor: '#fff', borderWidth: 1, borderColor: C.accent, borderRadius: 10, padding: 10, gap: 8, marginVertical: 8 },
   pill: { height: 28, justifyContent: 'center', backgroundColor: '#FDE2C8', borderRadius: 999, paddingHorizontal: 12 },
