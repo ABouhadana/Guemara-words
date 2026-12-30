@@ -4,7 +4,7 @@ import { getJSON, setJSON } from './storage';
 import { reviewerName } from './settings';
 import { answersFile, readPrivate, updatePrivate } from './privateData';
 
-/** A piece of text: plain, or [style, ...pieces]: b bold, s small, m marked, he Hebrew, red, blue, pill, pillw, card (a card's number). */
+/** A piece of text: plain, or [style, ...pieces]: b bold, s small, m marked, he Hebrew, g grey, red, blue, pill, pillw, card (a card's number). */
 export type Piece = string | [string, ...Piece[]];
 export type Block =
   | { k: 'p' | 'box' | 'todo'; t: Piece[] }
