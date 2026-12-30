@@ -28,6 +28,21 @@ export function Act({ title, onPress, label, style, color = C.accent }: { title:
   );
 }
 /** A sentence with the word marked; blue English = another word than the card's. */
+/** English with the literal translation in bold (Steinsaltz's own bold, as on the students' card); `at`: where this piece starts. */
+export function Literal({ t, b, at = 0 }: { t: string; b?: [number, number][]; at?: number }) {
+  const out: React.ReactNode[] = [];
+  let p = 0;
+  (b ?? []).forEach(([i, j]) => {
+    const x = Math.max(i - at, p), y = Math.min(j - at, t.length);
+    if (x >= y) return;
+    if (x > p) out.push(t.slice(p, x));
+    out.push(<Text key={i} style={{ fontWeight: '700' }}>{t.slice(x, y)}</Text>);
+    p = y;
+  });
+  if (p < t.length) out.push(t.slice(p));
+  return <>{out}</>;
+}
+
 export function Sentence({ p, x, blue, line, size = 18, head }: { p: string; x?: RSentence; blue?: boolean; line?: { text: string; wait?: boolean } | null; size?: number; head?: string }) {
   if (!x) return <Text style={{ fontSize: 14, color: C.muted }}>{refOf(p)}: loading the sentence…</Text>;
   const mark = { backgroundColor: blue ? '#CFE3FA' : C.hl, fontWeight: '700' as const };
@@ -35,7 +50,7 @@ export function Sentence({ p, x, blue, line, size = 18, head }: { p: string; x?:
     <View style={q.sen}>
       {head !== '' && <Text style={{ fontSize: 12, lineHeight: 17, color: C.muted }}>{head ?? refOf(p)}</Text>}
       <Text style={{ fontSize: size, lineHeight: size * 1.6, color: C.ink, textAlign: 'right', writingDirection: 'rtl' }}>{x.he[0]}<Text style={{ backgroundColor: C.hl, fontWeight: '700' }}>{x.he[1]}</Text>{x.he[2]}</Text>
-      <Text style={{ fontSize: 14, lineHeight: 20, color: C.ink, marginTop: 2 }}>{x.en[0]}{!!x.en[1] && <Text style={mark}>{x.en[1]}</Text>}{x.en[2]}</Text>
+      <Text style={{ fontSize: 14, lineHeight: 20, color: C.ink, marginTop: 2 }}><Literal t={x.en[0]} b={x.b} />{!!x.en[1] && <Text style={mark}>{x.en[1]}</Text>}<Literal t={x.en[2]} b={x.b} at={x.en[0].length + x.en[1].length} /></Text>
       {!!line && <Text style={{ fontSize: 14, lineHeight: 20, color: line.wait ? RED : C.ink, marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderTopColor: C.border }}><Text style={{ fontWeight: '700' }}>In the context of this phrase:</Text> {line.text}</Text>}
     </View>
   );

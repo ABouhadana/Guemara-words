@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { C, Loading, s } from '../components/ui';
 import { SaveLine } from '../components/SaveLine';
+import { Literal } from '../components/QuestionBox';
 import type { ProposedWord } from '../lib/general';
 import { flush, setAnswer, useAnswers } from '../lib/useAnswers';
 
@@ -84,7 +85,7 @@ export function ProposedWordsList() {
                     <View style={{ borderLeftWidth: 3, borderLeftColor: '#1F7A4C', paddingLeft: 10, marginBottom: 8, gap: 4 }}>
                       <Text style={{ fontSize: 13, color: C.muted }}>{w.ref}</Text>
                       <Text style={{ fontSize: 20, lineHeight: 34, color: C.ink, writingDirection: 'rtl', textAlign: 'right' }}>{w.h[0]}<Text style={s.hl}>{w.h[1]}</Text>{w.h[2]}</Text>
-                      <Text style={p.text}>{w.e[0]}<Text style={s.hl}>{w.e[1]}</Text>{w.e[2]}</Text>
+                      <Text style={p.text}><Literal t={w.e[0]} b={w.b} /><Text style={s.hl}>{w.e[1]}</Text><Literal t={w.e[2]} b={w.b} at={w.e[0].length + w.e[1].length} /></Text>
                     </View>
                   )}
                   <View accessibilityRole="radiogroup" accessibilityLabel={w.en} style={{ flexDirection: 'row', gap: 8 }}>

@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { C, s } from '../components/ui';
-import { RadioRow, Sentence, q } from '../components/QuestionBox';
+import { Literal, RadioRow, Sentence, q } from '../components/QuestionBox';
 import { ArtPicture, FrankPicture } from '../components/Pictures';
 import type { LexEvidence } from '../lib/lexicon';
 import { PlaceState, PlacesFile, RSentence, Shown, SourceWords, byTalmud, loadPlaces, refOf, splitRef } from '../lib/reviewCard';
@@ -124,7 +124,7 @@ export function SourceSheet({ src, m, p, x, ev, onClose }: { src: SourceWords | 
           <View style={[s.card, { marginBottom: 0, gap: 6 }]}>
             <Text style={label}>{name}{name === 'Goldschmidt' ? ' · German, his word in English' : ''}</Text>
             <Text style={[s.body, { fontWeight: '700' }]}>{dict ? src[2] : `“${src[2]}”`}</Text>
-            {!dict && !!src[3] && <Text style={[s.body, { fontSize: 15, lineHeight: 22 }]}>{src[3]}</Text>}
+            {!dict && !!src[3] && <Text style={[s.body, { fontSize: 15, lineHeight: 22 }]}><Literal t={src[3]} b={(src as SourceWords)[4]} /></Text>}
           </View>
         )}
       </ScrollView>

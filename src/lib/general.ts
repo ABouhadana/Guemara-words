@@ -20,7 +20,7 @@ export type Question = { id: string; title: string; text: Block[]; example: Bloc
 export type ShortCard = { he: string; en?: string; count?: number; first?: Block };
 export type GeneralData = { parts: { title: string; questions: Question[] }[]; cards: Record<string, ShortCard> };
 export type ProposedWord = {
-  id: string; en: string; he: string; n: string; p: 0 | 1; lit: string; ref: string; h: [string, string, string]; e: [string, string, string];
+  id: string; en: string; he: string; n: string; p: 0 | 1; lit: string; ref: string; h: [string, string, string]; e: [string, string, string]; b?: [number, number][];
 };
 
 /** One answer; an answer taken back stays with choice null, so that it also goes away on the other devices. */

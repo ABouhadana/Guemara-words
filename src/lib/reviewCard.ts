@@ -8,8 +8,9 @@ import { readPrivate } from './privateData';
 
 export type Tone = 'agree' | 'partial' | 'differ' | 'none';
 /** [source, does it agree, its words for our word, its whole sentence] */
-export type SourceWords = [string, Tone, string, string];
-export type RSentence = { he: [string, string, string]; en: [string, string, string]; src?: SourceWords[]; line?: string };
+export type SourceWords = [string, Tone, string, string, [number, number][]?]; // the last one: the literal translation inside the text
+export type Bold = [number, number][]; // the literal translation: from which letter to which letter of the whole English
+export type RSentence = { b?: Bold; he: [string, string, string]; en: [string, string, string]; src?: SourceWords[]; line?: string };
 export type Meaning = {
   id: string; en: string; fr?: string; count: number; found?: number; role: 'main' | 'kept' | 'off'; why?: string;
   sen: string[]; // the sentences students see, the first one first
