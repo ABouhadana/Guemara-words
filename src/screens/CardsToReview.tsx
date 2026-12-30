@@ -1,12 +1,13 @@
 // "Cards to review": the list of the cards with its filters (approved by the owner, 2026-12-29). Part of the reviewer's first page.
 import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { C } from '../components/ui';
 import { SaveLine } from '../components/SaveLine';
-import { CardRow, FILTERS, MARKS, View as Page, choose, doneOf, doubtOf, nameOf, noteOf, openQueue, setView, useCards } from '../lib/cards';
+import { CardRow, FILTERS, MARKS, View as Page, choose, doneOf, doubtOf, nameOf, noteOf, openQueue, search, setView, useCards } from '../lib/cards';
 import { useAnswers } from '../lib/useAnswers';
 import { ProposedWordsList } from './ProposedWordsScreen';
 
+let lastSearch = ''; // the search is kept when he comes back from a card
 const cards = (n: number) => `${n} card${n === 1 ? '' : 's'}`;
 
 export default function CardsToReview({ onOpen }: { onOpen: () => void }) {
@@ -15,6 +16,7 @@ export default function CardsToReview({ onOpen }: { onOpen: () => void }) {
   const [level, setLevel] = useState(false);
   const [help, setHelp] = useState(false);
   const [many, setMany] = useState(40); // the long lists are drawn little by little
+  const [q, setQ] = useState(lastSearch);
   const { list, answers, view: v } = st;
   if (!list) return null;
   const go = (x: Partial<Page>) => { setMany(40); setView(x); };
@@ -24,6 +26,9 @@ export default function CardsToReview({ onOpen }: { onOpen: () => void }) {
   const { shown, names, chosen, countF, countM } = choose(st, list);
   const flip = <T,>(a: T[], x: T) => (a.includes(x) ? a.filter((y) => y !== x) : [...a, x]);
   const open = (i: number) => { openQueue(shown.map((c) => c.n), i, names); onOpen(); };
+  const type = (x: string) => { lastSearch = x; setQ(x); setMany(40); };
+  const hits = q.trim() ? search(list, q) : null;
+  const openHit = (c: CardRow) => { const ids = hits!.filter((x) => x.processed).map((x) => x.n); openQueue(ids, ids.indexOf(c.n), `“${q.trim()}”`); onOpen(); };
   const onlyDone = v.only.length === 1 && v.only[0] === 'confirmed';
   const pct = ready.length ? (100 * done) / ready.length : 0;
 
@@ -40,6 +45,17 @@ export default function CardsToReview({ onOpen }: { onOpen: () => void }) {
         </View>
       </View>
       <SaveLine state={st.state} error={st.error} />
+      <View style={{ justifyContent: 'center' }}>
+        <TextInput value={q} onChangeText={type} placeholder="Search: N°, Hebrew, English, French" accessibilityLabel="Search a card: number, Hebrew, English or French" placeholderTextColor={C.muted} autoCorrect={false} autoCapitalize="none" returnKeyType="search" style={k.search} />
+        {!!q && <Pressable onPress={() => type('')} accessibilityRole="button" accessibilityLabel="Clear the search" style={k.clear}><Text style={{ fontSize: 18, color: C.muted }}>✕</Text></Pressable>}
+      </View>
+      {hits ? (
+        <View style={{ gap: 6 }}>
+          <Text accessibilityLiveRegion="polite" style={k.grey}>{hits.length ? `${cards(hits.length)} found` : 'No card found. Try another spelling, or the card number.'}</Text>
+          {hits.slice(0, many).map((c) => <Row key={c.n} c={c} st={st} onPress={() => openHit(c)} />)}
+          {hits.length > many && <Pressable onPress={() => setMany(many + 60)} accessibilityRole="button" style={k.more}><Text style={{ fontSize: 14, fontWeight: '600', color: C.accent }}>Show more ({hits.length - many})</Text></Pressable>}
+        </View>
+      ) : (<>
       <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: '#ECE7DC', borderRadius: 10, padding: 3, gap: 2 }}>
         {([['yes', 'Processed', inLevel(true)], ['no', 'Not processed', inLevel(false)], ['words', 'Proposed words', words?.length ?? 0]] as const).map(([id, l, m]) => (
           <Pressable key={id} onPress={() => go({ tab: id })} accessibilityRole="tab" accessibilityState={{ selected: v.tab === id }} style={[k.tab, v.tab === id && { backgroundColor: '#fff' }]}>
@@ -98,6 +114,7 @@ export default function CardsToReview({ onOpen }: { onOpen: () => void }) {
           </View>
         </>
       )}
+      </>)}
       {help && <Help onClose={() => setHelp(false)} />}
     </View>
   );
@@ -206,6 +223,8 @@ function Help({ onClose }: { onClose: () => void }) {
 }
 
 const k = StyleSheet.create({
+  search: { minHeight: 48, borderWidth: 1, borderColor: C.accent, borderRadius: 10, backgroundColor: '#fff', color: C.ink, fontSize: 16, paddingLeft: 12, paddingRight: 46 },
+  clear: { position: 'absolute', right: 2, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   grey: { fontSize: 14, color: C.inkSoft },
   tab: { flex: 1, minHeight: 44, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingVertical: 5, paddingHorizontal: 2 },
   label: { fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: C.muted },
