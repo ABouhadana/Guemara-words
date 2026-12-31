@@ -18,6 +18,7 @@ export type Meaning = {
   dict?: [string, string][]; // dictionaries: name, what it says
   unsure?: boolean; // no confirmed sentence: `sen` is only what was found, students do not see it
   note?: string; own?: boolean;
+  expression?: boolean; // an expression with another word, not a meaning of the word alone (card 63)
   look?: string[]; // a meaning students do not see: a few of the places found, for the reviewer only (owner, 2026-12-31); `sen` does not change
 };
 /** What an answer does to the card. */
@@ -28,7 +29,7 @@ export type Do = {
   he?: string; // the word itself, when nothing has to be prepared again
 };
 export type BoxOption = { id: string; text: string; sub?: string; do?: Do; after?: Block[]; // after: shown under the box once chosen
-  own?: { what: 'en' | 'fr' | 'line'; id: string; label: string; button: string } };
+  own?: { what: 'en' | 'fr' | 'line' | 'spelling'; id: string; label: string; button: string } };
 export type Box = {
   id: string; at: string; // 'word', 'sentence', 'others', or the id of a meaning
   title: string; over?: string; hint?: string; body: Block[]; more?: { open: string; close: string; body: Block[] }; ask?: string; options: BoxOption[];
@@ -127,6 +128,7 @@ export function viewCard(c: RCard, e: Edit, more?: Record<string, RSentence>): C
     if (d.away) away = true;
     if (d.form) form = d.form;
     if (d.he) he = d.he;
+    if (o!.own?.what === 'spelling' && o!.own.id === 'he' && a!.own?.trim()) he = a!.own.trim(); // "Correct the spelling" of the word itself
   }
   if (e.main && all.some((m) => m.id === e.main)) mainId = e.main;
   if (e.lang) lang = e.lang;
