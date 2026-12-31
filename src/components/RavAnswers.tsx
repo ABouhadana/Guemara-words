@@ -9,9 +9,9 @@ import { flush, reloadReview } from '../lib/useAnswers';
 import { RavSaved, readRav, saveRav, useOnline } from '../lib/previewDb';
 
 const RAV = 'R. Jessurun';
-const SAVE_ON = false; // turned off by the owner, 30 Dec 2026: he makes tests that must not become the Rav's answers
+const SAVE_ON = true; // on again, 31 Dec 2026 (the Rav validates on the test page); false = "Test mode", nothing becomes the Rav's answer
 export default function RavAnswers({ answers }: { answers: Answers }) {
-  const { answers: cards, ready } = useCards();
+  const { answers: cards, ready, list } = useCards();
   const online = useOnline();
   const [rav, setRav] = useState<RavSaved | null>(null);
   const [busy, setBusy] = useState(false);
@@ -38,7 +38,8 @@ export default function RavAnswers({ answers }: { answers: Answers }) {
   );
   if (!ready || !rav) return null;
   const isNew = (k: string, date: string) => !rav[k] || date > (rav[k].confirmed ?? rav[k].date);
-  const todo = Object.keys(cards).filter((n) => cards[n].done && isNew(`card-${n}`, cards[n].date)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  const held = new Set((list ?? []).filter((c) => c.hold).map((c) => c.n)); // a card held back is never saved as the Rav's
+  const todo = Object.keys(cards).filter((n) => !held.has(n) && cards[n].done && isNew(`card-${n}`, cards[n].date)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
   const general = !!answers.confirmed && isNew('general', answers.confirmed);
   const saved = Object.keys(rav).filter((k) => k.startsWith('card-')).map((k) => k.slice(5)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
   const what = [todo.length && `${todo.length} confirmed card${todo.length === 1 ? '' : 's'}`, general && 'the general answers'].filter(Boolean).join(' and ');

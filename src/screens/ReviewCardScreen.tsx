@@ -81,7 +81,7 @@ export function OtherCard({ n, back, onBack, onOpen }: { n: string; back: string
         <View style={{ flex: 1, width: '100%', maxWidth: 560 }}>
           <View style={[v.nav, { justifyContent: 'flex-start', paddingTop: 10 }]}><Pressable onPress={onBack} accessibilityRole="button" style={v.pause}><Text style={{ fontSize: 14, fontWeight: '600', color: C.accent }}>‹ Back to {back}</Text></Pressable></View>
           {!row.processed ? <LookCard row={row} /> : <ReviewCard row={row} answer={st.answers[n]} readOnly onConfirm={() => undefined} onNext={() => undefined} onGeneral={() => undefined} onOpen={onOpen}
-            top={<><Text accessibilityRole="header" style={{ fontSize: 24, fontWeight: '700', color: C.ink }}>{nameOf(row)}</Text><Text style={{ fontSize: 14, color: C.muted }}>Only to look at: nothing changes here.{row.processed && !row.example ? "" : " This card did not go through the new check yet."}</Text></>} />}
+            top={<><Text accessibilityRole="header" style={{ fontSize: 24, fontWeight: '700', color: C.ink }}>{nameOf(row)}</Text>{row.hold ? <View style={{ backgroundColor: '#ECE7DC', borderRadius: 12, padding: 12, gap: 4 }}><Text style={v.b}>🔒 Not ready yet · only to look at</Text><Text style={{ fontSize: 15, lineHeight: 21, color: C.ink }}>{row.hold} Nothing can be answered or confirmed here. You will review this card when it is ready.</Text></View> : <Text style={{ fontSize: 14, color: C.muted }}>Only to look at: nothing changes here.{row.processed && !row.example ? "" : " This card did not go through the new check yet."}</Text>}</>} />}
         </View>
       </View>
     </Modal>

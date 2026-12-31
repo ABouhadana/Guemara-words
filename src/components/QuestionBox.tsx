@@ -9,11 +9,12 @@ import { refOf } from '../lib/reviewCard';
 
 export const RED = '#C53030';
 /** A round radio button with its text: the look of every choice of ONE answer. */
-export function RadioRow({ on, text, sub, onPress, half, disabled }: { on: boolean; text: string; sub?: string; onPress: () => void; half?: boolean; disabled?: boolean }) {
+export function RadioRow({ on, text, sub, onPress, half, disabled, tag }: { on: boolean; text: string; sub?: string; onPress: () => void; half?: boolean; disabled?: boolean; tag?: string }) {
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={text} style={[q.radio, half && { flex: 1 }, on && { backgroundColor: '#fff', borderColor: C.accent }]}>
       <View style={q.ring}>{on && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: C.accent }} />}</View>
       <View style={{ flex: 1 }}>
+        {!!tag && <Text style={q.tag}>{tag}</Text>}
         <Text style={{ fontSize: 14, lineHeight: 19, fontWeight: '600', color: C.ink }}>{text}</Text>
         {!!sub && <Text style={{ fontSize: 12, lineHeight: 17, color: C.ink }}>{sub}</Text>}
       </View>
@@ -72,10 +73,11 @@ export function BoxHead({ title, over, done, hint, open, onPress }: { title: str
   );
 }
 
-export function QuestionBox({ b, open, onOpen, answer, onAnswer, sen, onSen, text, onCard, general, onGeneral, children, done, single, gone }: {
+export function QuestionBox({ b, open, onOpen, answer, onAnswer, sen, onSen, text, onCard, general, onGeneral, children, done, single, gone, suggested }: {
   b: Box; open: boolean; onOpen: () => void; answer?: { a: string; own?: string }; onAnswer: (a: { a: string; own?: string } | null) => void;
   sen: (p: string) => 'yes' | 'no' | undefined; onSen: (p: string, v: 'yes' | 'no') => void; text: (p: string) => RSentence | undefined;
   onCard: (n: string) => void; general?: string | null; onGeneral?: () => void; children?: React.ReactNode; done: boolean; single?: boolean; gone?: boolean;
+  suggested?: boolean; // `answer` is the choice we suggest, he has not answered yet
 }) {
   const [more, setMore] = useState(false);
   const [typing, setTyping] = useState<string | null>(null);
@@ -84,7 +86,7 @@ export function QuestionBox({ b, open, onOpen, answer, onAnswer, sen, onSen, tex
   const g = b.general && (general ? b.general.answers[general] : null);
   const wait = !!b.general && !g;
   const yes = b.sentences?.filter((p) => sen(p) === 'yes').length ?? 0;
-  const said = b.sentences ? (b.sentences.every((p) => sen(p)) ? `Your answer: ${yes ? `${yes} sentence${yes > 1 ? 's' : ''} added` : 'no sentence added'}` : 'Students now see enough sentences') : opt ? `Your answer: ${opt.own ? answer?.own : label(opt)}` : `You removed ${b.rows?.length === 2 ? 'both' : 'these'} meanings`;
+  const said = b.sentences ? (b.sentences.every((p) => sen(p)) ? `Your answer: ${yes ? `${yes} sentence${yes > 1 ? 's' : ''} added` : 'no sentence added'}` : 'Students now see enough sentences') : opt ? `${suggested ? 'Our suggestion' : 'Your answer'}: ${opt.own ? answer?.own : label(opt)}${suggested ? ' · tap to see why, or to change it' : ''}` : `You removed ${b.rows?.length === 2 ? 'both' : 'these'} meanings`;
   return (
     <View style={q.box}>
       <BoxHead title={single && b.one ? b.one.title : b.title} over={b.over} hint={b.hint} open={open} onPress={onOpen} done={done ? said : ''} />
@@ -115,7 +117,7 @@ export function QuestionBox({ b, open, onOpen, answer, onAnswer, sen, onSen, tex
                 const sub = g ? (g.proposal === o.id ? 'Our proposal' : '') : o.sub;
                 return (
                   <View key={o.id} style={{ gap: 8 }}>
-                    <RadioRow on={on} text={label(o)} sub={sub} onPress={() => { if (o.own) setTyping(typing === null ? answer?.own ?? '' : null); else { setTyping(null); onAnswer(answer?.a === o.id ? null : { a: o.id }); } }} />
+                    <RadioRow on={on} text={label(o)} sub={sub} tag={b.suggest === o.id ? 'OUR SUGGESTION' : undefined} onPress={() => { if (o.own) setTyping(typing === null ? answer?.own ?? '' : null); else { setTyping(null); onAnswer(answer?.a === o.id ? null : { a: o.id }); } }} />
                     {o.own && typing !== null && (
                       <View style={{ gap: 8 }}>
                         <TextInput value={typing} onChangeText={setTyping} autoFocus accessibilityLabel={o.own.label} placeholder={o.own.label} placeholderTextColor={C.muted} style={q.input} />
@@ -137,6 +139,7 @@ export function QuestionBox({ b, open, onOpen, answer, onAnswer, sen, onSen, tex
 export const q = StyleSheet.create({
   box: { backgroundColor: C.warnSoft, borderWidth: 1, borderColor: '#D9A441', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 2 },
   radio: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.accentPale, borderWidth: 2, borderColor: C.accentLine, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 10 },
+  tag: { alignSelf: 'flex-start', fontSize: 10, lineHeight: 14, fontWeight: '700', letterSpacing: 0.5, color: '#fff', backgroundColor: C.accent, borderRadius: 4, overflow: 'hidden', paddingHorizontal: 6, paddingVertical: 1, marginBottom: 3 },
   ring: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: C.accent, alignItems: 'center', justifyContent: 'center' },
   act: { alignSelf: 'flex-start', minHeight: 36, justifyContent: 'center', borderWidth: 1, borderColor: C.accent, borderRadius: 8, backgroundColor: '#fff', paddingHorizontal: 10, paddingVertical: 4 },
   sen: { backgroundColor: '#fff', borderWidth: 1, borderColor: C.border, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10 },

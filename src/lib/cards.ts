@@ -14,6 +14,7 @@ export type CardRow = {
   processed?: boolean; version?: string; // version: changes each time the card is processed again; his answer counts for one version only
   kind?: 'changed' | 'same' | 'new'; why?: string;
   example?: boolean; // the owner's test copy: a card that did not go through the process yet
+  hold?: string; // held back (owner, 2026-12-31): shown in its place as "Not ready yet", only to look at; never in the review. The text is the reason
   doubt?: boolean; note?: string; // his marks from before this review
   find?: [string[], string[], string[]]; // for the search: other spellings, English and French of every meaning
 };
@@ -95,7 +96,7 @@ export function setCard(n: string, x: Partial<CardAnswer>, now = false) {
 /** "Yes, and change card N too": that card comes next. */
 export function bringNext(n: string) {
   const q = store.queue;
-  if (!q || !store.list?.some((x) => x.n === n && x.processed)) return;
+  if (!q || !store.list?.some((x) => x.n === n && x.processed && !x.hold)) return;
   const ids = q.ids.filter((x, i) => x !== n || i <= q.at);
   ids.splice(q.at + 1, 0, n);
   put({ queue: { ...q, ids } });
@@ -127,7 +128,9 @@ export function useCards(): Store {
 
 // ---------- what a card is ----------
 /** Done in this review, for this version of the card: a card processed again comes back. */
-export const doneOf = (c: CardRow, a: Record<string, CardAnswer>) => { const x = a[c.n]; return x?.done && x.version === c.version ? x.done : null; };
+export const doneOf = (c: CardRow, a: Record<string, CardAnswer>) => { const x = a[c.n]; return !c.hold && x?.done && x.version === c.version ? x.done : null; };
+/** Ready for the reviewer: processed and not held back. */
+export const readyOf = (c: CardRow) => !!c.processed && !c.hold;
 export const doubtOf = (c: CardRow, a: Record<string, CardAnswer>) => a[c.n]?.doubt ?? !!c.doubt;
 export const noteOf = (c: CardRow, a: Record<string, CardAnswer>) => a[c.n]?.note ?? c.note ?? '';
 export const nameOf = (c: CardRow) => (c.kind === 'new' || c.n[0] === 'w' ? 'New card' : `Card ${c.n}`);
@@ -138,9 +141,9 @@ export const MARKS: [Mark, string][] = [['doubt', '⚑ Doubt'], ['note', '✎ Ca
 /** The cards of the page: the filters of one group add up, the two groups narrow each other. */
 export function choose(s: Pick<Store, 'answers' | 'skipped' | 'view'>, list: CardRow[]) {
   const { view: v, answers: a } = s;
-  const isF = (k: Filter, c: CardRow) => (k === 'confirmed' ? !!doneOf(c, a) : !doneOf(c, a) && c.kind === k);
-  const isM = (k: Mark, c: CardRow) => (k === 'doubt' ? doubtOf(c, a) : !!noteOf(c, a).trim());
+  const isF = (k: Filter, c: CardRow) => !c.hold && (k === 'confirmed' ? !!doneOf(c, a) : !doneOf(c, a) && c.kind === k);
   const yes = v.tab === 'yes';
+  const isM = (k: Mark, c: CardRow) => !(yes && c.hold) && (k === 'doubt' ? doubtOf(c, a) : !!noteOf(c, a).trim());
   const pool = list.filter((c) => !!c.processed === yes && (!v.level || c.level === v.level));
   const only = yes ? v.only : [];
   const okF = (c: CardRow) => !only.length || only.some((k) => isF(k, c));
@@ -148,13 +151,14 @@ export function choose(s: Pick<Store, 'answers' | 'skipped' | 'view'>, list: Car
   const sk = new Set(s.skipped);
   const shown = pool.filter((c) => okM(c) && okF(c) && (!yes || only.length || v.marks.length || !doneOf(c, a)))
     .sort((x, y) => Number(!!doneOf(x, a)) - Number(!!doneOf(y, a)));
-  const at = shown.findIndex((c) => !doneOf(c, a) && !sk.has(c.n)); // the order never changes (owner, 2026-12-31): "Review" opens the first card he did not pass over
+  const queue = shown.filter((c) => !c.hold); // a card held back keeps its place in the list, but is never in the review
+  const at = queue.findIndex((c) => !doneOf(c, a) && !sk.has(c.n)); // the order never changes (owner, 2026-12-31): "Review" opens the first card he did not pass over
   const names = [
     FILTERS.filter(([k]) => only.includes(k)).map(([, l]) => l).join(' or '),
     MARKS.filter(([k]) => v.marks.includes(k)).map(([, l]) => l).join(' or '),
   ].filter(Boolean).join(', with ');
   return {
-    shown, first: Math.max(at, 0), names, chosen: only.length + v.marks.length,
+    shown, queue, first: Math.max(at, 0), names, chosen: only.length + v.marks.length,
     countF: (k: Filter) => pool.filter((c) => isF(k, c) && okM(c)).length,
     countM: (k: Mark) => pool.filter((c) => isM(k, c) && okF(c)).length,
   };

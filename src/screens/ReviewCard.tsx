@@ -8,7 +8,7 @@ import { MoreSheet } from '../components/MoreSheet';
 import { Act, BoxHead, QuestionBox, RED, RadioRow, Sentence, q } from '../components/QuestionBox';
 import type { Lang } from '../data/word-tags';
 import { LEVEL_NAMES, LEX_BY_N, LexEvidence, lexEvidence } from '../lib/lexicon';
-import { Box, Edit, Link, RCard, RSentence, Shown, SourceWords, alreadyOn, isLive, loadCard, loadPlaces, refOf, viewCard } from '../lib/reviewCard';
+import { Box, Edit, Link, RCard, RSentence, Shown, SourceWords, alreadyOn, answerOf, isLive, loadCard, loadPlaces, refOf, viewCard } from '../lib/reviewCard';
 import { CardAnswer, CardRow, setCard } from '../lib/cards';
 import { useAnswers } from '../lib/useAnswers';
 import { PREVIEW } from '../lib/settings';
@@ -126,7 +126,7 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
 
   const box = (b: Box) => (
     <View key={b.id} ref={spot(`box-${b.id}`)}>
-      <QuestionBox b={b} open={open === b.id} done={v.answered(b)} onOpen={() => setOpen(open === b.id ? null : b.id)} answer={e.box?.[b.id]} onAnswer={(a) => reply(b, a)}
+      <QuestionBox b={b} open={open === b.id} done={v.answered(b)} onOpen={() => setOpen(open === b.id ? null : b.id)} answer={answerOf(b, e)} suggested={!e.box?.[b.id] && !!b.suggest} onAnswer={(a) => reply(b, a === null && !e.box?.[b.id] && b.suggest ? { a: b.suggest } : a)}
         sen={(x) => { const z = Object.entries(e.places ?? {}).find(([k]) => k === `${b.of}/${x}`)?.[1]; return z ? (z === 'show' ? 'yes' : 'no') : e.sen?.[x]; }}
         onSen={(x, y) => { const sn = { ...now.current.sen, [x]: y }, pl = { ...now.current.places }; delete pl[`${b.of}/${x}`]; put({ sen: sn, places: pl }); if (b.sentences!.every((z) => sn[z])) { setOpen(null); jump(`box-${b.id}`); } }}
         text={v.text} onCard={onOpen} general={b.general ? general.answers.general[b.general.id]?.choice : undefined} onGeneral={onGeneral}
@@ -146,7 +146,7 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
     const b = c.boxes.find((y) => y.fr && y.at === x.id);
     if (b && v.left.includes(b.id)) return <Text style={{ fontSize: size, color: RED, fontWeight: '600' }}>French: please choose</Text>;
     if (x.open) return <Text style={{ fontSize: size - 1, color: C.muted }}>French: after your choice</Text>;
-    return <Text style={{ fontSize: size, color: C.accent, fontStyle: 'italic' }}>{x.fr ? cap(x.fr) : 'French: we make it from your words'}</Text>;
+    return <Text style={{ fontSize: size, color: C.accent, fontStyle: 'italic' }}>{x.fr ? cap(x.fr) : c.meanings.some((y) => y.id === x.id && y.en.trim().toLowerCase() !== x.en.trim().toLowerCase()) ? 'The French for this wording will be added later.' : 'French: we make it from your words'}</Text>;
   };
 
   const lvl = w ? `★ Core · Niveau ${w.level} · ${LEVEL_NAMES[w.level]} · N° ${w.n}` : 'New card';

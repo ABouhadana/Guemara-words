@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { C } from '../components/ui';
 import { SaveLine } from '../components/SaveLine';
-import { CardRow, FILTERS, MARKS, View as Page, choose, doneOf, doubtOf, nameOf, noteOf, openQueue, search, setView, useCards } from '../lib/cards';
+import { CardRow, FILTERS, MARKS, View as Page, choose, doneOf, doubtOf, nameOf, noteOf, openQueue, readyOf, search, setView, useCards } from '../lib/cards';
 import { useAnswers } from '../lib/useAnswers';
 import { ProposedWordsList } from './ProposedWordsScreen';
 import { OtherCard } from './ReviewCardScreen';
@@ -22,15 +22,17 @@ export default function CardsToReview({ onOpen }: { onOpen: () => void }) {
   const { list, answers, view: v } = st;
   if (!list) return null;
   const go = (x: Partial<Page>) => { setMany(40); setView(x); };
-  const ready = list.filter((c) => c.processed);
+  const ready = list.filter(readyOf);
+  const heldN = list.filter((c) => c.processed && c.hold && (!v.level || c.level === v.level)).length;
   const done = ready.filter((c) => doneOf(c, answers)).length;
-  const inLevel = (yes: boolean) => list.filter((c) => !!c.processed === yes && (!v.level || c.level === v.level)).length;
-  const { shown, first, names, chosen, countF, countM } = choose(st, list);
+  const inLevel = (yes: boolean) => list.filter((c) => (yes ? readyOf(c) : !c.processed) && (!v.level || c.level === v.level)).length;
+  const { shown, queue, first, names, chosen, countF, countM } = choose(st, list);
   const flip = <T,>(a: T[], x: T) => (a.includes(x) ? a.filter((y) => y !== x) : [...a, x]);
-  const open = (i: number) => { openQueue(shown.map((c) => c.n), i, names); onOpen(); };
+  const open = (i: number) => { openQueue(queue.map((c) => c.n), i, names); onOpen(); };
+  const openRow = (c: CardRow) => (readyOf(c) ? open(queue.indexOf(c)) : setLook([c.n]));
   const type = (x: string) => { lastSearch = x; setQ(x); setMany(40); };
   const hits = q.trim() ? search(list, q) : null;
-  const openHit = (c: CardRow) => { if (!c.processed) { setLook([c.n]); return; } const ids = hits!.filter((x) => x.processed).map((x) => x.n); openQueue(ids, ids.indexOf(c.n), `“${q.trim()}”`); onOpen(); };
+  const openHit = (c: CardRow) => { if (!readyOf(c)) { setLook([c.n]); return; } const ids = hits!.filter(readyOf).map((x) => x.n); openQueue(ids, ids.indexOf(c.n), `“${q.trim()}”`); onOpen(); };
   const onlyDone = v.only.length === 1 && v.only[0] === 'confirmed';
   const pct = ready.length ? (100 * done) / ready.length : 0;
 
@@ -99,18 +101,19 @@ export default function CardsToReview({ onOpen }: { onOpen: () => void }) {
               </View>
             )}
           </View>
-          {v.tab === 'no' ? <Text style={k.info}>We are still working on these cards. You can open a card to look at it. You can change it when it is processed.</Text> : shown.length > 0 && (
+          {v.tab === 'no' ? <Text style={k.info}>We are still working on these cards. You can open a card to look at it. You can change it when it is processed.</Text> : queue.length > 0 && (
             <Pressable onPress={() => open(first)} accessibilityRole="button" style={({ pressed }) => [k.start, pressed && { opacity: 0.7 }]}>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 12, fontWeight: '700', letterSpacing: 0.5, color: C.accent }}>{done && !chosen ? 'CONTINUE' : 'START HERE'}</Text>
-                <Text style={{ fontSize: 18, lineHeight: 25, fontWeight: '700', color: C.ink }}>{onlyDone ? `See ${shown.length} confirmed card${shown.length === 1 ? '' : 's'}` : `Review ${cards(shown.length)}`}</Text>
-                <Text numberOfLines={1} style={{ fontSize: 13, color: C.muted, fontWeight: chosen ? '700' : '400' }}>{chosen ? names : `${first ? 'Next' : 'First'}: ${nameOf(shown[first])}, “${shown[first].en}”`}</Text>
+                <Text style={{ fontSize: 18, lineHeight: 25, fontWeight: '700', color: C.ink }}>{onlyDone ? `See ${queue.length} confirmed card${queue.length === 1 ? '' : 's'}` : `Review ${cards(queue.length)}`}</Text>
+                <Text numberOfLines={1} style={{ fontSize: 13, color: C.muted, fontWeight: chosen ? '700' : '400' }}>{chosen ? names : `${first ? 'Next' : 'First'}: ${nameOf(queue[first])}, “${queue[first].en}”`}</Text>
               </View>
               <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: C.accent }}><Text style={{ color: '#fff', fontSize: 20, fontWeight: '700' }}>→</Text></View>
             </Pressable>
           )}
+          {v.tab === 'yes' && heldN > 0 && !chosen && <Text style={k.info}>{cards(heldN)} in this list {heldN === 1 ? 'is' : 'are'} marked “Not ready yet”: we are still checking {heldN === 1 ? 'it' : 'them'}. You can open {heldN === 1 ? 'it' : 'them'}, only to look at. {heldN === 1 ? 'It is' : 'They are'} not counted in the cards to review.</Text>}
           <View style={{ gap: 6 }}>
-            {shown.slice(0, many).map((c, i) => <Row key={c.n} c={c} st={st} onPress={() => (c.processed ? open(i) : setLook([c.n]))} />)}
+            {shown.slice(0, many).map((c) => <Row key={c.n} c={c} st={st} onPress={() => openRow(c)} />)}
             {shown.length > many && <Pressable onPress={() => setMany(many + 60)} accessibilityRole="button" style={k.more}><Text style={{ fontSize: 14, fontWeight: '600', color: C.accent }}>Show more ({shown.length - many})</Text></Pressable>}
             {!shown.length && <Text style={k.info}>{!chosen && v.tab === 'yes' && !!ready.length && done === ready.length ? '✓ All the processed cards are confirmed. Thank you.' : onlyDone && !v.marks.length ? 'No card is confirmed yet. Only a card you confirm now, after the new process, counts.' : 'No card here with this choice.'}</Text>}
           </View>
@@ -143,6 +146,7 @@ export function Flags({ c, st }: { c: CardRow; st: ReturnType<typeof useCards> }
   const d = doneOf(c, st.answers);
   const f: [string, string, string][] = [];
   if (!c.processed) f.push(['Not processed', '#ECE7DC', '#5A5E69']);
+  else if (c.hold) f.push(['Not ready yet', '#ECE7DC', '#5A5E69']);
   else if (d) f.push(d === 'notkept' ? ['Not kept', '#ECE7DC', '#5A5E69'] : ['✓ Confirmed', '#E3F1E8', C.goodInk]);
   else if (c.kind === 'changed') f.push(['Changed', '#FBE9CF', '#8A4B00']);
   if (doubtOf(c, st.answers)) f.push(['⚑ Doubt', '#FBE3E0', '#9B2C1F']);
@@ -152,10 +156,10 @@ export function Flags({ c, st }: { c: CardRow; st: ReturnType<typeof useCards> }
 }
 
 function Row({ c, st, onPress }: { c: CardRow; st: ReturnType<typeof useCards>; onPress: () => void }) {
-  const why = c.processed && !doneOf(c, st.answers) ? `${c.why ?? ''}${st.skipped.includes(c.n) ? ' · Skipped' : ''}` : '';
+  const why = c.hold ? c.hold : c.processed && !doneOf(c, st.answers) ? `${c.why ?? ''}${st.skipped.includes(c.n) ? ' · Skipped' : ''}` : '';
   const note = noteOf(c, st.answers).trim();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [k.row, !c.processed && { backgroundColor: '#F3EFE5' }, pressed && { opacity: 0.6 }]}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [k.row, !readyOf(c) && { backgroundColor: '#F3EFE5' }, pressed && { opacity: 0.6 }]}>
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: 14, lineHeight: 19, color: C.ink }}>{nameOf(c)}</Text>
         <Text style={{ fontSize: 15, lineHeight: 20, fontWeight: '700', color: C.ink }}>{c.en}</Text>
@@ -164,7 +168,7 @@ function Row({ c, st, onPress }: { c: CardRow; st: ReturnType<typeof useCards>; 
         <Flags c={c} st={st} />
       </View>
       <Text style={{ fontSize: 22, lineHeight: 32, color: C.ink, writingDirection: 'rtl', flexShrink: 1 }}>{c.he}</Text>
-      <Text accessibilityLabel={c.processed ? undefined : 'Only to look at'} style={{ fontSize: 14, color: C.ink }}>{c.processed ? '›' : '🔒 ›'}</Text>
+      <Text accessibilityLabel={readyOf(c) ? undefined : 'Only to look at'} style={{ fontSize: 14, color: C.ink }}>{readyOf(c) ? '›' : '🔒 ›'}</Text>
     </Pressable>
   );
 }

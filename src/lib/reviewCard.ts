@@ -38,7 +38,10 @@ export type Box = {
   sentences?: string[]; of?: string; // sentences to accept one by one, for the meaning `of`
   line?: { text: string; places: string[] }; // a note under these sentences
   general?: { id: string; none: Block[]; answers: Record<string, { body: Block[]; proposal: string }> }; // follows his answer to a general question
+  suggest?: string; // the id of the choice we suggest by a rule (owner, 2026-12-31): chosen in advance, he can change it; its reason is the `sub` of that choice
 };
+/** His answer to a box, or the choice we suggest while he has not answered. */
+export const answerOf = (b: Box, e: Edit): { a: string; own?: string } | undefined => e.box?.[b.id] ?? (b.suggest ? { a: b.suggest } : undefined);
 export type InfoLine = { k: string; he: string; en?: string };
 export type Link = { n: string; he: string; en: string; lang?: Lang };
 export type RCard = {
@@ -105,10 +108,10 @@ export function viewCard(c: RCard, e: Edit, more?: Record<string, RSentence>): C
   const answered = (b: Box) => {
     if (b.sentences) return b.sentences.every((p) => !!place(p)) || enough(b);
     if (b.rows?.length && b.rows.every((id) => e.kept?.[id] === false)) return true;
-    const a = e.box?.[b.id], o = b.options.find((x) => x.id === a?.a);
+    const a = answerOf(b, e), o = b.options.find((x) => x.id === a?.a);
     return !!o && (!o.own || !!a!.own?.trim());
   };
-  const D = c.boxes.filter((b) => !b.sentences && answered(b)).map((b) => ({ b, a: e.box?.[b.id], o: b.options.find((x) => x.id === e.box?.[b.id]?.a) })).filter((x) => x.o).sort((x, y) => Number(!!y.b.fr) - Number(!!x.b.fr)); // the French first: new English words replace it
+  const D = c.boxes.filter((b) => !b.sentences && answered(b)).map((b) => ({ b, a: answerOf(b, e), o: b.options.find((x) => x.id === answerOf(b, e)?.a) })).filter((x) => x.o).sort((x, y) => Number(!!y.b.fr) - Number(!!x.b.fr)); // the French first: new English words replace it
   const en: Record<string, string> = {}, fr: Record<string, string> = {}, keep: Record<string, boolean> = {}, gone = new Set<string>();
   let mainId = c.meanings.find((m) => m.role === 'main')!.id, lang = c.lang, rashi = !!c.rashi, away = false, form: string | undefined, he: string | undefined;
   for (const { a, o } of D) {
@@ -145,7 +148,7 @@ export function viewCard(c: RCard, e: Edit, more?: Record<string, RSentence>): C
   const base0 = c.meanings.find((m) => m.id === mainId) ?? main;
 
   // his own words: the sentences that already use them need no answer
-  const own = typed || (e.box && D.find((x) => x.o!.own?.what === 'en' && x.o!.own.id === mainId)?.a?.own) || '';
+  const own = typed || (D.find((x) => x.o!.own?.what === 'en' && x.o!.own.id === mainId)?.a?.own) || '';
   let words: CardView['words'] = null;
   if (own && low(own) !== low(base0.en)) {
     const his = pieces(own), g = new Map<string, string[]>();
@@ -160,7 +163,7 @@ export function viewCard(c: RCard, e: Edit, more?: Record<string, RSentence>): C
     const g = words?.groups.find(([, v]) => v.includes(p));
     if (g) return { text: sent[p].en[1], wait: false };
     if (lineBox?.line!.places.includes(p)) {
-      const a = e.box?.[lineBox.id];
+      const a = answerOf(lineBox, e);
       if (!answered(lineBox)) return { text: lineBox.line!.text, wait: true };
       const o = lineBox.options.find((x) => x.id === a?.a);
       return o?.own ? { text: a!.own!.trim(), wait: false } : o?.do?.line === 'yes' ? { text: lineBox.line!.text, wait: false } : null;
@@ -180,7 +183,8 @@ export function viewCard(c: RCard, e: Edit, more?: Record<string, RSentence>): C
   const stop = away || !!form;
   const AT = (b: Box) => (b.at === 'word' ? 0 : b.at === 'sentence' ? 1 : b.at === mainId || b.at === base0.id ? 2 : b.at === 'others' ? 99 : 10 + all.findIndex((m) => m.id === b.at));
   // the two French words belong to our English: with other English words the question makes no sense
-  const other = (id: string) => D.some((x) => !x.b.fr && (!!x.o!.do?.en?.[id] || (x.o!.own?.what === 'en' && x.o!.own.id === id)));
+  // (an English choice that says nothing about the French, our own wording, keeps the French question; one with fr: '' has no French yet: "will be added later"; owner, 2026-12-31)
+  const other = (id: string) => D.some((x) => !x.b.fr && ((!!x.o!.do?.en?.[id] && x.o!.do?.fr?.[id] != null) || (x.o!.own?.what === 'en' && x.o!.own.id === id)));
   const live = (b: Box) => !(typed && b.options.some((o) => o.own?.what === 'en' && o.own.id === mainId)) && !(b.fr && (list.find((m) => m.id === b.at)?.state === 'off' || (b.at === mainId && (typed || e.word)) || other(b.at)));
   const first = c.boxes.some((b) => b.at === 'word' && !answered(b) && b.options.some((o) => o.do?.away));
   const left = (stop || first ? c.boxes.filter((b) => b.at === 'word') : c.boxes).filter((b) => live(b) && !answered(b)).sort((a, b) => AT(a) - AT(b)).map((b) => b.id);
