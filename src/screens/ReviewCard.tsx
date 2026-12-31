@@ -11,6 +11,8 @@ import { LEVEL_NAMES, LEX_BY_N, LexEvidence, lexEvidence } from '../lib/lexicon'
 import { Box, Edit, Link, RCard, RSentence, Shown, SourceWords, alreadyOn, isLive, loadCard, loadPlaces, refOf, viewCard } from '../lib/reviewCard';
 import { CardAnswer, CardRow, setCard } from '../lib/cards';
 import { useAnswers } from '../lib/useAnswers';
+import { PREVIEW } from '../lib/settings';
+import SayWord from '../components/SayWord';
 import { AddMeaningSheet, NoteField } from './EditCard';
 import { Sheet, SheetHead, SrcBadge, label } from './LexPanels';
 import { LegendReview, ReviewPlaces, SourceSheet } from './ReviewPlaces';
@@ -170,6 +172,7 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
           {tag === 'rashi' && <View style={r.panel}><Text style={r.t}>This word is used mostly in Rashi and Tosafot.</Text><Act title="Take this tag off" onPress={() => { put({ rashi: false }); setTag(''); }} /></View>}
           {c.rashi && !v.rashi && e.rashi === false && <Act title="Undo: put the tag “Rashi · Tosafot” back" onPress={() => put({ rashi: undefined })} style={{ marginTop: 6 }} />}
           <Text style={[s.word, { paddingHorizontal: 12 }, boxes('word').some((b) => !v.answered(b) && b.options.some((o) => o.do?.form || o.do?.away)) && { color: RED }]}>{he}</Text>
+          {PREVIEW && <SayWord he={he} />}
           {!!c.also?.length && !v.form && <Text style={{ fontSize: 13, color: C.muted, textAlign: 'center' }}>also written: {c.also.join(', ')}</Text>}
           {!!c.spelling && (
             <View style={r.blue}>
