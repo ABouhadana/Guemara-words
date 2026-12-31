@@ -25,7 +25,7 @@ export default function CardsToReview({ onOpen }: { onOpen: () => void }) {
   const ready = list.filter((c) => c.processed);
   const done = ready.filter((c) => doneOf(c, answers)).length;
   const inLevel = (yes: boolean) => list.filter((c) => !!c.processed === yes && (!v.level || c.level === v.level)).length;
-  const { shown, names, chosen, countF, countM } = choose(st, list);
+  const { shown, first, names, chosen, countF, countM } = choose(st, list);
   const flip = <T,>(a: T[], x: T) => (a.includes(x) ? a.filter((y) => y !== x) : [...a, x]);
   const open = (i: number) => { openQueue(shown.map((c) => c.n), i, names); onOpen(); };
   const type = (x: string) => { lastSearch = x; setQ(x); setMany(40); };
@@ -100,11 +100,11 @@ export default function CardsToReview({ onOpen }: { onOpen: () => void }) {
             )}
           </View>
           {v.tab === 'no' ? <Text style={k.info}>We are still working on these cards. You can open a card to look at it. You can change it when it is processed.</Text> : shown.length > 0 && (
-            <Pressable onPress={() => open(0)} accessibilityRole="button" style={({ pressed }) => [k.start, pressed && { opacity: 0.7 }]}>
+            <Pressable onPress={() => open(first)} accessibilityRole="button" style={({ pressed }) => [k.start, pressed && { opacity: 0.7 }]}>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 12, fontWeight: '700', letterSpacing: 0.5, color: C.accent }}>{done && !chosen ? 'CONTINUE' : 'START HERE'}</Text>
                 <Text style={{ fontSize: 18, lineHeight: 25, fontWeight: '700', color: C.ink }}>{onlyDone ? `See ${shown.length} confirmed card${shown.length === 1 ? '' : 's'}` : `Review ${cards(shown.length)}`}</Text>
-                <Text numberOfLines={1} style={{ fontSize: 13, color: C.muted, fontWeight: chosen ? '700' : '400' }}>{chosen ? names : `First: ${nameOf(shown[0])}, “${shown[0].en}”`}</Text>
+                <Text numberOfLines={1} style={{ fontSize: 13, color: C.muted, fontWeight: chosen ? '700' : '400' }}>{chosen ? names : `${first ? 'Next' : 'First'}: ${nameOf(shown[first])}, “${shown[first].en}”`}</Text>
               </View>
               <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: C.accent }}><Text style={{ color: '#fff', fontSize: 20, fontWeight: '700' }}>→</Text></View>
             </Pressable>

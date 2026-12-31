@@ -102,7 +102,7 @@ export function bringNext(n: string) {
 }
 export const setView = (v: Partial<View>) => put({ view: { ...store.view, ...v } });
 export const openQueue = (ids: string[], at: number, label: string) => put({ queue: { ids, at, label } });
-/** Goes to another card of the list in use; passing over a card that is not confirmed puts it at the end of the list. */
+/** Goes to another card of the list in use; passing over a card that is not confirmed marks it "Skipped"; it keeps its place in the list. */
 export function step(d: 1 | -1, skip = false) {
   const q = store.queue;
   if (!q) return;
@@ -147,13 +147,14 @@ export function choose(s: Pick<Store, 'answers' | 'skipped' | 'view'>, list: Car
   const okM = (c: CardRow) => !v.marks.length || v.marks.some((k) => isM(k, c));
   const sk = new Set(s.skipped);
   const shown = pool.filter((c) => okM(c) && okF(c) && (!yes || only.length || v.marks.length || !doneOf(c, a)))
-    .sort((x, y) => Number(!!doneOf(x, a)) - Number(!!doneOf(y, a)) || Number(sk.has(x.n)) - Number(sk.has(y.n)));
+    .sort((x, y) => Number(!!doneOf(x, a)) - Number(!!doneOf(y, a)));
+  const at = shown.findIndex((c) => !doneOf(c, a) && !sk.has(c.n)); // the order never changes (owner, 2026-12-31): "Review" opens the first card he did not pass over
   const names = [
     FILTERS.filter(([k]) => only.includes(k)).map(([, l]) => l).join(' or '),
     MARKS.filter(([k]) => v.marks.includes(k)).map(([, l]) => l).join(' or '),
   ].filter(Boolean).join(', with ');
   return {
-    shown, names, chosen: only.length + v.marks.length,
+    shown, first: Math.max(at, 0), names, chosen: only.length + v.marks.length,
     countF: (k: Filter) => pool.filter((c) => isF(k, c) && okM(c)).length,
     countM: (k: Mark) => pool.filter((c) => isM(k, c) && okF(c)).length,
   };
