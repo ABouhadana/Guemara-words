@@ -18,6 +18,7 @@ export type Meaning = {
   dict?: [string, string][]; // dictionaries: name, what it says
   unsure?: boolean; // no confirmed sentence: `sen` is only what was found, students do not see it
   note?: string; own?: boolean;
+  look?: string[]; // a meaning students do not see: a few of the places found, for the reviewer only (owner, 2026-12-31); `sen` does not change
 };
 /** What an answer does to the card. */
 export type Do = {

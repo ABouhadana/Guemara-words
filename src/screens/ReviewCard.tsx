@@ -344,10 +344,16 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
           {!readOnly && <Pressable onPress={() => keep(x)} accessibilityRole="button" accessibilityLabel={`${on ? 'Kept' : 'Keep'}: ${x.en}`} accessibilityState={{ selected: on }} style={{ alignSelf: 'center', minHeight: 36, justifyContent: 'center', borderRadius: 8, paddingHorizontal: 10, backgroundColor: on ? C.sandInk : C.sand }}><Text style={{ fontSize: 12, fontWeight: '700', color: on ? '#fff' : C.sandInk }}>{on ? '✓ Kept' : '+ Keep'}</Text></Pressable>}
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {!!(l[0] ?? x.sen[0]) && <Act title={`${refOf(l[0] ?? x.sen[0])} ›`} onPress={() => setPassage({ id: x.id, i: 0 })} />}
+          {!!(l[0] ?? x.sen[0]) && !(!on && (x.look?.length ?? 0) > 1) && <Act title={`${refOf(l[0] ?? x.sen[0])} ›`} onPress={() => setPassage({ id: x.id, i: 0 })} />}
           {!!(c.places[x.id]) && <Act title={`${plural(n, 'place')} ›`} onPress={() => setPlaces(x.id)} />}
           {!readOnly && on && !wait && !x.own && <Act title="↑ Make this the main meaning" onPress={() => { put({ main: x.id, ownOn: false, word: undefined, fits: {}, kept: { ...now.current.kept, [m.id]: true } }); setAt(0); setEndMsg(false); }} />}
         </View>
+        {!on && (x.look?.length ?? 0) > 1 && (
+          <View style={{ gap: 6 }}>
+            <Text style={{ fontSize: 13, lineHeight: 18, fontWeight: '600', color: C.ink }}>{x.look!.length} of the {plural(Math.max(x.found ?? 0, x.look!.length), 'place')} found · students do not see them</Text>
+            {x.look!.map((p) => <Sentence key={p} p={p} x={v.text(p)} />)}
+          </View>
+        )}
         {!readOnly && boxes(x.id).filter((b) => !(x.id === orig.id && b.options.some((o) => o.do?.main))).map(box)}
         {!readOnly && on && !wait && <NoteField title="Note on this meaning" who="learners" value={x.note ?? ''} max={120} onChange={() => {}} onSave={async (t) => put({ notes: { ...now.current.notes, [x.id]: t } })} />}
       </View>
