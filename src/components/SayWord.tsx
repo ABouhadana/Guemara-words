@@ -1,5 +1,5 @@
-// Only on the owner's test copy (a trial; owner, 2026-12-31): two voices say the word of the card.
-// 👩 the Hebrew voice of the device; 👨 a recording made before with a free computer voice (private file voice.json: card -> mp3). Nothing leaves the device.
+// Only on the owner's test copy (a trial; owner, 2026-12-31): three voices say the word of the card.
+// 👩 the Hebrew voice of the device; 👨 1 and 👨 2 (deeper): recordings made before with a free computer voice (private file voice.json: voice -> card -> mp3). Nothing leaves the device.
 import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { C } from './ui';
@@ -11,20 +11,20 @@ const hebrew = () => (synth()?.getVoices() ?? []).filter((v) => /^(he|iw)\b/i.te
 export const spoken = (he: string) => he.replace(/[\u200e\u200f!?.,]/g, '').replace(/\u05c7/g, '\u05b9').trim();
 let kept: SpeechSynthesisUtterance | null = null; // Safari stops a voice whose object is forgotten
 
-let men: Record<string, string> | null = null; // loaded before the tap: Safari plays only what starts at once
+let men: Record<string, Record<string, string>> | null = null; // loaded before the tap: Safari plays only what starts at once
 let man: HTMLAudioElement | null = null;
 
 export default function SayWord({ n, he }: { n: string; he: string }) {
-  const [state, setState] = useState<'' | 'on' | 'man' | 'none' | 'bad' | 'noman'>('');
+  const [state, setState] = useState<'' | 'on' | '1' | '2' | 'none' | 'bad' | 'noman'>('');
   const [, loaded] = useState(!!men);
-  useEffect(() => { if (!men) readPrivate<Record<string, string>>('voice.json').then((x) => { men = x; loaded(true); }).catch(() => {}); }, []);
+  useEffect(() => { if (!men) readPrivate<Record<string, Record<string, string>>>('voice.json').then((x) => { men = x; loaded(true); }).catch(() => {}); }, []);
   const quiet = () => { kept = null; synth()?.cancel(); if (man) { man.onended = null; man.pause(); man = null; } };
-  const sayMan = () => {
+  const sayMan = (v: '1' | '2') => {
     quiet();
-    const mp3 = men?.[n];
+    const mp3 = men?.[v]?.[n];
     if (!mp3) { setState('noman'); return; }
     const a = new Audio(`data:audio/mpeg;base64,${mp3}`);
-    man = a; setState('man');
+    man = a; setState(v);
     a.onended = () => { if (man === a) setState(''); };
     a.play().catch(() => { if (man === a) setState('noman'); });
   };
@@ -46,7 +46,7 @@ export default function SayWord({ n, he }: { n: string; he: string }) {
   return (
     <View style={{ alignItems: 'center', gap: 4, marginBottom: 8 }}>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        {([['👩', 'Listen: woman’s voice', say, 'on'], ['👨', 'Listen: man’s voice', sayMan, 'man']] as const).map(([icon, name, go, on]) => (
+        {([['👩', 'Listen: woman’s voice', say, 'on'], ['👨 1', 'Listen: man’s voice 1', () => sayMan('1'), '1'], ['👨 2', 'Listen: man’s voice 2', () => sayMan('2'), '2']] as const).map(([icon, name, go, on]) => (
           <Pressable key={on} onPress={go} accessibilityRole="button" accessibilityLabel={name} style={{ minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: C.accent, borderRadius: 22, backgroundColor: state === on ? '#E4E9F5' : '#fff' }}>
             <Text style={{ fontSize: 18 }}>🔊 {icon}</Text>
           </Pressable>
