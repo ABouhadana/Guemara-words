@@ -343,6 +343,11 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
           </View>
           {!readOnly && <Pressable onPress={() => keep(x)} accessibilityRole="button" accessibilityLabel={`${on ? 'Kept' : 'Keep'}: ${x.en}`} accessibilityState={{ selected: on }} style={{ alignSelf: 'center', minHeight: 36, justifyContent: 'center', borderRadius: 8, paddingHorizontal: 10, backgroundColor: on ? C.sandInk : C.sand }}><Text style={{ fontSize: 12, fontWeight: '700', color: on ? '#fff' : C.sandInk }}>{on ? '✓ Kept' : '+ Keep'}</Text></Pressable>}
         </View>
+        {!on && x.role === 'off' && !x.own && !/, sure\.$/.test(x.why ?? '') && (
+          <View accessibilityRole="alert" style={{ borderColor: RED, borderWidth: 1, borderRadius: 8, padding: 8, backgroundColor: '#FFF4F3' }}>
+            <Text style={{ fontSize: 14, lineHeight: 20, color: C.ink }}><Text style={{ fontWeight: '700', color: RED }}>There is a doubt. </Text>{(x.look?.length ?? 0) > 1 ? 'This meaning is not confirmed. The places below were found by the program, and the word marked in the English may be wrong.' : 'This meaning is not confirmed.'}</Text>
+          </View>
+        )}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {!!(l[0] ?? x.sen[0]) && !(!on && (x.look?.length ?? 0) > 1) && <Act title={`${refOf(l[0] ?? x.sen[0])} ›`} onPress={() => setPassage({ id: x.id, i: 0 })} />}
           {!!(c.places[x.id]) && <Act title={`${plural(n, 'place')} ›`} onPress={() => setPlaces(x.id)} />}
