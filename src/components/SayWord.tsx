@@ -1,7 +1,9 @@
-// Only on the owner's test copy: 🔊 says the word of the card with the Hebrew voice of the device (a trial; owner, 2026-12-31). Free, nothing leaves the device.
+// Only on the owner's test copy (a trial; owner, 2026-12-31): two voices say the word of the card.
+// 👩 the Hebrew voice of the device; 👨 a recording made before with a free computer voice (private file voice.json: card -> mp3). Nothing leaves the device.
 import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { C } from './ui';
+import { readPrivate } from '../lib/privateData';
 
 const synth = () => (typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null);
 const hebrew = () => (synth()?.getVoices() ?? []).filter((v) => /^(he|iw)\b/i.test(v.lang.replace('_', '-')));
@@ -9,13 +11,28 @@ const hebrew = () => (synth()?.getVoices() ?? []).filter((v) => /^(he|iw)\b/i.te
 export const spoken = (he: string) => he.replace(/[\u200e\u200f!?.,]/g, '').replace(/\u05c7/g, '\u05b9').trim();
 let kept: SpeechSynthesisUtterance | null = null; // Safari stops a voice whose object is forgotten
 
-export default function SayWord({ he }: { he: string }) {
-  const [state, setState] = useState<'' | 'on' | 'none' | 'bad'>('');
-  useEffect(() => { synth()?.getVoices(); setState(''); return () => { synth()?.cancel(); }; }, [he]); // some browsers load the voices only when asked
+let men: Record<string, string> | null = null; // loaded before the tap: Safari plays only what starts at once
+let man: HTMLAudioElement | null = null;
+
+export default function SayWord({ n, he }: { n: string; he: string }) {
+  const [state, setState] = useState<'' | 'on' | 'man' | 'none' | 'bad' | 'noman'>('');
+  const [, loaded] = useState(!!men);
+  useEffect(() => { if (!men) readPrivate<Record<string, string>>('voice.json').then((x) => { men = x; loaded(true); }).catch(() => {}); }, []);
+  const quiet = () => { kept = null; synth()?.cancel(); if (man) { man.onended = null; man.pause(); man = null; } };
+  const sayMan = () => {
+    quiet();
+    const mp3 = men?.[n];
+    if (!mp3) { setState('noman'); return; }
+    const a = new Audio(`data:audio/mpeg;base64,${mp3}`);
+    man = a; setState('man');
+    a.onended = () => { if (man === a) setState(''); };
+    a.play().catch(() => { if (man === a) setState('noman'); });
+  };
+  useEffect(() => { synth()?.getVoices(); setState(''); return quiet; }, [he]); // some browsers load the voices only when asked
   const say = () => {
     const y = synth();
     if (!y) { setState('none'); return; }
-    if (y.speaking || y.pending) y.cancel();
+    quiet();
     const voices = hebrew(), u = new SpeechSynthesisUtterance(spoken(he));
     kept = u; u.lang = 'he-IL'; u.rate = 0.8;
     if (voices[0]) u.voice = voices[0];
@@ -28,10 +45,15 @@ export default function SayWord({ he }: { he: string }) {
   };
   return (
     <View style={{ alignItems: 'center', gap: 4, marginBottom: 8 }}>
-      <Pressable onPress={say} accessibilityRole="button" accessibilityLabel="Listen to the word" style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 14, borderWidth: 1, borderColor: C.accent, borderRadius: 22, backgroundColor: state === 'on' ? '#E4E9F5' : '#fff' }}>
-        <Text style={{ fontSize: 15, fontWeight: '700', color: C.accent }}>🔊 Listen</Text>
-      </Pressable>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        {([['👩', 'Listen: woman’s voice', say, 'on'], ['👨', 'Listen: man’s voice', sayMan, 'man']] as const).map(([icon, name, go, on]) => (
+          <Pressable key={on} onPress={go} accessibilityRole="button" accessibilityLabel={name} style={{ minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: C.accent, borderRadius: 22, backgroundColor: state === on ? '#E4E9F5' : '#fff' }}>
+            <Text style={{ fontSize: 18 }}>🔊 {icon}</Text>
+          </Pressable>
+        ))}
+      </View>
       {state === 'none' && <Text accessibilityRole="alert" style={note}>This device has no Hebrew voice here. On an iPad: Settings › Accessibility › Read & Speak (or Spoken Content) › Voices › Hebrew.</Text>}
+      {state === 'noman' && <Text accessibilityRole="alert" style={note}>The man’s voice did not start. Please wait a moment and tap again.</Text>}
       {state === 'bad' && <Text accessibilityRole="alert" style={note}>The voice did not start. Please tap again, or open the page in Safari.</Text>}
     </View>
   );
