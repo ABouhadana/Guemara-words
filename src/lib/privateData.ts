@@ -87,9 +87,27 @@ export async function updatePrivate<T>(file: string, change: (old: T | null) => 
   }
 }
 
-/** Only the Rav confirms (owner, 2026-12-29): what another profile does on the review screens goes to a test file of its own. */
+/** Until 1 Jan 2027 another profile than the Rav's saved in a test file of its own (owner, 2026-12-29).
+ *  Owner, 2027-01-01: "my profile and the Rav's profile are exactly the same for now, in terms of permission": every
+ *  profile that holds the reviewer's key reads and saves the same files. Each answer stays signed with its profile's name.
+ *  `false` puts the test files back. */
+export const SAME_FILES_FOR_ALL = true;
 export async function answersFile(file: string): Promise<string> {
-  if (PREVIEW) return file;
+  if (PREVIEW || SAME_FILES_FOR_ALL) return file;
   const name = await reviewerName().catch(() => '');
   return /jessurun/i.test(name) ? file : `test-${file}`;
+}
+
+/** Once, on a device whose profile used the test files: what this device kept from them is put aside, so that an old
+ *  test answer can never be saved over an answer of the Rav. */
+export async function asideOldTestAnswers(keys: string[]): Promise<void> {
+  if (PREVIEW || !SAME_FILES_FOR_ALL) return;
+  const name = await reviewerName().catch(() => '');
+  if (/jessurun/i.test(name)) return;
+  if (await getJSON<boolean>('review-same-files')) return;
+  for (const k of keys) {
+    const old = await getJSON<unknown>(k);
+    if (old != null) { await setJSON(`${k}:test-before-2027-01-01`, old); await setJSON(k, null); }
+  }
+  await setJSON('review-same-files', true);
 }

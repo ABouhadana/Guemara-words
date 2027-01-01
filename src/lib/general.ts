@@ -2,7 +2,7 @@
 // The texts come from the private repository; the answers are kept on the device at once, then saved in the private repository.
 import { getJSON, setJSON } from './storage';
 import { reviewerName } from './settings';
-import { answersFile, readPrivate, updatePrivate } from './privateData';
+import { answersFile, asideOldTestAnswers, readPrivate, updatePrivate } from './privateData';
 
 /** A piece of text: plain, or [style, ...pieces]: b bold, s small, m marked, he Hebrew, g grey, red, blue, pill, pillw, card (a card's number). */
 export type Piece = string | [string, ...Piece[]];
@@ -47,6 +47,7 @@ export const loadProposed = () => readPrivate<ProposedWord[]>('proposed-words.js
 
 /** The answers of this device and of the private repository together. */
 export async function loadAnswers(): Promise<Answers> {
+  await asideOldTestAnswers([LOCAL]);
   const mine = (await getJSON<Answers>(LOCAL)) ?? EMPTY;
   const saved = await readPrivate<Answers>(await answersFile(FILE));
   const all = saved ? mergeAnswers(mine, saved) : mine;

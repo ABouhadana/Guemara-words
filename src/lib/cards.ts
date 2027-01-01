@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { LEXICON } from './lexicon';
 import type { Edit } from './reviewCard';
 import { newer } from './general';
-import { answersFile, readPrivate, updatePrivate } from './privateData';
+import { answersFile, asideOldTestAnswers, readPrivate, updatePrivate } from './privateData';
 import { reviewerName } from './settings';
 import { getJSON, setJSON } from './storage';
 import type { SaveState } from './useAnswers';
@@ -44,6 +44,7 @@ const dirty = new Set<string>();
 export function loadCards(): Promise<void> {
   loading ??= (async () => {
     try {
+      await asideOldTestAnswers([LOCAL, SKIPPED]);
       const [f, mine, saved, skipped] = await Promise.all([readPrivate<CardsFile>('cards.json'), getJSON<Record<string, CardAnswer>>(LOCAL), answersFile('card-answers.json').then((x) => readPrivate<AnswersFile>(x)), getJSON<string[]>(SKIPPED)]);
       for (const [n, a] of Object.entries(mine ?? {})) if (!saved?.cards[n] || a.date > saved.cards[n].date) dirty.add(n); // decided while the connection was missing
       put({ list: f?.cards ?? [], test: !!f?.test, answers: newer(newer(mine ?? {}, saved?.cards), store.answers), skipped: skipped ?? [], ready: true, error: '' });
