@@ -519,12 +519,14 @@ type Sent = { ref: string; he: string; hlStart: number; hlEnd: number; enHtml: s
  * "+ Add another meaning": the meaning in English and its sentence (required) — a place already sorted by meaning
  * ("Suggested"), or any sentence of a chosen daf where the word appears. Optional note.
  */
-export function AddMeaningSheet({ n, term, mainText, onClose, onKeep }: {
+export function AddMeaningSheet({ n, term, mainText, onClose, onKeep, free }: {
   n: number | null; term: string; mainText: string; onClose: () => void; onKeep: (p: Proposal, note: string) => void;
+  free?: boolean; // the review card (owner, 2026-12-31): the sentence is not required, and the French can be typed
 }) {
   const [text, setText] = useState('');
   const [sent, setSent] = useState<Sent | null>(null);
   const [note, setNote] = useState('');
+  const [french, setFrench] = useState('');
   const [sorted, setSorted] = useState<LexPlaces | null>(null);
   const [tractate, setTractate] = useState<string | null>(null);
   const [daf, setDaf] = useState<string | null>(null);
@@ -556,7 +558,7 @@ export function AddMeaningSheet({ n, term, mainText, onClose, onKeep }: {
 
   const t = TRACTATES.find((x) => x.sefaria === tractate);
   const suggested = (sorted?.groups ?? []).filter((g) => g.meaning !== mainText && !g.other).flatMap((g) => g.places.filter((p): p is Sent => !!p.he && p.enHtml != null).slice(0, 6).map((p) => ({ g: g.meaning, p })));
-  const ok = !!text.trim() && !!sent;
+  const ok = !!text.trim() && (!!sent || !!free);
 
   const SentRow = ({ x, sub }: { x: Sent; sub?: string }) => {
     const on = sent?.ref === x.ref && sent?.hlStart === x.hlStart;
@@ -577,8 +579,11 @@ export function AddMeaningSheet({ n, term, mainText, onClose, onKeep }: {
       </View>
       <ScrollView contentContainerStyle={{ gap: 10, paddingBottom: 8 }} keyboardShouldPersistTaps="handled">
         <Text style={label}>Meaning in English</Text>
-        <TextInput value={text} onChangeText={setText} placeholder="e.g. know how to" placeholderTextColor={C.muted} style={[s.input, { marginVertical: 0, backgroundColor: '#fff' }]} />
-        <Text style={label}>Its sentence (required)</Text>
+        <TextInput value={text} onChangeText={setText} accessibilityLabel="Meaning in English" placeholder="e.g. know how to" placeholderTextColor={C.muted} style={[s.input, { marginVertical: 0, backgroundColor: '#fff' }]} />
+        {!!free && <><Text style={label}>Meaning in French (optional)</Text>
+          <TextInput value={french} onChangeText={setFrench} accessibilityLabel="Meaning in French" placeholder="e.g. savoir faire" placeholderTextColor={C.muted} style={[s.input, { marginVertical: 0, backgroundColor: '#fff' }]} /></>}
+        <Text style={label}>{free ? 'Its sentence (optional)' : 'Its sentence (required)'}</Text>
+        {!!free && <Text style={[s.muted, { fontSize: 13 }]}>Without a sentence the meaning is saved. We then look for its places, and students see it once it has a sentence.</Text>}
         {!!suggested.length && (
           <>
             <Text style={{ fontSize: 13, fontWeight: '700', color: C.ink }}>Suggested · places already sorted by meaning</Text>
@@ -621,9 +626,9 @@ export function AddMeaningSheet({ n, term, mainText, onClose, onKeep }: {
         <Text style={label}>Note (optional)</Text>
         <TextInput value={note} onChangeText={(v) => setNote(v.slice(0, 120))} placeholder="Shown under this meaning" placeholderTextColor={C.muted} style={[s.input, { marginVertical: 0, backgroundColor: '#fff' }]} />
       </ScrollView>
-      <Pressable onPress={() => ok && onKeep({ text: text.trim(), sources: [], own: true, ...sent!, ...(note.trim() ? { note: note.trim() } : {}) }, note.trim())} disabled={!ok}
+      <Pressable onPress={() => ok && onKeep({ text: text.trim(), sources: [], own: true, ...(sent ?? {}), ...(french.trim() ? { fr: french.trim() } : {}), ...(note.trim() ? { note: note.trim() } : {}) }, note.trim())} disabled={!ok}
         style={{ minHeight: 50, borderRadius: 12, backgroundColor: C.sandInk, alignItems: 'center', justifyContent: 'center', opacity: ok ? 1 : 0.45 }}>
-        <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>{ok ? '+ Keep this meaning' : 'Type the meaning and choose its sentence'}</Text>
+        <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>{ok ? '+ Keep this meaning' : free ? 'Type the meaning' : 'Type the meaning and choose its sentence'}</Text>
       </Pressable>
     </Sheet>
   );

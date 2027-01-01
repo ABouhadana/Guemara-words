@@ -62,6 +62,7 @@ export type Edit = {
   box?: Record<string, { a: string; own?: string }>; sen?: Record<string, 'yes' | 'no'>; // key of sen: the place
   picked?: boolean; // he tapped the main meaning we suggest
   main?: string; own?: string; ownOn?: boolean; word?: string; fits?: Record<string, 'yes' | 'no'>; whyWrong?: string;
+  frs?: Record<string, string>; // the French he typed himself, for any meaning (owner, 2026-12-31)
   kept?: Record<string, boolean>; added?: { m: Meaning; s: RSentence }[]; notes?: Record<string, string>;
   first?: Record<string, string>; places?: Record<string, PlaceState>; info?: Record<string, string | null>;
   lang?: Lang; rashi?: boolean; oldSpelling?: boolean; links?: Record<string, 'yes' | 'edit' | 'no'>; doubtWhy?: string;
@@ -100,7 +101,7 @@ export type CardView = {
 
 /** The card after his answers and changes. */
 export function viewCard(c: RCard, e: Edit, more?: Record<string, RSentence>): CardView {
-  const sent: Record<string, RSentence> = { ...more, ...c.sent, ...Object.fromEntries((e.added ?? []).map((x) => [x.m.sen[0], x.s])) };
+  const sent: Record<string, RSentence> = { ...more, ...c.sent, ...Object.fromEntries((e.added ?? []).filter((x) => x.m.sen.length).map((x) => [x.m.sen[0], x.s])) };
   const all = [...c.meanings, ...(e.added ?? []).map((x) => x.m)];
   // the key of a place in e.places is meaning/place; a place has one meaning only
   const placed = Object.entries(e.places ?? {}).map(([k, s]) => ({ m: k.slice(0, k.indexOf('/')), p: k.slice(k.indexOf('/') + 1), s }));
@@ -120,7 +121,7 @@ export function viewCard(c: RCard, e: Edit, more?: Record<string, RSentence>): C
     const d = o!.do ?? {};
     Object.assign(en, d.en); Object.assign(fr, d.fr);
     if (o!.own) (o!.own.what === 'en' ? en : o!.own.what === 'fr' ? fr : {} as Record<string, string>)[o!.own.id] = a!.own!.trim();
-    if (o!.own?.what === 'en') fr[o!.own.id] = '';
+    if (o!.own?.what === 'en' && low(a!.own!) !== low(all.find((m) => m.id === o!.own!.id)?.en ?? '')) fr[o!.own.id] = ''; // the same words typed again keep their French
     d.keep?.forEach((x) => { keep[x] = true; }); d.off?.forEach((x) => { keep[x] = false; }); d.gone?.forEach((x) => { if (e.kept?.[x] !== false) gone.add(x); });
     if (d.main) mainId = d.main;
     if (d.lang) lang = d.lang;
@@ -145,7 +146,8 @@ export function viewCard(c: RCard, e: Edit, more?: Record<string, RSentence>): C
     const isMain = m.id === mainId, kept = e.kept?.[m.id] ?? keep[m.id] ?? (m.role !== 'off');
     const own = isMain ? typed || e.word : '';
     const open = own ? '' : choices(m.id);
-    return { ...m, en: own || open || en[m.id] || m.en, open: !!open, fr: own || open ? '' : fr[m.id] ?? m.fr, note: e.notes?.[m.id] ?? m.note, state: isMain ? 'main' : kept || asked.has(m.id) ? 'kept' : 'off' };
+    const same = !!own && low(own) === low(en[m.id] || m.en); // his words are the words of the card: the French stays
+    return { ...m, en: own || open || en[m.id] || m.en, open: !!open, fr: e.frs?.[m.id]?.trim() ? e.frs[m.id].trim() : open || (own && !same) ? '' : fr[m.id] ?? m.fr, note: e.notes?.[m.id] ?? m.note, state: isMain ? 'main' : kept || asked.has(m.id) ? 'kept' : 'off' };
   });
   const main = list.find((m) => m.state === 'main')!;
   const base0 = c.meanings.find((m) => m.id === mainId) ?? main;

@@ -13,6 +13,7 @@ export type CardRow = {
   n: string; he: string; en: string; level?: number;
   processed?: boolean; version?: string; // version: changes each time the card is processed again; his answer counts for one version only
   kind?: 'changed' | 'same' | 'new'; why?: string;
+  back?: string; // a card that comes back to the reviewer: the reason, shown at the top of the card (owner, 2026-12-31)
   example?: boolean; // the owner's test copy: a card that did not go through the process yet
   hold?: string; // held back (owner, 2026-12-31): shown in its place as "Not ready yet", only to look at; never in the review. The text is the reason
   doubt?: boolean; note?: string; // his marks from before this review
@@ -20,7 +21,8 @@ export type CardRow = {
 };
 export type CardsFile = { made: string; test?: boolean; cards: CardRow[] };
 /** What he decided on a card. done: confirmed, or "Do not keep this card"; null = opened again. */
-export type CardAnswer = { date: string; by?: string; version?: string; done?: 'confirmed' | 'notkept' | null; doubt?: boolean; doubtWhy?: string; note?: string; edit?: Edit; final?: unknown }; // final: the card as he confirmed it
+export type CardAnswer = { date: string; by?: string; version?: string; done?: 'confirmed' | 'notkept' | null; doubt?: boolean; doubtWhy?: string; note?: string; edit?: Edit; final?: unknown;
+  phrase?: 'keep' }; // a card of three words or more: he chose to keep it (owner, 2026-12-31) // final: the card as he confirmed it
 type AnswersFile = { cards: Record<string, CardAnswer> };
 
 export type Filter = 'changed' | 'same' | 'new' | 'confirmed';
@@ -133,6 +135,8 @@ export const doneOf = (c: CardRow, a: Record<string, CardAnswer>) => { const x =
 export const readyOf = (c: CardRow) => !!c.processed && !c.hold;
 export const doubtOf = (c: CardRow, a: Record<string, CardAnswer>) => a[c.n]?.doubt ?? !!c.doubt;
 export const noteOf = (c: CardRow, a: Record<string, CardAnswer>) => a[c.n]?.note ?? c.note ?? '';
+/** A phrase of three words or more: the reviewer is asked whether to remove the card (owner, 2026-12-31). */
+export const isPhrase = (c: CardRow) => c.he.trim().split(/[\s\u05BE]+/).filter(Boolean).length >= 3;
 export const nameOf = (c: CardRow) => (c.kind === 'new' || c.n[0] === 'w' ? 'New card' : `Card ${c.n}`);
 
 export const FILTERS: [Filter, string][] = [['changed', 'Changed'], ['same', 'Same meaning'], ['new', 'New card'], ['confirmed', '✓ Confirmed']];

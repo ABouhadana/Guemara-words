@@ -48,6 +48,12 @@ export default function ReviewCard({ row, answer, readOnly, top, after, notkept,
   return <Loaded key={row.n} {...{ c: card, row, answer, readOnly, top, after, notkept, onConfirm, onNext, onOpen, onGeneral, reviewed }} />;
 }
 
+/** The note students see next to a meaning (ⓘ). It keeps what is typed; saved when the field is left. */
+function MeaningNote({ value, onSave }: { value: string; onSave: (t: string) => void }) {
+  const [t, setT] = useState(value);
+  return <NoteField title="Note on this meaning" who="learners" value={t} max={120} onChange={setT} onSave={async (x) => onSave(x)} />;
+}
+
 function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNext, onOpen, onGeneral, reviewed }: Props & { c: RCard }) {
   const version = row.version;
   const saved: Edit = answer?.edit && answer.edit.version === version ? answer.edit : {};
@@ -73,6 +79,7 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
   const [allWords, setAllWords] = useState(false); // the long list of other words is closed at first
   const [legend, setLegend] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [frEdit, setFrEdit] = useState<{ id: string; t: string } | null>(null);
   const [links, setLinks] = useState(false);
   const [a, setA] = useState<'yes' | 'edit' | 'no' | null>(null); // the answer on the linked card
   const general = useAnswers();
@@ -98,7 +105,7 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
     const x = now.current, box = { ...x.box };
     if (a) box[b.id] = a; else delete box[b.id];
     const kept = Object.fromEntries(Object.entries(x.kept ?? {}).filter(([k]) => !ids.has(k)));
-    const main = b.options.some((o) => o.do?.main), en = b.options.some((o) => o.do?.en || o.own?.what === 'en');
+    const main = b.options.some((o) => o.do?.main), en = b.options.some((o) => o.do?.en?.[m.id] || (o.own?.what === 'en' && o.own.id === m.id)); // only a question about the words of the MAIN meaning replaces his own words (card 73, 2026-12-31)
     put({ box, kept, ...(main ? { main: undefined } : {}), ...(en ? { ownOn: false, word: undefined, fits: {} } : {}) });
     if (a) { setOpen(null); jump(`box-${b.id}`); }
     setAt(0);
@@ -147,6 +154,20 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
     if (b && v.left.includes(b.id)) return <Text style={{ fontSize: size, color: RED, fontWeight: '600' }}>French: please choose</Text>;
     if (x.open) return <Text style={{ fontSize: size - 1, color: C.muted }}>French: after your choice</Text>;
     return <Text style={{ fontSize: size, color: C.accent, fontStyle: 'italic' }}>{x.fr ? cap(x.fr) : c.meanings.some((y) => y.id === x.id && y.en.trim().toLowerCase() !== x.en.trim().toLowerCase()) ? 'The French for this wording will be added later.' : 'French: we make it from your words'}</Text>;
+  };
+
+  /** The French of any meaning can be typed or corrected (owner, 2026-12-31). */
+  const frenchEdit = (x: Shown) => {
+    const fb = c.boxes.find((y) => y.fr && y.at === x.id);
+    if (!fr || readOnly || x.open || (fb && v.left.includes(fb.id))) return null;
+    if (frEdit?.id !== x.id) return <Act title={x.fr ? '✎ Correct the French' : '✎ Type the French'} label={`French of ${x.en}`} onPress={() => setFrEdit({ id: x.id, t: x.fr ?? '' })} />;
+    const save = () => { const f = { ...now.current.frs }; if (frEdit.t.trim()) f[x.id] = frEdit.t.trim(); else delete f[x.id]; put({ frs: f }); setFrEdit(null); };
+    return (
+      <View style={{ gap: 6 }}>
+        <TextInput value={frEdit.t} onChangeText={(t) => setFrEdit({ id: x.id, t })} autoFocus accessibilityLabel={`French of ${x.en}`} placeholder="Meaning in French" placeholderTextColor={C.muted} style={q.input} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}><Act title="Save" onPress={save} /><Act title="Cancel" style={{ borderColor: 'transparent' }} onPress={() => setFrEdit(null)} /></View>
+      </View>
+    );
   };
 
   const lvl = w ? `★ Core · Niveau ${w.level} · ${LEVEL_NAMES[w.level]} · N° ${w.n}` : 'New card';
@@ -234,6 +255,7 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
                   </Choice>
                 );
               })()}
+              {frenchEdit(m)}
               {(cur?.words ?? []).filter((x) => x.en !== m.en).length > 2 && !e.word && !m.open && (
                 <Pressable onPress={() => setAllWords(!allWords)} accessibilityRole="button" accessibilityState={{ expanded: allWords }} style={{ minHeight: 44, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
                   <Text style={{ fontSize: 14, fontWeight: '600', color: C.accent, flexShrink: 1 }}>Other words in the translations ({cur!.words!.filter((x) => x.en !== m.en).length})</Text><Text style={{ fontSize: 14, color: C.accent }}>{allWords ? '▴' : '▾'}</Text>
@@ -272,7 +294,7 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
                   {v.count(orig as Shown) > v.count(m) && <Text style={r.t}>“{orig.en}” is more common: {plural(v.count(orig as Shown), 'place')}, against {v.count(m)}. Your choice stays.</Text>}
                 </View>
               )}
-              {!readOnly && <NoteField key={`note-${m.id}`} title="Note on this meaning" who="learners" value={m.note ?? ''} max={120} onChange={() => {}} onSave={async (t) => put({ notes: { ...now.current.notes, [m.id]: t } })} />}
+              {!readOnly && <MeaningNote key={`note-${m.id}`} value={m.note ?? ''} onSave={(t) => put({ notes: { ...now.current.notes, [m.id]: t } })} />}
               {!readOnly && !!e.ownOn && !!own.trim() && (
                 <View style={[r.white, { gap: 4 }]}>
                   <Text style={{ fontSize: 13, fontWeight: '700', color: C.ink }}>Why was it wrong? <Text style={{ fontWeight: '400', color: C.muted }}>(private · helps improve the app)</Text></Text>
@@ -311,7 +333,7 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
           <Pressable onPress={confirm} disabled={!asking && v.empty && !notkept} accessibilityRole="button" style={({ pressed }) => [r.confirm, asking && !notkept && { backgroundColor: C.warnSoft, borderColor: '#D9A441' }, (pressed || (!asking && v.empty)) && { opacity: 0.5 }]}>
             <View style={{ flexShrink: 1 }}>
               <Text style={{ fontSize: 16, fontWeight: '700', color: asking && !notkept ? C.warnInk : '#fff' }}>{notkept ? 'Next card' : asking ? `${plural(v.left.length, 'question')} to answer` : v.away ? '✓ Confirm: take it away' : '✓ Confirm'}</Text>
-              <Text style={{ fontSize: 12, color: asking && !notkept ? C.warnInk : '#fff' }}>{notkept ? 'You chose not to keep this card' : asking ? (v.left.length > 1 ? 'Tap to see the first one' : 'Tap to see it') : v.empty ? 'Choose the main meaning first' : answer?.done === 'confirmed' ? 'Already confirmed · next card' : `${v.others.length && !v.away && !v.form ? `+ ${plural(v.others.length, 'extra meaning')} · ` : ''}then the next card`}</Text>
+              <Text style={{ fontSize: 12, color: asking && !notkept ? C.warnInk : '#fff' }}>{notkept ? 'You removed this card' : asking ? (v.left.length > 1 ? 'Tap to see the first one' : 'Tap to see it') : v.empty ? 'Choose the main meaning first' : answer?.done === 'confirmed' ? 'Already confirmed · next card' : `${v.others.length && !v.away && !v.form ? `+ ${plural(v.others.length, 'extra meaning')} · ` : ''}then the next card`}</Text>
             </View>
             <Text style={{ fontSize: 22, fontWeight: '700', color: asking && !notkept ? C.warnInk : '#fff' }}>{asking && !notkept ? '›' : '→'}</Text>
           </Pressable>
@@ -324,8 +346,15 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
       {legend && <LegendReview onClose={() => setLegend(false)} />}
       {view && <MoreSheet word={he} reviewer lines={c.info.flatMap((x, k) => (e.info?.[k] === null ? [] : [{ ...x, en: e.info?.[k] ?? x.en }]))} onClose={() => setView(false)} />}
       {links && linksSheet()}
-      {adding && <AddMeaningSheet n={w?.n ?? null} term={he.replace(/[?!]/g, '')} mainText={m.en} onClose={() => setAdding(false)}
-        onKeep={(x, note) => { const key = `${x.ref}|${x.hlStart}`; const t = (x.enHtml ?? '').replace(/<[^>]+>/g, ''); put({ added: [...(now.current.added ?? []), { m: { id: `own${Date.now()}`, en: x.text, fr: '', count: 0, role: 'kept', sen: [key], own: true, ...(note ? { note } : {}) }, s: { he: [x.he!.slice(0, x.hlStart), x.he!.slice(x.hlStart, x.hlEnd), x.he!.slice(x.hlEnd)], en: [t, '', ''] } }] }); setAdding(false); }} />}
+      {adding && <AddMeaningSheet free n={w?.n ?? null} term={he.replace(/[?!]/g, '')} mainText={m.en} onClose={() => setAdding(false)}
+        onKeep={(x, note) => {
+          const has = !!x.ref && !!x.he && x.hlStart != null && x.hlEnd != null; // with a sentence, or without one (owner, 2026-12-31)
+          const t = (x.enHtml ?? '').replace(/<[^>]+>/g, '');
+          const mm = `own${Date.now()}`;
+          put({ added: [...(now.current.added ?? []), { m: { id: mm, en: x.text, fr: x.fr ?? '', count: 0, role: 'kept', sen: has ? [`${x.ref}|${x.hlStart}`] : [], own: true, ...(note ? { note } : {}) },
+            s: has ? { he: [x.he!.slice(0, x.hlStart), x.he!.slice(x.hlStart, x.hlEnd), x.he!.slice(x.hlEnd)], en: [t, '', ''] } : { he: ['', '', ''], en: ['', '', ''] } }] });
+          setAdding(false);
+        }} />}
     </View>
   );
 
@@ -339,6 +368,9 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
             {x.own ? <View style={{ flexDirection: 'row' }}><SrcBadge name="Your meaning" tone="alt" /></View> : badges(x, l[0] ?? x.sen[0])}
             <Text style={{ fontSize: 17, lineHeight: 23, fontWeight: '700', color: wait ? RED : on ? C.ink : C.inkSoft }}>{x.en}</Text>
             {(x.fr || x.own) ? french(x, 14) : null}
+            {on && !wait && frenchEdit(x)}
+            {!!x.expression && <Text style={{ fontSize: 13, lineHeight: 18, fontWeight: '600', color: C.sandInk }}>An expression with another word, not a meaning of the word alone</Text>}
+            {x.own && !x.sen.length && <Text style={{ fontSize: 13, lineHeight: 18, color: C.muted }}>No sentence yet. We look for its places. Students see it once it has a sentence.</Text>}
             {!!x.why && !on && <Text style={{ fontSize: 13, lineHeight: 18, color: C.muted }}>{x.why}</Text>}
           </View>
           {!readOnly && <Pressable onPress={() => keep(x)} accessibilityRole="button" accessibilityLabel={`${on ? 'Kept' : 'Keep'}: ${x.en}`} accessibilityState={{ selected: on }} style={{ alignSelf: 'center', minHeight: 36, justifyContent: 'center', borderRadius: 8, paddingHorizontal: 10, backgroundColor: on ? C.sandInk : C.sand }}><Text style={{ fontSize: 12, fontWeight: '700', color: on ? '#fff' : C.sandInk }}>{on ? '✓ Kept' : '+ Keep'}</Text></Pressable>}
@@ -360,7 +392,7 @@ function Loaded({ c, row, answer, readOnly, top, after, notkept, onConfirm, onNe
           </View>
         )}
         {!readOnly && boxes(x.id).filter((b) => !(x.id === orig.id && b.options.some((o) => o.do?.main))).map(box)}
-        {!readOnly && on && !wait && <NoteField title="Note on this meaning" who="learners" value={x.note ?? ''} max={120} onChange={() => {}} onSave={async (t) => put({ notes: { ...now.current.notes, [x.id]: t } })} />}
+        {!readOnly && on && !wait && <MeaningNote value={x.note ?? ''} onSave={(t) => put({ notes: { ...now.current.notes, [x.id]: t } })} />}
       </View>
     );
   }
